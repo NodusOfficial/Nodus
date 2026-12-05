@@ -1,18 +1,20 @@
 export async function onRequestGet({ env }) {
-  const db = env.LEADS_DB || env.NODUS_DB;
   const configured = {
-    leadIntake: Boolean(db),
-    salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
-    salesCopilot: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
+    leadIntake: Boolean(env.LEADS_DB),
+    salesOperations: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN),
+    agentPlanning: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN && env.AI),
+    persistentBusinessMemory: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN),
     customerAuth: false,
     billing: false,
-    commerceIntegrations: false
+    commerceIntegrations: false,
+    autonomousExecution: false
   };
+  const coreConfigured = configured.leadIntake && configured.salesOperations && configured.agentPlanning;
   return Response.json({
     service: "nodus-platform",
-    status: configured.leadIntake ? "degraded" : "not-configured",
-    mode: "controlled-preview",
+    status: coreConfigured ? "controlled-preview" : "not-configured",
+    mode: "founder-controlled-preview",
     capabilities: configured,
-    message: "Health reports configured infrastructure only. Customer authentication, tenant isolation, billing and commerce integrations are not enabled."
+    message: "This endpoint reports configured bindings, not end-to-end launch certification. External execution, customer identity, tenant isolation, billing and commerce integrations are not enabled."
   }, { headers: { "cache-control": "no-store" } });
 }
