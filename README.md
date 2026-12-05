@@ -7,7 +7,7 @@ It builds a persistent operating picture from a company's context and data, iden
 ## Implemented foundation
 
 - Public NODUS website and validated enquiry intake.
-- Cloudflare Pages Functions API with D1 persistence and Workers AI.
+- Cloudflare Pages advanced-mode Worker with D1 persistence and Workers AI.
 - Founder-only operations console at `/founder.html`.
 - Lead and sales pipeline management, follow-up fields and sales summaries.
 - Persistent founder-entered business memory.
@@ -36,7 +36,7 @@ Apply schema migrations in order:
 3. `schema/0004_sales_management.sql`
 4. `schema/0005_general_operations.sql`
 
-The production D1 database has these migrations applied. Keep the schema files in Git as the reproducible source of truth. Never commit secrets.
+The connected D1 database has these migrations applied and its lead, task, approval, dataset and agent-run tables were verified. Keep the schema files in Git as the reproducible source of truth. Never commit secrets.
 
 ## Founder console
 
@@ -63,7 +63,7 @@ All founder endpoints require `Authorization: Bearer <NODUS_ADMIN_TOKEN>`.
 
 ## Deployment
 
-The repository contains GitHub Actions syntax checks and a Cloudflare Pages deployment workflow. The Pages project was initially created through Direct Upload after Cloudflare's Git integration returned an installation error. Automatic deployment from GitHub requires a Cloudflare API token with Pages Edit permission stored as the repository Actions secret `CLOUDFLARE_API_TOKEN`. Until that secret is present and the deployment workflow succeeds, Git commits do not automatically update the live site.
+The repository contains GitHub Actions syntax checks and a Cloudflare Pages deployment workflow. The deployed runtime is `_worker.js` advanced mode and serves static assets through the Pages `ASSETS` binding. When `_worker.js` is present, Cloudflare ignores the `functions/` directory; those files remain modular reference handlers while `_worker.js` is the deployed router. The Pages project was initially created through Direct Upload after Cloudflare's Git integration returned an installation error. Automatic deployment from GitHub requires a Cloudflare API token with Pages Edit permission stored as the repository Actions secret `CLOUDFLARE_API_TOKEN`. Until that secret is present and the deployment workflow succeeds, Git commits do not automatically update the live site.
 
 ## Security and cost
 
