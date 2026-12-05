@@ -15,6 +15,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Embed current static assets in the Pages Worker
+        run: node scripts/build-worker.mjs
+
       - name: Check Cloudflare deployment credential
         id: auth
         env:
