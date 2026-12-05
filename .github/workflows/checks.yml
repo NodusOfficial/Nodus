@@ -10,18 +10,16 @@ permissions:
   contents: read
 
 jobs:
-  syntax:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check deployment asset builder syntax
-        run: node --check scripts/build-worker.mjs
-      - name: Check browser interface JavaScript syntax
-        run: node scripts/check-ui.mjs
-      - name: Check advanced Worker syntax
-        run: node --check _worker.js
-      - name: Check modular Pages handler syntax
-        run: find functions -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Syntax and interface checks
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+      - name: Production Worker build
+        run: npm run build
