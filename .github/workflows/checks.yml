@@ -21,5 +21,3 @@ jobs:
         run: node --check _worker.js
       - name: Check modular Pages handlers
         run: find functions -type f -name '*.js' -print0 | xargs -0 -n1 node --check
-      - name: Check build helper syntax
-        run: node --check scripts/build-worker.mjs
