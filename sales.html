@@ -17,6 +17,13 @@
 <section class="panel" style="margin-top:24px"><div class="eyebrow" style="margin-top:0">NODUS intelligence</div><h2 style="font-size:22px;font-weight:500;margin:10px 0">Sales copilot</h2><p class="muted">Ask about demand, lead qualification, follow-up priorities or pipeline performance. Read-only: it cannot send messages or change records.</p><div class="login" style="margin-top:12px"><input class="input" id="agent-question" placeholder="e.g. Which leads should we follow up with first?"><button class="btn primary" id="ask-agent">Ask NODUS</button></div><pre id="agent-answer" class="muted" style="white-space:pre-wrap;margin-top:16px"></pre></section>
 <div class="toolbar"><h2>Inbound pipeline</h2><div style="display:flex;gap:8px"><select id="filter"><option value="">All stages</option><option>new</option><option>qualified</option><option>contacted</option><option>pilot</option><option>won</option><option>lost</option></select><button class="btn" id="refresh">Refresh</button><button class="btn" id="disconnect">Disconnect</button></div></div>
 <div id="leads" class="list"><div class="empty">Loading pipeline…</div></div>
+<div class="panel" id="copilot" style="margin-top:18px">
+ <div class="toolbar" style="margin:0 0 12px"><h2>Sales intelligence copilot</h2><span class="pill">READ-ONLY · HUMAN-LED</span></div>
+ <p class="muted">Ask about the inbound pipeline, qualification, follow-up priorities or draft messaging. The copilot uses the latest 100 lead records. It cannot send messages or change records.</p>
+ <textarea id="copilot-question" style="width:100%;min-height:82px;margin-top:12px" maxlength="3000" placeholder="Example: Which enquiries should be prioritised, and what evidence supports that order?"></textarea>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="copilot-ask">Analyse pipeline</button><span class="muted" id="copilot-status">Available when the AI binding is configured.</span></div>
+ <pre id="copilot-answer" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px"></pre>
+</div>
 </section></main>
 <script>
 let accessToken='';
