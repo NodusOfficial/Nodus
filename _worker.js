@@ -302,7 +302,7 @@ async function handleApi(request, env) {
     } catch { return json({ error: "Sales agent failed. Verify migrations 0001, 0003, 0004 and Workers AI." }, 502); }
   }
 
-  if (path === "/api/sales/tasks" && (method === "GET" || method === "POST" || method === "PATCH")) {
+  if ((path === "/api/sales/tasks" || path === "/api/agent/tasks") && (method === "GET" || method === "POST" || method === "PATCH")) {
     if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
     if (!db) return json({ error: "Sales database is not configured" }, 503);
     const priorities = new Set(["low", "normal", "high", "urgent"]);
@@ -432,7 +432,7 @@ async function handleApi(request, env) {
     } catch { return json({ error: "Unable to save operating note" }, 503); }
   }
 
-  if (path === "/api/approvals" && (method === "GET" || method === "POST" || method === "PATCH")) {
+  if ((path === "/api/approvals" || path === "/api/agent/actions") && (method === "GET" || method === "POST" || method === "PATCH")) {
     if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
     if (!db) return json({ error: "Database is not configured" }, 503);
     if (method === "GET") {
@@ -481,7 +481,7 @@ async function handleApi(request, env) {
         actionStatement = db.prepare("INSERT INTO agent_tasks (id,lead_id,title,description,priority,status,due_at,requires_approval,created_by,created_at,updated_at) VALUES (?,?,?, ?,?,'open',?,1,'founder',?,?)")
           .bind(crypto.randomUUID(),leadId || null,title,description,priority,dueAt,now,now);
       } else {
-        const taskId = typeof payload.id === "string" ? payload.id : "";
+        const taskId = typeof payload.id === "string" ? payload.id : typeof payload.task_id === "string" ? payload.task_id : "";
         const status = typeof payload.status === "string" ? payload.status : null;
         const priority = typeof payload.priority === "string" ? payload.priority : null;
         if (!taskId || (status && !["open","in_progress","waiting","done","cancelled"].includes(status)) || (priority && !["low","normal","high","urgent"].includes(priority))) return json({ error: "Approved task update failed validation" }, 400);
@@ -499,6 +499,75 @@ async function handleApi(request, env) {
       await db.batch(statements);
       return json({ ok: true, id, status: "executed" });
     } catch { return json({ error: "Approval could not be executed. No success was recorded; inspect the task and approval state." }, 503); }
+  }
+
+
+  if (path === "/api/overview" && method === "GET") {
+    if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
+    if (!db) return json({ error: "Database is not configured" }, 503);
+    try {
+      const [leads, tasks, approvals, sources, runs] = await Promise.all([
+        db.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status NOT IN ('won','lost') THEN 1 ELSE 0 END) AS open FROM leads").first(),
+        db.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status IN ('open','in_progress','waiting') THEN 1 ELSE 0 END) AS active FROM agent_tasks").first(),
+        db.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM approval_requests").first(),
+        db.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(row_count),0) AS rows FROM data_sources WHERE status='ready'").first(),
+        db.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='waiting_approval' THEN 1 ELSE 0 END) AS awaiting_approval FROM agent_runs").first()
+      ]);
+      return json({ generated_at: new Date().toISOString(), leads, tasks, approvals, data_sources: sources, agent_runs: runs });
+    } catch { return json({ error: "Operations schema is not ready. Apply migrations 0004 and 0005." }, 503); }
+  }
+
+  if (path === "/api/agent/analyse-data" && method === "POST") {
+    if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
+    if (!db) return json({ error: "Database is not configured" }, 503);
+    let body;
+    try { body = await readJson(request, 5000); } catch (error) { return json({ error: error.message }, 400); }
+    const sourceId = typeof body.source_id === "string" ? body.source_id : "";
+    if (!sourceId || sourceId.length > 80) return json({ error: "source_id is required" }, 400);
+    try {
+      const source = await db.prepare("SELECT id,name,columns_json,row_count FROM data_sources WHERE id=? AND status='ready'").bind(sourceId).first();
+      if (!source) return json({ error: "Dataset not found" }, 404);
+      const result = await db.prepare("SELECT record_json FROM data_records WHERE source_id=? ORDER BY row_number LIMIT 250").bind(sourceId).all();
+      const rows = (result.results || []).map(item => JSON.parse(item.record_json));
+      const columns = JSON.parse(source.columns_json);
+      const profile = columns.map(column => {
+        const values = rows.map(row => String(row[column] === undefined ? "" : row[column]).trim());
+        const present = values.filter(Boolean);
+        const numeric = present.map(value => Number(value)).filter(Number.isFinite);
+        const unique = new Set(present);
+        const item = {
+          column, non_empty: present.length, missing: values.length - present.length,
+          completeness_pct: values.length ? Math.round(present.length / values.length * 1000) / 10 : 0,
+          unique_values: unique.size,
+          inferred_type: present.length === 0 ? "empty" : numeric.length / present.length >= 0.85 ? "numeric" : present.every(value => !Number.isNaN(Date.parse(value))) ? "date_or_time" : "text"
+        };
+        if (numeric.length) {
+          item.numeric_min = Math.min(...numeric);
+          item.numeric_max = Math.max(...numeric);
+          item.numeric_mean = Math.round(numeric.reduce((sum,value) => sum + value,0) / numeric.length * 100) / 100;
+        }
+        if (unique.size <= 8) item.common_values = [...unique].slice(0,8);
+        return item;
+      });
+      const summary = { dataset: source.name, row_count: rows.length, column_count: columns.length, profile };
+      let interpretation = null;
+      if (env.AI && typeof env.AI.run === "function") {
+        try {
+          const generated = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+            messages: [
+              { role: "system", content: "You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Separate observations from hypotheses. Return concise JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps." },
+              { role: "user", content: JSON.stringify(summary) }
+            ],
+            max_tokens: 1000,
+            temperature: 0.15
+          });
+          const raw = typeof generated?.response === "string" ? generated.response : "";
+          try { interpretation = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim()); }
+          catch { interpretation = { text: raw.slice(0,3000) }; }
+        } catch { interpretation = { unavailable: true }; }
+      }
+      return json({ ok: true, ...summary, interpretation, mode: "deterministic-profile-with-optional-ai-synthesis" });
+    } catch { return json({ error: "Dataset analysis failed" }, 503); }
   }
 
   return json({ error: "Not found" }, 404);
