@@ -7,3 +7,21 @@ document.getElementById('create-task').addEventListener('click',()=>notify('Task
 document.getElementById('show-all').addEventListener('click',()=>notify('This is a demonstration workspace. No live task records are connected.'));
 document.querySelector('.menu').addEventListener('click',()=>{const nav=document.querySelector('.nav nav');const open=nav.classList.toggle('mobile-open');document.querySelector('.menu').setAttribute('aria-expanded',String(open))});
 document.querySelectorAll('.nav nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.nav nav').classList.remove('mobile-open')));
+
+const leadForm=document.getElementById('lead-form');
+if(leadForm){
+ leadForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=document.getElementById('lead-submit');
+  const status=document.getElementById('lead-status');
+  const payload=Object.fromEntries(new FormData(leadForm).entries());
+  submit.disabled=true;status.textContent='Submitting your enquiry…';
+  try{
+   const response=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'Enquiry could not be submitted.');
+   leadForm.reset();status.textContent='Enquiry received. It is now in the NODUS sales pipeline.';
+  }catch(error){status.textContent=error.message==='Failed to fetch'?'The enquiry service is not available yet. Please try again shortly.':error.message;}
+  finally{submit.disabled=false;}
+ });
+}
