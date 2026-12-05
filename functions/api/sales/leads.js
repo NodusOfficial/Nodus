@@ -26,8 +26,8 @@ export async function onRequestGet({ request, env }) {
   const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 50));
   try {
     const query = status
-      ? db.prepare("SELECT id, name, email, company, role, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, lost_reason, created_at, updated_at FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?").bind(status, limit)
-      : db.prepare("SELECT id, name, email, company, role, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, lost_reason, created_at, updated_at FROM leads ORDER BY created_at DESC LIMIT ?").bind(limit);
+      ? db.prepare("SELECT id, name, email, company, role, business_type, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, lost_reason, created_at, updated_at FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?").bind(status, limit)
+      : db.prepare("SELECT id, name, email, company, role, business_type, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, lost_reason, created_at, updated_at FROM leads ORDER BY created_at DESC LIMIT ?").bind(limit);
     const result = await query.all();
     return json({ leads: result.results || [], count: result.results?.length || 0 });
   } catch {
