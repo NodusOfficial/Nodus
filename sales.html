@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11120f"><meta name="robots" content="noindex,nofollow">
+<title>NODUS — Sales desk</title>
+<style>
+:root{color-scheme:dark;--bg:#11120f;--panel:#191a16;--panel2:#20211c;--line:#34352d;--ink:#eeeade;--muted:#a5a394;--gold:#c6aa72;--green:#a8b58b;--sans:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}button,input,textarea,select{font:inherit}.wrap{max-width:1200px;margin:auto;padding:36px 24px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px}.brand{letter-spacing:.2em;font-size:13px;font-weight:700}.brand span{color:var(--gold)}a{color:var(--muted);text-decoration:none;font-size:12px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-top:44px}.heading{font-size:clamp(36px,6vw,64px);letter-spacing:-.06em;font-weight:500;margin:12px 0}.sub{color:var(--muted);font-size:13px;line-height:1.7;max-width:600px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:28px}.login{display:flex;gap:10px;max-width:600px}.input,textarea,select{background:#11120f;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:12px;min-width:0}.input{flex:1}.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:11px 16px;cursor:pointer}.btn.primary{background:var(--ink);color:#171812;border-color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}.status{font-size:12px;color:var(--muted);margin-top:12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:25px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.metric small{color:var(--muted);font-size:10px}.metric strong{display:block;font-size:27px;font-weight:500;margin-top:9px}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:30px 0 14px}.toolbar h2{font-size:20px;font-weight:500}.list{display:grid;gap:10px}.lead{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:18px;display:grid;grid-template-columns:1.1fr 1.4fr auto;gap:20px}.lead h3{font-size:15px;font-weight:500;margin:0 0 6px}.muted{color:var(--muted);font-size:11px;line-height:1.7;overflow-wrap:anywhere}.need{font-size:12px;line-height:1.65;color:#d1cfbf}.actions{display:flex;flex-direction:column;gap:8px;min-width:155px}.actions select{width:100%;font-size:11px}.actions textarea{width:100%;font-size:11px;min-height:60px}.pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 8px;color:var(--gold);font-size:9px;text-transform:uppercase;letter-spacing:.1em}.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:12px}.hidden{display:none!important}@media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.lead{grid-template-columns:1fr}.actions{min-width:0}.toolbar{align-items:flex-start;flex-direction:column}.login{flex-direction:column}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">N<span>O</span>DUS / SALES</div><a href="/">← Public site</a></header>
+<div class="eyebrow">Internal operations · Restricted access</div><h1 class="heading">Sales desk.</h1><p class="sub">A private workspace for inbound enquiries, qualification and pipeline follow-through. Access is checked by the server; this page contains no embedded credentials.</p>
+<section class="panel" id="login"><label class="muted" for="token">ADMIN ACCESS TOKEN</label><div class="login" style="margin-top:9px"><input class="input" id="token" type="password" autocomplete="off" placeholder="Enter NODUS_ADMIN_TOKEN"><button class="btn primary" id="connect">Connect</button></div><div class="status" id="status">Enter the token configured as a Cloudflare Pages secret.</div></section>
+<section id="workspace" class="hidden">
+<div class="metrics"><div class="metric"><small>ALL VISIBLE LEADS</small><strong id="m-all">—</strong></div><div class="metric"><small>NEW</small><strong id="m-new">—</strong></div><div class="metric"><small>IN PILOT</small><strong id="m-pilot">—</strong></div><div class="metric"><small>WON</small><strong id="m-won">—</strong></div></div>
+<div class="toolbar"><h2>Inbound pipeline</h2><div style="display:flex;gap:8px"><select id="filter"><option value="">All stages</option><option>new</option><option>qualified</option><option>contacted</option><option>pilot</option><option>won</option><option>lost</option></select><button class="btn" id="refresh">Refresh</button><button class="btn" id="disconnect">Disconnect</button></div></div>
+<div id="leads" class="list"><div class="empty">Loading pipeline…</div></div>
+</section></main>
+<script>
+let accessToken='';
+const $=s=>document.querySelector(s);
+const status=s=>$('#status').textContent=s;
+const headers=()=>({'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'});
+async function load(){
+ const f=$('#filter').value;const url='/api/sales/leads'+(f?'?status='+encodeURIComponent(f):'');
+ const r=await fetch(url,{headers:headers()});const data=await r.json();
+ if(!r.ok)throw new Error(data.error||'Unable to load pipeline');
+ const allR=await fetch('/api/sales/leads?limit=100',{headers:headers()});
+ const all=allR.ok?(await allR.json()).leads:data.leads;
+ $('#m-all').textContent=all.length;$('#m-new').textContent=all.filter(x=>x.status==='new').length;
+ $('#m-pilot').textContent=all.filter(x=>x.status==='pilot').length;$('#m-won').textContent=all.filter(x=>x.status==='won').length;
+ render(data.leads);
+}
+function render(items){
+ const root=$('#leads');root.replaceChildren();
+ if(!items.length){root.innerHTML='<div class="empty">No enquiries in this view yet.</div>';return}
+ for(const lead of items){
+  const el=document.createElement('article');el.className='lead';
+  const left=document.createElement('div');left.innerHTML='<h3></h3><div class="muted"></div><div class="muted"></div><div style="margin-top:9px"></div>';
+  left.querySelector('h3').textContent=lead.name;
+  left.children[1].textContent=lead.email;
+  left.children[2].textContent=[lead.company,lead.role].filter(Boolean).join(' · ')||'Company not provided';
+  const pill=document.createElement('span');pill.className='pill';pill.textContent=lead.status;left.children[3].append(pill);
+  const middle=document.createElement('div');const need=document.createElement('div');need.className='need';need.textContent=lead.need;middle.append(need);
+  const meta=document.createElement('div');meta.className='muted';meta.style.marginTop='12px';meta.textContent='Received '+new Date(lead.created_at).toLocaleString();middle.append(meta);
+  const actions=document.createElement('div');actions.className='actions';
+  const select=document.createElement('select');['new','qualified','contacted','pilot','won','lost'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;o.selected=s===lead.status;select.append(o)});
+  const notes=document.createElement('textarea');notes.placeholder='Internal sales notes';notes.value=lead.sales_notes||'';
+  const save=document.createElement('button');save.className='btn primary';save.textContent='Save updates';
+  save.addEventListener('click',async()=>{save.disabled=true;try{const r=await fetch('/api/sales/leads',{method:'PATCH',headers:headers(),body:JSON.stringify({id:lead.id,status:select.value,sales_notes:notes.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Save failed');await load()}catch(e){alert(e.message)}finally{save.disabled=false}});
+  actions.append(select,notes,save);el.append(left,middle,actions);root.append(el);
+ }
+}
+$('#connect').addEventListener('click',async()=>{accessToken=$('#token').value.trim();if(!accessToken){status('Enter the admin token.');return}try{await load();$('#workspace').classList.remove('hidden');$('#login').classList.add('hidden')}catch(e){accessToken='';status(e.message)}});
+$('#refresh').addEventListener('click',()=>load().catch(e=>alert(e.message)));
+$('#filter').addEventListener('change',()=>load().catch(e=>alert(e.message)));
+$('#disconnect').addEventListener('click',()=>{accessToken='';$('#token').value='';$('#workspace').classList.add('hidden');$('#login').classList.remove('hidden');status('Disconnected. Token cleared from this page.')});
+</script></body></html>
