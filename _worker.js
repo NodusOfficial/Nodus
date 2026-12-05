@@ -101,17 +101,37 @@ async function handleApi(request, env) {
     const id = typeof body.id === "string" ? body.id.trim() : "";
     const status = typeof body.status === "string" ? body.status.trim() : "";
     const notes = body.sales_notes === undefined ? null : String(body.sales_notes).trim();
+    const dealValue = body.deal_value === undefined ? null : Number(body.deal_value);
+    const currency = body.currency === undefined ? null : String(body.currency).trim().toUpperCase();
+    const followUp = body.next_follow_up_at === undefined ? null : String(body.next_follow_up_at).trim();
+    const contacted = body.last_contacted_at === undefined ? null : String(body.last_contacted_at).trim();
+    const source = body.lead_source === undefined ? null : String(body.lead_source).trim();
+    const lostReason = body.lost_reason === undefined ? null : String(body.lost_reason).trim();
     if (!id || id.length > 80) return json({ error: "A valid lead id is required" }, 400);
     if (status && !statuses.has(status)) return json({ error: "Invalid status" }, 400);
     if (notes !== null && notes.length > 4000) return json({ error: "Notes exceed 4000 characters" }, 400);
-    if (!status && notes === null) return json({ error: "No update supplied" }, 400);
+    if (dealValue !== null && (!Number.isFinite(dealValue) || dealValue < 0 || dealValue > 1000000000000)) return json({ error: "Invalid deal value" }, 400);
+    if (currency !== null && !/^[A-Z]{3}$/.test(currency)) return json({ error: "Currency must be a three-letter code" }, 400);
+    if (followUp && !Number.isFinite(Date.parse(followUp))) return json({ error: "Invalid follow-up date" }, 400);
+    if (contacted && !Number.isFinite(Date.parse(contacted))) return json({ error: "Invalid last-contacted date" }, 400);
+    if (source !== null && source.length > 80) return json({ error: "Lead source is too long" }, 400);
+    if (lostReason !== null && lostReason.length > 500) return json({ error: "Lost reason is too long" }, 400);
+    if (![status,notes,dealValue,currency,followUp,contacted,source,lostReason].some(value => value !== null && value !== "")) return json({ error: "No update supplied" }, 400);
     try {
-      const existing = await db.prepare("SELECT id FROM leads WHERE id = ?").bind(id).first();
+      const existing = await db.prepare("SELECT id,status FROM leads WHERE id = ?").bind(id).first();
       if (!existing) return json({ error: "Lead not found" }, 404);
-      await db.prepare("UPDATE leads SET status = COALESCE(?, status), sales_notes = COALESCE(?, sales_notes), updated_at = ? WHERE id = ?")
-        .bind(status || null, notes, new Date().toISOString(), id).run();
+      const now = new Date().toISOString();
+      const statements = [
+        db.prepare("UPDATE leads SET status=COALESCE(?,status),sales_notes=COALESCE(?,sales_notes),deal_value=COALESCE(?,deal_value),currency=COALESCE(?,currency),next_follow_up_at=COALESCE(?,next_follow_up_at),last_contacted_at=COALESCE(?,last_contacted_at),lead_source=COALESCE(?,lead_source),lost_reason=COALESCE(?,lost_reason),updated_at=? WHERE id=?")
+          .bind(status || null,notes,dealValue,currency,followUp,contacted,source,lostReason,now,id)
+      ];
+      if (status && status !== existing.status) {
+        statements.push(db.prepare("INSERT INTO sales_events (id,lead_id,event_type,from_status,to_status,details,created_at) VALUES (?,?, 'status_changed',?,?,?,?)")
+          .bind(crypto.randomUUID(),id,existing.status,status,notes || "",now));
+      }
+      await db.batch(statements);
       return json({ ok: true, id });
-    } catch { return json({ error: "Sales schema is not ready. Apply schema/0001_initial.sql." }, 503); }
+    } catch { return json({ error: "Sales schema is not ready. Apply migrations 0001 and 0004." }, 503); }
   }
 
   if (path === "/api/agent" && method === "POST") {
