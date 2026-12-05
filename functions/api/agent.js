@@ -13,13 +13,13 @@ export async function onRequestPost({ request, env }) {
   const question = typeof body.question === "string" ? body.question.trim() : "";
   if (!question || question.length > 3000) return json({ error: "Ask a question of up to 3,000 characters" }, 400);
   try {
-    const result = await db.prepare("SELECT name, company, role, need, status, sales_notes, created_at FROM leads ORDER BY created_at DESC LIMIT 100").all();
+    const result = await db.prepare("SELECT name, company, role, business_type, need, status, sales_notes, created_at FROM leads ORDER BY created_at DESC LIMIT 100").all();
     const leads = result.results || [];
     const stages = ["new", "qualified", "contacted", "pilot", "won", "lost"];
     const snapshot = {
       total_records: leads.length,
       stage_counts: Object.fromEntries(stages.map(stage => [stage, leads.filter(lead => lead.status === stage).length])),
-      enquiries: leads.map(({ name, company, role, need, status, sales_notes, created_at }) => ({ name, company, role, need, status, sales_notes, created_at }))
+      enquiries: leads.map(({ name, company, role, business_type, need, status, sales_notes, created_at }) => ({ name, company, role, business_type, need, status, sales_notes, created_at }))
     };
     const generated = await env.AI.run(MODEL, {
       messages: [
