@@ -15,14 +15,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Regenerate embedded website assets
-        run: node scripts/build-worker.mjs
-
       - name: Check Cloudflare deployment credential
         id: auth
         env:
@@ -30,12 +22,12 @@ jobs:
         run: |
           if [ -z "$TOKEN" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Add CLOUDFLARE_API_TOKEN as a repository Actions secret to enable automatic deployment."
+            echo "::notice::Deployment is not configured. Add CLOUDFLARE_API_TOKEN to repository Actions secrets."
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy NODUS Pages project
         if: steps.auth.outputs.configured == 'true'
         run: npx --yes wrangler@4 pages deploy . --project-name nodus-official --branch main
         env:
