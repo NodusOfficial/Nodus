@@ -22,6 +22,7 @@ NODUS is building an intelligent business operations platform: persistent busine
 4. Apply migrations in order:
    - `schema/0001_initial.sql`
    - `schema/0003_agent_operations.sql`
+   - `schema/0004_sales_management.sql`
 5. Add the Pages secret `NODUS_ADMIN_TOKEN` with a long random value. Never commit it or place it in public client code.
 6. Add a Workers AI binding named exactly `AI` under Pages project **Settings → Functions → Bindings → Add → Workers AI**. Redeploy after adding bindings.
 7. Deploy and verify `GET /api/health`. Submit a test enquiry and confirm it appears in D1.
@@ -33,6 +34,8 @@ Workers AI usage may incur charges under the connected Cloudflare account. Revie
 
 - `GET /api/health` — reports configured bindings; not a production-readiness certificate.
 - `POST /api/leads` — validates and stores public enquiries in D1.
+- `GET /api/sales/summary` — founder-only pipeline totals, stage values, overdue follow-ups and task counts.
+- `POST /api/agent/sales` — founder-only AI sales management review: opportunity priorities, follow-up queue, evidence-linked draft messages, risks and operator actions. It does not send messages or modify records.
 - `GET /api/sales/leads` — founder-only lead list. Requires `Authorization: Bearer <NODUS_ADMIN_TOKEN>`. Supports `status` and `limit`.
 - `PATCH /api/sales/leads` — founder-only lead update. Accepts `{ "id": "...", "status": "qualified", "sales_notes": "..." }`. Statuses: `new`, `qualified`, `contacted`, `pilot`, `won`, `lost`.
 - `POST /api/agent` — read-only sales copilot over recent lead records.
@@ -55,4 +58,4 @@ The founder console is a single-founder administrative preview, not customer aut
 6. Subscription billing, entitlements, metering, receipts and support.
 7. End-to-end tests, monitoring, incident response and production security review.
 
-The first commercial release must prove a measurable Shopify merchant outcome with real data and a reliable delivery process before the platform expands.
+The first commercial release is a founder-led sales management workspace. Shopify and other CRM integrations are optional later additions, not prerequisites. Customer payments may be collected manually through PayPal; the platform does not claim to process payments until a verified integration exists.
