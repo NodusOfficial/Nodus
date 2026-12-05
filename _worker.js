@@ -34,20 +34,24 @@ function database(env) { return env.LEADS_DB || env.NODUS_DB; }
 
 async function enforceRateLimit(request, db, env, scope, limit, windowMs) {
   if (!db || !env.NODUS_ADMIN_TOKEN) return { allowed: false, unavailable: true, retryAfter: 60 };
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const material = new TextEncoder().encode(env.NODUS_ADMIN_TOKEN + ":" + scope + ":" + ip);
-  const digest = await crypto.subtle.digest("SHA-256", material);
-  const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-  const now = Date.now();
-  await db.prepare(`INSERT INTO request_rate_limits (bucket_key,window_started_at,request_count,updated_at)
-    VALUES (?, ?, 1, ?)
-    ON CONFLICT(bucket_key) DO UPDATE SET
-      request_count = CASE WHEN request_rate_limits.window_started_at <= ? THEN 1 ELSE request_rate_limits.request_count + 1 END,
-      window_started_at = CASE WHEN request_rate_limits.window_started_at <= ? THEN ? ELSE request_rate_limits.window_started_at END,
-      updated_at = excluded.updated_at`)
-    .bind(key, now, new Date(now).toISOString(), now - windowMs, now - windowMs, now).run();
-  const row = await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
-  return rateLimitDecision(row, now, windowMs, limit);
+  try {
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const material = new TextEncoder().encode(env.NODUS_ADMIN_TOKEN + ":" + scope + ":" + ip);
+    const digest = await crypto.subtle.digest("SHA-256", material);
+    const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const now = Date.now();
+    await db.prepare(`INSERT INTO request_rate_limits (bucket_key,window_started_at,request_count,updated_at)
+      VALUES (?, ?, 1, ?)
+      ON CONFLICT(bucket_key) DO UPDATE SET
+        request_count = CASE WHEN request_rate_limits.window_started_at <= ? THEN 1 ELSE request_rate_limits.request_count + 1 END,
+        window_started_at = CASE WHEN request_rate_limits.window_started_at <= ? THEN ? ELSE request_rate_limits.window_started_at END,
+        updated_at = excluded.updated_at`)
+      .bind(key, now, new Date(now).toISOString(), now - windowMs, now - windowMs, now).run();
+    const row = await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
+    return rateLimitDecision(row, now, windowMs, limit);
+  } catch {
+    return { allowed: false, unavailable: true, retryAfter: 60 };
+  }
 }
 
 async function handleApi(request, env) {
@@ -749,6 +753,9 @@ async function handleApi(request, env) {
   }
 
   if (path === "/api/billing/paypal/capture" && method === "POST") {
+    const rate = await enforceRateLimit(request, db, env, "paypal-capture", 8, 10 * 60 * 1000);
+    if (rate.unavailable) return json({ error: "Capture protection is not configured." }, 503);
+    if (!rate.allowed) return json({ error: "Too many capture attempts. Please try again later." }, 429, { "retry-after": String(rate.retryAfter) });
     if (!db) return json({ error: "Billing database is not configured." }, 503);
     let body;
     try { body = await readJson(request, 2000); } catch (error) { return json({ error: error.message }, 400); }
