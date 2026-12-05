@@ -1,18 +1,18 @@
 export async function onRequestGet({ env }) {
+  const db = env.LEADS_DB || env.NODUS_DB;
   const configured = {
-    leadIntake: Boolean(env.LEADS_DB),
-    salesOperations: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN),
-    agentRuntime: false,
+    leadIntake: Boolean(db),
+    salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
+    salesCopilot: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
     customerAuth: false,
     billing: false,
     commerceIntegrations: false
   };
-  const ready = configured.leadIntake;
   return Response.json({
     service: "nodus-platform",
-    status: ready ? "degraded" : "not-configured",
-    mode: "foundation",
+    status: configured.leadIntake ? "degraded" : "not-configured",
+    mode: "controlled-preview",
     capabilities: configured,
-    message: "Health reports configured infrastructure only. It does not imply that the full NODUS product is launch-ready."
+    message: "Health reports configured infrastructure only. Customer authentication, tenant isolation, billing and commerce integrations are not enabled."
   }, { headers: { "cache-control": "no-store" } });
 }
