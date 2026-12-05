@@ -39,6 +39,10 @@ Apply schema migrations in order:
 
 The connected D1 database has these migrations applied and its lead, task, approval, dataset and agent-run tables were verified. Keep the schema files in Git as the reproducible source of truth. Never commit secrets.
 
+## Public policies
+
+The public site includes preliminary privacy and website terms pages. These are pre-release notices, not final customer contracts; reviewed customer terms, retention/deletion controls and support commitments remain launch requirements.
+
 ## Founder console
 
 Open `/founder.html` and authenticate with the founder token. The console supports lead review, business memory, AI planning, data import and profiling, task management, approval review and an operations overview.
