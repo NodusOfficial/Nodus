@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NODUS · Founder Console</title>
+<style>
+:root{color-scheme:dark;--bg:#11110f;--panel:#1b1b18;--line:#39382f;--text:#eee9dd;--muted:#aaa494;--gold:#c5a66b;--green:#9fbc9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#28251d 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,5vw,64px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#11110fee;backdrop-filter:blur(16px)}
+.brand{letter-spacing:.24em;font-size:13px}.brand b{color:var(--gold);font-weight:500}.tag{color:var(--muted);font-size:11px;letter-spacing:.16em}
+main{max-width:1120px;margin:0 auto;padding:44px 22px 80px}.intro{display:flex;justify-content:space-between;gap:24px;align-items:end;margin-bottom:28px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.2em}h1{font-size:clamp(32px,5vw,54px);font-weight:450;letter-spacing:-.05em;margin:8px 0}p{color:var(--muted)}.panel{background:linear-gradient(145deg,#20201c,#171714);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:240px}label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}input,textarea,select{width:100%;background:#10100e;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}textarea{min-height:100px;resize:vertical}button{border:1px solid var(--gold);border-radius:999px;background:var(--gold);color:#171510;padding:10px 17px;font-weight:650;cursor:pointer}button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.45;cursor:wait}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tabs button[aria-pressed=true]{background:var(--gold);color:#171510}.hidden{display:none!important}.status{font-size:12px;color:var(--muted);min-height:20px}.list{display:grid;gap:10px;margin-top:18px}.item{border:1px solid var(--line);border-radius:12px;padding:14px;background:#151512}.item strong{display:block;font-weight:550}.item small{color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#ddd5c4;font:13px/1.6 ui-monospace,monospace}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:680px){.grid{grid-template-columns:1fr}.intro{display:block}}
+</style>
+</head>
+<body>
+<header><div class="brand">NODUS <b> / </b> FOUNDER</div><div class="tag">PRIVATE OPERATIONS CONSOLE</div></header>
+<main>
+<div class="intro"><div><div class="eyebrow">CONTROL PLANE · PRIVATE PREVIEW</div><h1>Company operations.</h1><p>Lead oversight, persistent business context and AI-assisted planning. Proposed actions are not executed from this console.</p></div></div>
+<section class="panel" id="auth-panel"><div class="row"><div class="grow"><label for="token">Founder access token</label><input id="token" type="password" autocomplete="off" placeholder="Enter NODUS_ADMIN_TOKEN"></div><button id="connect">Connect</button></div><div class="status" id="auth-status">Token is held in page memory only and is cleared when this page reloads.</div></section>
+<div id="workspace" class="hidden">
+<div class="tabs" role="group" aria-label="Console sections">
+<button data-tab="sales" aria-pressed="true">Sales pipeline</button><button class="secondary" data-tab="agent" aria-pressed="false">Intelligence</button><button class="secondary" data-tab="memory" aria-pressed="false">Business memory</button>
+</div>
+<section id="sales" class="panel"><div class="row"><div class="grow"><h2>Sales pipeline</h2><p>Enquiries captured through the public NODUS website.</p></div><button class="secondary" id="refresh-sales">Refresh</button></div><div class="status" id="sales-status"></div><div class="list" id="lead-list"></div></section>
+<section id="agent" class="panel hidden"><h2>Intelligence planner</h2><p>Generates a structured operating plan using the connected Workers AI model and saved business memory. It does not execute external actions.</p><label for="objective">Objective</label><textarea id="objective" maxlength="1200" placeholder="What outcome should NODUS analyse and plan?"></textarea><label for="context">Business evidence and context</label><textarea id="context" maxlength="6000" placeholder="Add current metrics, constraints, facts and source notes. Do not include customer secrets."></textarea><div class="row"><button id="run-plan">Generate plan</button><button class="secondary" id="refresh-runs">Recent runs</button></div><div class="status" id="agent-status"></div><div id="plan-output" class="item hidden"><pre id="plan-json"></pre></div><div class="list" id="run-list"></div></section>
+<section id="memory" class="panel hidden"><h2>Persistent business memory</h2><p>Founder-entered operating facts and decisions. Stored in D1 and included in future planning requests.</p><div class="grid"><div><label for="memory-key">Memory key</label><input id="memory-key" maxlength="120" placeholder="e.g. target_customer"></div><div><label for="memory-value">Memory value</label><textarea id="memory-value" maxlength="4000" placeholder="Record a durable fact, decision or constraint."></textarea></div></div><button id="save-memory">Save memory</button><div class="status" id="memory-status"></div><div class="list" id="memory-list"></div></section>
+</div>
+</main>
+<script>
+(()=> {
+ let token="";
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function api(path,options={}) {
+  const response=await fetch(path,{...options,headers:{"content-type":"application/json","authorization":"Bearer "+token,...(options.headers||{})}});
+  const data=await response.json().catch(()=>({error:"Invalid server response"}));
+  if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+")");
+  return data;
+ }
+ $("connect").addEventListener("click",async()=>{
+  token=$("token").value.trim();if(!token){$("auth-status").textContent="Enter the founder token.";return}
+  $("connect").disabled=true;$("auth-status").textContent="Checking access…";
+  try{await api("/api/sales/leads");$("workspace").classList.remove("hidden");$("auth-panel").classList.add("hidden");await loadLeads()}
+  catch(e){token="";$("auth-status").textContent=e.message;$("connect").disabled=false}
+ });
+ async function loadLeads(){
+  $("sales-status").textContent="Loading…";
+  try{const d=await api("/api/sales/leads");$("lead-list").innerHTML=d.leads.map(l=>'<article class="item"><div class="row"><div class="grow"><strong>'+esc(l.name)+' · '+esc(l.company||"No company")+'</strong><small>'+esc(l.email)+' · '+esc(l.created_at)+'</small></div><select data-id="'+esc(l.id)+'" aria-label="Lead status"><option '+(l.status==="new"?"selected":"")+' value="new">New</option><option '+(l.status==="qualified"?"selected":"")+' value="qualified">Qualified</option><option '+(l.status==="contacted"?"selected":"")+' value="contacted">Contacted</option><option '+(l.status==="pilot"?"selected":"")+' value="pilot">Pilot</option><option '+(l.status==="won"?"selected":"")+' value="won">Won</option><option '+(l.status==="lost"?"selected":"")+' value="lost">Lost</option></select></div><p>'+esc(l.need)+'</p><label>Sales notes</label><textarea data-notes="'+esc(l.id)+'" maxlength="4000">'+esc(l.sales_notes||"")+'</textarea><button class="secondary" data-save="'+esc(l.id)+'">Save record</button></article>').join("")||'<div class="item">No enquiries yet.</div>';
+   $("lead-list").querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.save;const status=$("lead-list").querySelector('[data-id="'+CSS.escape(id)+'"]').value;const notes=$("lead-list").querySelector('[data-notes="'+CSS.escape(id)+'"]').value;b.disabled=true;try{await api("/api/sales/leads",{method:"PATCH",body:JSON.stringify({id,status,sales_notes:notes})});$("sales-status").textContent="Lead updated."}catch(e){$("sales-status").textContent=e.message}finally{b.disabled=false}}));
+   $("sales-status").textContent=d.count+" lead record(s).";
+  }catch(e){$("sales-status").textContent=e.message}
+ }
+ $("refresh-sales").addEventListener("click",loadLeads);
+ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.setAttribute("aria-pressed",String(x===b));x.classList.toggle("secondary",x!==b)});["sales","agent","memory"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="memory")loadMemory();if(b.dataset.tab==="agent")loadRuns()}));
+ $("run-plan").addEventListener("click",async()=>{const objective=$("objective").value.trim();if(!objective){$("agent-status").textContent="Enter an objective.";return}const b=$("run-plan");b.disabled=true;$("agent-status").textContent="Analysing…";try{const d=await api("/api/agent/plan",{method:"POST",body:JSON.stringify({objective,context:$("context").value})});$("plan-output").classList.remove("hidden");$("plan-json").textContent=JSON.stringify(d.plan,null,2);$("agent-status").textContent="Plan saved. No external actions were executed."}catch(e){$("agent-status").textContent=e.message}finally{b.disabled=false}});
+ async function loadRuns(){try{const d=await api("/api/agent/plan");$("run-list").innerHTML=d.runs.map(r=>'<div class="item"><strong>'+esc(r.objective)+'</strong><small>'+esc(r.created_at)+' · '+esc(r.model)+' · '+esc(r.status)+'</small></div>').join("")||'<div class="item">No agent runs yet.</div>'}catch(e){$("agent-status").textContent=e.message}}
+ $("refresh-runs").addEventListener("click",loadRuns);
+ async function loadMemory(){ $("memory-status").textContent="Loading…";try{const d=await api("/api/agent/memory");$("memory-list").innerHTML=d.memories.map(m=>'<div class="item"><strong>'+esc(m.memory_key)+'</strong><p>'+esc(m.memory_value)+'</p><small>'+esc(m.source)+' · '+esc(m.updated_at)+'</small></div>').join("")||'<div class="item">No saved business memory.</div>';$("memory-status").textContent=d.memories.length+" memory record(s)."}catch(e){$("memory-status").textContent=e.message}}
+ $("save-memory").addEventListener("click",async()=>{const key=$("memory-key").value.trim(),value=$("memory-value").value.trim();if(!key||!value){$("memory-status").textContent="Both fields are required.";return}try{await api("/api/agent/memory",{method:"POST",body:JSON.stringify({key,value})});$("memory-key").value="";$("memory-value").value="";$("memory-status").textContent="Memory saved.";await loadMemory()}catch(e){$("memory-status").textContent=e.message}});
+})();
+</script>
+</body></html>
