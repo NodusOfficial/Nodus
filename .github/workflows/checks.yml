@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check deployment asset builder syntax
+        run: node --check scripts/build-worker.mjs
       - name: Check advanced Worker syntax
         run: node --check _worker.js
       - name: Check modular Pages handler syntax
