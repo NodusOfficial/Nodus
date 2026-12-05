@@ -2,6 +2,7 @@ const STATIC_ASSETS = {"index.html":"<!doctype html><html lang=\"en\"><head><met
 import { runPipeline } from "./engine/pipeline.js";
 import { evaluatePermission } from "./engine/permissions.js";
 import { validateMemoryEntry, memoryInsertStatement } from "./engine/memory.js";
+import { rateLimitDecision } from "./engine/rate-limit.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
   status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
@@ -46,8 +47,7 @@ async function enforceRateLimit(request, db, scope, limit, windowMs) {
       updated_at = excluded.updated_at`)
     .bind(key, now, new Date(now).toISOString(), now - windowMs, now - windowMs, now).run();
   const row = await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
-  if (!row || Number(row.request_count) <= limit) return { allowed: true };
-  return { allowed: false, retryAfter: Math.max(1, Math.ceil((Number(row.window_started_at) + windowMs - now) / 1000)) };
+  return rateLimitDecision(row, now, windowMs, limit);
 }
 
 async function handleApi(request, env) {
