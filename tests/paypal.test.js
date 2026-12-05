@@ -16,6 +16,7 @@ test("defaults to PayPal sandbox and requires credentials", () => {
   assert.equal(paypalBaseUrl({ PAYPAL_ENV: "production" }), "https://api-m.paypal.com");
   assert.equal(paypalConfig({}).mode, "sandbox");
   assert.throws(() => paypalConfig({ PAYPAL_CLIENT_ID: "x" }), /PAYPAL_CLIENT_SECRET/);
+  assert.throws(() => paypalConfig({ ...env, PAYPAL_ENV:"prod" }), /PAYPAL_ENV must be sandbox or production/);
 });
 
 test("creates a fixed-price order and returns only its approval URL", async () => {
