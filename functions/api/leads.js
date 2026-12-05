@@ -7,16 +7,16 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   if (body.website) return json({ ok: true });
-  const fields = ["name", "email", "company", "role", "need"];
+  const fields = ["name", "email", "company", "role", "business_type", "need"];
   const lead = Object.fromEntries(fields.map(k => [k, String(body[k] || "").trim()]));
   if (!lead.name || !lead.email || !lead.need) return json({ error: "Name, email and requirement are required" }, 400);
-  if (lead.name.length > 100 || lead.email.length > 200 || lead.company.length > 120 || lead.role.length > 100 || lead.need.length > 2000 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return json({ error: "Please check the submitted fields" }, 400);
+  if (lead.name.length > 100 || lead.email.length > 200 || lead.company.length > 120 || lead.role.length > 100 || lead.business_type.length > 100 || lead.need.length > 2000 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return json({ error: "Please check the submitted fields" }, 400);
   const db = env.LEADS_DB || env.NODUS_DB;
   if (!db) return json({ error: "Lead intake is temporarily unavailable." }, 503);
   const id = crypto.randomUUID();
   try {
-    await db.prepare("INSERT INTO leads (id, name, email, company, role, need, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(id, lead.name, lead.email, lead.company, lead.role, lead.need, new Date().toISOString()).run();
+    await db.prepare("INSERT INTO leads (id, name, email, company, role, business_type, need, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(id, lead.name, lead.email, lead.company, lead.role, lead.business_type, lead.need, new Date().toISOString()).run();
     return json({ ok: true, id }, 201);
   } catch { return json({ error: "Unable to save enquiry. Please try again later." }, 500); }
 }
