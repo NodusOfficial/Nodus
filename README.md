@@ -19,6 +19,8 @@ This repository is a founder-controlled preview and launch candidate. It is not 
 ### Sales operations and agent foundation
 
 - Public inbound enquiry intake and founder-only lead pipeline management.
+- D1-backed fixed-window rate limits on public enquiry and PayPal checkout/subscription creation; network identifiers are SHA-256 hashed rather than stored raw.
+- Baseline security headers on API responses.
 - Persistent founder-entered business memory.
 - AI-assisted sales pipeline review and evidence-aware business planning.
 - CSV-derived dataset import, deterministic column profiling and optional AI interpretation.
@@ -54,6 +56,7 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 5. `schema/0006_lead_business_type.sql`
 6. `schema/0007_paypal_billing.sql`
 7. `schema/0008_unified_engine.sql`
+8. `schema/0009_request_rate_limits.sql`
 
 Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied.
 
@@ -145,7 +148,7 @@ The founder preview currently has one founder-owned data scope. Do not invite ex
 
 The checks workflow runs on pushes and pull requests to `main`. The Cloudflare deployment workflow is manual-only; Git commits do not deploy the application. No deployment was initiated as part of this repository work.
 
-For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply migrations 0001 through 0008 before testing the corresponding APIs. Set Node.js 22 for the build environment.
+For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply migrations 0001 through 0009 before testing the corresponding APIs. Set Node.js 22 for the build environment.
 
 If using a manual Wrangler upload instead, run `npm run build` and then `npx wrangler pages deploy . --project-name nodus-official` from the repository root after authenticating Wrangler. Do not deploy until the production D1 migrations and secrets are configured.
 
