@@ -87,7 +87,7 @@ export async function runPipeline(request, a) {
   t.push(trace(step, memoryResult));
 
   return {
-   status: permission.decision === "execute" ? (verification?.verified === false ? "failed" : "completed") : permission.decision,
+   status: permission.decision === "execute" ? (verification?.verified === true ? "completed" : verification?.verified === false ? "failed" : "execution_unavailable") : permission.decision,
    objective, question, permission, execution: executed, verification,
    decision_record: record, memory: memoryResult,
    summary: summarizeRun(permission, verification, evidence), trace: t
