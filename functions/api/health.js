@@ -1,8 +1,9 @@
 export async function onRequestGet({ env }) {
+  const db = env.LEADS_DB || env.NODUS_DB;
   const configured = {
-    leadIntake: Boolean(env.LEADS_DB),
-    salesOperations: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN),
-    agentPlanning: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN && env.AI),
+    leadIntake: Boolean(db),
+    salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
+    agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
     persistentBusinessMemory: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN),
     customerAuth: false,
     billing: false,
