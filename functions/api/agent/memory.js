@@ -16,7 +16,8 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
-  if (!env.LEADS_DB) return json({ error: "Database is not configured" }, 503);
+  const db = env.LEADS_DB || env.NODUS_DB;
+  if (!db) return json({ error: "Database is not configured" }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const key = typeof body.key === "string" ? body.key.trim() : "";
