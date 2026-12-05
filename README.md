@@ -1,79 +1,150 @@
 # NODUS
 
-**NODUS is a platform-independent business operating intelligence and supervised execution system.**
+**NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
 
-It builds a persistent operating picture from a company's context and data, identifies what needs attention, proposes work, routes consequential actions through approval, and records outcomes. It is not tied to Shopify or any single commerce, CRM, accounting or project-management platform.
+This repository is a founder-controlled preview and launch candidate. It is not yet a production multi-tenant SaaS. The customer identity, tenant isolation and customer workspace access layers remain incomplete. Do not represent those capabilities as live.
 
-## Implemented foundation
+## Runtime architecture
 
-- Public NODUS website and validated enquiry intake.
-- Cloudflare Pages advanced-mode Worker with D1 persistence and Workers AI.
-- Founder-only operations console at `/founder.html`.
-- Lead and sales pipeline management, follow-up fields and sales summaries.
+- **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
+- **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions, billing records and entitlements.
+- **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
+- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
+- **PayPal adapter:** `engine/paypal.js` performs server-side OAuth, checkout order creation/capture, subscription creation, refund, cancellation and webhook signature verification.
+- **Founder console:** `/founder.html` uses the founder token for internal operating functions.
+- **Public product and enquiry pages:** `/platform.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
+
+## Implemented capabilities
+
+### Sales operations and agent foundation
+
+- Public inbound enquiry intake and founder-only lead pipeline management.
 - Persistent founder-entered business memory.
-- AI-assisted business planning and sales pipeline review, with structured output and persisted run history.
-- Generic CSV dataset import, row storage, deterministic column profiling and optional AI interpretation.
-- Internal task management and a supervised approval queue.
-- An allowlisted action executor for two internal operations: create a task and update a task. These actions execute only after founder approval and are recorded in an audit table.
+- AI-assisted sales pipeline review and evidence-aware business planning.
+- CSV-derived dataset import, deterministic column profiling and optional AI interpretation.
+- Internal task management and approval queue.
+- Allowlisted internal task actions with audit events.
+- Deterministic 12-step engine pipeline: understand, retrieve, gather evidence, apply constraints, propose options, compare, select, decompose, execute, verify, record and update memory.
+- L1/L2/L3 permission model. Unknown action types default to L3; L3 actions require an unexpired explicit grant and per-execution approval. Kill switch and daily spend-limit primitives are implemented.
+- Engine execution is currently limited to creating internal follow-up tasks. No customer communications, external CRM writes, legal commitments or financial actions are autonomously executed.
+- Execution results are not reported as complete unless the runtime verifies the stored result.
 
-## Product boundary
+### PayPal
 
-This is a **founder-controlled product preview**, not a production multi-tenant SaaS. The current action executor performs internal D1 task operations only. It does not send email, contact customers, sign contracts, move money, modify external systems or run arbitrary code.
+The Worker contains real server-side PayPal endpoints. It does not accept client-supplied prices and does not trust browser success messages.
 
-Customer identity, organisation membership, tenant isolation, customer workspaces, external connector framework, durable background workflow orchestration, subscription billing, payment processing, customer support operations, production monitoring, backups and independent security review remain launch gates. Do not sell these as live capabilities.
+- `POST /api/billing/paypal/order` — create a fixed-price one-time checkout order using server configuration.
+- `POST /api/billing/paypal/capture` — capture the PayPal order and compare provider status, internal order reference, amount, currency and payer email before recording the entitlement.
+- `POST /api/billing/paypal/subscription` — create a recurring subscription using a PayPal plan ID.
+- `POST /api/billing/paypal/webhook` — verify signatures with PayPal's verification API, deduplicate event IDs and process capture, refund and subscription lifecycle events.
+- `POST /api/billing/paypal/refund` — founder-token protected full refund of a completed capture.
+- `POST /api/billing/paypal/subscription/cancel` — founder-token protected subscription cancellation.
+- D1 records orders, subscriptions, webhook events and entitlements. An entitlement is a billing record only; customer login and workspace authorisation are not yet implemented.
 
-## Cloudflare setup
+The PayPal REST application credentials must belong to the eligible adult account that is authorised to receive the business's payments. Complete PayPal identity, business and regional eligibility checks in PayPal itself. Do not use another person's credentials without their authorisation.
 
-- Pages project: `nodus-official`
-- D1 database: `nodus-official`
-- D1 binding: `LEADS_DB`
-- Workers AI binding: `AI`
-- Secret: `NODUS_ADMIN_TOKEN`
+## Database migrations
 
-Apply schema migrations in order:
+Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
+
 1. `schema/0001_initial.sql`
 2. `schema/0003_agent_operations.sql`
 3. `schema/0004_sales_management.sql`
 4. `schema/0005_general_operations.sql`
 5. `schema/0006_lead_business_type.sql`
+6. `schema/0007_paypal_billing.sql`
+7. `schema/0008_unified_engine.sql`
 
-The connected D1 database has these migrations applied and its lead, task, approval, dataset and agent-run tables were verified. Keep the schema files in Git as the reproducible source of truth. Never commit secrets.
+Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied.
 
-## Public policies
+## Cloudflare configuration
 
-The public site includes preliminary privacy and website terms pages. These are pre-release notices, not final customer contracts; reviewed customer terms, retention/deletion controls and support commitments remain launch requirements.
+Repository settings:
 
-## Founder console
+- Pages project name: `nodus-official`
+- Pages output directory: `.`
+- Advanced-mode Worker: `_worker.js`
+- D1 binding: `LEADS_DB`
+- Workers AI binding: `AI`
+- Compatibility date: `2026-12-05`
 
-Open `/founder.html` and authenticate with the founder token. The console supports lead review, business memory, AI planning, data import and profiling, task management, approval review and an operations overview.
+Required secrets and variables:
 
-## API
+| Name | Type | Purpose |
+|---|---|---|
+| `NODUS_ADMIN_TOKEN` | Secret | Founder API access |
+| `PAYPAL_CLIENT_ID` | Secret/variable | PayPal REST app client ID |
+| `PAYPAL_CLIENT_SECRET` | Secret | PayPal REST app secret |
+| `PAYPAL_WEBHOOK_ID` | Variable | Webhook ID from PayPal |
+| `PAYPAL_ENV` | Variable | `sandbox` or `production`; defaults to sandbox |
+| `NODUS_PRICE_USD` | Variable | Server-side one-time checkout price, e.g. `99.00` |
+| `PAYPAL_PLAN_ID` | Variable | PayPal billing plan ID for recurring subscriptions |
+| `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
 
-- `GET /api/health` — configured bindings and capability boundaries.
-- `POST /api/leads` — validated public enquiries.
-- `GET /api/sales/leads`, `PATCH /api/sales/leads` — founder-only pipeline management.
-- `GET /api/sales/summary` — pipeline totals and overdue follow-ups.
-- `POST /api/agent` — read-only sales copilot.
-- `POST /api/agent/sales` — structured sales management review; recommendations and drafts only.
-- `GET/POST /api/agent/memory` — persistent business memory.
-- `GET/POST /api/agent/plan` — structured planning and run history.
+Never commit secrets. Configure the PayPal REST app under the intended eligible adult recipient's PayPal account. In PayPal, register the webhook URL `https://YOUR_DOMAIN/api/billing/paypal/webhook` and subscribe to:
+
+- `PAYMENT.CAPTURE.COMPLETED`
+- `PAYMENT.CAPTURE.REFUNDED`
+- `PAYMENT.CAPTURE.REVERSED`
+- `BILLING.SUBSCRIPTION.ACTIVATED`
+- `BILLING.SUBSCRIPTION.SUSPENDED`
+- `BILLING.SUBSCRIPTION.CANCELLED`
+- `BILLING.SUBSCRIPTION.EXPIRED`
+
+Store the resulting webhook ID in `PAYPAL_WEBHOOK_ID`. Start with sandbox credentials and a sandbox webhook. Use live credentials only after end-to-end verification.
+
+The one-time checkout price is server-controlled by `NODUS_PRICE_USD`. Recurring billing additionally requires a product plan created in PayPal and its `PAYPAL_PLAN_ID`. A plan ID cannot be inferred or generated from this repository.
+
+## Engine API
+
+All engine and founder operations require `Authorization: Bearer <NODUS_ADMIN_TOKEN>`.
+
+- `GET /api/engine/policy` — read the founder execution policy. With no row, the kill switch defaults to engaged.
+- `POST /api/engine/policy` — configure `pause_all`, allowlisted L2 actions, blocked actions and daily limits.
+- `POST /api/engine/run` — execute the deterministic analysis pipeline against the current lead pipeline; any internal task creation requires the policy to permit it.
+- `GET /api/agent/memory`, `POST /api/agent/memory` — founder memory.
+- `POST /api/agent/sales` — AI-assisted sales management review.
+- `POST /api/agent/plan` — AI-assisted business plan.
 - `GET/POST/PATCH /api/agent/tasks` — internal task management.
-- `GET/POST/PATCH /api/agent/actions` — propose and decide allowlisted internal actions.
-- `GET /api/overview` — founder operations summary.
-- `POST /api/data/import` — import a CSV-derived JSON dataset (maximum 250 rows and 50 columns per request).
-- `GET /api/data/sources` and `GET /api/data/records?source_id=...` — inspect imported datasets.
-- `POST /api/agent/analyse-data` — deterministic data profile with optional AI synthesis.
+- `GET/POST/PATCH /api/agent/actions` — approval requests and approved internal task operations.
 
-All founder endpoints require `Authorization: Bearer <NODUS_ADMIN_TOKEN>`.
+The deterministic engine and the Workers AI copilot are separate: model output is advisory, while permissions, execution and verification are enforced by code.
 
-## Deployment
+## Verification
 
-The repository contains GitHub Actions syntax checks and a Cloudflare Pages deployment workflow. The deployed runtime is `_worker.js` advanced mode. The deployment workflow embeds the current public HTML, CSS and JavaScript into the Worker before deployment, so static pages do not depend on a separate asset binding. When `_worker.js` is present, Cloudflare ignores the `functions/` directory; those files remain modular reference handlers while `_worker.js` is the deployed router. The Pages project was initially created through Direct Upload after Cloudflare's Git integration returned an installation error. Automatic deployment from GitHub requires a Cloudflare API token with Pages Edit permission stored as the repository Actions secret `CLOUDFLARE_API_TOKEN`. Until that secret is present and the deployment workflow succeeds, Git commits do not automatically update the live site.
+Run locally with Node.js 22:
 
-## Security and cost
+```sh
+npm run check
+npm test
+npm run build
+```
 
-Workers AI usage may incur account charges. Check current model availability and account limits. The founder token is an administrative credential: keep it private, rotate it if exposed, and do not paste it into public issues or source code. Before onboarding external customers, implement customer identity, tenant-scoped authorization, rate limiting, abuse controls, consent, retention, export/deletion, tested backups, alerting and a security review.
+GitHub Actions runs syntax/interface checks, unit tests and the production Worker build on pushes and pull requests to `main`.
+
+The PayPal adapter tests use mocked provider responses. They verify request construction and the signature-verification path; they are not a live PayPal sandbox transaction. A real sandbox test still requires credentials and a registered webhook.
+
+## Remaining launch gates
+
+The following are not complete and must not be described as production-ready:
+
+1. Customer registration, login, password recovery and session management.
+2. Tenant isolation across all customer data and APIs.
+3. Customer workspace access tied to verified, active entitlements.
+4. Customer-facing billing screens and self-service subscription management.
+5. Live PayPal sandbox transaction and webhook verification.
+6. PayPal refund/cancellation reconciliation under real provider events.
+7. Customer support, data export/deletion, retention policy and reviewed customer contracts.
+8. Rate limiting, abuse controls, alerting, backups and disaster-recovery drills.
+9. Independent security review and production acceptance testing.
+10. Real customer validation, paid pilots and measured revenue.
+
+The founder preview currently has one founder-owned data scope. Do not invite external customers or collect confidential customer datasets until identity, tenant isolation, support and privacy controls are complete.
+
+## CI and deployment
+
+The checks workflow runs on `main`. The deployment workflow uses Cloudflare Pages and does not require Vercel. Automatic deployment requires the repository Actions secret `CLOUDFLARE_API_TOKEN` with Pages edit permission and the configured Cloudflare account. If that secret is absent, deployment is skipped. A successful GitHub commit is not proof of a live deployment.
 
 ## Product direction
 
-The initial product is deliberately platform-independent. CSV and founder-provided context are the first data inputs. Native integrations are optional adapters, prioritised only when customer evidence supports them. The system should expand across sales, customer operations, projects, finance and other business functions through a common context model, tool registry, approval policy and audit trail.
+NODUS remains platform-independent. Shopify and other business systems are optional adapters, not prerequisites or the product boundary. Prioritise integrations only when a paying customer's workflow requires them. The core product is the persistent business context, intelligence, decision, execution, verification and audit system.
