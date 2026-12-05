@@ -73,15 +73,15 @@ export async function onRequestPost({ request, env }) {
   const createdAt = new Date().toISOString();
   try {
     await env.LEADS_DB.prepare(
-      "INSERT INTO agent_runs (id, objective, input_context, output_json, model, status, created_at) VALUES (?, ?, ?, ?, ?, 'planned', ?)"
-    ).bind(id, objective, context, JSON.stringify(plan), MODEL, createdAt).run();
+      "INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'business_plan', 'waiting_approval', ?, ?, ?, ?)"
+    ).bind(id, JSON.stringify({ objective, context }), JSON.stringify({ model: MODEL, plan }), createdAt, createdAt).run();
   } catch {
     return json({ error: "Agent run could not be recorded. Apply schema/0003_agent_operations.sql." }, 503);
   }
 
   return json({
     id,
-    status: "planned",
+    status: "waiting_approval",
     model: MODEL,
     created_at: createdAt,
     plan,
@@ -94,7 +94,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.LEADS_DB) return json({ error: "Database is not configured" }, 503);
   try {
     const result = await env.LEADS_DB.prepare(
-      "SELECT id, objective, model, status, created_at FROM agent_runs ORDER BY created_at DESC LIMIT 50"
+      "SELECT id, json_extract(input_json, '$.objective') AS objective, status, created_at, updated_at FROM agent_runs WHERE tenant_id = 'founder' AND run_type = 'business_plan' ORDER BY created_at DESC LIMIT 50"
     ).all();
     return json({ runs: result.results || [] });
   } catch {
