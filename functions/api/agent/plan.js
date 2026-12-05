@@ -4,7 +4,8 @@ const MODEL = "@cf/meta/llama-3.1-8b-instruct";
 
 export async function onRequestPost({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
-  if (!env.LEADS_DB) return json({ error: "Database is not configured" }, 503);
+  const db = env.LEADS_DB || env.NODUS_DB;
+  if (!db) return json({ error: "Database is not configured" }, 503);
   if (!env.AI || typeof env.AI.run !== "function") {
     return json({ error: "Workers AI binding AI is not configured" }, 503);
   }
@@ -19,7 +20,7 @@ export async function onRequestPost({ request, env }) {
 
   let memories = [];
   try {
-    const result = await env.LEADS_DB.prepare(
+    const result = await db.prepare(
       "SELECT memory_key, memory_value FROM business_memory ORDER BY updated_at DESC LIMIT 30"
     ).all();
     memories = result.results || [];
@@ -72,7 +73,7 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
   try {
-    await env.LEADS_DB.prepare(
+    await db.prepare(
       "INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'business_plan', 'waiting_approval', ?, ?, ?, ?)"
     ).bind(id, JSON.stringify({ objective, context }), JSON.stringify({ model: MODEL, plan }), createdAt, createdAt).run();
   } catch {
@@ -93,7 +94,7 @@ export async function onRequestGet({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
   if (!env.LEADS_DB) return json({ error: "Database is not configured" }, 503);
   try {
-    const result = await env.LEADS_DB.prepare(
+    const result = await db.prepare(
       "SELECT id, json_extract(input_json, '$.objective') AS objective, status, created_at, updated_at FROM agent_runs WHERE tenant_id = 'founder' AND run_type = 'business_plan' ORDER BY created_at DESC LIMIT 50"
     ).all();
     return json({ runs: result.results || [] });
