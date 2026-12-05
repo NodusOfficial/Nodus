@@ -141,9 +141,15 @@ The following are not complete and must not be described as production-ready:
 
 The founder preview currently has one founder-owned data scope. Do not invite external customers or collect confidential customer datasets until identity, tenant isolation, support and privacy controls are complete.
 
-## CI and deployment
+## CI and manual Cloudflare deployment
 
-The checks workflow runs on `main`. The deployment workflow uses Cloudflare Pages and does not require Vercel. Automatic deployment requires the repository Actions secret `CLOUDFLARE_API_TOKEN` with Pages edit permission and the configured Cloudflare account. If that secret is absent, deployment is skipped. A successful GitHub commit is not proof of a live deployment.
+The checks workflow runs on pushes and pull requests to `main`. The Cloudflare deployment workflow is manual-only; Git commits do not deploy the application. No deployment was initiated as part of this repository work.
+
+For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply migrations 0001 through 0008 before testing the corresponding APIs. Set Node.js 22 for the build environment.
+
+If using a manual Wrangler upload instead, run `npm run build` and then `npx wrangler pages deploy . --project-name nodus-official` from the repository root after authenticating Wrangler. Do not deploy until the production D1 migrations and secrets are configured.
+
+A successful GitHub commit or CI build is not proof of a live deployment. Verify the deployed commit, `/api/health`, founder access, and payment flows in PayPal sandbox before considering launch.
 
 ## Product direction
 
