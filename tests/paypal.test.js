@@ -79,4 +79,6 @@ test("refund and subscription cancellation use server-side PayPal endpoints", as
   await assert.rejects(() => refundPayPalCapture(env,"bad id",null,fakeFetch),/Invalid PayPal capture id/);
   await assert.rejects(() => cancelPayPalSubscription(env,"bad id","reason",fakeFetch),/Invalid PayPal subscription id/);
   assert.ok(urls.some(url => url.includes("/v2/payments/captures/CAPTURE-12345678/refund")));
+  await cancelPayPalSubscription(env,"I-1234567890","test cancellation",fakeFetch);
+  assert.ok(urls.some(url => url.includes("/v1/billing/subscriptions/I-1234567890/cancel")));
 });
