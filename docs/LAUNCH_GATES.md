@@ -9,25 +9,27 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [ ] Every CTA and form tested in production.
 - [ ] Privacy notice and terms published.
 
-## Gate 2 — Lead intake
-- [ ] D1 binding name matches server code.
-- [ ] Schema applied to production database.
-- [ ] Rate limiting and spam controls active.
-- [ ] Leads visible only to authorised operators.
-- [ ] Retention and deletion process tested.
-- [ ] Real enquiry received and answered.
+## Gate 2 — Founder operations preview
+- [x] D1 database and founder-only access configured.
+- [x] Public enquiry intake and founder sales pipeline implemented.
+- [x] Persistent business memory and AI planning endpoints implemented.
+- [x] Generic CSV-derived dataset import and deterministic profiling implemented.
+- [x] Internal task management and founder-approved task actions implemented.
+- [ ] Full end-to-end browser tests against the deployed current commit.
+- [ ] Rate limiting, spam controls, consent, retention and deletion process tested.
 
-## Gate 3 — Paid pilot workflow
-- [ ] Secure workspace and authentication.
-- [ ] Tenant isolation tests.
-- [ ] CSV import, mapping, validation and preview.
-- [ ] Deterministic diagnostics and evidence.
-- [ ] Weekly brief and prioritised actions.
-- [ ] Approval and audit trail.
-- [ ] Human support and incident process.
+## Gate 3 — Customer-ready product
+- [ ] Customer identity, organisation membership, tenant isolation and role-based permissions.
+- [ ] Customer workspace and onboarding.
+- [ ] Larger file uploads, import mapping, background processing and provenance.
+- [ ] Durable workflow runtime with retries, idempotency, approvals and verification.
+- [ ] External tool registry with scoped credentials and revocation.
+- [ ] Support, incident response, backups and recovery tests.
+- [ ] Independent security review.
 
 ## Gate 4 — Payment
-- [ ] Live payment credentials configured.
+- [ ] Legal entity, tax and payment-provider eligibility confirmed.
+- [ ] Live payment credentials configured securely.
 - [ ] Webhook signature and replay protection tested.
 - [ ] Subscription state and entitlements enforced server-side.
 - [ ] Cancellation, refunds and failed payments handled.
@@ -37,12 +39,12 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [ ] First paid pilot delivered.
 - [ ] Customer outcome reviewed with evidence.
 - [ ] Renewal decision recorded.
-- [ ] Three paid pilots before broadening the initial customer profile.
+- [ ] Three paid pilots before broadening the first validated customer profile.
 
-## Current blockers
-- Cloudflare Pages project nodus-hq is still connected to the personal DT-09/Nodus repository.
-- Cloudflare Pages Git integration returned an internal installation error when connecting NodusOfficial/Nodus.
-- Official repo lead API expects D1 binding LEADS_DB; existing Pages project has NODUS_DB. Reconcile before enabling form submissions.
-- Authentication, tenant workspace, agent runtime, model routing, billing and customer integrations are not production-ready.
+## Current deployment constraints
+- The official Cloudflare Pages project was created through Direct Upload after Git integration returned an installation error.
+- GitHub Actions syntax checks pass. Automatic deployment requires the repository secret `CLOUDFLARE_API_TOKEN` with Pages Edit permission.
+- The live site must be redeployed from the current official repository commit before the new founder-console features can be considered live.
+- Customer authentication, tenant isolation, external integrations, durable external execution, billing and customer support are not production-ready.
 
-Do not mark a gate complete without production evidence.
+Do not mark a gate complete without production evidence. Shopify and any other vendor connector are optional integrations, not launch gates.
