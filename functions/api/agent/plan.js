@@ -92,13 +92,14 @@ export async function onRequestPost({ request, env }) {
 
 export async function onRequestGet({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
-  if (!env.LEADS_DB) return json({ error: "Database is not configured" }, 503);
+  const db = env.LEADS_DB || env.NODUS_DB;
+  if (!db) return json({ error: "Database is not configured" }, 503);
   try {
     const result = await db.prepare(
       "SELECT id, json_extract(input_json, '$.objective') AS objective, status, created_at, updated_at FROM agent_runs WHERE tenant_id = 'founder' AND run_type = 'business_plan' ORDER BY created_at DESC LIMIT 50"
     ).all();
     return json({ runs: result.results || [] });
   } catch {
-    return json({ error: "Apply schema/0003_agent_operations.sql first" }, 503);
+    return json({ error: "Apply schema/0001_initial.sql and schema/0003_agent_operations.sql first" }, 503);
   }
 }
