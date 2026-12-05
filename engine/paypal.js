@@ -6,6 +6,7 @@ export function paypalBaseUrl(env = {}) {
 }
 
 export function paypalConfig(env = {}) {
+  if (env.PAYPAL_ENV && !["sandbox", "production"].includes(env.PAYPAL_ENV)) throw new Error("PAYPAL_ENV must be sandbox or production");
   const missing = ["PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET", "PAYPAL_WEBHOOK_ID"]
     .filter(key => !String(env[key] || "").trim());
   if (missing.length) throw new Error("Missing PayPal configuration: " + missing.join(", "));
