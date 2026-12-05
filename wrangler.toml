@@ -1,0 +1,9 @@
+name = "nodus-platform"
+compatibility_date = "2026-12-05"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "LEADS_DB"
+database_name = "nodus-leads"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "migrations"
