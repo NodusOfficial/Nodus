@@ -19,7 +19,7 @@ This repository is a founder-controlled preview and launch candidate. It is not 
 ### Sales operations and agent foundation
 
 - Public inbound enquiry intake and founder-only lead pipeline management.
-- D1-backed fixed-window rate limits on public enquiry and PayPal checkout/subscription creation; network identifiers are SHA-256 hashed rather than stored raw.
+- D1-backed fixed-window rate limits on public enquiry and PayPal checkout/subscription creation; network identifiers are keyed with the server-side founder secret and SHA-256 hashed; raw IP addresses are not stored.
 - Baseline security headers on API responses.
 - Persistent founder-entered business memory.
 - AI-assisted sales pipeline review and evidence-aware business planning.
