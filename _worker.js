@@ -17,7 +17,11 @@ function isAdmin(request, env) {
 async function readJson(request, limit = 12000) {
   const raw = await request.text();
   if (raw.length > limit) throw new Error("Request too large");
-  try { return JSON.parse(raw); } catch { throw new Error("Invalid JSON"); }
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("JSON object required");
+    return value;
+  } catch (error) { throw new Error(error.message === "JSON object required" ? error.message : "Invalid JSON"); }
 }
 
 function database(env) { return env.LEADS_DB || env.NODUS_DB; }
@@ -504,7 +508,9 @@ async function handleApi(request, env) {
         const taskId = typeof payload.id === "string" ? payload.id : typeof payload.task_id === "string" ? payload.task_id : "";
         const status = typeof payload.status === "string" ? payload.status : null;
         const priority = typeof payload.priority === "string" ? payload.priority : null;
-        if (!taskId || (status && !["open","in_progress","waiting","done","cancelled"].includes(status)) || (priority && !["low","normal","high","urgent"].includes(priority))) return json({ error: "Approved task update failed validation" }, 400);
+        if (!taskId || (status && !["open","in_progress","waiting","done","cancelled"].includes(status)) || (priority && !["low","normal","high","urgent"].includes(priority)) || (!status && !priority)) return json({ error: "Approved task update failed validation" }, 400);
+        const target = await db.prepare("SELECT id FROM agent_tasks WHERE id=?").bind(taskId).first();
+        if (!target) return json({ error: "Target task no longer exists" }, 409);
         actionStatement = db.prepare("UPDATE agent_tasks SET status=COALESCE(?,status),priority=COALESCE(?,priority),updated_at=? WHERE id=?")
           .bind(status,priority,now,taskId);
       }
