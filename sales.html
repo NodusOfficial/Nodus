@@ -14,6 +14,7 @@
 <section class="panel" id="login"><label class="muted" for="token">ADMIN ACCESS TOKEN</label><div class="login" style="margin-top:9px"><input class="input" id="token" type="password" autocomplete="off" placeholder="Enter NODUS_ADMIN_TOKEN"><button class="btn primary" id="connect">Connect</button></div><div class="status" id="status">Enter the token configured as a Cloudflare Pages secret.</div></section>
 <section id="workspace" class="hidden">
 <div class="metrics"><div class="metric"><small>ALL VISIBLE LEADS</small><strong id="m-all">—</strong></div><div class="metric"><small>NEW</small><strong id="m-new">—</strong></div><div class="metric"><small>IN PILOT</small><strong id="m-pilot">—</strong></div><div class="metric"><small>WON</small><strong id="m-won">—</strong></div></div>
+<section class="panel" style="margin-top:24px"><div class="eyebrow" style="margin-top:0">NODUS intelligence</div><h2 style="font-size:22px;font-weight:500;margin:10px 0">Sales copilot</h2><p class="muted">Ask about demand, lead qualification, follow-up priorities or pipeline performance. Read-only: it cannot send messages or change records.</p><div class="login" style="margin-top:12px"><input class="input" id="agent-question" placeholder="e.g. Which leads should we follow up with first?"><button class="btn primary" id="ask-agent">Ask NODUS</button></div><pre id="agent-answer" class="muted" style="white-space:pre-wrap;margin-top:16px"></pre></section>
 <div class="toolbar"><h2>Inbound pipeline</h2><div style="display:flex;gap:8px"><select id="filter"><option value="">All stages</option><option>new</option><option>qualified</option><option>contacted</option><option>pilot</option><option>won</option><option>lost</option></select><button class="btn" id="refresh">Refresh</button><button class="btn" id="disconnect">Disconnect</button></div></div>
 <div id="leads" class="list"><div class="empty">Loading pipeline…</div></div>
 </section></main>
@@ -53,6 +54,7 @@ function render(items){
  }
 }
 $('#connect').addEventListener('click',async()=>{accessToken=$('#token').value.trim();if(!accessToken){status('Enter the admin token.');return}try{await load();$('#workspace').classList.remove('hidden');$('#login').classList.add('hidden')}catch(e){accessToken='';status(e.message)}});
+$('#ask-agent').addEventListener('click',async()=>{const q=$('#agent-question').value.trim();if(!q)return;const b=$('#ask-agent'),out=$('#agent-answer');b.disabled=true;out.textContent='NODUS is analysing the current pipeline…';try{const r=await fetch('/api/agent',{method:'POST',headers:headers(),body:JSON.stringify({question:q})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Copilot unavailable');out.textContent=d.answer}catch(e){out.textContent=e.message}finally{b.disabled=false}});
 $('#refresh').addEventListener('click',()=>load().catch(e=>alert(e.message)));
 $('#filter').addEventListener('change',()=>load().catch(e=>alert(e.message)));
 $('#disconnect').addEventListener('click',()=>{accessToken='';$('#token').value='';$('#workspace').classList.add('hidden');$('#login').classList.remove('hidden');status('Disconnected. Token cleared from this page.')});
