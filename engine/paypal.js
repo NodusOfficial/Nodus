@@ -88,6 +88,23 @@ export async function createPayPalSubscription(env, { customId, returnUrl, cance
   return { id: result.id, status: result.status, approval_url: approvalUrl };
 }
 
+export async function refundPayPalCapture(env, captureId, amount = null, fetchImpl = fetch) {
+  if (!/^[A-Za-z0-9-]{8,80}$/.test(String(captureId || ""))) throw new Error("Invalid PayPal capture id");
+  const payload = amount ? { amount } : {};
+  return paypalRequest(env, "/v2/payments/captures/" + encodeURIComponent(captureId) + "/refund", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  }, fetchImpl);
+}
+
+export async function cancelPayPalSubscription(env, subscriptionId, reason, fetchImpl = fetch) {
+  if (!/^I-[A-Z0-9]{6,40}$/.test(String(subscriptionId || ""))) throw new Error("Invalid PayPal subscription id");
+  return paypalRequest(env, "/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId) + "/cancel", {
+    method: "POST",
+    body: JSON.stringify({ reason: String(reason || "Subscription cancelled by NODUS account operator").slice(0, 128) })
+  }, fetchImpl);
+}
+
 export async function verifyPayPalWebhook(env, headers, event, fetchImpl = fetch) {
   const required = ["paypal-auth-algo", "paypal-cert-url", "paypal-transmission-id", "paypal-transmission-sig", "paypal-transmission-time"];
   if (required.some(key => !headers[key])) throw new Error("PayPal webhook signature headers are incomplete");
