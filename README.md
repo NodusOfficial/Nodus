@@ -35,6 +35,7 @@ Apply schema migrations in order:
 2. `schema/0003_agent_operations.sql`
 3. `schema/0004_sales_management.sql`
 4. `schema/0005_general_operations.sql`
+5. `schema/0006_lead_business_type.sql`
 
 The connected D1 database has these migrations applied and its lead, task, approval, dataset and agent-run tables were verified. Keep the schema files in Git as the reproducible source of truth. Never commit secrets.
 
