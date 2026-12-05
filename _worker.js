@@ -33,9 +33,9 @@ async function readJson(request, limit = 12000) {
 function database(env) { return env.LEADS_DB || env.NODUS_DB; }
 
 async function enforceRateLimit(request, db, scope, limit, windowMs) {
-  if (!db) return { allowed: false, retryAfter: 60 };
+  if (!db || !env.NODUS_ADMIN_TOKEN) return { allowed: false, unavailable: true, retryAfter: 60 };
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const material = new TextEncoder().encode(scope + ":" + ip);
+  const material = new TextEncoder().encode(env.NODUS_ADMIN_TOKEN + ":" + scope + ":" + ip);
   const digest = await crypto.subtle.digest("SHA-256", material);
   const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   const now = Date.now();
@@ -80,6 +80,7 @@ async function handleApi(request, env) {
 
   if (path === "/api/leads" && method === "POST") {
     const rate = await enforceRateLimit(request, db, "lead-intake", 8, 10 * 60 * 1000);
+    if (rate.unavailable) return json({ error: "Enquiry protection is not configured. Contact the site operator." }, 503);
     if (!rate.allowed) return json({ error: "Too many enquiries from this network. Please try again later." }, 429, { "retry-after": String(rate.retryAfter) });
     const origin = request.headers.get("Origin");
     if (origin) {
@@ -719,6 +720,7 @@ async function handleApi(request, env) {
 
   if (path === "/api/billing/paypal/order" && method === "POST") {
     const rate = await enforceRateLimit(request, db, "paypal-order", 5, 10 * 60 * 1000);
+    if (rate.unavailable) return json({ error: "Checkout protection is not configured." }, 503);
     if (!rate.allowed) return json({ error: "Too many checkout attempts. Please try again later." }, 429, { "retry-after": String(rate.retryAfter) });
     if (!db) return json({ error: "Billing database is not configured; apply schema/0007_paypal_billing.sql." }, 503);
     let body;
@@ -780,6 +782,7 @@ async function handleApi(request, env) {
 
   if (path === "/api/billing/paypal/subscription" && method === "POST") {
     const rate = await enforceRateLimit(request, db, "paypal-subscription", 5, 10 * 60 * 1000);
+    if (rate.unavailable) return json({ error: "Subscription protection is not configured." }, 503);
     if (!rate.allowed) return json({ error: "Too many subscription attempts. Please try again later." }, 429, { "retry-after": String(rate.retryAfter) });
     if (!db) return json({ error: "Billing database is not configured." }, 503);
     let body;
