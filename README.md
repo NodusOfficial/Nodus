@@ -1,49 +1,43 @@
 # NODUS
 
-NODUS is an intelligent business operations platform: persistent business context, supervised agent execution, revenue operations and a founder-controlled command plane.
+NODUS is building an intelligent business operations platform: persistent business context, supervised agent execution, revenue operations and a founder-controlled command plane.
 
-## Verified repository state
+## Implemented foundation
 
-The repository currently contains:
-- Responsive public website and product narrative.
+- Responsive public website and NODUS identity.
 - Cloudflare Pages Functions health endpoint.
-- Validated lead-intake API backed by D1 when configured.
-- Authenticated founder sales-pipeline API for reading and updating leads.
-- Initial lead schema and additive sales-operations migration.
+- Validated public lead intake backed by D1.
+- Private sales desk at `/sales.html` for pipeline review, qualification and notes.
+- Authenticated, read-only Sales Intelligence Copilot at `POST /api/agent`. It analyses the latest 100 leads through the Cloudflare Workers AI binding. It cannot send messages or change records.
+- Initial D1 schema for leads, lead activities and agent-run records.
 
-**This is not yet a production AI agent or a complete paid SaaS.** Customer authentication, tenant isolation, model-backed agent orchestration, commerce integrations, customer workspace, founder UI, billing, observability and production security review remain incomplete. Do not represent the current repository as a launched paid product.
+## Product boundary
+
+This is a controlled commercial preview, **not a complete multi-tenant SaaS**. Customer sign-in, tenant isolation, Shopify OAuth/webhooks, durable workflow execution, customer workspaces, subscriptions, payment webhooks, metering and production observability are not yet implemented. Do not sell these as live capabilities.
 
 ## Cloudflare Pages deployment
 
-1. Connect `NodusOfficial/Nodus` to a new Cloudflare Pages project.
-2. Framework preset: **None**. Build command: leave blank. Build output directory: `/` (repository root).
-3. Create a D1 database and bind it to the Pages project as `LEADS_DB`.
-4. Apply migrations in order:
-   - `schema/leads.sql`
-   - `schema/0002_sales_operations.sql`
-5. Set the Pages secret `NODUS_ADMIN_TOKEN` to a long, randomly generated value. Never commit it or expose it in browser code.
-6. Deploy, then verify `GET /api/health` and submit a test enquiry through the website. Confirm the row exists in D1.
-7. Verify the founder API with an authorized server-side request. Do not put the admin token into a public web page.
+Connect **NodusOfficial/Nodus** to a Cloudflare Pages project, production branch `main`, with no build command and repository root (`/`) as the output directory.
+
+Bind the D1 database as `LEADS_DB` in both production and preview environments. The official database is `nodus-official`. Apply `schema/0001_initial.sql` using the D1 console or Wrangler.
+
+Configure:
+- `NODUS_ADMIN_TOKEN`: secret text; generate a long random value and keep it out of Git. Used by the private sales desk and copilot.
+- `NODUS_AGENT_MODEL`: optional plain-text Workers AI model identifier. Default: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`.
+- Bind Cloudflare Workers AI as `AI`.
+
+Verify after deployment: `GET /api/health`; submit a test enquiry; open `/sales.html`; change a lead stage; ask the copilot to summarise the pipeline.
+
+## Security
+
+Never put model keys, payment secrets or connector credentials in browser code or Git. Use Cloudflare secrets and server-side bindings. The admin token is sent over HTTPS in an Authorization header and held only in page memory. Add rate limiting, abuse monitoring, retention policy, privacy/consent copy and a proper identity provider before public lead campaigns or multi-user access.
+
+The current sales copilot is read-only. External actions require explicit permissions, an auditable workflow and human approval.
 
 ## API
 
-- `GET /api/health` — reports configured infrastructure and explicitly marks missing product capabilities.
-- `POST /api/leads` — validates and stores public enquiries in D1.
-- `GET /api/sales/leads` — founder-only lead list; requires `Authorization: Bearer <NODUS_ADMIN_TOKEN>`. Supports optional `status` and `limit` query parameters.
-- `PATCH /api/sales/leads` — founder-only lead update; accepts `{ "id": "...", "status": "qualified", "sales_notes": "..." }`. Valid statuses: `new`, `qualified`, `contacted`, `pilot`, `won`, `lost`.
-
-## Security and launch limits
-
-The sales API is a single-founder administrative surface, not multi-tenant customer authentication. Protect the admin token as a secret. Before public sales campaigns, add rate limiting and abuse monitoring to lead intake, privacy/consent terms, retention rules, operational alerting and a security review. Never put model keys, payment secrets or connector credentials in browser code or Git.
-
-## Remaining product gates
-
-1. Customer identity, tenant isolation, membership and role permissions.
-2. Business context model and consent-based Shopify data ingestion.
-3. Durable workflow runtime: jobs, retries, idempotency, approvals and evidence.
-4. Model-backed agent with a tool registry, least privilege and human approval for external actions.
-5. Customer workspace and founder command plane over authorized APIs.
-6. Subscription billing, entitlements, metering and support.
-7. End-to-end tests, monitoring, recovery and production security review.
-
-The first commercial release should prove one measurable Shopify merchant outcome before the platform expands into a broad autonomous business operating system.
+- `GET /api/health` — configured infrastructure status.
+- `POST /api/leads` — validated public lead intake.
+- `GET /api/sales/leads` — authenticated pipeline list; optional `?status=new`.
+- `PATCH /api/sales/leads` — authenticated stage and sales-note updates.
+- `POST /api/agent` — authenticated, read-only sales intelligence copilot.
