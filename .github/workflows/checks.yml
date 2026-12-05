@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - name: Check deployment asset builder syntax
         run: node --check scripts/build-worker.mjs
+      - name: Check browser interface JavaScript syntax
+        run: node scripts/check-ui.mjs
       - name: Check advanced Worker syntax
         run: node --check _worker.js
       - name: Check modular Pages handler syntax
