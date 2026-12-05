@@ -2,40 +2,48 @@
 
 NODUS is an intelligent business operations platform: persistent business context, supervised agent execution, revenue operations and a founder-controlled command plane.
 
-## Current repository state
+## Verified repository state
 
-This repository contains the first deployable product foundation:
-- Responsive public website and product narrative
-- Product architecture and command-centre concept preview
-- Cloudflare Pages Functions health endpoint
-- Validated lead-intake API backed by Cloudflare D1 when configured
-- Initial D1 lead schema
+The repository currently contains:
+- Responsive public website and product narrative.
+- Cloudflare Pages Functions health endpoint.
+- Validated lead-intake API backed by D1 when configured.
+- Authenticated founder sales-pipeline API for reading and updating leads.
+- Initial lead schema and additive sales-operations migration.
 
-**This is not yet a production AI agent or a complete paid SaaS.** Authentication, tenant isolation, agent orchestration, model routing, integrations, billing, customer workspace, observability and approval policies remain implementation work. The website labels its command-centre preview accordingly.
+**This is not yet a production AI agent or a complete paid SaaS.** Customer authentication, tenant isolation, model-backed agent orchestration, commerce integrations, customer workspace, founder UI, billing, observability and production security review remain incomplete. Do not represent the current repository as a launched paid product.
 
-## Deploy on Cloudflare Pages
+## Cloudflare Pages deployment
 
-1. Connect `NodusOfficial/Nodus` to Cloudflare Pages.
+1. Connect `NodusOfficial/Nodus` to a new Cloudflare Pages project.
 2. Framework preset: **None**. Build command: leave blank. Build output directory: `/` (repository root).
-3. Add a D1 database named `nodus-leads`, apply `schema/leads.sql`, and bind it to the Pages project as `LEADS_DB`.
-4. Replace the placeholder D1 database ID in `wrangler.toml` if using Wrangler-managed configuration. Do not commit secrets.
-5. Deploy and verify `/api/health`. Submit a test enquiry and confirm it appears in D1.
-
-## Environment and security
-
-Never put model keys, payment secrets or connector credentials in browser code or Git. Use Cloudflare secrets and server-side bindings. Add rate limiting, abuse monitoring, retention policy and privacy/consent copy before public lead campaigns.
-
-## Product build sequence
-
-1. Secure tenant identity, membership, role permissions and audit events.
-2. Business context model and connector ingestion with explicit consent.
-3. Durable workflow runtime: jobs, retries, idempotency, approvals and evidence.
-4. Agent tool registry with least privilege and human approval for external actions.
-5. Customer workspace and founder command plane over the same APIs with strict authorization.
-6. Billing, entitlements, metering, support and operational observability.
-7. Launch one measurable workflow to a narrow customer segment; validate willingness to pay before expanding scope.
+3. Create a D1 database and bind it to the Pages project as `LEADS_DB`.
+4. Apply migrations in order:
+   - `schema/leads.sql`
+   - `schema/0002_sales_operations.sql`
+5. Set the Pages secret `NODUS_ADMIN_TOKEN` to a long, randomly generated value. Never commit it or expose it in browser code.
+6. Deploy, then verify `GET /api/health` and submit a test enquiry through the website. Confirm the row exists in D1.
+7. Verify the founder API with an authorized server-side request. Do not put the admin token into a public web page.
 
 ## API
 
-- `GET /api/health` — deployment and configuration status.
-- `POST /api/leads` — stores validated enquiries in D1 when `LEADS_DB` is bound.
+- `GET /api/health` — reports configured infrastructure and explicitly marks missing product capabilities.
+- `POST /api/leads` — validates and stores public enquiries in D1.
+- `GET /api/sales/leads` — founder-only lead list; requires `Authorization: Bearer <NODUS_ADMIN_TOKEN>`. Supports optional `status` and `limit` query parameters.
+- `PATCH /api/sales/leads` — founder-only lead update; accepts `{ "id": "...", "status": "qualified", "sales_notes": "..." }`. Valid statuses: `new`, `qualified`, `contacted`, `pilot`, `won`, `lost`.
+
+## Security and launch limits
+
+The sales API is a single-founder administrative surface, not multi-tenant customer authentication. Protect the admin token as a secret. Before public sales campaigns, add rate limiting and abuse monitoring to lead intake, privacy/consent terms, retention rules, operational alerting and a security review. Never put model keys, payment secrets or connector credentials in browser code or Git.
+
+## Remaining product gates
+
+1. Customer identity, tenant isolation, membership and role permissions.
+2. Business context model and consent-based Shopify data ingestion.
+3. Durable workflow runtime: jobs, retries, idempotency, approvals and evidence.
+4. Model-backed agent with a tool registry, least privilege and human approval for external actions.
+5. Customer workspace and founder command plane over authorized APIs.
+6. Subscription billing, entitlements, metering and support.
+7. End-to-end tests, monitoring, recovery and production security review.
+
+The first commercial release should prove one measurable Shopify merchant outcome before the platform expands into a broad autonomous business operating system.
