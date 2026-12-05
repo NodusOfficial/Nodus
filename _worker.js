@@ -3,8 +3,8 @@ import { runPipeline } from "./engine/pipeline.js";
 import { evaluatePermission } from "./engine/permissions.js";
 import { validateMemoryEntry, memoryInsertStatement } from "./engine/memory.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
-const json = (body, status = 200) => Response.json(body, {
-  status, headers: { "cache-control": "no-store" }
+const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
+  status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
 });
 
 function isAdmin(request, env) {
@@ -30,6 +30,25 @@ async function readJson(request, limit = 12000) {
 }
 
 function database(env) { return env.LEADS_DB || env.NODUS_DB; }
+
+async function enforceRateLimit(request, db, scope, limit, windowMs) {
+  if (!db) return { allowed: false, retryAfter: 60 };
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const material = new TextEncoder().encode(scope + ":" + ip);
+  const digest = await crypto.subtle.digest("SHA-256", material);
+  const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  const now = Date.now();
+  await db.prepare(`INSERT INTO request_rate_limits (bucket_key,window_started_at,request_count,updated_at)
+    VALUES (?, ?, 1, ?)
+    ON CONFLICT(bucket_key) DO UPDATE SET
+      request_count = CASE WHEN request_rate_limits.window_started_at <= ? THEN 1 ELSE request_rate_limits.request_count + 1 END,
+      window_started_at = CASE WHEN request_rate_limits.window_started_at <= ? THEN ? ELSE request_rate_limits.window_started_at END,
+      updated_at = excluded.updated_at`)
+    .bind(key, now, new Date(now).toISOString(), now - windowMs, now - windowMs, now).run();
+  const row = await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
+  if (!row || Number(row.request_count) <= limit) return { allowed: true };
+  return { allowed: false, retryAfter: Math.max(1, Math.ceil((Number(row.window_started_at) + windowMs - now) / 1000)) };
+}
 
 async function handleApi(request, env) {
   const url = new URL(request.url);
@@ -60,6 +79,8 @@ async function handleApi(request, env) {
   }
 
   if (path === "/api/leads" && method === "POST") {
+    const rate = await enforceRateLimit(request, db, "lead-intake", 8, 10 * 60 * 1000);
+    if (!rate.allowed) return json({ error: "Too many enquiries from this network. Please try again later." }, 429, { "retry-after": String(rate.retryAfter) });
     const origin = request.headers.get("Origin");
     if (origin) {
       try { if (new URL(origin).host !== url.host) return json({ error: "Origin not allowed" }, 403); }
@@ -697,6 +718,8 @@ async function handleApi(request, env) {
   }
 
   if (path === "/api/billing/paypal/order" && method === "POST") {
+    const rate = await enforceRateLimit(request, db, "paypal-order", 5, 10 * 60 * 1000);
+    if (!rate.allowed) return json({ error: "Too many checkout attempts. Please try again later." }, 429, { "retry-after": String(rate.retryAfter) });
     if (!db) return json({ error: "Billing database is not configured; apply schema/0007_paypal_billing.sql." }, 503);
     let body;
     try { body = await readJson(request, 3000); } catch (error) { return json({ error: error.message }, 400); }
@@ -756,6 +779,8 @@ async function handleApi(request, env) {
   }
 
   if (path === "/api/billing/paypal/subscription" && method === "POST") {
+    const rate = await enforceRateLimit(request, db, "paypal-subscription", 5, 10 * 60 * 1000);
+    if (!rate.allowed) return json({ error: "Too many subscription attempts. Please try again later." }, 429, { "retry-after": String(rate.retryAfter) });
     if (!db) return json({ error: "Billing database is not configured." }, 503);
     let body;
     try { body = await readJson(request, 2000); } catch (error) { return json({ error: error.message }, 400); }
