@@ -848,7 +848,7 @@ async function handleApi(request, env) {
         const orderId = String(event.resource?.supplementary_data?.related_ids?.order_id || "");
         const local = orderId ? await db.prepare("SELECT * FROM billing_orders WHERE paypal_order_id=?").bind(orderId).first() : null;
         const capture = event.resource || {};
-        if (local && capture.status === "COMPLETED" && capture.amount?.value === local.amount && capture.amount?.currency_code === local.currency) {
+        if (local && capture.status === "COMPLETED" && capture.custom_id === local.id && capture.amount?.value === local.amount && capture.amount?.currency_code === local.currency && (!capture.payer?.email_address || String(capture.payer.email_address).toLowerCase() === local.customer_email)) {
           statements.push(db.prepare("UPDATE billing_orders SET status='completed',capture_id=?,raw_capture_json=?,updated_at=? WHERE id=?")
             .bind(capture.id || "",JSON.stringify(event),now,local.id));
           statements.push(db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,created_at) VALUES (?,?, 'order',?,'nodus_workspace','active',?,?)")
@@ -857,7 +857,7 @@ async function handleApi(request, env) {
       }
       if (eventType === "PAYMENT.CAPTURE.REFUNDED" || eventType === "PAYMENT.CAPTURE.REVERSED") {
         const orderId = String(event.resource?.supplementary_data?.related_ids?.order_id || "");
-        const local = orderId ? await db.prepare("SELECT id FROM billing_orders WHERE paypal_order_id=?").bind(orderId).first() : null;
+        const local = await db.prepare("SELECT id FROM billing_orders WHERE paypal_order_id=? OR capture_id=?").bind(orderId,event.resource?.id || "").first();
         if (local) {
           statements.push(db.prepare("UPDATE billing_orders SET status='refunded',updated_at=? WHERE id=?").bind(now,local.id));
           statements.push(db.prepare("UPDATE customer_entitlements SET status='revoked' WHERE source_type='order' AND source_id=?").bind(local.id));
