@@ -2,9 +2,10 @@ import { isAdmin, json } from "../../_lib/admin.js";
 
 export async function onRequestGet({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
-  if (!env.LEADS_DB) return json({ error: "Database is not configured" }, 503);
+  const db = env.LEADS_DB || env.NODUS_DB;
+  if (!db) return json({ error: "Database is not configured" }, 503);
   try {
-    const result = await env.LEADS_DB.prepare(
+    const result = await db.prepare(
       "SELECT id, memory_key, memory_value, source, created_at, updated_at FROM business_memory ORDER BY updated_at DESC LIMIT 200"
     ).all();
     return json({ memories: result.results || [] });
@@ -26,7 +27,7 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   try {
-    await env.LEADS_DB.prepare(
+    await db.prepare(
       "INSERT INTO business_memory (id, memory_key, memory_value, source, created_at, updated_at) VALUES (?, ?, ?, 'founder', ?, ?)"
     ).bind(id, key, value, now, now).run();
     return json({ ok: true, id }, 201);
