@@ -1,31 +1,37 @@
 # NODUS product thesis
 
-NODUS is an autonomous business operations intelligence platform. It maintains structured operating context, detects what needs attention, recommends evidence-backed decisions and coordinates approved execution.
+NODUS is a platform-independent business operating intelligence and supervised execution system. It maintains structured operating context, ingests business data, detects what needs attention, recommends evidence-backed decisions, coordinates work and executes approved internal or connected actions with an auditable record.
 
-## One-year ambition
-Build toward a category-defining business operating system. A billion-dollar valuation within twelve months is an ambition, not a forecast. The credible path is to prove a narrow recurring outcome, earn retention, expand distribution and widen the platform from evidence.
+## Ambition
 
-## Launch wedge
-Revenue operations for founder-led B2B service businesses. Initial customer hypothesis: 5–50 employees, founder-led pipeline reviews, sales data in spreadsheets or a lightweight CRM, inconsistent follow-up and enough deal volume to value a weekly operating review. Validate this segment; do not present it as proven demand.
+Build toward a category-defining business operating system. A billion-dollar valuation within twelve months is an ambition, not a forecast. The credible path is to prove a recurring, economically important outcome; earn retention; expand distribution; and widen the platform based on evidence.
 
-## Recurring job
-Every week, NODUS should explain what changed in the pipeline, which opportunities are at risk and why, which deals deserve attention, what action is most likely to move each deal, which approved actions remain incomplete and what happened after execution.
+## Platform scope
+
+NODUS is not a Shopify product, CRM clone, chatbot or dashboard. It is a common operating layer that can support multiple business functions:
+- Revenue and sales operations
+- Customer/account operations
+- Project and delivery operations
+- Finance and management reporting
+- Internal workflows, knowledge and decision support
+- Later, domain-specific operations where customer demand justifies them
 
 ## First product slice
-- CSV pipeline import, mapping and validation
-- Data-quality and freshness report
-- Deterministic pipeline diagnostics
-- Stale-deal and missing-next-step detection
-- Explainable priority queue
-- Evidence-backed weekly revenue brief
-- Follow-up and meeting-preparation drafts
-- Approval queue and action history
-- Outcome capture
 
-No autonomous email sending, contract commitments, pricing changes or financial transactions in the first release.
+- Persistent company context and operating memory
+- CSV import with validation, provenance and data-quality profiling
+- Deterministic business metrics and anomaly flags
+- AI-assisted interpretation with evidence/assumption separation
+- Priority queue and internal task management
+- Proposed actions, explicit approval, allowlisted execution and audit history
+- Weekly operating brief and outcome capture
+
+CSV and manually entered context are the first universal inputs. Native connectors are optional adapters, not launch dependencies.
 
 ## Product principles
-Persistent context; evidence attached to material recommendations; deterministic calculations; models for bounded synthesis; human approval for consequential actions; tenant isolation; separate proposed, approved, executed and verified states.
+
+Persistent context; evidence attached to material recommendations; deterministic calculations; models for bounded synthesis; human approval for consequential actions; tenant isolation; least-privilege tool scopes; idempotent execution; separate proposed, approved, executed and verified states; customer data export and deletion.
 
 ## Expansion
-Revenue operations → customer/account intelligence → proposals and onboarding → retention and service operations → finance and cross-functional intelligence → industry-specific modules. Expand only when customer evidence supports it.
+
+Prove one recurring operating outcome, then add modules across functions. The long-term architecture is a shared context layer, data plane, intelligence plane, workflow runtime, tool registry, identity/entitlements and governance. Avoid building a collection of disconnected demos.
