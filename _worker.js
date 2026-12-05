@@ -2,7 +2,7 @@ const STATIC_ASSETS = {"index.html":"<!doctype html><html lang=\"en\"><head><met
 import { runPipeline } from "./engine/pipeline.js";
 import { evaluatePermission } from "./engine/permissions.js";
 import { validateMemoryEntry, memoryInsertStatement } from "./engine/memory.js";
-import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, verifyPayPalWebhook } from "./engine/paypal.js";
+import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200) => Response.json(body, {
   status, headers: { "cache-control": "no-store" }
 });
@@ -701,9 +701,9 @@ async function handleApi(request, env) {
     let body;
     try { body = await readJson(request, 3000); } catch (error) { return json({ error: error.message }, 400); }
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return json({ error: "A valid billing email is required." }, 400);
+    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "A valid billing email is required." }, 400);
     const amount = String(env.NODUS_PRICE_USD || "");
-    if (!/^\\d{1,7}\\.\\d{2}$/.test(amount) || Number(amount) <= 0) return json({ error: "NODUS_PRICE_USD must be set to a positive fixed amount with two decimals." }, 503);
+    if (!/^\d{1,7}\\.\d{2}$/.test(amount) || Number(amount) <= 0) return json({ error: "NODUS_PRICE_USD must be set to a positive fixed amount with two decimals." }, 503);
     let config;
     try { config = paypalConfig(env); } catch (error) { return json({ error: error.message }, 503); }
     let appUrl;
@@ -760,7 +760,7 @@ async function handleApi(request, env) {
     let body;
     try { body = await readJson(request, 2000); } catch (error) { return json({ error: error.message }, 400); }
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return json({ error: "A valid billing email is required." }, 400);
+    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "A valid billing email is required." }, 400);
     let config;
     try { config = paypalConfig(env); } catch (error) { return json({ error: error.message }, 503); }
     let appUrl;
@@ -776,6 +776,53 @@ async function handleApi(request, env) {
         .bind(id,subscription.id,email,env.PAYPAL_PLAN_ID,config.mode,now,now).run();
       return json({ ok: true, subscription_id: subscription.id, approval_url: subscription.approval_url, environment: config.mode }, 201);
     } catch (error) { return json({ error: "PayPal subscription could not be created: " + String(error.message || "provider error").slice(0,240) }, 502); }
+  }
+
+
+  if (path === "/api/billing/paypal/refund" && method === "POST") {
+    if (!isAdmin(request, env)) return json({ error:"Unauthorized" },401);
+    if (!db) return json({ error:"Billing database is not configured." },503);
+    let body;
+    try { body=await readJson(request,3000); } catch (error) { return json({ error:error.message },400); }
+    const orderId=String(body.order_id || "");
+    const reason=String(body.reason || "").trim().slice(0,500);
+    if (!orderId || orderId.length>80) return json({ error:"A local billing order_id is required." },400);
+    try {
+      const order=await db.prepare("SELECT id,status,capture_id FROM billing_orders WHERE id=?").bind(orderId).first();
+      if (!order) return json({ error:"Billing order not found." },404);
+      if (order.status!=="completed" || !order.capture_id) return json({ error:"Only completed captures can be refunded." },409);
+      const refund=await refundPayPalCapture(env,order.capture_id);
+      if (refund.status==="COMPLETED") {
+        const now=new Date().toISOString();
+        await db.batch([
+          db.prepare("UPDATE billing_orders SET status='refunded',updated_at=? WHERE id=?").bind(now,orderId),
+          db.prepare("UPDATE customer_entitlements SET status='revoked' WHERE source_type='order' AND source_id=?").bind(orderId)
+        ]);
+      }
+      return json({ ok:true,refund_id:refund.id || null,provider_status:refund.status || "unknown",reason });
+    } catch (error) { return json({ error:"PayPal refund failed: "+String(error.message || "provider error").slice(0,240) },502); }
+  }
+
+  if (path === "/api/billing/paypal/subscription/cancel" && method === "POST") {
+    if (!isAdmin(request, env)) return json({ error:"Unauthorized" },401);
+    if (!db) return json({ error:"Billing database is not configured." },503);
+    let body;
+    try { body=await readJson(request,3000); } catch (error) { return json({ error:error.message },400); }
+    const id=String(body.subscription_id || "");
+    const reason=String(body.reason || "Cancelled by NODUS operator").trim().slice(0,128);
+    if (!id || id.length>80) return json({ error:"A PayPal subscription_id is required." },400);
+    try {
+      const local=await db.prepare("SELECT id,status FROM billing_subscriptions WHERE paypal_subscription_id=?").bind(id).first();
+      if (!local) return json({ error:"Subscription not found." },404);
+      if (["cancelled","expired"].includes(local.status)) return json({ ok:true,status:local.status,idempotent:true });
+      await cancelPayPalSubscription(env,id,reason);
+      const now=new Date().toISOString();
+      await db.batch([
+        db.prepare("UPDATE billing_subscriptions SET status='cancelled',updated_at=? WHERE id=?").bind(now,local.id),
+        db.prepare("UPDATE customer_entitlements SET status='revoked' WHERE source_type='subscription' AND source_id=?").bind(local.id)
+      ]);
+      return json({ ok:true,status:"cancelled" });
+    } catch (error) { return json({ error:"PayPal cancellation failed: "+String(error.message || "provider error").slice(0,240) },502); }
   }
 
   if (path === "/api/billing/paypal/webhook" && method === "POST") {
@@ -806,6 +853,14 @@ async function handleApi(request, env) {
             .bind(capture.id || "",JSON.stringify(event),now,local.id));
           statements.push(db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,created_at) VALUES (?,?, 'order',?,'nodus_workspace','active',?,?)")
             .bind(crypto.randomUUID(),local.customer_email,local.id,now,now));
+        }
+      }
+      if (eventType === "PAYMENT.CAPTURE.REFUNDED" || eventType === "PAYMENT.CAPTURE.REVERSED") {
+        const orderId = String(event.resource?.supplementary_data?.related_ids?.order_id || "");
+        const local = orderId ? await db.prepare("SELECT id FROM billing_orders WHERE paypal_order_id=?").bind(orderId).first() : null;
+        if (local) {
+          statements.push(db.prepare("UPDATE billing_orders SET status='refunded',updated_at=? WHERE id=?").bind(now,local.id));
+          statements.push(db.prepare("UPDATE customer_entitlements SET status='revoked' WHERE source_type='order' AND source_id=?").bind(local.id));
         }
       }
       const subscriptionEvents = {
