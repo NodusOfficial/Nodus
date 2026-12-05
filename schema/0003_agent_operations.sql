@@ -1,15 +1,6 @@
--- Apply after schema/leads.sql and schema/0002_sales_operations.sql.
-CREATE TABLE IF NOT EXISTS agent_runs (
-  id TEXT PRIMARY KEY,
-  objective TEXT NOT NULL,
-  input_context TEXT NOT NULL DEFAULT '',
-  output_json TEXT NOT NULL,
-  model TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'planned',
-  created_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS agent_runs_created_at_idx ON agent_runs(created_at);
-
+-- Apply after schema/0001_initial.sql.
+-- The initial schema already defines agent_runs. This migration adds the
+-- founder-owned persistent memory store used by the planning endpoint.
 CREATE TABLE IF NOT EXISTS business_memory (
   id TEXT PRIMARY KEY,
   memory_key TEXT NOT NULL,
