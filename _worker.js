@@ -607,7 +607,7 @@ export default {
       try { return await handleApi(request, env); }
       catch { return json({ error: "Unexpected server error" }, 500); }
     }
-    const assetPath = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\\/+/, ""));
+    const assetPath = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\/+/, ""));
     const key = assetPath.endsWith("/") ? assetPath + "index.html" : assetPath;
     const content = STATIC_ASSETS[key];
     if (content === undefined) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
