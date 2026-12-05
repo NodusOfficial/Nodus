@@ -23,7 +23,20 @@ jobs:
       - name: Regenerate embedded website assets
         run: node scripts/build-worker.mjs
 
+      - name: Check Cloudflare deployment credential
+        id: auth
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Add CLOUDFLARE_API_TOKEN as a repository Actions secret to enable automatic deployment."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to Cloudflare Pages
+        if: steps.auth.outputs.configured == 'true'
         run: npx --yes wrangler@4 pages deploy . --project-name nodus-official --branch main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
