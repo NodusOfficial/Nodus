@@ -53,10 +53,14 @@ function render(items){
   const meta=document.createElement('div');meta.className='muted';meta.style.marginTop='12px';meta.textContent='Received '+new Date(lead.created_at).toLocaleString();middle.append(meta);
   const actions=document.createElement('div');actions.className='actions';
   const select=document.createElement('select');['new','qualified','contacted','pilot','won','lost'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;o.selected=s===lead.status;select.append(o)});
+  const follow=document.createElement('input');follow.type='date';follow.setAttribute('aria-label','Next follow-up date');follow.title='Next follow-up date';follow.value=lead.next_follow_up_at?String(lead.next_follow_up_at).slice(0,10):'';
+  const contacted=document.createElement('input');contacted.type='date';contacted.setAttribute('aria-label','Last contacted date');contacted.title='Last contacted date';contacted.value=lead.last_contacted_at?String(lead.last_contacted_at).slice(0,10):'';
+  const amount=document.createElement('input');amount.type='number';amount.min='0';amount.step='0.01';amount.placeholder='Potential deal value';amount.setAttribute('aria-label','Potential deal value');amount.value=lead.deal_value??'';
+  const currency=document.createElement('input');currency.type='text';currency.maxLength=3;currency.placeholder='Currency (USD)';currency.setAttribute('aria-label','Deal currency');currency.value=lead.currency||'USD';
   const notes=document.createElement('textarea');notes.placeholder='Internal sales notes';notes.value=lead.sales_notes||'';
   const save=document.createElement('button');save.className='btn primary';save.textContent='Save updates';
-  save.addEventListener('click',async()=>{save.disabled=true;try{const r=await fetch('/api/sales/leads',{method:'PATCH',headers:headers(),body:JSON.stringify({id:lead.id,status:select.value,sales_notes:notes.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Save failed');await load()}catch(e){alert(e.message)}finally{save.disabled=false}});
-  actions.append(select,notes,save);el.append(left,middle,actions);root.append(el);
+  save.addEventListener('click',async()=>{save.disabled=true;try{const payload={id:lead.id,status:select.value,sales_notes:notes.value};if(follow.value)payload.next_follow_up_at=follow.value+'T12:00:00.000Z';if(contacted.value)payload.last_contacted_at=contacted.value+'T12:00:00.000Z';if(amount.value!=='')payload.deal_value=Number(amount.value);if(currency.value.trim())payload.currency=currency.value.trim().toUpperCase();const r=await fetch('/api/sales/leads',{method:'PATCH',headers:headers(),body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Save failed');await load()}catch(e){alert(e.message)}finally{save.disabled=false}});
+  actions.append(select,follow,contacted,amount,currency,notes,save);el.append(left,middle,actions);root.append(el);
  }
 }
 $('#connect').addEventListener('click',async()=>{accessToken=$('#token').value.trim();if(!accessToken){status('Enter the admin token.');return}try{await load();$('#workspace').classList.remove('hidden');$('#login').classList.add('hidden')}catch(e){accessToken='';status(e.message)}});
