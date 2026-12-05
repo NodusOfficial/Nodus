@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   paypalBaseUrl, paypalConfig, createPayPalOrder, capturePayPalOrder,
-  createPayPalSubscription, verifyPayPalWebhook
+  createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, verifyPayPalWebhook
 } from "../engine/paypal.js";
 
 const env = {
@@ -65,4 +65,18 @@ test("verifies webhook signatures with PayPal's verification endpoint", async ()
   );
   assert.equal(result.verification_status, "SUCCESS");
   await assert.rejects(() => verifyPayPalWebhook(env, {}, event, async () => Response.json({})), /headers are incomplete/);
+});
+
+test("refund and subscription cancellation use server-side PayPal endpoints", async () => {
+  const urls = [];
+  const fakeFetch = async url => {
+    urls.push(url);
+    if (url.endsWith("/v1/oauth2/token")) return Response.json({ access_token:"token" });
+    return Response.json({ id:"REFUND-12345678", status:"COMPLETED" });
+  };
+  const refund = await refundPayPalCapture(env,"CAPTURE-12345678",null,fakeFetch);
+  assert.equal(refund.status,"COMPLETED");
+  await assert.rejects(() => refundPayPalCapture(env,"bad id",null,fakeFetch),/Invalid PayPal capture id/);
+  await assert.rejects(() => cancelPayPalSubscription(env,"bad id","reason",fakeFetch),/Invalid PayPal subscription id/);
+  assert.ok(urls.some(url => url.includes("/v2/payments/captures/CAPTURE-12345678/refund")));
 });
