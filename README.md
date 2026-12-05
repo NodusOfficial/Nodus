@@ -1,62 +1,74 @@
 # NODUS
 
-NODUS is building an intelligent business operations platform: persistent business context, supervised agent planning, revenue operations and a founder-controlled command plane.
+**NODUS is a platform-independent business operating intelligence and supervised execution system.**
 
-## Current verified scope
+It builds a persistent operating picture from a company's context and data, identifies what needs attention, proposes work, routes consequential actions through approval, and records outcomes. It is not tied to Shopify or any single commerce, CRM, accounting or project-management platform.
 
-- Public website and business-enquiry capture.
-- Cloudflare Pages deployment with a custom advanced-mode Worker router.
-- D1-backed sales pipeline and founder-authenticated lead updates.
+## Implemented foundation
+
+- Public NODUS website and validated enquiry intake.
+- Cloudflare Pages Functions API with D1 persistence and Workers AI.
+- Founder-only operations console at `/founder.html`.
+- Lead and sales pipeline management, follow-up fields and sales summaries.
 - Persistent founder-entered business memory.
-- Workers AI-backed business planning using saved memory.
-- Read-only sales intelligence copilot over inbound enquiries.
-- Private founder console at `/founder.html` and sales desk at `/sales.html`.
+- AI-assisted business planning and sales pipeline review, with structured output and persisted run history.
+- Generic CSV dataset import, row storage, deterministic column profiling and optional AI interpretation.
+- Internal task management and a supervised approval queue.
+- An allowlisted action executor for two internal operations: create a task and update a task. These actions execute only after founder approval and are recorded in an audit table.
 
-**This is a controlled founder preview, not a complete production SaaS.** Customer authentication, customer tenant isolation, autonomous external execution, Shopify ingestion, customer workspace, subscription billing, payment processing, support tooling and production monitoring are not implemented. Do not sell or describe those capabilities as live.
+## Product boundary
 
-## Cloudflare deployment
+This is a **founder-controlled product preview**, not a production multi-tenant SaaS. The current action executor performs internal D1 task operations only. It does not send email, contact customers, sign contracts, move money, modify external systems or run arbitrary code.
 
-The current Cloudflare project is a Direct Upload Pages project. Cloudflare's GitHub installation currently rejects Git-source connection, so repository pushes do not trigger automatic deployments. Deployments are being uploaded directly from the official repository.
+Customer identity, organisation membership, tenant isolation, customer workspaces, external connector framework, durable background workflow orchestration, subscription billing, payment processing, customer support operations, production monitoring, backups and independent security review remain launch gates. Do not sell these as live capabilities.
 
-The live runtime is `_worker.js` in Pages advanced mode. It serves static files through the Pages `ASSETS` binding and routes API requests. **When `_worker.js` is present, Cloudflare ignores the `functions/` directory.** The files under `functions/` are kept as modular source/reference handlers; update the advanced-mode runtime when changing deployed API behavior.
+## Cloudflare setup
 
-Project: `nodus-official`
-- Production URL: https://nodus-official.pages.dev
-- Current validation preview: https://nodus-validation.nodus-official.pages.dev
+- Pages project: `nodus-official`
+- D1 database: `nodus-official`
+- D1 binding: `LEADS_DB`
+- Workers AI binding: `AI`
+- Secret: `NODUS_ADMIN_TOKEN`
 
-Bindings:
-- D1: `LEADS_DB` → `nodus-official`
-- Workers AI: `AI`
-- Secret: `NODUS_ADMIN_TOKEN` (must be a non-empty secret for founder-only endpoints)
-
-The D1 schema was applied and verified. Migrations:
+Apply schema migrations in order:
 1. `schema/0001_initial.sql`
 2. `schema/0003_agent_operations.sql`
+3. `schema/0004_sales_management.sql`
+4. `schema/0005_general_operations.sql`
 
-The database smoke test verified lead insertion/update, persistent memory insertion, agent-run insertion and JSON objective retrieval. Temporary test records were deleted.
+The production D1 database has these migrations applied. Keep the schema files in Git as the reproducible source of truth. Never commit secrets.
 
-## APIs
+## Founder console
 
-- `GET /api/health` — reports configured bindings, not production certification.
-- `POST /api/leads` — validates and stores public enquiries.
-- `GET /api/sales/leads` — founder-only lead list; requires `Authorization: Bearer <NODUS_ADMIN_TOKEN>`.
-- `PATCH /api/sales/leads` — founder-only lead update; accepts `id`, `status`, and `sales_notes`.
-- `POST /api/agent` — read-only sales copilot over recent lead records.
-- `GET /api/agent/memory` and `POST /api/agent/memory` — founder-only persistent business memory.
-- `GET /api/agent/plan` and `POST /api/agent/plan` — saved business planning runs. Proposed actions are not executed and require approval.
+Open `/founder.html` and authenticate with the founder token. The console supports lead review, business memory, AI planning, data import and profiling, task management, approval review and an operations overview.
 
-## Operational limits
+## API
 
-The founder console is a single-founder administrative preview, not customer authentication or multi-tenant access. Protect the admin token. Add rate limiting and abuse monitoring to public lead intake, privacy/consent terms, retention controls, alerting, backup/recovery and an independent security review before public campaigns. Workers AI usage may incur charges. Do not store customer credentials or sensitive personal data in founder memory.
+- `GET /api/health` — configured bindings and capability boundaries.
+- `POST /api/leads` — validated public enquiries.
+- `GET /api/sales/leads`, `PATCH /api/sales/leads` — founder-only pipeline management.
+- `GET /api/sales/summary` — pipeline totals and overdue follow-ups.
+- `POST /api/agent` — read-only sales copilot.
+- `POST /api/agent/sales` — structured sales management review; recommendations and drafts only.
+- `GET/POST /api/agent/memory` — persistent business memory.
+- `GET/POST /api/agent/plan` — structured planning and run history.
+- `GET/POST/PATCH /api/agent/tasks` — internal task management.
+- `GET/POST/PATCH /api/agent/actions` — propose and decide allowlisted internal actions.
+- `GET /api/overview` — founder operations summary.
+- `POST /api/data/import` — import a CSV-derived JSON dataset (maximum 250 rows and 50 columns per request).
+- `GET /api/data/sources` and `GET /api/data/records?source_id=...` — inspect imported datasets.
+- `POST /api/agent/analyse-data` — deterministic data profile with optional AI synthesis.
 
-## Remaining launch gates
+All founder endpoints require `Authorization: Bearer <NODUS_ADMIN_TOKEN>`.
 
-1. Customer identity, tenant isolation, membership and role permissions.
-2. Consent-based Shopify ingestion and a canonical merchant data model.
-3. Durable workflow runtime: jobs, retries, idempotency, approvals, execution evidence and rollback.
-4. Least-privilege tool registry and explicit approval for consequential external actions.
-5. Customer workspace and customer-specific command plane.
-6. Subscription billing, entitlements, metering, receipts and support.
-7. End-to-end production tests, monitoring, incident response and security review.
+## Deployment
 
-The first commercial release must prove a measurable Shopify merchant outcome with real data and reliable delivery before expanding scope.
+The repository contains GitHub Actions syntax checks and a Cloudflare Pages deployment workflow. The Pages project was initially created through Direct Upload after Cloudflare's Git integration returned an installation error. Automatic deployment from GitHub requires a Cloudflare API token with Pages Edit permission stored as the repository Actions secret `CLOUDFLARE_API_TOKEN`. Until that secret is present and the deployment workflow succeeds, Git commits do not automatically update the live site.
+
+## Security and cost
+
+Workers AI usage may incur account charges. Check current model availability and account limits. The founder token is an administrative credential: keep it private, rotate it if exposed, and do not paste it into public issues or source code. Before onboarding external customers, implement customer identity, tenant-scoped authorization, rate limiting, abuse controls, consent, retention, export/deletion, tested backups, alerting and a security review.
+
+## Product direction
+
+The initial product is deliberately platform-independent. CSV and founder-provided context are the first data inputs. Native integrations are optional adapters, prioritised only when customer evidence supports them. The system should expand across sales, customer operations, projects, finance and other business functions through a common context model, tool registry, approval policy and audit trail.
