@@ -67,19 +67,19 @@ async function handleApi(request, env) {
     catch (error) { return json({ error: error.message }, error.message === "Request too large" ? 413 : 400); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid submission" }, 400);
     if (body.website) return json({ ok: true });
-    const fields = ["name", "email", "company", "role", "need"];
+    const fields = ["name", "email", "company", "role", "business_type", "need"];
     const lead = Object.fromEntries(fields.map(key => [key, typeof body[key] === "string" ? body[key].trim() : ""]));
     if (!lead.name || !lead.email || !lead.need) return json({ error: "Name, email and requirement are required" }, 400);
     if (lead.name.length > 100 || lead.email.length > 200 || lead.company.length > 120 ||
-        lead.role.length > 100 || lead.need.length > 2000 ||
+        lead.role.length > 100 || lead.business_type.length > 100 || lead.need.length > 2000 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) {
       return json({ error: "Please check the submitted fields" }, 400);
     }
     if (!db) return json({ error: "Lead intake is temporarily unavailable" }, 503);
     const id = crypto.randomUUID();
     try {
-      await db.prepare("INSERT INTO leads (id, name, email, company, role, need, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, lead.name, lead.email, lead.company, lead.role, lead.need, new Date().toISOString()).run();
+      await db.prepare("INSERT INTO leads (id, name, email, company, role, business_type, need, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, lead.name, lead.email, lead.company, lead.role, lead.business_type, lead.need, new Date().toISOString()).run();
       return json({ ok: true, id }, 201);
     } catch { return json({ error: "Unable to save enquiry. Please try again later." }, 500); }
   }
@@ -94,7 +94,7 @@ async function handleApi(request, env) {
       if (status && !statuses.has(status)) return json({ error: "Invalid status filter" }, 400);
       try {
         const query = status
-          ? db.prepare("SELECT id, name, email, company, role, need, status, sales_notes, created_at, updated_at FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?").bind(status, limit)
+          ? db.prepare("SELECT id, name, email, company, role, business_type, need, status, sales_notes, created_at, updated_at FROM leads WHERE status = ? ORDER BY created_at DESC LIMIT ?").bind(status, limit)
           : db.prepare("SELECT id, name, email, company, role, need, status, sales_notes, created_at, updated_at FROM leads ORDER BY created_at DESC LIMIT ?").bind(limit);
         const result = await query.all();
         return json({ leads: result.results || [], count: result.results?.length || 0 });
@@ -147,7 +147,7 @@ async function handleApi(request, env) {
     const question = typeof body.question === "string" ? body.question.trim() : "";
     if (!question || question.length > 3000) return json({ error: "Ask a question of up to 3,000 characters" }, 400);
     try {
-      const result = await db.prepare("SELECT name, company, role, need, status, sales_notes, created_at FROM leads ORDER BY created_at DESC LIMIT 100").all();
+      const result = await db.prepare("SELECT name, company, role, business_type, need, status, sales_notes, created_at FROM leads ORDER BY created_at DESC LIMIT 100").all();
       const leads = result.results || [];
       const stages = ["new", "qualified", "contacted", "pilot", "won", "lost"];
       const snapshot = {
@@ -280,7 +280,7 @@ async function handleApi(request, env) {
     if (instruction.length > 2000) return json({ error: "Instruction exceeds 2,000 characters" }, 400);
     try {
       const [leadResult, memoryResult, taskResult] = await Promise.all([
-        db.prepare("SELECT id, name, company, role, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, created_at FROM leads ORDER BY created_at DESC LIMIT 150").all(),
+        db.prepare("SELECT id, name, company, role, business_type, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, created_at FROM leads ORDER BY created_at DESC LIMIT 150").all(),
         db.prepare("SELECT memory_key, memory_value FROM business_memory ORDER BY updated_at DESC LIMIT 40").all(),
         db.prepare("SELECT title, priority, status, due_at FROM agent_tasks WHERE status NOT IN ('done','cancelled') ORDER BY due_at LIMIT 100").all()
       ]);
