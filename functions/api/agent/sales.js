@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const [leadResult, memoryResult, taskResult] = await Promise.all([
-      db.prepare("SELECT id, name, company, role, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, created_at FROM leads ORDER BY created_at DESC LIMIT 150").all(),
+      db.prepare("SELECT id, name, company, role, business_type, need, status, sales_notes, deal_value, currency, next_follow_up_at, last_contacted_at, lead_source, created_at FROM leads ORDER BY created_at DESC LIMIT 150").all(),
       db.prepare("SELECT memory_key, memory_value FROM business_memory ORDER BY updated_at DESC LIMIT 40").all(),
       db.prepare("SELECT title, priority, status, due_at FROM agent_tasks WHERE status NOT IN ('done','cancelled') ORDER BY due_at LIMIT 100").all()
     ]);
