@@ -1,4 +1,4 @@
-const json = (body, status = 200) => Response.json(body, {
+const STATIC_ASSETS = {};\nconst json = (body, status = 200) => Response.json(body, {
   status, headers: { "cache-control": "no-store" }
 });
 
@@ -606,6 +606,22 @@ export default {
       try { return await handleApi(request, env); }
       catch { return json({ error: "Unexpected server error" }, 500); }
     }
-    return env.ASSETS.fetch(request);
+    const assetPath = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\\/+/, ""));
+    const key = assetPath.endsWith("/") ? assetPath + "index.html" : assetPath;
+    const content = STATIC_ASSETS[key];
+    if (content === undefined) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+    const contentType = key.endsWith(".html") ? "text/html; charset=utf-8"
+      : key.endsWith(".css") ? "text/css; charset=utf-8"
+      : key.endsWith(".js") ? "application/javascript; charset=utf-8"
+      : key.endsWith(".svg") ? "image/svg+xml"
+      : "application/octet-stream";
+    return new Response(content, { headers: {
+      "content-type": contentType,
+      "cache-control": key.endsWith(".html") ? "no-store" : "public, max-age=3600",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "x-frame-options": "DENY",
+      "permissions-policy": "camera=(), microphone=(), geolocation=()"
+    } });
   }
 };
