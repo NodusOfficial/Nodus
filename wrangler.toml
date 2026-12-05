@@ -2,5 +2,8 @@ name = "nodus-platform"
 compatibility_date = "2026-12-05"
 pages_build_output_dir = "."
 
-# Bind D1 in the Cloudflare Pages dashboard as LEADS_DB.
-# Keep database identifiers out of this template until the production database exists.
+[ai]
+binding = "AI"
+
+# Create D1 separately, then bind it in the Cloudflare Pages dashboard as LEADS_DB.
+# Do not invent or commit a database_id before the production database exists.
