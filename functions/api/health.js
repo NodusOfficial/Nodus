@@ -1,15 +1,18 @@
-export async function onRequestGet() {
+export async function onRequestGet({ env }) {
+  const configured = {
+    leadIntake: Boolean(env.LEADS_DB),
+    salesOperations: Boolean(env.LEADS_DB && env.NODUS_ADMIN_TOKEN),
+    agentRuntime: false,
+    customerAuth: false,
+    billing: false,
+    commerceIntegrations: false
+  };
+  const ready = configured.leadIntake;
   return Response.json({
     service: "nodus-platform",
-    status: "operational",
+    status: ready ? "degraded" : "not-configured",
     mode: "foundation",
-    capabilities: {
-      leadIntake: Boolean(globalThis.LEADS_DB),
-      agentRuntime: false,
-      customerAuth: false,
-      billing: false,
-      integrations: false
-    },
-    message: "Platform foundation deployed. Configure services before enabling customer operations."
+    capabilities: configured,
+    message: "Health reports configured infrastructure only. It does not imply that the full NODUS product is launch-ready."
   }, { headers: { "cache-control": "no-store" } });
 }
