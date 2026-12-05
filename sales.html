@@ -10,7 +10,7 @@
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand">N<span>O</span>DUS / SALES</div><a href="/">← Public site</a></header>
-<div class="eyebrow">Internal operations · Restricted access</div><h1 class="heading">Sales desk.</h1><p class="sub">A private workspace for inbound enquiries, qualification and pipeline follow-through. Access is checked by the server; this page contains no embedded credentials.</p>
+<div class="eyebrow">Internal operations · Restricted access</div><h1 class="heading">Sales desk.</h1><p class="sub">A private workspace for inbound enquiries, qualification, deal values, follow-up dates and AI-assisted pipeline management. Access is checked by the server; this page contains no embedded credentials.</p>
 <section class="panel" id="login"><label class="muted" for="token">ADMIN ACCESS TOKEN</label><div class="login" style="margin-top:9px"><input class="input" id="token" type="password" autocomplete="off" placeholder="Enter NODUS_ADMIN_TOKEN"><button class="btn primary" id="connect">Connect</button></div><div class="status" id="status">Enter the token configured as a Cloudflare Pages secret.</div></section>
 <section id="workspace" class="hidden">
 <div class="metrics"><div class="metric"><small>ALL VISIBLE LEADS</small><strong id="m-all">—</strong></div><div class="metric"><small>NEW</small><strong id="m-new">—</strong></div><div class="metric"><small>IN PILOT</small><strong id="m-pilot">—</strong></div><div class="metric"><small>WON</small><strong id="m-won">—</strong></div></div>
@@ -18,8 +18,8 @@
 <div id="leads" class="list"><div class="empty">Loading pipeline…</div></div>
 <div class="panel" id="copilot" style="margin-top:18px">
  <div class="toolbar" style="margin:0 0 12px"><h2>Sales intelligence copilot</h2><span class="pill">READ-ONLY · HUMAN-LED</span></div>
- <p class="muted">Ask about the inbound pipeline, qualification, follow-up priorities or draft messaging. The copilot uses the latest 100 lead records. It cannot send messages or change records.</p>
- <textarea id="copilot-question" style="width:100%;min-height:82px;margin-top:12px" maxlength="3000" placeholder="Example: Which enquiries should be prioritised, and what evidence supports that order?"></textarea>
+ <p class="muted">The NODUS Sales Agent reviews the pipeline, ranks opportunities, identifies stalled deals and prepares evidence-linked follow-up drafts. It cannot send messages or change records.</p>
+ <textarea id="copilot-question" style="width:100%;min-height:82px;margin-top:12px" maxlength="3000" placeholder="Review the pipeline. Prioritise the best opportunities, identify overdue follow-ups, and draft evidence-based next messages."></textarea>
  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="copilot-ask">Analyse pipeline</button><span class="muted" id="copilot-status">Available when the AI binding is configured.</span></div>
  <pre id="copilot-answer" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px"></pre>
 </div>
@@ -60,7 +60,7 @@ function render(items){
  }
 }
 $('#connect').addEventListener('click',async()=>{accessToken=$('#token').value.trim();if(!accessToken){status('Enter the admin token.');return}try{await load();$('#workspace').classList.remove('hidden');$('#login').classList.add('hidden')}catch(e){accessToken='';status(e.message)}});
-$('#copilot-ask').addEventListener('click',async()=>{const q=$('#copilot-question').value.trim();if(!q)return;const b=$('#copilot-ask'),out=$('#copilot-answer'),state=$('#copilot-status');b.disabled=true;state.textContent='NODUS is analysing the pipeline…';out.textContent='';try{const r=await fetch('/api/agent',{method:'POST',headers:headers(),body:JSON.stringify({question:q})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Copilot unavailable');out.textContent=d.answer;state.textContent='Analysis complete · '+d.evidence_count+' lead records considered.'}catch(e){state.textContent=e.message}finally{b.disabled=false}});
+$('#copilot-ask').addEventListener('click',async()=>{const q=$('#copilot-question').value.trim();if(!q)return;const b=$('#copilot-ask'),out=$('#copilot-answer'),state=$('#copilot-status');b.disabled=true;state.textContent='NODUS is analysing the pipeline…';out.textContent='';try{const r=await fetch('/api/agent/sales',{method:'POST',headers:headers(),body:JSON.stringify({instruction:q})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Copilot unavailable');out.textContent=JSON.stringify(d.report,null,2);state.textContent='Review complete · '+d.evidence_count+' lead records considered · approval required.'}catch(e){state.textContent=e.message}finally{b.disabled=false}});
 $('#refresh').addEventListener('click',()=>load().catch(e=>alert(e.message)));
 $('#filter').addEventListener('change',()=>load().catch(e=>alert(e.message)));
 $('#disconnect').addEventListener('click',()=>{accessToken='';$('#token').value='';$('#workspace').classList.add('hidden');$('#login').classList.remove('hidden');status('Disconnected. Token cleared from this page.')});
