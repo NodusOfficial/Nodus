@@ -27,7 +27,8 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [x] Invitation-only customer identity, password recovery, workspace lifecycle, export and deletion endpoints implemented.
 - [x] Customer workspace and onboarding connected to tenant-scoped APIs.
 - [x] Billing entitlements are checked by customer authentication and workspace session authorisation.
-- [x] Scheduled sales analysis and idempotent internal follow-up tasks deployed on a 15-minute Cron Trigger.
+- [x] Scheduled sales analysis and idempotent internal follow-up task implementation with a 15-minute Cron configuration.
+- [ ] Verify the separate scheduled Worker is deployed, bound to the intended D1 database and producing successful Cron runs.
 - [ ] Adversarial two-tenant isolation acceptance tests and independent security review.
 - [ ] Durable job leases, bounded retries, dead-letter handling and scheduler recovery.
 - [ ] External tool registry with encrypted scoped credentials and revocation.
@@ -63,6 +64,7 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. Check the latest run before release.
 - The Cloudflare deployment workflow runs on relevant pushes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if absent, deployment is skipped.
 - Apply migrations 0007 and 0008 to the target D1 database and configure the Worker bindings/secrets before testing the new endpoints.
+- Apply customer migrations 0010–0013 in order only after a production backup. Migration 0014 is an unused future schema and must not be applied until its API layer is shipped.
 - Customer identity and workspace APIs are implemented and the customer sales scheduler is deployed. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
 
 Do not mark a gate complete without production evidence. Shopify and any other vendor connector are optional integrations, not launch gates.
