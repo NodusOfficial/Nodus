@@ -107,11 +107,12 @@ async function handleApi(request, env) {
   const db = database(env);
 
   if (path === "/api/health" && method === "GET") {
-    let customerSchemaReady = false, customerRecoveryReady = false, customerLifecycleReady = false;
+    let customerSchemaReady = false, customerRecoveryReady = false, customerLifecycleReady = false, customerSalesReady = false;
     if (db) {
       try { await db.prepare("SELECT id FROM customer_accounts LIMIT 0").all(); customerSchemaReady = true; } catch {}
       try { await db.prepare("SELECT id FROM customer_password_resets LIMIT 0").all(); customerRecoveryReady = true; } catch {}
       try { await db.prepare("SELECT id FROM customer_account_events LIMIT 0").all(); customerLifecycleReady = true; } catch {}
+      try { await db.prepare("SELECT id FROM customer_sales_leads LIMIT 0").all(); customerSalesReady = true; } catch {}
     }
     const capabilities = {
       leadIntake: Boolean(db),
@@ -123,6 +124,7 @@ async function handleApi(request, env) {
       customerPasswordRecovery: Boolean(customerRecoveryReady && env.NODUS_ADMIN_TOKEN),
       customerDataExport: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
       customerDataDeletion: Boolean(customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
+      customerSalesAgent: Boolean(customerSalesReady && env.AI && env.NODUS_ADMIN_TOKEN),
       billing: Boolean(db && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && env.NODUS_PRICE_USD),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
@@ -1166,7 +1168,7 @@ async function handleApi(request, env) {
     if(path==="/api/customer/workspace"&&method==="GET"){
       return json({workspace:{id:customer.workspace_id,email:customer.email,name:customer.display_name,company:customer.company,status:customer.workspace_status}});
     }
-    if(path==="/api/customer/sales/leads"&&(method==="GET"||method==="POST")){
+    if(path==="/api/customer/sales/leads"&&(method==="GET"||method==="POST"||method==="PATCH")){
       if(method==="GET"){
         const result=await db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,source,notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 200").bind(customer.workspace_id).all();
         return json({leads:result.results||[]});
@@ -1197,6 +1199,26 @@ async function handleApi(request, env) {
         ]);
         return json({ok:true,id},201);
       }catch{return json({error:"Customer sales schema is not ready. Apply migration 0013."},503)}
+      if(method==="PATCH"){
+        let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+        const id=typeof body.id==="string"?body.id.trim():"";
+        const stage=body.stage===undefined?null:String(body.stage);
+        const follow=body.next_follow_up_at===undefined?null:String(body.next_follow_up_at).trim();
+        const nextAction=body.next_action===undefined?null:String(body.next_action).trim();
+        const notes=body.notes===undefined?null:String(body.notes).trim();
+        if(!id||id.length>80||(stage!==null&&!new Set(["new","qualified","contacted","pilot","proposal","negotiation","won","lost"]).has(stage))||(follow&& !Number.isFinite(Date.parse(follow)))||(nextAction!==null&&nextAction.length>500)||(notes!==null&&notes.length>4000))return json({error:"Invalid opportunity update"},400);
+        if(stage===null&&follow===null&&nextAction===null&&notes===null)return json({error:"No update supplied"},400);
+        const now=new Date().toISOString();
+        try{
+          const existing=await db.prepare("SELECT id,stage FROM customer_sales_leads WHERE id=? AND workspace_id=?").bind(id,customer.workspace_id).first();
+          if(!existing)return json({error:"Opportunity not found in this workspace"},404);
+          await db.batch([
+            db.prepare("UPDATE customer_sales_leads SET stage=COALESCE(?,stage),next_follow_up_at=COALESCE(?,next_follow_up_at),next_action=COALESCE(?,next_action),notes=COALESCE(?,notes),updated_at=? WHERE id=? AND workspace_id=?").bind(stage,follow,nextAction,notes,now,id,customer.workspace_id),
+            db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,'opportunity_updated',?,?)").bind(crypto.randomUUID(),customer.workspace_id,id,JSON.stringify({stage,follow_up:follow,next_action:nextAction}),now)
+          ]);
+          return json({ok:true,id});
+        }catch{return json({error:"Opportunity update failed. Verify migration 0013."},503)}
+      }
     }
     if(path==="/api/customer/sales/tasks"&&(method==="GET"||method==="PATCH")){
       if(method==="GET"){
@@ -1231,7 +1253,7 @@ async function handleApi(request, env) {
         const now=new Date().toISOString(),id=crypto.randomUUID();
         const taskStatements=review.proposals.map(p=>db.prepare("INSERT OR IGNORE INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',1,?,?)")
           .bind(crypto.randomUUID(),customer.workspace_id,p.lead_id,p.idempotency_key,p.title,p.description,taskPriority(p.priority_score),now,now));
-        if(taskStatements.length)await db.batch(taskStatements);
+        const taskResults=taskStatements.length?await db.batch(taskStatements):[];\n        const taskCount=taskResults.reduce((n,r)=>n+Number(r.meta?.changes||0),0);
         let report={deterministic_review:review,strategic_analysis:null};
         let model="deterministic";
         if(env.AI&&typeof env.AI.run==="function"){
@@ -1248,7 +1270,7 @@ async function handleApi(request, env) {
         await db.prepare("INSERT INTO customer_sales_agent_runs (id,workspace_id,status,model,input_count,output_json,created_at) VALUES (?,?, 'completed',?,?,?,?)")
           .bind(id,customer.workspace_id,model,leads.length,JSON.stringify(report),now).run();
         const count=await db.prepare("SELECT COUNT(*) AS total FROM customer_sales_tasks WHERE workspace_id=? AND created_at=?").bind(customer.workspace_id,now).first();
-        return json({ok:true,run_id:id,status:"completed",model,evidence_count:leads.length,task_count:taskStatements.length,report,created_at:now});
+        return json({ok:true,run_id:id,status:"completed",model,evidence_count:leads.length,task_count:taskCount,report,created_at:now});
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
     if(path==="/api/customer/sales/agent/settings"&&(method==="GET"||method==="PUT")){
