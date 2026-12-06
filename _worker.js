@@ -1056,6 +1056,51 @@ async function handleApi(request, env) {
     }catch{return json({error:"Customer login is temporarily unavailable"},503)}
   }
 
+
+  if(path==="/api/admin/customer-password-resets"&&method==="POST"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return json({error:"A valid customer email is required"},400);
+    try{
+      const account=await db.prepare("SELECT id,email FROM customer_accounts WHERE lower(email)=?").bind(email).first();
+      if(!account)return json({error:"Customer account not found"},404);
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,new Date().toISOString()).first();
+      if(!entitlement)return json({error:"Customer has no active entitlement"},403);
+      const token=randomSecret(),now=new Date(),expires=new Date(now.getTime()+60*60*1000);
+      await db.prepare("INSERT INTO customer_password_resets (id,account_id,token_hash,expires_at,created_by,created_at) VALUES (?,?,?,?, 'founder',?)")
+        .bind(crypto.randomUUID(),account.id,await digestHex(token),expires.toISOString(),now.toISOString()).run();
+      return json({ok:true,email,reset_url:new URL("/customer.html?reset="+encodeURIComponent(token),url.origin).toString(),expires_at:expires.toISOString(),delivery:"manual_identity_verified_share_required"},201);
+    }catch{return json({error:"Password reset could not be issued. Apply migration 0011."},503)}
+  }
+
+  if(path==="/api/customer/reset-password"&&method==="POST"){
+    if(!db)return json({error:"Customer database is not configured"},503);
+    const rate=await enforceRateLimit(request,db,env,"customer-password-reset",6,15*60*1000);
+    if(rate.unavailable)return json({error:"Account protection is not configured"},503);
+    if(!rate.allowed)return json({error:"Too many reset attempts. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const resetToken=typeof body.reset_token==="string"?body.reset_token.trim():"";
+    const password=typeof body.password==="string"?body.password:"";
+    if(resetToken.length<32||resetToken.length>160||password.length<12||password.length>128)return json({error:"A valid reset token and password of 12–128 characters are required"},400);
+    try{
+      const now=new Date().toISOString();
+      const reset=await db.prepare("SELECT r.id,r.account_id,r.expires_at,r.used_at,a.email FROM customer_password_resets r JOIN customer_accounts a ON a.id=r.account_id WHERE r.token_hash=?").bind(await digestHex(resetToken)).first();
+      if(!reset||reset.used_at||reset.expires_at<=now)return json({error:"Reset link is invalid, expired or already used"},410);
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(reset.email.toLowerCase(),now).first();
+      if(!entitlement)return json({error:"No active workspace entitlement remains"},403);
+      const salt=randomSecret(16),hash=await derivePassword(password,salt);
+      await db.batch([
+        db.prepare("UPDATE customer_accounts SET password_hash=?,password_salt=?,updated_at=? WHERE id=?").bind(hash,salt,now,reset.account_id),
+        db.prepare("UPDATE customer_password_resets SET used_at=? WHERE id=? AND used_at=''").bind(now,reset.id),
+        db.prepare("DELETE FROM customer_sessions WHERE account_id=?").bind(reset.account_id)
+      ]);
+      const session=await createCustomerSession(db,reset.account_id);
+      return json({ok:true,token:session.token,expires_at:session.expires_at});
+    }catch{return json({error:"Password could not be reset. Verify migration 0011."},503)}
+  }
+
   if(path==="/api/customer/logout"&&method==="POST"){
     if(!db)return json({error:"Customer database is not configured"},503);
     const header=request.headers.get("Authorization")||"";
@@ -1071,6 +1116,14 @@ async function handleApi(request, env) {
     if(!customer)return json({error:"A valid active customer session is required"},401);
     if(path==="/api/customer/workspace"&&method==="GET"){
       return json({workspace:{id:customer.workspace_id,email:customer.email,name:customer.display_name,company:customer.company,status:customer.workspace_status}});
+    }
+
+    if(path==="/api/customer/export"&&method==="GET"){
+      const [requests,updates]=await Promise.all([
+        db.prepare("SELECT subject,body,status,created_at,updated_at FROM customer_requests WHERE workspace_id=? ORDER BY created_at").bind(customer.workspace_id).all(),
+        db.prepare("SELECT title,body,update_type,created_at FROM customer_updates WHERE workspace_id=? ORDER BY created_at").bind(customer.workspace_id).all()
+      ]);
+      return json({exported_at:new Date().toISOString(),workspace:{id:customer.workspace_id,email:customer.email,name:customer.display_name,company:customer.company},requests:requests.results||[],updates:updates.results||[]});
     }
     if(path==="/api/customer/requests"&&method==="GET"){
       const result=await db.prepare("SELECT id,subject,body,status,created_at,updated_at FROM customer_requests WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
@@ -1103,6 +1156,24 @@ async function handleApi(request, env) {
       const result=await db.prepare("SELECT w.id AS workspace_id,w.display_name,w.company,w.status,w.created_at,a.email,(SELECT COUNT(*) FROM customer_requests r WHERE r.workspace_id=w.id AND r.status IN ('open','in_progress')) AS open_requests,(SELECT COUNT(*) FROM customer_updates u WHERE u.workspace_id=w.id) AS updates FROM customer_workspaces w JOIN customer_accounts a ON a.id=w.account_id ORDER BY w.created_at DESC LIMIT 200").all();
       return json({workspaces:result.results||[]});
     }catch{return json({error:"Customer workspace migration 0010 is not ready"},503)}
+  }
+
+
+  if(path==="/api/admin/customer-workspaces"&&method==="PATCH"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const workspaceId=typeof body.workspace_id==="string"?body.workspace_id.trim():"";
+    const status=typeof body.status==="string"?body.status:"";
+    if(!workspaceId||!["active","suspended","closed"].includes(status))return json({error:"Workspace id and valid status are required"},400);
+    const target=await db.prepare("SELECT id,account_id FROM customer_workspaces WHERE id=?").bind(workspaceId).first();
+    if(!target)return json({error:"Workspace not found"},404);
+    const now=new Date().toISOString();
+    try{
+      await db.prepare("UPDATE customer_workspaces SET status=?,updated_at=? WHERE id=?").bind(status,now,workspaceId).run();
+      if(status!=="active")await db.prepare("DELETE FROM customer_sessions WHERE account_id=?").bind(target.account_id).run();
+      return json({ok:true,workspace_id:workspaceId,status});
+    }catch{return json({error:"Workspace status could not be updated"},503)}
   }
 
   if(path==="/api/admin/customer-updates"&&method==="POST"){
