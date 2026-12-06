@@ -30,6 +30,51 @@ async function readJson(request, limit = 12000) {
   } catch (error) { throw new Error(error.message === "JSON object required" ? error.message : "Invalid JSON"); }
 }
 
+
+function base64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+}
+function randomSecret(bytes = 32) {
+  const value = new Uint8Array(bytes);
+  crypto.getRandomValues(value);
+  return base64Url(value);
+}
+async function digestHex(value) {
+  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+async function derivePassword(password,salt) {
+  const material = await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:120000,hash:"SHA-256"},material,256);
+  return base64Url(new Uint8Array(bits));
+}
+function safeEqual(left,right) {
+  const a=new TextEncoder().encode(String(left)),b=new TextEncoder().encode(String(right));
+  if(a.length!==b.length)return false;
+  let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
+  return diff===0;
+}
+async function createCustomerSession(db,accountId) {
+  const token=randomSecret(),now=new Date(),expires=new Date(now.getTime()+7*24*60*60*1000);
+  await db.prepare("INSERT INTO customer_sessions (id,account_id,token_hash,expires_at,created_at,last_seen_at) VALUES (?,?,?,?,?,?)")
+    .bind(crypto.randomUUID(),accountId,await digestHex(token),expires.toISOString(),now.toISOString(),now.toISOString()).run();
+  return {token,expires_at:expires.toISOString()};
+}
+async function customerSession(request,db) {
+  const header=request.headers.get("Authorization")||"";
+  if(!header.startsWith("Bearer "))return null;
+  const token=header.slice(7).trim();
+  if(token.length<32||token.length>160)return null;
+  const now=new Date().toISOString();
+  const row=await db.prepare("SELECT a.id AS account_id,a.email,a.workspace_id,w.display_name,w.company,w.status AS workspace_status,s.id AS session_id FROM customer_sessions s JOIN customer_accounts a ON a.id=s.account_id JOIN customer_workspaces w ON w.id=a.workspace_id JOIN customer_entitlements e ON lower(e.customer_email)=lower(a.email) AND e.status='active' AND (e.ends_at='' OR e.ends_at>?) WHERE s.token_hash=? AND s.expires_at>? ORDER BY e.created_at DESC LIMIT 1")
+    .bind(now,await digestHex(token),now).first();
+  if(!row||row.workspace_status!=="active")return null;
+  await db.prepare("UPDATE customer_sessions SET last_seen_at=? WHERE id=?").bind(now,row.session_id).run();
+  return row;
+}
+
 function database(env) { return env.LEADS_DB || env.NODUS_DB; }
 
 async function enforceRateLimit(request, db, env, scope, limit, windowMs) {
@@ -931,6 +976,157 @@ async function handleApi(request, env) {
       await db.batch(statements);
       return json({ ok: true, verified: true, event_type: eventType });
     } catch (error) { return json({ error: "Webhook rejected or could not be processed: " + String(error.message || "verification error").slice(0,240) }, 400); }
+  }
+
+
+  // Customer account creation is invitation-only and requires a verified active billing entitlement.
+  if(path==="/api/customer/invitations"&&method==="POST"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return json({error:"A valid customer billing email is required"},400);
+    try{
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,new Date().toISOString()).first();
+      if(!entitlement)return json({error:"No active paid entitlement exists for this email. Verify payment before inviting the customer."},409);
+      const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=?").bind(email).first();
+      if(existing)return json({error:"A customer account already exists for this email."},409);
+      const token=randomSecret(),now=new Date(),expires=new Date(now.getTime()+72*60*60*1000);
+      await db.prepare("INSERT INTO customer_invitations (id,email,token_hash,expires_at,created_by,created_at) VALUES (?,?,?,?, 'founder',?)")
+        .bind(crypto.randomUUID(),email,await digestHex(token),expires.toISOString(),now.toISOString()).run();
+      return json({ok:true,email,invite_url:new URL("/customer.html?invite="+encodeURIComponent(token),url.origin).toString(),expires_at:expires.toISOString(),delivery:"manual_share_required"},201);
+    }catch{return json({error:"Could not create customer invitation. Verify migration 0010."},503)}
+  }
+
+  if(path==="/api/customer/accept-invite"&&method==="POST"){
+    if(!db)return json({error:"Customer database is not configured"},503);
+    const rate=await enforceRateLimit(request,db,env,"customer-invite-accept",6,15*60*1000);
+    if(rate.unavailable)return json({error:"Account protection is not configured"},503);
+    if(!rate.allowed)return json({error:"Too many attempts. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+    let body;try{body=await readJson(request,4000)}catch(error){return json({error:error.message},400)}
+    const invite=typeof body.invite_token==="string"?body.invite_token.trim():"";
+    const password=typeof body.password==="string"?body.password:"";
+    const displayName=typeof body.name==="string"?body.name.trim():"";
+    const company=typeof body.company==="string"?body.company.trim():"";
+    if(invite.length<32||invite.length>160||password.length<12||password.length>128||!displayName||displayName.length>100||company.length>140)
+      return json({error:"A valid invitation, password of 12–128 characters, and name are required"},400);
+    try{
+      const now=new Date().toISOString();
+      const invitation=await db.prepare("SELECT id,email,expires_at,accepted_at FROM customer_invitations WHERE token_hash=?").bind(await digestHex(invite)).first();
+      if(!invitation||invitation.accepted_at||invitation.expires_at<=now)return json({error:"Invitation is invalid, expired or already used"},410);
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(invitation.email.toLowerCase(),now).first();
+      if(!entitlement)return json({error:"The paid entitlement is no longer active. Contact NODUS support."},403);
+      const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=?").bind(invitation.email.toLowerCase()).first();
+      if(existing)return json({error:"An account already exists for this email"},409);
+      const accountId=crypto.randomUUID(),workspaceId=crypto.randomUUID(),salt=randomSecret(16);
+      const passwordHash=await derivePassword(password,salt);
+      await db.batch([
+        db.prepare("INSERT INTO customer_accounts (id,email,password_hash,password_salt,workspace_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(accountId,invitation.email,passwordHash,salt,workspaceId,now,now),
+        db.prepare("INSERT INTO customer_workspaces (id,account_id,display_name,company,status,created_at,updated_at) VALUES (?,?,?,?, 'active',?,?)").bind(workspaceId,accountId,displayName,company,now,now),
+        db.prepare("UPDATE customer_invitations SET accepted_at=? WHERE id=? AND accepted_at=''").bind(now,invitation.id)
+      ]);
+      const session=await createCustomerSession(db,accountId);
+      return json({ok:true,token:session.token,expires_at:session.expires_at,workspace:{id:workspaceId,email:invitation.email,name:displayName,company}},201);
+    }catch{return json({error:"Account could not be created. Verify customer workspace migration 0010."},503)}
+  }
+
+  if(path==="/api/customer/login"&&method==="POST"){
+    if(!db)return json({error:"Customer database is not configured"},503);
+    const rate=await enforceRateLimit(request,db,env,"customer-login",8,15*60*1000);
+    if(rate.unavailable)return json({error:"Account protection is not configured"},503);
+    if(!rate.allowed)return json({error:"Too many login attempts. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+    const password=typeof body.password==="string"?body.password:"";
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||password.length>128)return json({error:"Invalid email or password"},400);
+    try{
+      const account=await db.prepare("SELECT id,email,password_hash,password_salt FROM customer_accounts WHERE lower(email)=?").bind(email).first();
+      const salt=account?.password_salt||"nodus-login-dummy-salt";
+      const candidate=await derivePassword(password,salt);
+      if(!account||!safeEqual(candidate,account.password_hash))return json({error:"Email or password is incorrect"},401);
+      const now=new Date().toISOString();
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,now).first();
+      if(!entitlement)return json({error:"No active workspace entitlement is attached to this account. Contact NODUS support."},403);
+      const session=await createCustomerSession(db,account.id);
+      return json({ok:true,token:session.token,expires_at:session.expires_at});
+    }catch{return json({error:"Customer login is temporarily unavailable"},503)}
+  }
+
+  if(path==="/api/customer/logout"&&method==="POST"){
+    if(!db)return json({error:"Customer database is not configured"},503);
+    const header=request.headers.get("Authorization")||"";
+    if(!header.startsWith("Bearer "))return json({ok:true});
+    const token=header.slice(7).trim();
+    if(token.length>=32&&token.length<=160)await db.prepare("DELETE FROM customer_sessions WHERE token_hash=?").bind(await digestHex(token)).run();
+    return json({ok:true});
+  }
+
+  if(path.startsWith("/api/customer/")&&path!=="/api/customer/login"&&path!=="/api/customer/accept-invite"&&path!=="/api/customer/invitations"&&path!=="/api/customer/logout"){
+    if(!db)return json({error:"Customer database is not configured"},503);
+    let customer;try{customer=await customerSession(request,db)}catch{return json({error:"Customer session could not be verified"},503)}
+    if(!customer)return json({error:"A valid active customer session is required"},401);
+    if(path==="/api/customer/workspace"&&method==="GET"){
+      return json({workspace:{id:customer.workspace_id,email:customer.email,name:customer.display_name,company:customer.company,status:customer.workspace_status}});
+    }
+    if(path==="/api/customer/requests"&&method==="GET"){
+      const result=await db.prepare("SELECT id,subject,body,status,created_at,updated_at FROM customer_requests WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
+      return json({requests:result.results||[]});
+    }
+    if(path==="/api/customer/requests"&&method==="POST"){
+      const rate=await enforceRateLimit(request,db,env,"customer-workspace-request",10,60*60*1000);
+      if(rate.unavailable)return json({error:"Request protection is not configured"},503);
+      if(!rate.allowed)return json({error:"Too many requests. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+      let body;try{body=await readJson(request,6000)}catch(error){return json({error:error.message},400)}
+      const subject=typeof body.subject==="string"?body.subject.trim():"";
+      const detail=typeof body.body==="string"?body.body.trim():"";
+      if(!subject||subject.length>160||!detail||detail.length>4000)return json({error:"A subject and request description are required"},400);
+      const id=crypto.randomUUID(),now=new Date().toISOString();
+      await db.prepare("INSERT INTO customer_requests (id,workspace_id,subject,body,status,created_at,updated_at) VALUES (?,?,?,?,'open',?,?)")
+        .bind(id,customer.workspace_id,subject,detail,now,now).run();
+      return json({ok:true,id,status:"open"},201);
+    }
+    if(path==="/api/customer/updates"&&method==="GET"){
+      const result=await db.prepare("SELECT id,title,body,update_type,created_at FROM customer_updates WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
+      return json({updates:result.results||[]});
+    }
+    return json({error:"Not found"},404);
+  }
+
+  if(path==="/api/admin/customer-workspaces"&&method==="GET"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    try{
+      const result=await db.prepare("SELECT w.id AS workspace_id,w.display_name,w.company,w.status,w.created_at,a.email,(SELECT COUNT(*) FROM customer_requests r WHERE r.workspace_id=w.id AND r.status IN ('open','in_progress')) AS open_requests,(SELECT COUNT(*) FROM customer_updates u WHERE u.workspace_id=w.id) AS updates FROM customer_workspaces w JOIN customer_accounts a ON a.id=w.account_id ORDER BY w.created_at DESC LIMIT 200").all();
+      return json({workspaces:result.results||[]});
+    }catch{return json({error:"Customer workspace migration 0010 is not ready"},503)}
+  }
+
+  if(path==="/api/admin/customer-updates"&&method==="POST"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    let body;try{body=await readJson(request,6000)}catch(error){return json({error:error.message},400)}
+    const workspaceId=typeof body.workspace_id==="string"?body.workspace_id.trim():"";
+    const title=typeof body.title==="string"?body.title.trim():"";
+    const detail=typeof body.body==="string"?body.body.trim():"";
+    const type=typeof body.update_type==="string"?body.update_type:"delivery";
+    if(!workspaceId||!title||title.length>160||!detail||detail.length>5000||!["delivery","analysis","milestone","message"].includes(type))return json({error:"Valid workspace, title, body and update type are required"},400);
+    const exists=await db.prepare("SELECT id FROM customer_workspaces WHERE id=? AND status='active'").bind(workspaceId).first();
+    if(!exists)return json({error:"Active customer workspace not found"},404);
+    const id=crypto.randomUUID(),now=new Date().toISOString();
+    await db.prepare("INSERT INTO customer_updates (id,workspace_id,title,body,update_type,created_by,created_at) VALUES (?,?,?,?,?,'founder',?)").bind(id,workspaceId,title,detail,type,now).run();
+    return json({ok:true,id},201);
+  }
+
+  if(path==="/api/admin/customer-requests"&&method==="PATCH"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const id=typeof body.id==="string"?body.id.trim():"";
+    const status=typeof body.status==="string"?body.status:"";
+    if(!id||!["open","in_progress","resolved","closed"].includes(status))return json({error:"Request id and valid status are required"},400);
+    const result=await db.prepare("UPDATE customer_requests SET status=?,updated_at=? WHERE id=?").bind(status,new Date().toISOString(),id).run();
+    if(!result.meta?.changes)return json({error:"Customer request not found"},404);
+    return json({ok:true,id,status});
   }
 
   return json({ error: "Not found" }, 404);
