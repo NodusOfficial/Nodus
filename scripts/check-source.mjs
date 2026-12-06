@@ -16,7 +16,8 @@ const paths = [
   resolve("_worker.js"),
   ...(await files("engine")),
   ...(await files("functions")),
-  ...(await files("scripts"))
+  ...(await files("scripts")),
+  ...(await files("workers"))
 ];
 let failed = false;
 for (const path of paths) {
