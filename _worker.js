@@ -106,9 +106,10 @@ async function handleApi(request, env) {
   const db = database(env);
 
   if (path === "/api/health" && method === "GET") {
-    let customerSchemaReady = false;
+    let customerSchemaReady = false, customerRecoveryReady = false;
     if (db) {
       try { await db.prepare("SELECT id FROM customer_accounts LIMIT 0").all(); customerSchemaReady = true; } catch {}
+      try { await db.prepare("SELECT id FROM customer_password_resets LIMIT 0").all(); customerRecoveryReady = true; } catch {}
     }
     const capabilities = {
       leadIntake: Boolean(db),
@@ -117,6 +118,8 @@ async function handleApi(request, env) {
       persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
       customerAuth: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
       customerWorkspace: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
+      customerPasswordRecovery: Boolean(customerRecoveryReady && env.NODUS_ADMIN_TOKEN),
+      customerDataExport: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
       billing: Boolean(db && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && env.NODUS_PRICE_USD),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
