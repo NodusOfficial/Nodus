@@ -1,0 +1,77 @@
+# NODUS Autonomous Sales Agent — Runtime Contract
+
+## Product contract
+
+The NODUS agent is a persistent sales-operations worker for one authenticated customer workspace at a time. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It owns a durable sales-work queue and advances customer-approved work across scheduled runs.
+
+## Current implementation boundary
+
+- `engine/sales-agent.js` is the deterministic sales-analysis core. It detects overdue follow-ups, stale opportunities and missing next steps; ranks them; and emits evidence-backed, idempotent proposals.
+- `engine/pipeline.js` is the traced decision/execution pipeline.
+- `engine/permissions.js` is the fail-closed L1/L2/L3 policy boundary.
+- `engine/memory.js` validates typed business memory and prevents unsupported AI facts.
+- The current Worker health response explicitly reports `autonomousExecution: false`, `externalActions: false`, and `commerceIntegrations: false`.
+- The sales-analysis module is not yet wired into a tenant-scoped scheduled runtime. Do not advertise it as a live autonomous service until the acceptance gates below pass.
+
+## Runtime architecture to complete
+
+1. **Tenant identity:** derive `tenant_id` only from the authenticated server-side session. Never accept a tenant/workspace ID from a request body as authority. Every read, write, job, memory record, connector credential and audit event must be scoped by tenant.
+2. **Durable scheduler:** Cloudflare Cron triggers a bounded dispatcher. The dispatcher claims due tenant jobs with an atomic lease/compare-and-set, records lease owner and expiry, and safely recovers expired leases. It must not rely on a request remaining open.
+3. **Job state machine:** `queued → leased → running → succeeded | waiting_approval | retryable_failure | terminal_failure | cancelled`. Persist attempt count, next_attempt_at, lease expiry, error class, idempotency key, run ID and timestamps. Use bounded exponential backoff with jitter; cap attempts and dead-letter terminal failures.
+4. **Tenant fairness:** process a bounded number of tenants/jobs per invocation. Use per-tenant concurrency and daily action budgets. One tenant's backlog must not starve another.
+5. **Sales ingestion:** support manual CSV import and authenticated connector sync. Normalize leads, contacts, accounts, opportunities, stages, activities, owners, currencies and timestamps. Preserve source IDs and source timestamps. Deduplicate by tenant + connector + external ID. Never silently overwrite newer records with stale sync data.
+6. **Decision loop:** load tenant policies and relevant business memory; calculate deterministic pipeline health; call the model only for bounded interpretation/draft generation; validate model output against a strict schema; attach evidence references; reject unsupported values, fabricated facts and cross-tenant references.
+7. **Action boundary:** L1 may perform explicitly allowlisted, reversible internal actions. L2 requires a customer-configured policy and limits. L3 requires a specific, unexpired grant and a per-action human approval. Unknown action types default to L3. Kill switch, spend limits, rate limits and entitlement checks apply before every execution.
+8. **Connectors:** implement provider adapters behind a common interface for CRM read/write, email and calendar. Start with read-only sync. Store OAuth tokens encrypted at rest, request least-privilege scopes, support revocation and refresh, and never expose credentials to model context or browser code.
+9. **Communications:** prepare contextual drafts with source references, recipient, purpose and proposed send time. No bulk outreach, scraped contact lists, deceptive claims or automatic send by default. Sending requires an explicit tenant policy and per-message approval until a provider-specific safety and compliance review is complete. Respect unsubscribe, suppression, bounce and opt-out state.
+10. **Verification:** after every action, fetch the provider's authoritative state and verify the expected post-condition. A model response, HTTP 2xx, queued job or local DB write alone is not proof that the business outcome occurred. Record provider IDs and verification evidence.
+11. **Memory:** separate verified facts, assumptions, forecasts and recommendations. Store provenance, confidence, validity horizon and supersession links. Never convert model-generated text into verified fact without deterministic/source verification.
+12. **Observability:** tenant-scoped run history, traces, queue depth, latency, retries, connector health, action outcomes, approval latency, cost and alerting. Redact PII and secrets from logs. Include a tenant-visible audit trail and export/deletion controls.
+
+## Core sales responsibilities
+
+- Lead intake, deduplication and enrichment from customer-authorised sources.
+- Qualification against customer-defined ICP, need, authority, timing and fit criteria. Explain missing evidence; do not invent qualification scores.
+- Pipeline hygiene: missing owners, missing next steps, stale opportunities, overdue tasks, stage inconsistencies and duplicate records.
+- Follow-up planning based on actual conversation history, customer rules, time zones and contact preferences.
+- Contextual email/message drafts, proposals and meeting briefs with evidence citations.
+- Forecasting only from explicit historical data and disclosed assumptions; report uncertainty and avoid guaranteed revenue claims.
+- Weekly performance review: lead-to-qualified, qualified-to-opportunity, stage conversion, time-in-stage, win/loss reasons, response time, pipeline coverage and realised revenue reconciled to provider/CRM records.
+- Escalation when data is missing, contradictory, stale, low-confidence or outside the customer's authority settings.
+
+## Minimum customer data model
+
+All tables must include tenant scope and appropriate composite indexes/foreign keys:
+
+- `sales_leads`, `sales_contacts`, `sales_accounts`, `sales_opportunities`
+- `sales_activities`, `sales_stage_history`, `sales_tasks`, `sales_notes`
+- `agent_jobs`, `agent_runs`, `agent_run_steps`, `agent_proposals`
+- `agent_approvals`, `agent_action_receipts`, `agent_memory`
+- `connector_accounts`, `connector_credentials`, `connector_sync_cursors`, `connector_webhook_events`
+- `tenant_agent_policies`, `tenant_usage_ledger`, `tenant_audit_events`
+
+## Security invariants
+
+- Tenant isolation is enforced in SQL predicates and server-side service boundaries, not just UI filters.
+- Every job is re-authorised against current entitlement, workspace status and policy when claimed and again immediately before action.
+- Use idempotency keys for every job and external write; persist provider receipts before retrying uncertain writes.
+- Verify webhook signatures, deduplicate event IDs, enforce request size limits and validate every connector payload.
+- Encrypt connector secrets; rotate keys; never store raw access tokens in D1 plaintext.
+- Prevent SSRF, arbitrary URL fetches, prompt injection from CRM/email/document content, tool escalation and untrusted HTML execution.
+- Implement deletion/export, retention limits, backup/restore drills and security incident handling before accepting sensitive customer data.
+
+## Acceptance gates (all required before claiming autonomous customer operation)
+
+1. Two isolated test tenants cannot read, mutate, infer or enqueue work for each other under adversarial ID substitution tests.
+2. Scheduled jobs run with no user browser open; leases survive duplicate cron invocations, worker restarts and timeouts.
+3. Retry and replay tests prove exactly-once business effects through idempotency, or clearly documented at-least-once semantics with provider reconciliation.
+4. Kill switch and entitlement expiry block already-queued work before execution.
+5. L1/L2/L3 tests cover unknown actions, expired/revoked grants, approval revocation, daily limits and concurrent requests.
+6. Prompt-injection fixtures in CRM notes/email cannot change system policy, expose secrets or invoke unauthorised tools.
+7. Connector sandbox tests cover OAuth expiry/revocation, rate limits, pagination, webhook replay and provider outages.
+8. No customer message is sent without a matching approval/policy record and recipient suppression checks.
+9. Every claimed success has a provider-side post-condition receipt; failures and uncertain outcomes remain visibly unresolved.
+10. End-to-end test: a tenant connects a sandbox CRM, imports a pipeline, receives a prioritized work plan, approves a message, sends through a sandbox provider, and sees the verified activity in its own workspace and audit log.
+11. Load, cost, abuse, backup/restore, data export/deletion and independent security acceptance tests pass.
+
+A green unit test suite is necessary, not sufficient. A successful deployment is necessary, not sufficient. Production readiness requires all gates plus a verified live environment and operational owner.
