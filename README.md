@@ -9,6 +9,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
 - **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions, billing records and entitlements.
 - **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
+- **Scheduled sales agent:** `workers/sales-agent.js` is a separate Cloudflare Worker configured by `wrangler.sales-agent.toml`. Its 15-minute Cron Trigger reviews active paid workspaces, applies deterministic follow-up rules, and creates idempotent internal tasks. It uses optional Workers AI for advisory strategy; external communication remains disabled.
 - **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **PayPal adapter:** `engine/paypal.js` performs server-side OAuth, checkout order creation/capture, subscription creation, refund, cancellation and webhook signature verification.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
@@ -35,7 +36,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - Engine execution is currently limited to creating internal follow-up tasks. No customer communications, external CRM writes, legal commitments or financial actions are autonomously executed.
 - Paid customer workspaces have a separate CRM schema and customer-session-authenticated sales APIs. Each query is scoped to the authenticated workspace ID; customer records are not read from or written to the founder pipeline.
 - Customer sales analysis combines deterministic evidence scoring with optional Workers AI strategic review. Agent runs and internal follow-up tasks are persisted per workspace. Repeated runs use idempotency keys to avoid duplicate tasks.
-- Customer sales analysis is currently user-triggered, not a continuously scheduled background agent. Email, WhatsApp, calendar and CRM write integrations are not connected; external communication and commitments remain disabled.
+- Customer sales analysis is available on demand in the Pages app and as a scheduled background Worker. The scheduled Worker is a separate deployment and is not active merely because the Pages site is deployed. Email, WhatsApp, calendar and external CRM write integrations are not connected; external communication and commitments remain disabled.
 - Execution results are not reported as complete unless the runtime verifies the stored result.
 
 ### PayPal
@@ -166,7 +167,9 @@ The checks workflow runs on pushes and pull requests to `main`. The Cloudflare d
 
 For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply the migrations listed above in order before testing the corresponding APIs. Set Node.js 22 for the build environment.
 
-If using a manual Wrangler upload instead, run `npm run build` and then `npx wrangler pages deploy . --project-name nodus-official` from the repository root after authenticating Wrangler. Do not deploy until the production D1 migrations and non-PayPal secrets are configured. PayPal checkout remains disabled until the PayPal application, webhook and server-side price configuration are complete.
+Deploy the scheduled sales agent separately after applying migration 0013 and verifying the D1 binding: `npx wrangler deploy --config wrangler.sales-agent.toml`. Confirm the Cron Trigger exists in Cloudflare and inspect Worker logs. The scheduled Worker processes up to 50 active paid workspaces per invocation; paused workspaces are skipped. It creates internal tasks only.
+
+If using a manual Wrangler Pages upload instead, run `npm run build` and then `npx wrangler pages deploy . --project-name nodus-official` from the repository root after authenticating Wrangler. Do not deploy until the production D1 migrations and non-PayPal secrets are configured. PayPal checkout remains disabled until the PayPal application, webhook and server-side price configuration are complete.
 
 A successful GitHub commit or CI build is not proof of a live deployment. Verify the deployed commit, `/api/health`, founder access, and payment flows in PayPal sandbox before considering launch.
 
