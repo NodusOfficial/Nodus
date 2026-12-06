@@ -48,7 +48,7 @@ test("billing, customer and return routes are embedded in the Worker", async () 
   for (const path of ["/billing.html","/billing/return","/billing/cancel"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status,200,path);
-    assert.match(response.headers.get("content-type"),/text\\/html/);
+    assert.match(response.headers.get("content-type"),/text\/html/);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
   assert.equal(config.status,200);
