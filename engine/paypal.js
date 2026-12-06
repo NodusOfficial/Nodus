@@ -72,10 +72,22 @@ export async function capturePayPalOrder(env, paypalOrderId, fetchImpl = fetch) 
   }, fetchImpl);
 }
 
-export async function createPayPalSubscription(env, { customId, returnUrl, cancelUrl }, fetchImpl = fetch) {
+export async function createPayPalSubscription(env, { customId, returnUrl, cancelUrl, planId: requestedPlanId, expectedAmount }, fetchImpl = fetch) {
   paypalConfig(env);
-  const planId = String(env.PAYPAL_PLAN_ID || "");
-  if (!/^P-[A-Z0-9]+$/.test(planId)) throw new Error("PAYPAL_PLAN_ID must be a PayPal billing plan id");
+  const planId = String(requestedPlanId || env.PAYPAL_PLAN_ID || "");
+  if (!/^P-[A-Z0-9]+$/.test(planId)) throw new Error("A valid PayPal billing plan id is required");
+  if (!/^\d{1,7}\.\d{2}$/.test(String(expectedAmount || ""))) throw new Error("A server-defined expected monthly amount is required");
+  const plan = await paypalRequest(env, "/v1/billing/plans/" + encodeURIComponent(planId), {}, fetchImpl);
+  const validCycle = (plan.billing_cycles || []).some(cycle =>
+    cycle.tenure_type === "REGULAR" &&
+    cycle.frequency?.interval_unit === "MONTH" &&
+    Number(cycle.frequency?.interval_count || 1) === 1 &&
+    cycle.pricing_scheme?.fixed_price?.currency_code === "USD" &&
+    cycle.pricing_scheme?.fixed_price?.value === expectedAmount
+  );
+  if (plan.id !== planId || plan.status !== "ACTIVE" || !validCycle) {
+    throw new Error("PayPal plan is not active or does not match the configured monthly USD price");
+  }
   const result = await paypalRequest(env, "/v1/billing/subscriptions", {
     method: "POST",
     body: JSON.stringify({
@@ -86,7 +98,7 @@ export async function createPayPalSubscription(env, { customId, returnUrl, cance
   }, fetchImpl);
   const approvalUrl = result.links?.find(link => link.rel === "approve")?.href;
   if (!result.id || !approvalUrl) throw new Error("PayPal did not return a subscription approval URL");
-  return { id: result.id, status: result.status, approval_url: approvalUrl };
+  return { id: result.id, status: result.status, approval_url: approvalUrl, plan_id: planId };
 }
 
 export async function refundPayPalCapture(env, captureId, amount = null, fetchImpl = fetch) {
