@@ -72,6 +72,8 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 11. `schema/0012_customer_account_lifecycle.sql`
 12. `schema/0013_customer_sales_agent.sql`
 
+`schema/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
+
 Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully. Customer sales CRM and agent endpoints remain unavailable until migration 0013 is applied successfully. Password recovery remains unavailable until migration 0011 is applied successfully. Workspace suspension and deletion audit require migration 0012. Customer-owned CRM, sales-agent history, settings and tasks require migration 0013.
 
 ## Cloudflare configuration
@@ -169,7 +171,7 @@ The checks workflow runs on pushes and pull requests to `main`. The Cloudflare d
 
 For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply the migrations listed above in order before testing the corresponding APIs. Set Node.js 22 for the build environment.
 
-Deploy the scheduled sales agent separately after applying migration 0013 and verifying the D1 binding: `npx wrangler deploy --config wrangler.sales-agent.toml`. Confirm the Cron Trigger exists in Cloudflare and inspect Worker logs. The scheduled Worker processes up to 50 active paid workspaces per invocation; paused workspaces are skipped. It creates internal tasks only.
+Deploy the scheduled sales agent separately after applying migration 0013 and verifying the D1 binding: `npx wrangler deploy --config wrangler.sales-agent.toml`. Confirm the Cron Trigger exists in Cloudflare and inspect Worker logs. The scheduled Worker is configured to process up to 50 active paid workspaces per invocation; paused workspaces are skipped. Confirm that the separate Worker has actually been deployed and its Cron Trigger is active before relying on scheduled runs. It creates internal tasks only.
 
 If using a manual Wrangler Pages upload instead, run `npm run build` and then `npx wrangler pages deploy . --project-name nodus-official` from the repository root after authenticating Wrangler. Do not deploy until the production D1 migrations and non-PayPal secrets are configured. PayPal checkout remains disabled until the PayPal application, webhook and server-side price configuration are complete.
 
