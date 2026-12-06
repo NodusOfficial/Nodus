@@ -43,9 +43,8 @@ Back up the production database before changing its schema. Apply the following 
 10. `schema/0011_customer_password_recovery.sql`
 11. `schema/0012_customer_account_lifecycle.sql`
 12. `schema/0013_customer_sales_agent.sql`
-12. `schema/0013_customer_sales_agent.sql`
 
-There is no `0002` migration in this repository. Do not infer or invent one. Migration 0013 creates the customer CRM, sales-agent settings, persisted agent runs and internal tasks.
+There is no `0002` migration in this repository. Do not infer or invent one. Migration 0013 creates the customer CRM, sales-agent settings, persisted agent runs and internal tasks. `schema/0014_workspace_sales_operations.sql` is reserved for a separate, currently unused `workspace_*` data model; do not apply it until the application APIs are migrated to that model.
 
 For each file, use the Cloudflare D1 console or run:
 
@@ -76,7 +75,7 @@ The scheduled sales agent is a separate Cloudflare Worker. Deploy it after migra
 npx wrangler deploy --config wrangler.sales-agent.toml
 ```
 
-Confirm the Worker `nodus-sales-agent` has the Cron Trigger `*/15 * * * *`, verify the D1 and Workers AI bindings, and inspect invocation logs. It processes active, entitled workspaces only. It generates evidence-backed internal tasks and advisory AI analysis; it does not send messages or make commercial commitments.
+Confirm the Worker `nodus-sales-agent` has actually been deployed with the Cron Trigger `*/15 * * * *`, verify the D1 and Workers AI bindings, and inspect successful invocation logs. The Pages deployment does not deploy this separate Worker. It processes active, entitled workspaces only. It generates evidence-backed internal tasks and advisory AI analysis; it does not send messages or make commercial commitments.
 
 ## 6. First deployment checks
 
