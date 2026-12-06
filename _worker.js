@@ -1270,7 +1270,7 @@ export default {
       catch { return json({ error: "Unexpected server error" }, 500); }
     }
     const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html" };
-    const assetPath = routeAssets[url.pathname] || (url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\\/+/, "")));
+    const assetPath = routeAssets[url.pathname] || (url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\/+/, "")));
     const key = assetPath.endsWith("/") ? assetPath + "index.html" : assetPath;
     const content = STATIC_ASSETS[key];
     if (content === undefined) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
