@@ -5,7 +5,7 @@ for (const path of ["app.js"]) {
   new Script(await readFile(path, "utf8"), { filename: path });
   console.log("Checked " + path);
 }
-for (const path of ["platform.html", "founder.html", "sales.html"]) {
+for (const path of ["platform.html", "founder.html", "sales.html", "customer.html", "customers.html", "billing.html", "billing-return.html"]) {
   const html = await readFile(path, "utf8");
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   for (let i = 0; i < scripts.length; i++) {
