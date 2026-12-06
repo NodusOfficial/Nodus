@@ -2,7 +2,7 @@
 
 **NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
 
-This repository is a founder-controlled preview and launch candidate. It is not yet a production multi-tenant SaaS. The customer identity, tenant isolation and customer workspace access layers remain incomplete. Do not represent those capabilities as live.
+This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. This is not yet a production launch: the customer migration must be applied, account flows must pass acceptance testing, the Cloudflare deployment must be verified, and legal, support, backup and security controls still need review.
 
 ## Runtime architecture
 
@@ -13,6 +13,8 @@ This repository is a founder-controlled preview and launch candidate. It is not 
 - **PayPal adapter:** `engine/paypal.js` performs server-side OAuth, checkout order creation/capture, subscription creation, refund, cancellation and webhook signature verification.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
+- **Customer portal:** `/customer.html` supports invited account activation, login, workspace updates and customer requests.
+- **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, publish customer updates and manage support-request status.
 
 ## Implemented capabilities
 
@@ -41,7 +43,7 @@ The Worker contains real server-side PayPal endpoints. It does not accept client
 - `POST /api/billing/paypal/webhook` — verify signatures with PayPal's verification API, deduplicate event IDs and process capture, refund and subscription lifecycle events.
 - `POST /api/billing/paypal/refund` — founder-token protected full refund of a completed capture.
 - `POST /api/billing/paypal/subscription/cancel` — founder-token protected subscription cancellation.
-- D1 records orders, subscriptions, webhook events and entitlements. An entitlement is a billing record only; customer login and workspace authorisation are not yet implemented.
+- D1 records orders, subscriptions, webhook events and entitlements. An entitlement is the prerequisite for invitation and every authenticated customer session. The customer workspace tables are separate from founder sales, tasks and imported datasets; customer APIs scope reads and writes to the authenticated workspace.
 
 The PayPal REST application credentials must belong to the eligible adult account that is authorised to receive the business's payments. Complete PayPal identity, business and regional eligibility checks in PayPal itself. Do not use another person's credentials without their authorisation.
 
@@ -57,8 +59,9 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 6. `schema/0007_paypal_billing.sql`
 7. `schema/0008_unified_engine.sql`
 8. `schema/0009_request_rate_limits.sql`
+9. `schema/0010_customer_workspaces.sql`
 
-Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied.
+Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully.
 
 ## Cloudflare configuration
 
