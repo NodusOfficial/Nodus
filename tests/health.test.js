@@ -15,3 +15,20 @@ test("health endpoint never represents preview execution as autonomous or produc
   assert.equal(body.capabilities.supervisedInternalExecution, false);
   assert.equal(body.status, "not-configured");
 });
+
+test("customer and founder customer-operations portals are embedded in the Worker", async () => {
+  for (const path of ["/customer.html","/customers.html"]) {
+    const response = await worker.fetch(new Request("https://nodus.example"+path), {});
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type"), /text\/html/);
+  }
+});
+
+test("customer invitation and admin workspace endpoints reject unauthenticated access", async () => {
+  const invite = await worker.fetch(new Request("https://nodus.example/api/customer/invitations", {
+    method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({email:"customer@example.com"})
+  }), {});
+  assert.equal(invite.status, 401);
+  const workspaces = await worker.fetch(new Request("https://nodus.example/api/admin/customer-workspaces"), {});
+  assert.equal(workspaces.status, 401);
+});
