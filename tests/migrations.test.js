@@ -19,5 +19,5 @@ test("reserved workspace schema stays outside the active migration directory", a
   const files = await readdir(new URL("../schema/", import.meta.url));
   assert.equal(files.includes("0014_workspace_sales_operations.sql"), false);
   const config = await readFile(new URL("../wrangler.migrations.toml", import.meta.url), "utf8");
-  assert.match(config, /migrations_dir\\s*=\\s*"schema"/);
+  assert.ok(config.includes('migrations_dir = "schema"'));
 });
