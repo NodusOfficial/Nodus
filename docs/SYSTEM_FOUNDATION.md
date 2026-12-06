@@ -56,7 +56,7 @@ The current product slice is sales and business operations. The wider product di
 - Customer records are scoped by the server-derived workspace identity.
 - Billing records and provider webhook events are separate from workspace content.
 - Imported data must retain source context and be subject to explicit size and row limits.
-- The reserved 0014_workspace_sales_operations.sql schema is not part of the current active customer-sales API contract.
+- The reserved docs/future/0014_workspace_sales_operations.sql schema is not part of the current active customer-sales API contract.
 
 ## Security foundations
 
