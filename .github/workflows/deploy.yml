@@ -39,20 +39,16 @@ jobs:
           npm test
           npm run build
 
-      - name: Check Cloudflare deployment credential
-        id: auth
+      - name: Require Cloudflare deployment credential
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Deployment skipped. Add CLOUDFLARE_API_TOKEN to repository Actions secrets."
-          else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "::error::CLOUDFLARE_API_TOKEN is missing. Add it to repository Actions secrets to deploy NODUS."
+            exit 1
           fi
 
       - name: Deploy NODUS Pages project
-        if: steps.auth.outputs.configured == 'true'
         run: npx --yes wrangler@4 pages deploy . --project-name nodus-official --branch main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
