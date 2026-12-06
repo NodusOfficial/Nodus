@@ -106,13 +106,17 @@ async function handleApi(request, env) {
   const db = database(env);
 
   if (path === "/api/health" && method === "GET") {
+    let customerSchemaReady = false;
+    if (db) {
+      try { await db.prepare("SELECT id FROM customer_accounts LIMIT 0").all(); customerSchemaReady = true; } catch {}
+    }
     const capabilities = {
       leadIntake: Boolean(db),
       salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
       agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
       persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
-      customerAuth: false,
-      customerWorkspace: false,
+      customerAuth: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
+      customerWorkspace: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
       billing: Boolean(db && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && env.NODUS_PRICE_USD),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
@@ -128,7 +132,7 @@ async function handleApi(request, env) {
       status: ready ? "controlled-preview" : "not-configured",
       mode: "founder-controlled-preview",
       capabilities,
-      message: "Founder preview. PayPal billing is configured only when its server credentials, webhook ID, price and billing migration are present; customer identity and tenant isolation remain separate launch gates."
+      message: customerSchemaReady ? "Customer identity and workspace schema detected. Live payment, deployment and production acceptance still require independent verification." : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; PayPal credentials and live payment verification are separate launch gates."
     });
   }
 
@@ -1115,6 +1119,15 @@ async function handleApi(request, env) {
     const id=crypto.randomUUID(),now=new Date().toISOString();
     await db.prepare("INSERT INTO customer_updates (id,workspace_id,title,body,update_type,created_by,created_at) VALUES (?,?,?,?,?,'founder',?)").bind(id,workspaceId,title,detail,type,now).run();
     return json({ok:true,id},201);
+  }
+
+  if(path==="/api/admin/customer-requests"&&method==="GET"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    try{
+      const result=await db.prepare("SELECT r.id,r.workspace_id,r.subject,r.body,r.status,r.created_at,r.updated_at,a.email AS customer_email,w.display_name FROM customer_requests r JOIN customer_workspaces w ON w.id=r.workspace_id JOIN customer_accounts a ON a.id=w.account_id ORDER BY CASE r.status WHEN 'open' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END,r.created_at DESC LIMIT 200").all();
+      return json({requests:result.results||[]});
+    }catch{return json({error:"Customer workspace migration 0010 is not ready"},503)}
   }
 
   if(path==="/api/admin/customer-requests"&&method==="PATCH"){
