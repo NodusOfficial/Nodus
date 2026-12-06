@@ -49,7 +49,36 @@ test("captures only a syntactically valid PayPal order id", async () => {
 test("requires a configured PayPal subscription plan", async () => {
   await assert.rejects(() => createPayPalSubscription(env, {
     customId: "customer", returnUrl: "https://a.test", cancelUrl: "https://a.test"
-  }, async () => Response.json({ access_token: "token" })), /PAYPAL_PLAN_ID/);
+  }, async () => Response.json({ access_token: "token" })), /billing plan id/);
+});
+
+test("validates the PayPal plan status and exact monthly price before subscription creation", async () => {
+  const calls = [];
+  const fakeFetch = async (url, options) => {
+    calls.push({url,options});
+    if (url.endsWith("/v1/oauth2/token")) return Response.json({access_token:"token"});
+    if (url.endsWith("/v1/billing/plans/P-STARTER123")) return Response.json({
+      id:"P-STARTER123",status:"ACTIVE",
+      billing_cycles:[{tenure_type:"REGULAR",frequency:{interval_unit:"MONTH",interval_count:1},pricing_scheme:{fixed_price:{currency_code:"USD",value:"299.00"}}}]
+    });
+    return Response.json({id:"I-1234567890",status:"APPROVAL_PENDING",links:[{rel:"approve",href:"https://paypal.test/subscribe"}]});
+  };
+  const result=await createPayPalSubscription(env,{
+    customId:"customer",planId:"P-STARTER123",expectedAmount:"299.00",
+    returnUrl:"https://a.test/return",cancelUrl:"https://a.test/cancel"
+  },fakeFetch);
+  assert.equal(result.plan_id,"P-STARTER123");
+  assert.equal(result.approval_url,"https://paypal.test/subscribe");
+  assert.ok(calls.some(x=>x.url.endsWith("/v1/billing/plans/P-STARTER123")));
+  const create=calls.find(x=>x.url.endsWith("/v1/billing/subscriptions"));
+  assert.equal(JSON.parse(create.options.body).plan_id,"P-STARTER123");
+  await assert.rejects(()=>createPayPalSubscription(env,{
+    customId:"customer",planId:"P-STARTER123",expectedAmount:"399.00",
+    returnUrl:"https://a.test",cancelUrl:"https://a.test"
+  },async url=>url.endsWith("/v1/oauth2/token")?Response.json({access_token:"token"}):Response.json({
+    id:"P-STARTER123",status:"ACTIVE",
+    billing_cycles:[{tenure_type:"REGULAR",frequency:{interval_unit:"MONTH"},pricing_scheme:{fixed_price:{currency_code:"USD",value:"299.00"}}}]
+  })),/does not match/);
 });
 
 test("verifies webhook signatures with PayPal's verification endpoint", async () => {
