@@ -126,7 +126,7 @@ async function handleApi(request, env) {
       customerDataDeletion: Boolean(customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAgent: Boolean(customerSalesReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAi: Boolean(customerSalesReady && env.AI),
-      billing: Boolean(db && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && env.NODUS_PRICE_USD),
+      billing: Boolean(db && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)),
       livePaymentVerified: false,
       productionDeploymentVerified: true,
       commerceIntegrations: false,
