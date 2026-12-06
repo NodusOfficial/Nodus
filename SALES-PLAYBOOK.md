@@ -2,12 +2,12 @@
 
 ## Commercial truth
 
-NODUS is currently a founder-operated preview, not a production multi-tenant SaaS. Sell a **scoped, human-led workflow pilot**, not autonomous company management or a fully provisioned customer platform. Do not accept confidential customer datasets, credentials or payment until the relevant security, access, delivery and legal controls have been reviewed.
+NODUS is currently a founder-operated sales-operations preview, not a production multi-tenant SaaS. Sell a **scoped, human-led sales-operations pilot**: pipeline review, qualification gaps, overdue follow-up analysis, prioritised next actions and a weekly intelligence brief. Do not sell autonomous company management, outbound messaging or unverified integrations. Do not accept confidential customer datasets, credentials or payment until the relevant security, access, delivery and legal controls have been reviewed.
 
 ## Initial customer profile
 
 Do not assume an industry. Qualify businesses that can name:
-- one recurring operational workflow;
+- one recurring sales workflow;
 - a measurable cost in staff time, cash leakage, delay or error;
 - an owner who can approve a pilot;
 - source evidence that can be shared safely;
@@ -17,7 +17,7 @@ Disqualify vague curiosity, one-off problems with no measurable value, buyers wi
 
 ## Inbound qualification
 
-The public operating brief asks for the current process, frequency, impact, workaround and desired result. On receipt:
+The public sales-pilot brief asks how leads enter the pipeline, where qualification or follow-up breaks down, how the process is tracked, and what measurable result matters. On receipt:
 1. Respond personally within one business day.
 2. Confirm the problem in the buyer's own words; do not pitch the whole platform.
 3. Ask for one redacted example or aggregate export only after a safe data-sharing method is agreed.
