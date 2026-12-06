@@ -99,6 +99,10 @@ footer{border-top:1px solid var(--line)!important;background:#0a0d0f!important}
 .page-footer a{color:var(--muted);text-decoration:none}
 .page-footer a:hover{color:var(--accent)}
 @media(max-width:760px){
+  .agent-page header{height:auto;min-height:70px;flex-wrap:wrap;padding:10px 16px;gap:10px}
+  .agent-page header nav{display:flex;order:3;width:100%;overflow-x:auto;gap:16px;white-space:nowrap;padding:5px 0 8px}
+  .agent-page header nav a{font-size:11px}
+  .agent-page header .brand small{display:none}
   .site-header{gap:12px;padding:12px 18px;min-height:64px;height:auto;flex-wrap:wrap}
   .site-header nav{gap:10px;flex-wrap:wrap;justify-content:flex-end}
   .site-header nav a{font-size:10px}
