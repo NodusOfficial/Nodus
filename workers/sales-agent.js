@@ -73,8 +73,8 @@ export async function runScheduledSalesAgent(env, now = new Date()) {
   const db = env.LEADS_DB || env.NODUS_DB;
   if (!db) throw new Error("LEADS_DB binding is required");
   const workspaces = await db.prepare(
-    "SELECT DISTINCT w.id AS workspace_id FROM customer_workspaces w JOIN customer_accounts a ON a.id=w.account_id JOIN customer_entitlements e ON lower(e.customer_email)=lower(a.email) AND e.status='active' AND (e.ends_at='' OR e.ends_at>?) WHERE w.status='active' ORDER BY w.created_at LIMIT ?"
-  ).bind(now.toISOString(), WORKSPACE_LIMIT).all();
+    "SELECT DISTINCT w.id AS workspace_id FROM customer_workspaces w JOIN customer_accounts a ON a.id=w.account_id JOIN customer_entitlements e ON lower(e.customer_email)=lower(a.email) AND e.status='active' AND e.starts_at<=? AND (e.ends_at='' OR e.ends_at>?) WHERE w.status='active' ORDER BY w.created_at LIMIT ?"
+  ).bind(now.toISOString(), now.toISOString(), WORKSPACE_LIMIT).all();
 
   const results = [];
   for (const row of workspaces.results || []) {
