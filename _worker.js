@@ -67,9 +67,14 @@ async function handleApi(request, env) {
       agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
       persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
       customerAuth: false,
+      customerWorkspace: false,
       billing: Boolean(db && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && env.NODUS_PRICE_USD),
+      livePaymentVerified: false,
+      productionDeploymentVerified: false,
       commerceIntegrations: false,
-      autonomousExecution: Boolean(db && env.NODUS_ADMIN_TOKEN),
+      supervisedInternalExecution: Boolean(db && env.NODUS_ADMIN_TOKEN),
+      autonomousExecution: false,
+      externalActions: false,
       unifiedEngine: Boolean(db && env.NODUS_ADMIN_TOKEN)
     };
     const ready = capabilities.leadIntake && capabilities.salesOperations && capabilities.agentPlanning;
