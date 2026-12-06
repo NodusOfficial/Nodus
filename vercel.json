@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": "https://nodus-official.pages.dev/api"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://nodus-official.pages.dev/api/:path*"
+    },
+    {
+      "source": "/billing/return",
+      "destination": "https://nodus-official.pages.dev/billing/return"
+    },
+    {
+      "source": "/billing/cancel",
+      "destination": "https://nodus-official.pages.dev/billing/cancel"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}

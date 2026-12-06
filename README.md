@@ -188,3 +188,10 @@ A successful GitHub commit or CI build is not proof of a live deployment. Verify
 ## Product direction
 
 NODUS remains platform-independent. Shopify and other business systems are optional adapters, not prerequisites or the product boundary. Prioritise integrations only when a paying customer's workflow requires them. The core product is the persistent business context, intelligence, decision, execution, verification and audit system.
+
+
+## Vercel frontend deployment
+
+NODUS also supports Vercel as a static frontend host while keeping the existing Cloudflare backend intact. Vercel serves the public pages from `dist/` and proxies `/api/*` plus the billing return routes to the existing Cloudflare Pages origin. D1, Workers AI, the advanced-mode Worker and the scheduled sales Worker remain on Cloudflare.
+
+Use `npm run build:vercel` for the Vercel static build. The existing `npm run build` remains the Cloudflare Worker build. See [Vercel deployment](./docs/VERCEL_DEPLOYMENT.md) for project settings and verification steps. The `vercel.json` rewrites assume the Cloudflare origin remains `https://nodus-official.pages.dev`.
