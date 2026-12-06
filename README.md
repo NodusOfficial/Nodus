@@ -137,28 +137,27 @@ The PayPal adapter tests use mocked provider responses. They verify request cons
 
 ## Remaining launch gates
 
-The following are not complete and must not be described as production-ready:
+The following are implemented in code but are not yet production-accepted:
 
-1. Customer registration, login, password recovery and session management.
-2. Tenant isolation across all customer data and APIs.
-3. Customer workspace access tied to verified, active entitlements.
-4. Customer-facing billing screens and self-service subscription management.
-5. Live PayPal sandbox transaction and webhook verification.
-6. PayPal refund/cancellation reconciliation under real provider events.
-7. Customer support, data export/deletion, retention policy and reviewed customer contracts.
-8. Rate limiting, abuse controls, alerting, backups and disaster-recovery drills.
-9. Independent security review and production acceptance testing.
-10. Real customer validation, paid pilots and measured revenue.
+1. Apply migrations 0010, 0011 and 0012 to the actual production D1 database and verify the customer capabilities through `/api/health`.
+2. Run end-to-end D1 acceptance tests for invitation, activation, login, logout, password reset, entitlement revocation, workspace suspension, export, deletion and cross-workspace isolation.
+3. Configure a verified email-delivery channel. Invitations and password-reset links currently require manual, identity-verified sharing by the operator.
+4. Complete live PayPal sandbox transactions, recurring subscription activation, webhook processing, customer cancellation, refunds and reconciliation.
+5. Complete customer support ownership, response targets, a documented retention schedule and reviewed customer contracts/privacy terms.
+6. Verify backup restoration, monitoring, abuse controls, alerting and disaster-recovery procedures.
+7. Complete independent security review and production acceptance testing.
+8. Verify the actual Cloudflare Pages deployment, D1 binding, Workers AI binding and production secrets.
+9. Validate real buyer demand, deliver paid pilots, measure customer outcomes and record actual revenue.
 
-The founder preview currently has one founder-owned data scope. Do not invite external customers or collect confidential customer datasets until identity, tenant isolation, support and privacy controls are complete.
+The founder's internal records remain separate from customer workspaces. Do not invite external customers or upload confidential business datasets until the required D1 migrations are applied and end-to-end isolation and security tests pass.
 
 ## CI and manual Cloudflare deployment
 
 The checks workflow runs on pushes and pull requests to `main`. The Cloudflare deployment workflow is manual-only; Git commits do not deploy the application. No deployment was initiated as part of this repository work.
 
-For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply migrations 0001 through 0009 before testing the corresponding APIs. Set Node.js 22 for the build environment.
+For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply the migrations listed above in order before testing the corresponding APIs. Set Node.js 22 for the build environment.
 
-If using a manual Wrangler upload instead, run `npm run build` and then `npx wrangler pages deploy . --project-name nodus-official` from the repository root after authenticating Wrangler. Do not deploy until the production D1 migrations and secrets are configured.
+If using a manual Wrangler upload instead, run `npm run build` and then `npx wrangler pages deploy . --project-name nodus-official` from the repository root after authenticating Wrangler. Do not deploy until the production D1 migrations and non-PayPal secrets are configured. PayPal checkout remains disabled until the PayPal application, webhook and server-side price configuration are complete.
 
 A successful GitHub commit or CI build is not proof of a live deployment. Verify the deployed commit, `/api/health`, founder access, and payment flows in PayPal sandbox before considering launch.
 
