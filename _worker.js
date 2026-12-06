@@ -107,13 +107,31 @@ async function handleApi(request, env) {
   const db = database(env);
 
   if (path === "/api/health" && method === "GET") {
-    let customerSchemaReady = false, customerRecoveryReady = false, customerLifecycleReady = false, customerSalesReady = false;
-    if (db) {
-      try { await db.prepare("SELECT id FROM customer_accounts LIMIT 0").all(); customerSchemaReady = true; } catch {}
-      try { await db.prepare("SELECT id FROM customer_password_resets LIMIT 0").all(); customerRecoveryReady = true; } catch {}
-      try { await db.prepare("SELECT id FROM customer_account_events LIMIT 0").all(); customerLifecycleReady = true; } catch {}
-      try { await db.prepare("SELECT id FROM customer_sales_leads LIMIT 0").all(); customerSalesReady = true; } catch {}
-    }
+    const hasTables = async (tables) => {
+      if (!db) return false;
+      const checks = await Promise.all(tables.map(async (table) => {
+        try {
+          await db.prepare(`SELECT 1 FROM ${table} LIMIT 0`).all();
+          return true;
+        } catch {
+          return false;
+        }
+      }));
+      return checks.every(Boolean);
+    };
+    const [
+      customerSchemaReady,
+      customerRecoveryReady,
+      customerLifecycleReady,
+      customerSalesReady,
+      billingSchemaReady
+    ] = await Promise.all([
+      hasTables(["customer_accounts", "customer_workspaces", "customer_invitations", "customer_sessions", "customer_requests", "customer_updates"]),
+      hasTables(["customer_password_resets"]),
+      hasTables(["customer_account_events"]),
+      hasTables(["customer_sales_leads", "customer_sales_activities", "customer_sales_agent_settings", "customer_sales_agent_runs", "customer_sales_tasks"]),
+      hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"])
+    ]);
     const capabilities = {
       leadIntake: Boolean(db),
       salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
@@ -121,12 +139,12 @@ async function handleApi(request, env) {
       persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
       customerAuth: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
       customerWorkspace: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
-      customerPasswordRecovery: Boolean(customerRecoveryReady && env.NODUS_ADMIN_TOKEN),
+      customerPasswordRecovery: Boolean(customerSchemaReady && customerRecoveryReady && env.NODUS_ADMIN_TOKEN),
       customerDataExport: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
-      customerDataDeletion: Boolean(customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
-      customerSalesAgent: Boolean(customerSalesReady && env.NODUS_ADMIN_TOKEN),
-      customerSalesAi: Boolean(customerSalesReady && env.AI),
-      billing: Boolean(db && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)),
+      customerDataDeletion: Boolean(customerSchemaReady && customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
+      customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN),
+      customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.AI),
+      billing: Boolean(db && billingSchemaReady && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
       commerceIntegrations: false,
@@ -141,7 +159,9 @@ async function handleApi(request, env) {
       status: ready ? "controlled-preview" : "not-configured",
       mode: "founder-controlled-preview",
       capabilities,
-      message: customerSchemaReady ? "Customer identity and workspace schema detected. Production Pages deployment verified. Live payment and production acceptance remain unverified." : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; PayPal credentials and live payment verification are separate launch gates."
+      message: customerSchemaReady
+        ? "Customer identity, workspace and session tables detected. Billing, scheduled-worker deployment and production acceptance require separate verification."
+        : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; PayPal configuration, deployment verification and live payment acceptance are separate launch gates."
     });
   }
 
