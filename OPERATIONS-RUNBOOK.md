@@ -1,0 +1,105 @@
+# NODUS launch and operations runbook
+
+This runbook covers the code-side launch path. It does not configure PayPal credentials, create a PayPal plan, apply changes to a remote Cloudflare account, or prove production readiness.
+
+## 1. Cloudflare Pages project
+
+Connect the GitHub repository `NodusOfficial/Nodus` to the intended Pages project.
+
+- Production branch: `main`
+- Build command: `npm run build`
+- Build output directory: `.`
+- Build runtime: Node.js 22
+- Advanced-mode Worker entry: `_worker.js`
+
+The build embeds the static pages into the Worker. Do not deploy only the HTML files or skip the build.
+
+## 2. Bindings and non-PayPal configuration
+
+Configure the production Pages/Worker environment:
+
+| Name | Type | Required for |
+|---|---|---|
+| `LEADS_DB` | D1 binding | Leads, sales, agent, billing and customer records |
+| `AI` | Workers AI binding | AI-assisted plans and sales reviews |
+| `NODUS_ADMIN_TOKEN` | Secret | Founder API and rate-limit keying |
+| `NODUS_APP_URL` | Variable | Canonical HTTPS application URL |
+
+Keep preview and production bindings separate. Never put the founder token in a public HTML file, source code, URL or client-side JavaScript.
+
+## 3. Apply D1 migrations
+
+Back up the production database before changing its schema. Apply the following files in this exact order to the database bound as `LEADS_DB`:
+
+1. `schema/0001_initial.sql`
+2. `schema/0003_agent_operations.sql`
+3. `schema/0004_sales_management.sql`
+4. `schema/0005_general_operations.sql`
+5. `schema/0006_lead_business_type.sql`
+6. `schema/0007_paypal_billing.sql`
+7. `schema/0008_unified_engine.sql`
+8. `schema/0009_request_rate_limits.sql`
+9. `schema/0010_customer_workspaces.sql`
+10. `schema/0011_customer_password_recovery.sql`
+11. `schema/0012_customer_account_lifecycle.sql`
+
+There is no `0002` migration in this repository. Do not infer or invent one.
+
+For each file, use the Cloudflare D1 console or run:
+
+```sh
+npx wrangler d1 execute YOUR_D1_DATABASE_NAME --remote --file=schema/0001_initial.sql
+```
+
+Replace the file path for each migration and verify the command succeeds before applying the next. Do not run these against a production database until a backup exists.
+
+## 4. Build verification
+
+Before deployment, run:
+
+```sh
+npm ci
+npm run check
+npm test
+npm run build
+```
+
+The repository CI performs syntax/interface checks, unit tests and the Worker build. A passing CI run is not a substitute for D1 integration tests or a live deployment check.
+
+## 5. First deployment checks
+
+After deploying from Cloudflare:
+
+1. Open `/api/health`.
+2. Confirm lead intake, sales operations and agent planning show the expected configuration.
+3. Confirm customer authentication, workspace, password recovery, export and deletion capabilities are detected after migrations 0010–0012.
+4. Open `/founder.html` and verify founder authentication.
+5. Open `/sales.html` and confirm the pipeline and follow-up queue load.
+6. Open `/customers.html` and confirm the customer operations desk loads.
+7. Open `/billing.html`. Checkout must remain disabled until the PayPal application, webhook, fixed price and billing database are configured.
+8. Test customer invitation, activation, login, logout, password reset, workspace request, update delivery, data export, suspension and deletion in a non-production environment first.
+
+Do not upload real customer datasets until workspace isolation has been tested with at least two distinct customer accounts.
+
+## 6. Customer onboarding sequence
+
+1. Confirm the payment or other approved entitlement exists for the exact billing email.
+2. In `/customers.html`, issue an invitation to that email.
+3. Share the one-time invitation link only with the verified customer through an appropriate channel. The link expires after 72 hours.
+4. The customer creates a password of at least 12 characters at `/customer.html`.
+5. Publish delivery milestones and respond to customer requests from the customer operations desk.
+6. If account recovery is needed, verify the customer's identity before issuing a one-time reset link. It expires after one hour.
+7. If access must stop, suspend or close the workspace. For a verified deletion request, confirm the exact billing email and use the deletion workflow. Billing records remain for payment/accounting reconciliation.
+
+Invitation and password-reset emails are not automatically sent by this build. The operator must share links manually until a verified email-delivery provider is configured.
+
+## 7. Launch controls still requiring external verification
+
+- PayPal application credentials, webhook registration, fixed price and recurring plan.
+- Live sandbox payment, subscription, refund, cancellation and webhook event tests.
+- Independent security review and cross-tenant isolation tests.
+- Backup restoration, monitoring, alerting and incident response.
+- Reviewed customer contracts, privacy programme, retention schedule and support commitments.
+- Actual customer validation, paid pilots and evidence of delivered outcomes.
+
+An adult legally authorised to operate the payment account and approve customer agreements must control those financial and contractual arrangements. Do not use another person's payment credentials without their explicit authorisation.
