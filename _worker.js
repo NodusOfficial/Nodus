@@ -1173,32 +1173,6 @@ async function handleApi(request, env) {
         const result=await db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,source,notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 200").bind(customer.workspace_id).all();
         return json({leads:result.results||[]});
       }
-      const rate=await enforceRateLimit(request,db,env,"customer-sales-lead-create",40,60*60*1000);
-      if(rate.unavailable)return json({error:"Sales workspace protection is not configured"},503);
-      if(!rate.allowed)return json({error:"Too many opportunity updates. Try again later."},429,{"retry-after":String(rate.retryAfter)});
-      let body;try{body=await readJson(request,6000)}catch(error){return json({error:error.message},400)}
-      const name=typeof body.name==="string"?body.name.trim():"";
-      const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
-      const company=typeof body.company==="string"?body.company.trim():"";
-      const role=typeof body.role==="string"?body.role.trim():"";
-      const need=typeof body.need==="string"?body.need.trim():"";
-      const stage=typeof body.stage==="string"?body.stage:"new";
-      const value=body.deal_value===null||body.deal_value===""||body.deal_value===undefined?null:Number(body.deal_value);
-      const currency=String(body.currency||"USD").trim().toUpperCase();
-      const follow=typeof body.next_follow_up_at==="string"?body.next_follow_up_at.trim():"";
-      const stages=new Set(["new","qualified","contacted","pilot","proposal","negotiation","won","lost"]);
-      if(!name||name.length>100||!need||need.length>2000||company.length>120||role.length>100||email.length>200||(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)))return json({error:"Check contact name, email, company, role and buyer need"},400);
-      if(!stages.has(stage))return json({error:"Invalid opportunity stage"},400);
-      if(value!==null&&(!Number.isFinite(value)||value<0||value>1000000000000))return json({error:"Invalid deal value"},400);
-      if(!/^[A-Z]{3}$/.test(currency)|| (follow&&!Number.isFinite(Date.parse(follow))))return json({error:"Invalid currency or follow-up date"},400);
-      const id=crypto.randomUUID(),now=new Date().toISOString();
-      try{
-        await db.batch([
-          db.prepare("INSERT INTO customer_sales_leads (id,workspace_id,name,email,company,role,need,stage,deal_value,currency,source,next_follow_up_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'manual',?,?,?)").bind(id,customer.workspace_id,name,email,company,role,need,stage,value,currency,follow,now,now),
-          db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,'lead_created',?,?)").bind(crypto.randomUUID(),customer.workspace_id,id,"Opportunity created in customer workspace",now)
-        ]);
-        return json({ok:true,id},201);
-      }catch{return json({error:"Customer sales schema is not ready. Apply migration 0013."},503)}
       if(method==="PATCH"){
         let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
         const id=typeof body.id==="string"?body.id.trim():"";
@@ -1219,6 +1193,32 @@ async function handleApi(request, env) {
           return json({ok:true,id});
         }catch{return json({error:"Opportunity update failed. Verify migration 0013."},503)}
       }
+      const rate=await enforceRateLimit(request,db,env,"customer-sales-lead-create",40,60*60*1000);
+      if(rate.unavailable)return json({error:"Sales workspace protection is not configured"},503);
+      if(!rate.allowed)return json({error:"Too many opportunity updates. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+      let body;try{body=await readJson(request,6000)}catch(error){return json({error:error.message},400)}
+      const name=typeof body.name==="string"?body.name.trim():"";
+      const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+      const company=typeof body.company==="string"?body.company.trim():"";
+      const role=typeof body.role==="string"?body.role.trim():"";
+      const need=typeof body.need==="string"?body.need.trim():"";
+      const stage=typeof body.stage==="string"?body.stage:"new";
+      const value=body.deal_value===null||body.deal_value===""||body.deal_value===undefined?null:Number(body.deal_value);
+      const currency=String(body.currency||"USD").trim().toUpperCase();
+      const follow=typeof body.next_follow_up_at==="string"?body.next_follow_up_at.trim():"";
+      const stages=new Set(["new","qualified","contacted","pilot","proposal","negotiation","won","lost"]);
+      if(!name||name.length>100||!need||need.length>2000||company.length>120||role.length>100||email.length>200||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json({error:"Check contact name, email, company, role and buyer need"},400);
+      if(!stages.has(stage))return json({error:"Invalid opportunity stage"},400);
+      if(value!==null&&(!Number.isFinite(value)||value<0||value>1000000000000))return json({error:"Invalid deal value"},400);
+      if(!/^[A-Z]{3}$/.test(currency)||(follow&&!Number.isFinite(Date.parse(follow))))return json({error:"Invalid currency or follow-up date"},400);
+      const id=crypto.randomUUID(),now=new Date().toISOString();
+      try{
+        await db.batch([
+          db.prepare("INSERT INTO customer_sales_leads (id,workspace_id,name,email,company,role,need,stage,deal_value,currency,source,next_follow_up_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'manual',?,?,?)").bind(id,customer.workspace_id,name,email,company,role,need,stage,value,currency,follow,now,now),
+          db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,'lead_created',?,?)").bind(crypto.randomUUID(),customer.workspace_id,id,"Opportunity created in customer workspace",now)
+        ]);
+        return json({ok:true,id},201);
+      }catch{return json({error:"Customer sales schema is not ready. Apply migration 0013."},503)}
     }
     if(path==="/api/customer/sales/tasks"&&(method==="GET"||method==="PATCH")){
       if(method==="GET"){
