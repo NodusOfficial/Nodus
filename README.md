@@ -121,6 +121,10 @@ All engine and founder operations require `Authorization: Bearer <NODUS_ADMIN_TO
 
 The deterministic engine and the Workers AI copilot are separate: model output is advisory, while permissions, execution and verification are enforced by code.
 
+## Operations
+
+See [OPERATIONS-RUNBOOK.md](./OPERATIONS-RUNBOOK.md) for Cloudflare Pages build settings, the exact D1 migration order, first-deployment checks and customer onboarding.
+
 ## Verification
 
 Run locally with Node.js 22:
