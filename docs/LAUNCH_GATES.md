@@ -65,6 +65,6 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - The Cloudflare deployment workflow runs on relevant pushes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if absent, deployment is skipped.
 - Apply migrations 0007 and 0008 to the target D1 database and configure the Worker bindings/secrets before testing the new endpoints.
 - Apply customer migrations 0010–0013 in order only after a production backup. Migration 0014 is an unused future schema and must not be applied until its API layer is shipped.
-- Customer identity and workspace APIs are implemented and the customer sales scheduler is deployed. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
+- Customer identity and workspace APIs are implemented. The customer sales scheduler has a separate deployment configuration, but deployment and successful Cron execution still require verification. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
 
 Do not mark a gate complete without production evidence. Shopify and any other vendor connector are optional integrations, not launch gates.
