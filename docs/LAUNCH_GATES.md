@@ -61,7 +61,7 @@ A launch is complete only when a real customer can safely onboard, receive a use
 ## Current deployment constraints
 - _worker.js is the Pages advanced-mode runtime; it imports the engine and PayPal modules from engine/.
 - GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. Check the latest run before release.
-- The Cloudflare deployment workflow is manual-only. No deployment was initiated by the latest repository changes.
+- The Cloudflare deployment workflow runs on relevant pushes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if absent, deployment is skipped.
 - Apply migrations 0007 and 0008 to the target D1 database and configure the Worker bindings/secrets before testing the new endpoints.
 - Customer identity and workspace APIs are implemented and the customer sales scheduler is deployed. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
 
