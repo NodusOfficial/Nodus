@@ -790,10 +790,15 @@ async function handleApi(request, env) {
   if(path==="/api/billing/config"&&method==="GET"){
     const amount=String(env.NODUS_PRICE_USD||"");
     let schemaReady=false,providerReady=false;
-    if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();schemaReady=true}catch{}}
+    if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();schemaReady=true}catch{}}
     try{paypalConfig(env);providerReady=true}catch{}
-    const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
-    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:Boolean(oneTimeAvailable&&/^P-[A-Z0-9]+$/.test(String(env.PAYPAL_PLAN_ID||""))),environment:providerReady?paypalConfig(env).mode:"not_configured"});
+    const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\\d{1,7}\\.\\d{2}$/.test(amount) && Number(amount)>0);
+    const tiers=[
+      {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
+      {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
+      {id:"scale",name:"Scale",amount:"499.00",plan_id:String(env.PAYPAL_PLAN_SCALE_ID||"")}
+    ].map(tier=>({id:tier.id,name:tier.name,amount:tier.amount,available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))}));
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
 
@@ -899,21 +904,29 @@ async function handleApi(request, env) {
     let body;
     try { body = await readJson(request, 2000); } catch (error) { return json({ error: error.message }, 400); }
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "A valid billing email is required." }, 400);
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return json({ error: "A valid billing email is required." }, 400);
+    const tier = String(body.tier || "").toLowerCase();
+    const tierConfig = {
+      starter: { planId: String(env.PAYPAL_PLAN_STARTER_ID || ""), amount: "299.00" },
+      growth: { planId: String(env.PAYPAL_PLAN_GROWTH_ID || ""), amount: "399.00" },
+      scale: { planId: String(env.PAYPAL_PLAN_SCALE_ID || ""), amount: "499.00" }
+    }[tier];
+    if (!tierConfig || !/^P-[A-Z0-9]+$/.test(tierConfig.planId)) return json({ error: "The selected subscription tier is not configured." }, 503);
     let config;
     try { config = paypalConfig(env); } catch (error) { return json({ error: error.message }, 503); }
     let appUrl;
     try { appUrl = new URL(env.NODUS_APP_URL || url.origin); } catch { return json({ error: "NODUS_APP_URL must be a valid absolute URL." }, 503); }
+    if (config.mode === "live" && appUrl.protocol !== "https:") return json({ error: "Production PayPal requires an HTTPS NODUS_APP_URL." }, 503);
     const id = crypto.randomUUID(), now = new Date().toISOString();
     try {
       const subscription = await createPayPalSubscription(env, {
-        customId: id,
+        customId: id, planId: tierConfig.planId, expectedAmount: tierConfig.amount,
         returnUrl: new URL("/billing/return",appUrl).toString(),
         cancelUrl: new URL("/billing/cancel",appUrl).toString()
       });
       await db.prepare("INSERT INTO billing_subscriptions (id,paypal_subscription_id,customer_email,plan_id,status,environment,created_at,updated_at) VALUES (?,?,?,?, 'approval_pending',?,?,?)")
-        .bind(id,subscription.id,email,env.PAYPAL_PLAN_ID,config.mode,now,now).run();
-      return json({ ok: true, subscription_id: subscription.id, approval_url: subscription.approval_url, environment: config.mode }, 201);
+        .bind(id,subscription.id,email,tierConfig.planId,config.mode,now,now).run();
+      return json({ ok: true, subscription_id: subscription.id, approval_url: subscription.approval_url, tier, monthly_amount: tierConfig.amount, currency: "USD", environment: config.mode }, 201);
     } catch (error) { return json({ error: "PayPal subscription could not be created: " + String(error.message || "provider error").slice(0,240) }, 502); }
   }
 
