@@ -787,7 +787,7 @@ async function handleApi(request, env) {
     if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();schemaReady=true}catch{}}
     try{paypalConfig(env);providerReady=true}catch{}
     const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
-    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:Boolean(oneTimeAvailable&&env.PAYPAL_PLAN_ID),environment:providerReady?paypalConfig(env).mode:"not_configured"});
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:Boolean(oneTimeAvailable&&/^P-[A-Z0-9]+$/.test(String(env.PAYPAL_PLAN_ID||""))),environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
 
