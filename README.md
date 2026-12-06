@@ -15,6 +15,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Public product and enquiry pages:** `/platform.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
 - **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests and JSON data export.
 - **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates and manage support-request status.
+- **Billing interface:** `/billing.html` reads server-side checkout readiness, redirects customers to PayPal approval and returns to provider-verified one-time capture or subscription status pages at `/billing/return` and `/billing/cancel`.
 
 ## Implemented capabilities
 
@@ -37,9 +38,11 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 
 The Worker contains real server-side PayPal endpoints. It does not accept client-supplied prices and does not trust browser success messages.
 
+- `GET /api/billing/config` — report whether server-side one-time and recurring checkout are configured; never exposes credentials.
 - `POST /api/billing/paypal/order` — create a fixed-price one-time checkout order using server configuration.
 - `POST /api/billing/paypal/capture` — capture the PayPal order and compare provider status, internal order reference, amount, currency and payer email before recording the entitlement.
 - `POST /api/billing/paypal/subscription` — create a recurring subscription using a PayPal plan ID.
+- `GET /api/billing/paypal/subscription/verify` — retrieve and compare the provider subscription record before reporting active entitlement status.
 - `POST /api/billing/paypal/webhook` — verify signatures with PayPal's verification API, deduplicate event IDs and process capture, refund and subscription lifecycle events.
 - `POST /api/billing/paypal/refund` — founder-token protected full refund of a completed capture.
 - `POST /api/billing/paypal/subscription/cancel` — founder-token protected subscription cancellation.
