@@ -50,3 +50,11 @@ test("sales page describes supervised rather than autonomous execution", async (
   assert.match(sales, /External CRM and communication execution are not enabled/);
   assert.doesNotMatch(sales, /NODUS \/ AUTONOMOUS SALES OPERATIONS/);
 });
+
+
+test("advanced-mode Worker embeds every linked public page and shared stylesheet", async () => {
+  const build = await readFile(resolve(root, "scripts/build-worker.mjs"), "utf8");
+  for (const asset of [...pages, "enterprise.css"]) {
+    assert.ok(build.includes('"'+asset+'"'), "Worker asset manifest must include "+asset);
+  }
+});
