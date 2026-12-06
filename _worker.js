@@ -1205,6 +1205,28 @@ async function handleApi(request, env) {
   }
 
 
+
+  if(path==="/api/admin/customer-workspaces/delete"&&method==="POST"){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Customer database is not configured"},503);
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const workspaceId=typeof body.workspace_id==="string"?body.workspace_id.trim():"";
+    const confirmEmail=typeof body.confirm_email==="string"?body.confirm_email.trim().toLowerCase():"";
+    const reason=typeof body.reason==="string"?body.reason.trim():"";
+    if(!workspaceId||!confirmEmail||!reason||reason.length>500)return json({error:"Workspace id, exact billing email and deletion reason are required"},400);
+    try{
+      const row=await db.prepare("SELECT w.id,w.account_id,a.email FROM customer_workspaces w JOIN customer_accounts a ON a.id=w.account_id WHERE w.id=?").bind(workspaceId).first();
+      if(!row)return json({error:"Customer workspace not found"},404);
+      if(row.email.toLowerCase()!==confirmEmail)return json({error:"Confirmation email does not match the account"},409);
+      const now=new Date().toISOString();
+      await db.batch([
+        db.prepare("INSERT INTO customer_account_events (id,workspace_ref,event_type,reason,created_at) VALUES (?,?, 'account_deleted',?,?)").bind(crypto.randomUUID(),workspaceId,reason,now),
+        db.prepare("DELETE FROM customer_accounts WHERE id=?").bind(row.account_id)
+      ]);
+      return json({ok:true,workspace_id:workspaceId,deleted:true,billing_records_retained:true});
+    }catch{return json({error:"Account deletion failed. Verify migration 0012 and D1 foreign-key support."},503)}
+  }
+
   if(path==="/api/admin/customer-workspaces"&&method==="PATCH"){
     if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
     if(!db)return json({error:"Customer database is not configured"},503);
