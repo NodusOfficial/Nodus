@@ -114,3 +114,10 @@ Invitation and password-reset emails are not automatically sent by this build. T
 - Actual customer validation, paid pilots and evidence of delivered outcomes.
 
 An adult legally authorised to operate the payment account and approve customer agreements must control those financial and contractual arrangements. Do not use another person's payment credentials without their explicit authorisation.
+
+
+## 9. GitHub Actions deployment secret
+
+The Pages deployment workflow requires the repository Actions secret `CLOUDFLARE_API_TOKEN`. Add a Cloudflare API token with the minimum permissions required to deploy the intended Pages project under **GitHub → Settings → Secrets and variables → Actions**. Do not paste the token into chat, issues, commits or workflow files.
+
+The workflow now fails if this secret is absent. A green deployment job must include a successful **Deploy NODUS Pages project** step; a skipped deploy step is not a deployment.
