@@ -66,3 +66,30 @@ test("customer data deletion is founder-token protected", async () => {
   }), {});
   assert.equal(response.status,401);
 });
+
+test("health rejects partially applied customer and billing schemas", async () => {
+  const available = new Set(["customer_accounts", "customer_sales_leads", "billing_orders"]);
+  const db = {
+    prepare(sql) {
+      const table = sql.match(/FROM ([a-z_]+)/)?.[1];
+      return {
+        async all() {
+          if (!available.has(table)) throw new Error("no such table: " + table);
+          return { results: [] };
+        }
+      };
+    }
+  };
+  const response = await worker.fetch(new Request("https://nodus.example/api/health"), {
+    LEADS_DB: db,
+    NODUS_ADMIN_TOKEN: "test-admin-token",
+    PAYPAL_CLIENT_ID: "configured",
+    PAYPAL_CLIENT_SECRET: "configured",
+    PAYPAL_WEBHOOK_ID: "configured",
+    NODUS_PRICE_USD: "99.00"
+  });
+  const body = await response.json();
+  assert.equal(body.capabilities.customerAuth, false);
+  assert.equal(body.capabilities.customerSalesAgent, false);
+  assert.equal(body.capabilities.billing, false);
+});
