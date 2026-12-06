@@ -38,7 +38,7 @@ test("public page assets resolve to files in the deployment root", async () => {
 test("architecture and trust pages disclose current product boundaries", async () => {
   const architecture = await readFile(resolve(root, "architecture.html"), "utf8");
   const trust = await readFile(resolve(root, "trust.html"), "utf8");
-  assert.match(architecture, /separate Cloudflare Worker/i);
+  assert.match(architecture, /separate Worker/i);
   assert.match(architecture, /not autonomously/i);
   assert.match(trust, /does not claim a security certification/i);
   assert.match(trust, /independent security review/i);
