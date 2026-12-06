@@ -2,7 +2,7 @@
 
 **NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
 
-This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. This is not yet a production launch: the customer migration must be applied, account flows must pass acceptance testing, the Cloudflare deployment must be verified, and legal, support, backup and security controls still need review.
+This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. This is not yet a production launch: the customer migration must be applied, account flows must pass acceptance testing, the Cloudflare deployment must be verified, and legal, support, backup and security controls still need review.
 
 ## Runtime architecture
 
@@ -13,8 +13,8 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **PayPal adapter:** `engine/paypal.js` performs server-side OAuth, checkout order creation/capture, subscription creation, refund, cancellation and webhook signature verification.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
-- **Customer portal:** `/customer.html` supports invited account activation, login, workspace updates and customer requests.
-- **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, publish customer updates and manage support-request status.
+- **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests and JSON data export.
+- **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates and manage support-request status.
 
 ## Implemented capabilities
 
@@ -60,8 +60,9 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 7. `schema/0008_unified_engine.sql`
 8. `schema/0009_request_rate_limits.sql`
 9. `schema/0010_customer_workspaces.sql`
+10. `schema/0011_customer_password_recovery.sql`
 
-Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully.
+Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully. Password recovery remains unavailable until migration 0011 is applied successfully.
 
 ## Cloudflare configuration
 
