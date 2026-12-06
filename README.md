@@ -14,6 +14,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
 - **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests, billing history, self-service subscription cancellation and JSON data export.
+- **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated CRM, opportunity stages, follow-up scheduling, deterministic sales scoring, AI-assisted pipeline analysis and internal task management.
 - **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
 - **Billing interface:** `/billing.html` reads server-side checkout readiness, redirects customers to PayPal approval and returns to provider-verified one-time capture or subscription status pages at `/billing/return` and `/billing/cancel`.
 
@@ -32,6 +33,9 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - Deterministic 12-step engine pipeline: understand, retrieve, gather evidence, apply constraints, propose options, compare, select, decompose, execute, verify, record and update memory.
 - L1/L2/L3 permission model. Unknown action types default to L3; L3 actions require an unexpired explicit grant and per-execution approval. Kill switch and daily spend-limit primitives are implemented.
 - Engine execution is currently limited to creating internal follow-up tasks. No customer communications, external CRM writes, legal commitments or financial actions are autonomously executed.
+- Paid customer workspaces have a separate CRM schema and customer-session-authenticated sales APIs. Each query is scoped to the authenticated workspace ID; customer records are not read from or written to the founder pipeline.
+- Customer sales analysis combines deterministic evidence scoring with optional Workers AI strategic review. Agent runs and internal follow-up tasks are persisted per workspace. Repeated runs use idempotency keys to avoid duplicate tasks.
+- Customer sales analysis is currently user-triggered, not a continuously scheduled background agent. Email, WhatsApp, calendar and CRM write integrations are not connected; external communication and commitments remain disabled.
 - Execution results are not reported as complete unless the runtime verifies the stored result.
 
 ### PayPal
@@ -65,8 +69,9 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 9. `schema/0010_customer_workspaces.sql`
 10. `schema/0011_customer_password_recovery.sql`
 11. `schema/0012_customer_account_lifecycle.sql`
+12. `schema/0013_customer_sales_agent.sql`
 
-Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully. Password recovery remains unavailable until migration 0011 is applied successfully. Workspace suspension and deletion audit require migration 0012.
+Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully. Customer sales CRM and agent endpoints remain unavailable until migration 0013 is applied successfully. Password recovery remains unavailable until migration 0011 is applied successfully. Workspace suspension and deletion audit require migration 0012. Customer-owned CRM, sales-agent history, settings and tasks require migration 0013.
 
 ## Cloudflare configuration
 
