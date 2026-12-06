@@ -8,6 +8,9 @@ test("health endpoint never represents preview execution as autonomous or produc
   const body = await response.json();
   assert.equal(body.capabilities.customerAuth, false);
   assert.equal(body.capabilities.customerWorkspace, false);
+  assert.equal(body.capabilities.customerPasswordRecovery, false);
+  assert.equal(body.capabilities.customerDataExport, false);
+  assert.equal(body.capabilities.customerDataDeletion, false);
   assert.equal(body.capabilities.livePaymentVerified, false);
   assert.equal(body.capabilities.productionDeploymentVerified, false);
   assert.equal(body.capabilities.autonomousExecution, false);
@@ -55,4 +58,11 @@ test("billing, customer and return routes are embedded in the Worker", async () 
   const body = await config.json();
   assert.equal(body.one_time_available,false);
   assert.equal(body.subscription_available,false);
+});
+
+test("customer data deletion is founder-token protected", async () => {
+  const response = await worker.fetch(new Request("https://nodus.example/api/admin/customer-workspaces/delete", {
+    method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({workspace_id:"workspace",confirm_email:"customer@example.com",reason:"Customer request"})
+  }), {});
+  assert.equal(response.status,401);
 });
