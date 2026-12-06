@@ -165,7 +165,7 @@ The founder's internal records remain separate from customer workspaces. Do not 
 
 ## CI and manual Cloudflare deployment
 
-The checks workflow runs on pushes and pull requests to `main`. The Cloudflare deployment workflow is manual-only; Git commits do not deploy the application. No deployment was initiated as part of this repository work.
+The checks workflow runs on pushes and pull requests to `main`. The Cloudflare deployment workflow runs on relevant changes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if that secret is absent, the workflow reports that deployment was skipped.
 
 For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply the migrations listed above in order before testing the corresponding APIs. Set Node.js 22 for the build environment.
 
