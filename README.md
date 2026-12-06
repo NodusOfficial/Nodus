@@ -14,7 +14,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
 - **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests and JSON data export.
-- **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates and manage support-request status.
+- **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
 - **Billing interface:** `/billing.html` reads server-side checkout readiness, redirects customers to PayPal approval and returns to provider-verified one-time capture or subscription status pages at `/billing/return` and `/billing/cancel`.
 
 ## Implemented capabilities
@@ -64,8 +64,9 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 8. `schema/0009_request_rate_limits.sql`
 9. `schema/0010_customer_workspaces.sql`
 10. `schema/0011_customer_password_recovery.sql`
+11. `schema/0012_customer_account_lifecycle.sql`
 
-Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully. Password recovery remains unavailable until migration 0011 is applied successfully.
+Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully. Password recovery remains unavailable until migration 0011 is applied successfully. Workspace suspension and deletion audit require migration 0012.
 
 ## Cloudflare configuration
 
