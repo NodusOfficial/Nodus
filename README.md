@@ -2,8 +2,6 @@
 
 **NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
 
-Hii!, NodusAI is moved to NodusOfficial/Nodus :)
-
 This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. This is not yet a production launch: the customer migration must be applied, account flows must pass acceptance testing, the Cloudflare deployment must be verified, and legal, support, backup and security controls still need review.
 
 ## Runtime architecture
