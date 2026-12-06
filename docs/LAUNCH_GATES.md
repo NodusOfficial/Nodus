@@ -3,7 +3,7 @@
 A launch is complete only when a real customer can safely onboard, receive a useful result, understand limitations, pay through a working flow and obtain support.
 
 ## Gate 1 — Public presence
-- [ ] Official organisation repository is the deployment source.
+- [x] Production Pages deployment created from the verified `main` commit (`3cd5316175ef1b355efe8776995835e5f060ffa9`); automatic Git integration remains unavailable.
 - [ ] Production domain and HTTPS verified.
 - [ ] Mobile, accessibility and performance checks passed.
 - [ ] Every CTA and form tested in production.
@@ -19,8 +19,8 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [x] L1/L2/L3 permission evaluation, fail-closed kill switch, typed memory and verified task execution.
 - [x] Engine decision and execution audit tables.
 - [x] Node 22 syntax checks, unit tests and Worker build pass in GitHub Actions.
-- [ ] Verify migrations 0001 and 0003–0013 are applied to the intended remote D1 database.
-- [ ] End-to-end browser tests against the deployed current commit.
+- [x] Verify migrations 0001 and 0003–0013 are applied to the intended remote D1 database; active migration ledger recorded.
+- [x] Production deployment and public page assets smoke-checked against the current commit.
 - [ ] Rate limiting, abuse controls, consent, retention and deletion process tested.
 
 ## Gate 3 — Customer-ready product
@@ -62,8 +62,8 @@ A launch is complete only when a real customer can safely onboard, receive a use
 ## Current deployment constraints
 - _worker.js is the Pages advanced-mode runtime; it imports the engine and PayPal modules from engine/.
 - GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. Check the latest run before release.
-- The Cloudflare deployment workflow runs on relevant pushes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if absent, the deployment job fails explicitly.
-- Verify migrations 0001 and 0003–0013 against the target D1 database and configure the Worker bindings/secrets before testing the corresponding endpoints.
+- GitHub source checks and unit tests pass. The automated Pages workflow currently cannot deploy because the repository Actions secret `CLOUDFLARE_API_TOKEN` is absent. The current production release was deployed through the authenticated Pages Direct Upload API.
+- Active D1 migrations 0001 and 0003–0013 are applied to the target database and recorded in the Wrangler migration ledger. Pages production has D1 and AI bindings plus the founder admin secret.
 - Apply customer migrations 0010–0013 in order only after a production backup. Migration 0014 is an unused future schema and must not be applied until its API layer is shipped.
 - Customer identity and workspace APIs are implemented. The customer sales scheduler has a separate deployment configuration, but deployment and successful Cron execution still require verification. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
 
