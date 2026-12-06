@@ -781,6 +781,15 @@ async function handleApi(request, env) {
     } catch { return json({ error:"Unified engine failed. Check migrations 0001, 0004 and 0008, then inspect the engine execution ledger." },503); }
   }
 
+  if(path==="/api/billing/config"&&method==="GET"){
+    const amount=String(env.NODUS_PRICE_USD||"");
+    let schemaReady=false,providerReady=false;
+    if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();schemaReady=true}catch{}}
+    try{paypalConfig(env);providerReady=true}catch{}
+    const oneTimeAvailable=Boolean(schemaReady&&providerReady/^\\d{1,7}\\.\\d{2}$/.test(amount)&&Number(amount)>0);
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:Boolean(oneTimeAvailable&&env.PAYPAL_PLAN_ID),environment:providerReady?paypalConfig(env).mode:"not_configured"});
+  }
+
   if (path === "/api/billing/paypal/order" && method === "POST") {
     const rate = await enforceRateLimit(request, db, env, "paypal-order", 5, 10 * 60 * 1000);
     if (rate.unavailable) return json({ error: "Checkout protection is not configured." }, 503);
@@ -1230,7 +1239,8 @@ export default {
       try { return await handleApi(request, env); }
       catch { return json({ error: "Unexpected server error" }, 500); }
     }
-    const assetPath = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+    const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html" };
+    const assetPath = routeAssets[url.pathname] || (url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\\/+/, "")));
     const key = assetPath.endsWith("/") ? assetPath + "index.html" : assetPath;
     const content = STATIC_ASSETS[key];
     if (content === undefined) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
