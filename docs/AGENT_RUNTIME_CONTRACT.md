@@ -1,8 +1,8 @@
-# NODUS Autonomous Sales Agent — Runtime Contract
+# NODUS Supervised Sales Operations — Runtime Contract
 
 ## Product contract
 
-The NODUS agent is a persistent sales-operations worker for one authenticated customer workspace at a time. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It owns a durable sales-work queue and advances customer-approved work across scheduled runs.
+The NODUS sales agent is a bounded, scheduled sales-operations worker designed to process one authenticated customer workspace at a time. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It owns a durable sales-work queue and advances customer-approved work across scheduled runs.
 
 ## Current implementation boundary
 

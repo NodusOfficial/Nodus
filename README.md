@@ -13,7 +13,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **PayPal adapter:** `engine/paypal.js` performs server-side OAuth, checkout order creation/capture, subscription creation, refund, cancellation and webhook signature verification.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
-- **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
+- **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
 - **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests, billing history, self-service subscription cancellation and JSON data export.
 - **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated CRM, opportunity stages, follow-up scheduling, deterministic sales scoring, AI-assisted pipeline analysis and internal task management.
 - **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
@@ -131,6 +131,14 @@ All engine and founder operations require `Authorization: Bearer <NODUS_ADMIN_TO
 
 The deterministic engine and the Workers AI copilot are separate: model output is advisory, while permissions, execution and verification are enforced by code.
 
+## Engineering and trust documentation
+
+- [Platform architecture](./docs/PLATFORM_ARCHITECTURE.md) — current runtime, data flow, boundaries and readiness model.
+- [System foundation](./docs/SYSTEM_FOUNDATION.md) — code ownership, request lifecycle and engineering principles.
+- [Security and trust](./docs/SECURITY_AND_TRUST.md) — implemented controls, data handling and production gaps.
+- [Agent runtime contract](./docs/AGENT_RUNTIME_CONTRACT.md) — scheduled sales-agent scope and acceptance criteria.
+- [Launch gates](./docs/LAUNCH_GATES.md) — release checklist and evidence required for acceptance.
+
 ## Operations
 
 See [OPERATIONS-RUNBOOK.md](./OPERATIONS-RUNBOOK.md) for Cloudflare Pages build settings, the exact D1 migration order, first-deployment checks and customer onboarding.
@@ -153,7 +161,7 @@ The PayPal adapter tests use mocked provider responses. They verify request cons
 
 The following are implemented in code but are not yet production-accepted:
 
-1. Apply migrations 0010, 0011 and 0012 to the actual production D1 database and verify the customer capabilities through `/api/health`.
+1. Apply migrations 0010, 0011, 0012 and 0013 to the actual production D1 database and verify the customer capabilities through `/api/health`.
 2. Run end-to-end D1 acceptance tests for invitation, activation, login, logout, password reset, entitlement revocation, workspace suspension, export, deletion and cross-workspace isolation.
 3. Configure a verified email-delivery channel. Invitations and password-reset links currently require manual, identity-verified sharing by the operator.
 4. Complete live PayPal sandbox transactions, recurring subscription activation, webhook processing, customer cancellation, refunds and reconciliation.

@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { access, readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const pages = [
+  "platform.html",
+  "agent.html",
+  "architecture.html",
+  "trust.html",
+  "privacy.html",
+  "terms.html"
+];
+
+test("public pages use the shared enterprise stylesheet", async () => {
+  for (const page of pages) {
+    const html = await readFile(resolve(root, page), "utf8");
+    assert.match(html, /<title>[^<]+<\/title>/, page + " needs a title");
+    assert.match(html, /name="description"/, page + " needs a description");
+    assert.match(html, /href="\/enterprise\.css"/, page + " must use the shared design system");
+  }
+});
+
+test("public page assets resolve to files in the deployment root", async () => {
+  for (const page of pages) {
+    const html = await readFile(resolve(root, page), "utf8");
+    const refs = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
+    for (const ref of refs) {
+      const path = ref.split(/[?#]/)[0];
+      if (!/\.(?:html|css|js|svg|png|webp|woff2?)$/i.test(path)) continue;
+      await access(resolve(root, "." + path));
+    }
+  }
+});
+
+test("architecture and trust pages disclose current product boundaries", async () => {
+  const architecture = await readFile(resolve(root, "architecture.html"), "utf8");
+  const trust = await readFile(resolve(root, "trust.html"), "utf8");
+  assert.match(architecture, /separate Worker/i);
+  assert.match(architecture, /not autonomously/i);
+  assert.match(trust, /does not claim a security certification/i);
+  assert.match(trust, /independent security review/i);
+});
+
+test("sales page describes supervised rather than autonomous execution", async () => {
+  const sales = await readFile(resolve(root, "agent.html"), "utf8");
+  assert.match(sales, /SUPERVISED SALES OPERATIONS/);
+  assert.match(sales, /External CRM and communication execution are not enabled/);
+  assert.doesNotMatch(sales, /NODUS \/ AUTONOMOUS SALES OPERATIONS/);
+});

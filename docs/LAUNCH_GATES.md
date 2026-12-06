@@ -19,7 +19,7 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [x] L1/L2/L3 permission evaluation, fail-closed kill switch, typed memory and verified task execution.
 - [x] Engine decision and execution audit tables.
 - [x] Node 22 syntax checks, unit tests and Worker build pass in GitHub Actions.
-- [ ] Apply migrations 0007 and 0008 to the intended remote D1 database.
+- [ ] Verify migrations 0001 and 0003–0013 are applied to the intended remote D1 database.
 - [ ] End-to-end browser tests against the deployed current commit.
 - [ ] Rate limiting, abuse controls, consent, retention and deletion process tested.
 
@@ -62,8 +62,8 @@ A launch is complete only when a real customer can safely onboard, receive a use
 ## Current deployment constraints
 - _worker.js is the Pages advanced-mode runtime; it imports the engine and PayPal modules from engine/.
 - GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. Check the latest run before release.
-- The Cloudflare deployment workflow runs on relevant pushes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if absent, deployment is skipped.
-- Apply migrations 0007 and 0008 to the target D1 database and configure the Worker bindings/secrets before testing the new endpoints.
+- The Cloudflare deployment workflow runs on relevant pushes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if absent, the deployment job fails explicitly.
+- Verify migrations 0001 and 0003–0013 against the target D1 database and configure the Worker bindings/secrets before testing the corresponding endpoints.
 - Apply customer migrations 0010–0013 in order only after a production backup. Migration 0014 is an unused future schema and must not be applied until its API layer is shipped.
 - Customer identity and workspace APIs are implemented. The customer sales scheduler has a separate deployment configuration, but deployment and successful Cron execution still require verification. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
 
