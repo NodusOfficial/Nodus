@@ -161,7 +161,7 @@ The PayPal adapter tests use mocked provider responses. They verify request cons
 
 The following are implemented in code but are not yet production-accepted:
 
-1. Apply migrations 0010, 0011 and 0012 to the actual production D1 database and verify the customer capabilities through `/api/health`.
+1. Apply migrations 0010, 0011, 0012 and 0013 to the actual production D1 database and verify the customer capabilities through `/api/health`.
 2. Run end-to-end D1 acceptance tests for invitation, activation, login, logout, password reset, entitlement revocation, workspace suspension, export, deletion and cross-workspace isolation.
 3. Configure a verified email-delivery channel. Invitations and password-reset links currently require manual, identity-verified sharing by the operator.
 4. Complete live PayPal sandbox transactions, recurring subscription activation, webhook processing, customer cancellation, refunds and reconciliation.
