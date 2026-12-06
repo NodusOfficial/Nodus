@@ -1047,10 +1047,11 @@ async function handleApi(request, env) {
     const password=typeof body.password==="string"?body.password:"";
     if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||password.length>128)return json({error:"Invalid email or password"},400);
     try{
-      const account=await db.prepare("SELECT id,email,password_hash,password_salt FROM customer_accounts WHERE lower(email)=?").bind(email).first();
+      const account=await db.prepare("SELECT a.id,a.email,a.password_hash,a.password_salt,w.status AS workspace_status FROM customer_accounts a JOIN customer_workspaces w ON w.id=a.workspace_id WHERE lower(a.email)=?").bind(email).first();
       const salt=account?.password_salt||"nodus-login-dummy-salt";
       const candidate=await derivePassword(password,salt);
       if(!account||!safeEqual(candidate,account.password_hash))return json({error:"Email or password is incorrect"},401);
+      if(account.workspace_status!=="active")return json({error:"This workspace is not active. Contact NODUS support."},403);
       const now=new Date().toISOString();
       const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,now).first();
       if(!entitlement)return json({error:"No active workspace entitlement is attached to this account. Contact NODUS support."},403);
@@ -1094,11 +1095,14 @@ async function handleApi(request, env) {
       const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(reset.email.toLowerCase(),now).first();
       if(!entitlement)return json({error:"No active workspace entitlement remains"},403);
       const salt=randomSecret(16),hash=await derivePassword(password,salt);
-      await db.batch([
-        db.prepare("UPDATE customer_accounts SET password_hash=?,password_salt=?,updated_at=? WHERE id=?").bind(hash,salt,now,reset.account_id),
-        db.prepare("UPDATE customer_password_resets SET used_at=? WHERE id=? AND used_at=''").bind(now,reset.id),
+      const claim=now+":"+crypto.randomUUID();
+      const results=await db.batch([
+        db.prepare("UPDATE customer_password_resets SET used_at=? WHERE id=? AND used_at='' AND expires_at>?").bind(claim,reset.id,now),
+        db.prepare("UPDATE customer_accounts SET password_hash=?,password_salt=?,updated_at=? WHERE id=? AND EXISTS (SELECT 1 FROM customer_password_resets WHERE id=? AND used_at=?)").bind(hash,salt,now,reset.account_id,reset.id,claim),
+        db.prepare("UPDATE customer_password_resets SET used_at=? WHERE account_id=? AND used_at=''").bind(claim,reset.account_id),
         db.prepare("DELETE FROM customer_sessions WHERE account_id=?").bind(reset.account_id)
       ]);
+      if(!results?.[1]?.meta?.changes)return json({error:"Reset link is invalid, expired or already used"},410);
       const session=await createCustomerSession(db,reset.account_id);
       return json({ok:true,token:session.token,expires_at:session.expires_at});
     }catch{return json({error:"Password could not be reset. Verify migration 0011."},503)}
