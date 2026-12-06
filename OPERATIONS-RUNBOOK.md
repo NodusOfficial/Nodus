@@ -42,8 +42,10 @@ Back up the production database before changing its schema. Apply the following 
 9. `schema/0010_customer_workspaces.sql`
 10. `schema/0011_customer_password_recovery.sql`
 11. `schema/0012_customer_account_lifecycle.sql`
+12. `schema/0013_customer_sales_agent.sql`
+12. `schema/0013_customer_sales_agent.sql`
 
-There is no `0002` migration in this repository. Do not infer or invent one.
+There is no `0002` migration in this repository. Do not infer or invent one. Migration 0013 creates the customer CRM, sales-agent settings, persisted agent runs and internal tasks.
 
 For each file, use the Cloudflare D1 console or run:
 
@@ -66,7 +68,17 @@ npm run build
 
 The repository CI performs syntax/interface checks, unit tests and the Worker build. A passing CI run is not a substitute for D1 integration tests or a live deployment check.
 
-## 5. First deployment checks
+## 5. Scheduled sales agent
+
+The scheduled sales agent is a separate Cloudflare Worker. Deploy it after migration 0013 is applied and the `LEADS_DB` and `AI` bindings are verified:
+
+```sh
+npx wrangler deploy --config wrangler.sales-agent.toml
+```
+
+Confirm the Worker `nodus-sales-agent` has the Cron Trigger `*/15 * * * *`, verify the D1 and Workers AI bindings, and inspect invocation logs. It processes active, entitled workspaces only. It generates evidence-backed internal tasks and advisory AI analysis; it does not send messages or make commercial commitments.
+
+## 6. First deployment checks
 
 After deploying from Cloudflare:
 
@@ -81,7 +93,7 @@ After deploying from Cloudflare:
 
 Do not upload real customer datasets until workspace isolation has been tested with at least two distinct customer accounts.
 
-## 6. Customer onboarding sequence
+## 7. Customer onboarding sequence
 
 1. Confirm the payment or other approved entitlement exists for the exact billing email.
 2. In `/customers.html`, issue an invitation to that email.
@@ -93,7 +105,7 @@ Do not upload real customer datasets until workspace isolation has been tested w
 
 Invitation and password-reset emails are not automatically sent by this build. The operator must share links manually until a verified email-delivery provider is configured.
 
-## 7. Launch controls still requiring external verification
+## 8. Launch controls still requiring external verification
 
 - PayPal application credentials, webhook registration, fixed price and recurring plan.
 - Live sandbox payment, subscription, refund, cancellation and webhook event tests.
