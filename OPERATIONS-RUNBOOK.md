@@ -44,15 +44,16 @@ Back up the production database before changing its schema. Apply the following 
 11. `schema/0012_customer_account_lifecycle.sql`
 12. `schema/0013_customer_sales_agent.sql`
 
-There is no `0002` migration in this repository. Do not infer or invent one. Migration 0013 creates the customer CRM, sales-agent settings, persisted agent runs and internal tasks. `schema/0014_workspace_sales_operations.sql` is reserved for a separate, currently unused `workspace_*` data model; do not apply it until the application APIs are migrated to that model.
+There is no `0002` migration in this repository. Do not infer or invent one. Migration 0013 creates the customer CRM, sales-agent settings, persisted agent runs and internal tasks. `docs/future/0014_workspace_sales_operations.sql` is reserved for a separate, currently unused `workspace_*` data model; do not apply it until the application APIs are migrated to that model.
 
-For each file, use the Cloudflare D1 console or run:
+The production database has been schema-checked and the active migrations 0001 and 0003–0013 are recorded in Wrangler's standard `d1_migrations` ledger. The reserved 0014 schema is stored outside `schema/` and is not included in active migrations. Use the dedicated configuration for future checks and updates:
 
 ```sh
-npx wrangler d1 execute YOUR_D1_DATABASE_NAME --remote --file=schema/0001_initial.sql
+npx wrangler d1 migrations list LEADS_DB --remote --config wrangler.migrations.toml
+npx wrangler d1 migrations apply LEADS_DB --remote --config wrangler.migrations.toml
 ```
 
-Replace the file path for each migration and verify the command succeeds before applying the next. Do not run these against a production database until a backup exists.
+Back up the production database before applying any future migration. Do not run individual migration files with `d1 execute`; that bypasses migration tracking.
 
 ## 4. Build verification
 
@@ -83,7 +84,7 @@ After deploying from Cloudflare:
 
 1. Open `/api/health`.
 2. Confirm lead intake, sales operations and agent planning show the expected configuration.
-3. Confirm customer authentication, workspace, password recovery, export and deletion capabilities are detected after migrations 0010–0012.
+3. Confirm customer authentication, workspace, password recovery, export and deletion capabilities are detected.
 4. Open `/founder.html` and verify founder authentication.
 5. Open `/sales.html` and confirm the pipeline and follow-up queue load.
 6. Open `/customers.html` and confirm the customer operations desk loads.
