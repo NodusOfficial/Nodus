@@ -1,6 +1,7 @@
+-- coffee break: keep this schema separate until its API layer ships.
 -- NODUS workspace sales operations — customer-scoped pipeline, tasks, communications,
 -- business memory, agent runs, recommendations and agent settings.
--- Apply after migrations 0001-0012. Every table is scoped by workspace_id; tenant
+-- Apply after schema/0013_customer_sales_agent.sql. Every table is scoped by workspace_id; tenant
 -- identity is always derived from the authenticated customer session on the server.
 CREATE TABLE IF NOT EXISTS workspace_leads (
   id TEXT PRIMARY KEY,
@@ -39,7 +40,7 @@ CREATE TABLE IF NOT EXISTS workspace_tasks (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS workspace_tasks_workspace_idx ON workspace_tasks(workspace_id, status, due_at);
-CREATE UNIQUE INDEX IF NOT EXISTS workspace_tasks_idempotency_idx ON workspace_tasks(idempotency_key) WHERE idempotency_key <> '';
+CREATE UNIQUE INDEX IF NOT EXISTS workspace_tasks_idempotency_idx ON workspace_tasks(workspace_id, idempotency_key) WHERE idempotency_key <> '';
 
 CREATE TABLE IF NOT EXISTS workspace_events (
   id TEXT PRIMARY KEY,

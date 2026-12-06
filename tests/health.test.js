@@ -12,7 +12,7 @@ test("health endpoint never represents preview execution as autonomous or produc
   assert.equal(body.capabilities.customerDataExport, false);
   assert.equal(body.capabilities.customerDataDeletion, false);
   assert.equal(body.capabilities.livePaymentVerified, false);
-  assert.equal(body.capabilities.productionDeploymentVerified, true);
+  assert.equal(body.capabilities.productionDeploymentVerified, false);
   assert.equal(body.capabilities.autonomousExecution, false);
   assert.equal(body.capabilities.externalActions, false);
   assert.equal(body.capabilities.supervisedInternalExecution, false);
