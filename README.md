@@ -2,7 +2,7 @@
 
 **NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
 
-This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. This is not yet a production launch: the customer migration must be applied, account flows must pass acceptance testing, the Cloudflare deployment must be verified, and legal, support, backup and security controls still need review.
+This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. This remains a controlled preview. The production D1 schema is now applied and tracked, but PayPal credentials and plan IDs are not configured in the current Pages project; customer flows, deployment provenance, security, backup, support and legal controls still require acceptance.
 
 ## Runtime architecture
 
@@ -72,9 +72,9 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 11. `schema/0012_customer_account_lifecycle.sql`
 12. `schema/0013_customer_sales_agent.sql`
 
-`schema/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
+`docs/future/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
 
-Use `wrangler d1 migrations` or the Cloudflare D1 console to apply the SQL. Back up production data before applying migrations. The repository does not prove that a particular remote D1 database has the new migrations applied. Customer account and workspace endpoints remain unavailable until migration 0010 is applied successfully. Customer sales CRM and agent endpoints remain unavailable until migration 0013 is applied successfully. Password recovery remains unavailable until migration 0011 is applied successfully. Workspace suspension and deletion audit require migration 0012. Customer-owned CRM, sales-agent history, settings and tasks require migration 0013.
+Use the dedicated `wrangler.migrations.toml` configuration so Wrangler reads `schema/` and excludes the reserved future schema. Verify with `npx wrangler d1 migrations list LEADS_DB --remote --config wrangler.migrations.toml`; apply pending active migrations with `npx wrangler d1 migrations apply LEADS_DB --remote --config wrangler.migrations.toml`. The production database has been schema-checked and its active migrations 0001 and 0003–0013 are recorded in `d1_migrations`. Back up production data before future schema changes. Migration 0010 provides customer accounts and workspaces; 0011 provides password recovery; 0012 provides lifecycle audit; 0013 provides the customer CRM and sales-agent tables.
 
 ## Cloudflare configuration
 
@@ -161,7 +161,7 @@ The PayPal adapter tests use mocked provider responses. They verify request cons
 
 The following are implemented in code but are not yet production-accepted:
 
-1. Apply migrations 0010, 0011, 0012 and 0013 to the actual production D1 database and verify the customer capabilities through `/api/health`.
+1. Verify that `npx wrangler d1 migrations list LEADS_DB --remote --config wrangler.migrations.toml` reports no pending active migrations and that `/api/health` reports the expected schema capabilities.
 2. Run end-to-end D1 acceptance tests for invitation, activation, login, logout, password reset, entitlement revocation, workspace suspension, export, deletion and cross-workspace isolation.
 3. Configure a verified email-delivery channel. Invitations and password-reset links currently require manual, identity-verified sharing by the operator.
 4. Complete live PayPal sandbox transactions, recurring subscription activation, webhook processing, customer cancellation, refunds and reconciliation.
@@ -171,13 +171,13 @@ The following are implemented in code but are not yet production-accepted:
 8. Verify the actual Cloudflare Pages deployment, D1 binding, Workers AI binding and production secrets.
 9. Validate real buyer demand, deliver paid pilots, measure customer outcomes and record actual revenue.
 
-The founder's internal records remain separate from customer workspaces. Do not invite external customers or upload confidential business datasets until the required D1 migrations are applied and end-to-end isolation and security tests pass.
+The founder's internal records remain separate from customer workspaces. Do not invite external customers or upload confidential business datasets until end-to-end isolation and security tests pass.
 
 ## CI and manual Cloudflare deployment
 
 The checks workflow runs on pushes and pull requests to `main`. The Cloudflare deployment workflow runs on relevant changes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if that secret is absent, the workflow fails clearly instead of reporting a successful skipped deployment.
 
-For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Apply the migrations listed above in order before testing the corresponding APIs. Set Node.js 22 for the build environment.
+For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Verify and apply migrations with `wrangler.migrations.toml` before testing the corresponding APIs. Set Node.js 22 for the build environment.
 
 Deploy the scheduled sales agent separately after applying migration 0013 and verifying the D1 binding: `npx wrangler deploy --config wrangler.sales-agent.toml`. Confirm the Cron Trigger exists in Cloudflare and inspect Worker logs. The scheduled Worker is configured to process up to 50 active paid workspaces per invocation; paused workspaces are skipped. Confirm that the separate Worker has actually been deployed and its Cron Trigger is active before relying on scheduled runs. It creates internal tasks only.
 
