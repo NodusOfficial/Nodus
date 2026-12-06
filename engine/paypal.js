@@ -142,5 +142,5 @@ export async function verifyPayPalWebhook(env, headers, event, fetchImpl = fetch
 
 export const PAYPAL_ENV_KEYS = [
   "PAYPAL_ENV", "PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET", "PAYPAL_WEBHOOK_ID",
-  "PAYPAL_PLAN_ID", "NODUS_PRICE_USD", "NODUS_APP_URL"
+  "PAYPAL_PLAN_STARTER_ID", "PAYPAL_PLAN_GROWTH_ID", "PAYPAL_PLAN_SCALE_ID", "NODUS_PRICE_USD", "NODUS_APP_URL"
 ];
