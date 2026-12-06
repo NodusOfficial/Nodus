@@ -69,8 +69,8 @@ async function customerSession(request,db) {
   const token=header.slice(7).trim();
   if(token.length<32||token.length>160)return null;
   const now=new Date().toISOString();
-  const row=await db.prepare("SELECT a.id AS account_id,a.email,a.workspace_id,w.display_name,w.company,w.status AS workspace_status,s.id AS session_id FROM customer_sessions s JOIN customer_accounts a ON a.id=s.account_id JOIN customer_workspaces w ON w.id=a.workspace_id JOIN customer_entitlements e ON lower(e.customer_email)=lower(a.email) AND e.status='active' AND (e.ends_at='' OR e.ends_at>?) WHERE s.token_hash=? AND s.expires_at>? ORDER BY e.created_at DESC LIMIT 1")
-    .bind(now,await digestHex(token),now).first();
+  const row=await db.prepare("SELECT a.id AS account_id,a.email,a.workspace_id,w.display_name,w.company,w.status AS workspace_status,s.id AS session_id FROM customer_sessions s JOIN customer_accounts a ON a.id=s.account_id JOIN customer_workspaces w ON w.id=a.workspace_id JOIN customer_entitlements e ON lower(e.customer_email)=lower(a.email) AND e.status='active' AND e.starts_at<=? AND (e.ends_at='' OR e.ends_at>?) WHERE s.token_hash=? AND s.expires_at>? ORDER BY e.created_at DESC LIMIT 1")
+    .bind(now,now,await digestHex(token),now).first();
   if(!row||row.workspace_status!=="active")return null;
   await db.prepare("UPDATE customer_sessions SET last_seen_at=? WHERE id=?").bind(now,row.session_id).run();
   return row;
@@ -1072,7 +1072,8 @@ async function handleApi(request, env) {
     const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
     if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return json({error:"A valid customer billing email is required"},400);
     try{
-      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,new Date().toISOString()).first();
+      const entitlementNow=new Date().toISOString();
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,entitlementNow,entitlementNow).first();
       if(!entitlement)return json({error:"No active paid entitlement exists for this email. Verify payment before inviting the customer."},409);
       const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=?").bind(email).first();
       if(existing)return json({error:"A customer account already exists for this email."},409);
@@ -1099,7 +1100,7 @@ async function handleApi(request, env) {
       const now=new Date().toISOString();
       const invitation=await db.prepare("SELECT id,email,expires_at,accepted_at FROM customer_invitations WHERE token_hash=?").bind(await digestHex(invite)).first();
       if(!invitation||invitation.accepted_at||invitation.expires_at<=now)return json({error:"Invitation is invalid, expired or already used"},410);
-      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(invitation.email.toLowerCase(),now).first();
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) LIMIT 1").bind(invitation.email.toLowerCase(),now,now).first();
       if(!entitlement)return json({error:"The paid entitlement is no longer active. Contact NODUS support."},403);
       const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=?").bind(invitation.email.toLowerCase()).first();
       if(existing)return json({error:"An account already exists for this email"},409);
@@ -1131,7 +1132,7 @@ async function handleApi(request, env) {
       if(!account||!safeEqual(candidate,account.password_hash))return json({error:"Email or password is incorrect"},401);
       if(account.workspace_status!=="active")return json({error:"This workspace is not active. Contact NODUS support."},403);
       const now=new Date().toISOString();
-      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,now).first();
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,now,now).first();
       if(!entitlement)return json({error:"No active workspace entitlement is attached to this account. Contact NODUS support."},403);
       const session=await createCustomerSession(db,account.id);
       return json({ok:true,token:session.token,expires_at:session.expires_at});
@@ -1148,7 +1149,8 @@ async function handleApi(request, env) {
     try{
       const account=await db.prepare("SELECT id,email FROM customer_accounts WHERE lower(email)=?").bind(email).first();
       if(!account)return json({error:"Customer account not found"},404);
-      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,new Date().toISOString()).first();
+      const entitlementNow=new Date().toISOString();
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,entitlementNow,entitlementNow).first();
       if(!entitlement)return json({error:"Customer has no active entitlement"},403);
       const token=randomSecret(),now=new Date(),expires=new Date(now.getTime()+60*60*1000);
       await db.prepare("INSERT INTO customer_password_resets (id,account_id,token_hash,expires_at,created_by,created_at) VALUES (?,?,?,?, 'founder',?)")
@@ -1170,7 +1172,7 @@ async function handleApi(request, env) {
       const now=new Date().toISOString();
       const reset=await db.prepare("SELECT r.id,r.account_id,r.expires_at,r.used_at,a.email FROM customer_password_resets r JOIN customer_accounts a ON a.id=r.account_id WHERE r.token_hash=?").bind(await digestHex(resetToken)).first();
       if(!reset||reset.used_at||reset.expires_at<=now)return json({error:"Reset link is invalid, expired or already used"},410);
-      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND (ends_at='' OR ends_at>?) LIMIT 1").bind(reset.email.toLowerCase(),now).first();
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) LIMIT 1").bind(reset.email.toLowerCase(),now,now).first();
       if(!entitlement)return json({error:"No active workspace entitlement remains"},403);
       const salt=randomSecret(16),hash=await derivePassword(password,salt);
       const claim=now+":"+crypto.randomUUID();

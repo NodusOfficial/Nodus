@@ -42,6 +42,9 @@ test("scheduled agent reviews only active paid workspaces and creates idempotent
   assert.equal(result.results[0].tasks_created, 1);
   const leadQuery = calls.find(call => call.sql.includes("FROM customer_sales_leads"));
   assert.deepEqual(leadQuery.args, ["workspace-a", 150]);
+  const workspaceQuery = calls.find(call => call.sql.includes("JOIN customer_entitlements"));
+  assert.match(workspaceQuery.sql, /e\.starts_at<=\?/);
+  assert.deepEqual(workspaceQuery.args, ["2026-12-06T00:00:00.000Z", "2026-12-06T00:00:00.000Z", 50]);
   const taskWrite = calls.find(call => call.sql.includes("INSERT OR IGNORE INTO customer_sales_tasks"));
   assert.ok(taskWrite);
   assert.equal(taskWrite.args[1], "workspace-a");

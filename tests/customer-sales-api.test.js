@@ -67,6 +67,11 @@ test("customer sales reads always use the workspace from the authenticated sessi
     NODUS_ADMIN_TOKEN: "test-admin-token"
   });
   assert.equal(response.status, 200);
+  const sessionQuery = queries.find((entry) => entry.sql.includes("FROM customer_sessions s JOIN customer_accounts"));
+  assert.match(sessionQuery.sql, /e\.starts_at<=\?/);
+  assert.equal(sessionQuery.values.length, 4);
+  assert.equal(sessionQuery.values[0], sessionQuery.values[1]);
+  assert.equal(sessionQuery.values[1], sessionQuery.values[3]);
   const query = queries.find((entry) => entry.sql.includes("FROM customer_sales_leads WHERE workspace_id=?"));
   assert.deepEqual(query.values, ["workspace-a"]);
 });
