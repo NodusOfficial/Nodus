@@ -32,3 +32,14 @@ test("customer invitation and admin workspace endpoints reject unauthenticated a
   const workspaces = await worker.fetch(new Request("https://nodus.example/api/admin/customer-workspaces"), {});
   assert.equal(workspaces.status, 401);
 });
+
+test("customer password recovery requires a configured database and admin recovery issuance is protected", async () => {
+  const reset = await worker.fetch(new Request("https://nodus.example/api/customer/reset-password", {
+    method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({reset_token:"x".repeat(40),password:"a-strong-example-password"})
+  }), {});
+  assert.equal(reset.status,503);
+  const issue = await worker.fetch(new Request("https://nodus.example/api/admin/customer-password-resets", {
+    method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:"customer@example.com"})
+  }), {});
+  assert.equal(issue.status,401);
+});
