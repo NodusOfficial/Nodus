@@ -88,7 +88,7 @@ After deploying from Cloudflare:
 4. Open `/founder.html` and verify founder authentication.
 5. Open `/sales.html` and confirm the pipeline and follow-up queue load.
 6. Open `/customers.html` and confirm the customer operations desk loads.
-7. Open `/billing.html`. Checkout must remain disabled until the PayPal application, webhook, fixed price and billing database are configured.
+7. Open `/billing.html`. Subscription checkout remains disabled until PayPal application credentials, webhook ID, D1 billing tables and the matching tier-specific plan ID are configured. Each PayPal plan is checked server-side against its exact monthly USD price.
 8. Test customer invitation, activation, login, logout, password reset, workspace request, update delivery, data export, suspension and deletion in a non-production environment first.
 
 Do not upload real customer datasets until workspace isolation has been tested with at least two distinct customer accounts.
@@ -107,7 +107,7 @@ Invitation and password-reset emails are not automatically sent by this build. T
 
 ## 8. Launch controls still requiring external verification
 
-- PayPal application credentials, webhook registration, fixed price and recurring plan.
+- PayPal application credentials, webhook registration, optional one-time price, and three recurring plan IDs (Starter USD 299/month, Growth USD 399/month, Scale USD 499/month).
 - Live sandbox payment, subscription, refund, cancellation and webhook event tests.
 - Independent security review and cross-tenant isolation tests.
 - Backup restoration, monitoring, alerting and incident response.
