@@ -12,7 +12,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **PayPal adapter:** `engine/paypal.js` performs server-side OAuth, checkout order creation/capture, subscription creation, refund, cancellation and webhook signature verification.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
-- **Public product and enquiry pages:** `/platform.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
+- **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/sales.html`, `/privacy.html` and `/terms.html`.
 - **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests, billing history, self-service subscription cancellation and JSON data export.
 - **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
 - **Billing interface:** `/billing.html` reads server-side checkout readiness, redirects customers to PayPal approval and returns to provider-verified one-time capture or subscription status pages at `/billing/return` and `/billing/cancel`.
