@@ -1166,6 +1166,35 @@ async function handleApi(request, env) {
       return json({workspace:{id:customer.workspace_id,email:customer.email,name:customer.display_name,company:customer.company,status:customer.workspace_status}});
     }
 
+
+    if(path==="/api/customer/billing"&&method==="GET"){
+      const [orders,subscriptions]=await Promise.all([
+        db.prepare("SELECT id,amount,currency,status,created_at FROM billing_orders WHERE lower(customer_email)=? ORDER BY created_at DESC LIMIT 50").bind(customer.email.toLowerCase()).all(),
+        db.prepare("SELECT paypal_subscription_id,status,plan_id,created_at,updated_at FROM billing_subscriptions WHERE lower(customer_email)=? ORDER BY created_at DESC LIMIT 50").bind(customer.email.toLowerCase()).all()
+      ]);
+      return json({orders:orders.results||[],subscriptions:subscriptions.results||[]});
+    }
+    if(path==="/api/customer/billing/cancel"&&method==="POST"){
+      const rate=await enforceRateLimit(request,db,env,"customer-subscription-cancel",5,60*60*1000);
+      if(rate.unavailable)return json({error:"Subscription cancellation protection is not configured"},503);
+      if(!rate.allowed)return json({error:"Too many cancellation attempts"},429,{"retry-after":String(rate.retryAfter)});
+      let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
+      const id=typeof body.subscription_id==="string"?body.subscription_id.trim():"";
+      if(!/^I-[A-Z0-9]{6,40}$/.test(id))return json({error:"A valid subscription id is required"},400);
+      try{
+        const local=await db.prepare("SELECT id,status FROM billing_subscriptions WHERE paypal_subscription_id=? AND lower(customer_email)=?").bind(id,customer.email.toLowerCase()).first();
+        if(!local)return json({error:"Subscription not found for this customer"},404);
+        if(["cancelled","expired"].includes(local.status))return json({ok:true,status:local.status,idempotent:true});
+        await cancelPayPalSubscription(env,id,"Cancelled by customer");
+        const now=new Date().toISOString();
+        await db.batch([
+          db.prepare("UPDATE billing_subscriptions SET status='cancelled',updated_at=? WHERE id=?").bind(now,local.id),
+          db.prepare("UPDATE customer_entitlements SET status='revoked' WHERE source_type='subscription' AND source_id=?").bind(local.id)
+        ]);
+        return json({ok:true,status:"cancelled"});
+      }catch(error){return json({error:"Subscription cancellation could not be confirmed: "+String(error.message||"provider error").slice(0,220)},502)}
+    }
+
     if(path==="/api/customer/export"&&method==="GET"){
       const [requests,updates]=await Promise.all([
         db.prepare("SELECT subject,body,status,created_at,updated_at FROM customer_requests WHERE workspace_id=? ORDER BY created_at").bind(customer.workspace_id).all(),
