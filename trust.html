@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e10">
+<meta name="description" content="NODUS security, privacy, AI governance, customer data controls and current product limitations.">
+<meta property="og:title" content="NODUS — Trust and security">
+<meta property="og:description" content="How NODUS approaches identity, data isolation, permissions, AI and operational safety.">
+<title>Trust & security · NODUS</title>
+<link rel="icon" href="/nodus-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/enterprise.css">
+</head>
+<body>
+<header>
+<a class="brand" href="/platform.html"><img src="/nodus-mark.svg" alt=""><b>NODUS</b><small>TRUST & SECURITY</small></a>
+<nav><a href="/platform.html">Platform</a><a href="/architecture.html">Architecture</a><a href="/agent.html">Sales agent</a></nav>
+<a class="nav-cta" href="/privacy.html">Privacy notice ↗</a>
+</header>
+<main class="page-shell">
+<section class="page-hero">
+<div class="eyebrow">NODUS / TRUST / 01</div>
+<h1>Trust is an operating property.<br><em>Not a marketing claim.</em></h1>
+<p>This page describes the controls present in the repository and the checks that remain before production customer acceptance. NODUS does not claim a security certification or independent audit that has not occurred.</p>
+<div class="status-label">ENGINEERING DISCLOSURE · 6 DEC 2026</div>
+</section>
+<section class="page-section">
+<div class="eyebrow-small">01 / IDENTITY & ACCESS</div>
+<h2>Access is scoped and checked.</h2>
+<div class="data-grid">
+<article class="data-card"><div class="index">CREDENTIALS</div><h3>Password handling</h3><p>Customer passwords are processed using PBKDF2-HMAC-SHA-256. Passwords are not stored as plaintext.</p></article>
+<article class="data-card"><div class="index">SESSIONS</div><h3>Session tokens</h3><p>Session tokens are stored as SHA-256 hashes and expire after seven days. Session access is checked against current account and entitlement state.</p></article>
+<article class="data-card"><div class="index">TENANCY</div><h3>Workspace isolation</h3><p>Customer APIs derive workspace identity from the authenticated session and scope customer data queries to that workspace.</p></article>
+</div>
+</section>
+<section class="page-section">
+<div class="eyebrow-small">02 / EXECUTION GOVERNANCE</div>
+<h2>Recommendations do not equal permission.</h2>
+<div class="data-grid">
+<article class="data-card"><div class="index">L1 / L2 / L3</div><h3>Permission tiers</h3><p>Action policy is separate from model output. Unknown actions default to L3; L3 requires an explicit, unexpired grant and approval for each execution.</p></article>
+<article class="data-card"><div class="index">AUDIT</div><h3>Recorded operations</h3><p>Internal task operations and agent runs persist operational records. The runtime verifies stored results rather than treating a generated response as proof.</p></article>
+<article class="data-card"><div class="index">LIMITS</div><h3>External actions disabled</h3><p>Autonomous outreach, external CRM writes, financial actions and legal commitments are not enabled in the current runtime.</p></article>
+</div>
+</section>
+<section class="page-section">
+<div class="eyebrow-small">03 / DATA & AI</div>
+<h2>Evidence first. Bounded model use.</h2>
+<p>Deterministic logic calculates operational signals from recorded data. Workers AI may be used for bounded interpretation when the relevant binding is configured and an authorised analysis is run. Public enquiries are not automatically submitted to an AI model when the form is received.</p>
+<p>Model output is treated as untrusted. It must not create verified facts, change tenant authority or bypass action policy. Customers should not submit credentials, payment secrets, government identifiers, health information or information they are not authorised to share.</p>
+</section>
+<section class="page-section">
+<div class="eyebrow-small">04 / CUSTOMER DATA RIGHTS</div>
+<h2>Access, export and lifecycle.</h2>
+<p>The invitation-only customer portal supports workspace JSON export. Account lifecycle and deletion operations are operator-managed. Billing and payment-provider records may be retained separately for reconciliation and legal/accounting requirements. A formal retention schedule, independently verified deletion process and self-service deletion are not yet complete.</p>
+<p>For access, correction or deletion requests, use the contact route in the <a href="/privacy.html">Privacy Notice</a>. Identity verification may be required. Do not send identity documents or sensitive information through the public enquiry form.</p>
+</section>
+<section class="page-section">
+<div class="eyebrow-small">05 / PRODUCTION READINESS</div>
+<h2>Controls still requiring verification.</h2>
+<div class="data-grid">
+<article class="data-card"><div class="status-label planned">PENDING</div><h3>Independent review</h3><p>Independent security assessment, penetration testing and documented remediation.</p></article>
+<article class="data-card"><div class="status-label planned">PENDING</div><h3>Operational resilience</h3><p>Verified backup restoration, monitoring, alerting, incident response and tested recovery procedures.</p></article>
+<article class="data-card"><div class="status-label planned">PENDING</div><h3>Customer programme</h3><p>Reviewed customer agreements, data processing terms, support commitments and retention schedule.</p></article>
+</div>
+</section>
+<footer class="page-footer"><span>© 2026 NODUS</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></span><a href="/architecture.html">System architecture ↗</a></footer>
+</main>
+</body>
+</html>
