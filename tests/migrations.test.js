@@ -10,6 +10,14 @@ test("schema migration numbers are unique", async () => {
 });
 
 test("future workspace task idempotency is tenant-scoped", async () => {
-  const sql = await readFile(new URL("../schema/0014_workspace_sales_operations.sql", import.meta.url), "utf8");
+  const sql = await readFile(new URL("../docs/future/0014_workspace_sales_operations.sql", import.meta.url), "utf8");
   assert.match(sql, /workspace_tasks_idempotency_idx ON workspace_tasks\(workspace_id, idempotency_key\)/);
+});
+
+
+test("reserved workspace schema stays outside the active migration directory", async () => {
+  const files = await readdir(new URL("../schema/", import.meta.url));
+  assert.equal(files.includes("0014_workspace_sales_operations.sql"), false);
+  const config = await readFile(new URL("../wrangler.migrations.toml", import.meta.url), "utf8");
+  assert.match(config, /migrations_dir\\s*=\\s*"schema"/);
 });
