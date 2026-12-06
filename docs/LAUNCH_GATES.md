@@ -24,14 +24,15 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [ ] Rate limiting, abuse controls, consent, retention and deletion process tested.
 
 ## Gate 3 — Customer-ready product
-- [ ] Customer identity, password recovery, organisation membership, tenant isolation and role-based permissions.
-- [ ] Customer workspace and onboarding connected to real tenant-scoped APIs.
-- [ ] Billing entitlements enforced by customer authentication and tenant authorisation.
-- [ ] Larger file uploads, import mapping, background processing and provenance.
-- [ ] Durable workflow runtime with retries, recovery and scheduled work.
-- [ ] External tool registry with scoped credentials and revocation.
+- [x] Invitation-only customer identity, password recovery, workspace lifecycle, export and deletion endpoints implemented.
+- [x] Customer workspace and onboarding connected to tenant-scoped APIs.
+- [x] Billing entitlements are checked by customer authentication and workspace session authorisation.
+- [x] Scheduled sales analysis and idempotent internal follow-up tasks deployed on a 15-minute Cron Trigger.
+- [ ] Adversarial two-tenant isolation acceptance tests and independent security review.
+- [ ] Durable job leases, bounded retries, dead-letter handling and scheduler recovery.
+- [ ] External tool registry with encrypted scoped credentials and revocation.
+- [ ] Email/WhatsApp/CRM connectors, consent/suppression handling, approval records and provider-side delivery verification.
 - [ ] Support, incident response, backups and recovery tests.
-- [ ] Independent security review.
 
 ## Gate 4 — PayPal payment infrastructure
 - [x] Server-side PayPal OAuth and API adapter.
@@ -42,7 +43,8 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [x] Recurring subscription creation and lifecycle event handling.
 - [x] Founder-token protected refund and subscription-cancellation endpoints.
 - [ ] Confirm the receiving PayPal account's legal identity, business and regional eligibility.
-- [ ] Create the recurring billing plan in PayPal and set PAYPAL_PLAN_ID.
+- [ ] Create three active monthly PayPal plans: USD 299, USD 399 and USD 499; optionally configure a one-day trial cycle in each plan.
+- [ ] Set PAYPAL_PLAN_STARTER_ID, PAYPAL_PLAN_GROWTH_ID and PAYPAL_PLAN_SCALE_ID.
 - [ ] Configure sandbox credentials, fixed price, webhook ID and event subscriptions.
 - [ ] Complete a real sandbox order, capture, webhook, refund, subscription and cancellation test.
 - [ ] Reconcile provider transactions against D1 records.
@@ -58,9 +60,9 @@ A launch is complete only when a real customer can safely onboard, receive a use
 
 ## Current deployment constraints
 - _worker.js is the Pages advanced-mode runtime; it imports the engine and PayPal modules from engine/.
-- GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. The latest checks run passed.
+- GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. Check the latest run before release.
 - The Cloudflare deployment workflow is manual-only. No deployment was initiated by the latest repository changes.
 - Apply migrations 0007 and 0008 to the target D1 database and configure the Worker bindings/secrets before testing the new endpoints.
-- The current founder preview remains a single founder-owned data scope. Customer identity, tenant isolation, customer-facing access, support and production privacy controls are not complete.
+- Customer identity and workspace APIs are implemented and the customer sales scheduler is deployed. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
 
 Do not mark a gate complete without production evidence. Shopify and any other vendor connector are optional integrations, not launch gates.
