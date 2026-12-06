@@ -133,7 +133,7 @@ async function handleApi(request, env) {
       hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"])
     ]);
     const capabilities = {
-      leadIntake: Boolean(db),
+      leadIntake: Boolean(db && env.NODUS_ADMIN_TOKEN),
       salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
       agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
       persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
@@ -143,8 +143,8 @@ async function handleApi(request, env) {
       customerDataExport: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
       customerDataDeletion: Boolean(customerSchemaReady && customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN),
-      customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.AI),
-      billing: Boolean(db && billingSchemaReady && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)),
+      customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN && env.AI),
+      billing: Boolean(db && env.NODUS_ADMIN_TOKEN && billingSchemaReady && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
       commerceIntegrations: false,
