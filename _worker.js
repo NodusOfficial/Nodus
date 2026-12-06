@@ -1253,7 +1253,8 @@ async function handleApi(request, env) {
         const now=new Date().toISOString(),id=crypto.randomUUID();
         const taskStatements=review.proposals.map(p=>db.prepare("INSERT OR IGNORE INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',1,?,?)")
           .bind(crypto.randomUUID(),customer.workspace_id,p.lead_id,p.idempotency_key,p.title,p.description,taskPriority(p.priority_score),now,now));
-        const taskResults=taskStatements.length?await db.batch(taskStatements):[];\n        const taskCount=taskResults.reduce((n,r)=>n+Number(r.meta?.changes||0),0);
+        const taskResults=taskStatements.length?await db.batch(taskStatements):[];
+        const taskCount=taskResults.reduce((n,r)=>n+Number(r.meta?.changes||0),0);
         let report={deterministic_review:review,strategic_analysis:null};
         let model="deterministic";
         if(env.AI&&typeof env.AI.run==="function"){
