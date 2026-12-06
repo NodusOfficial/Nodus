@@ -1,6 +1,21 @@
 name: Deploy NODUS to Cloudflare Pages
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "_worker.js"
+      - "*.html"
+      - "*.css"
+      - "*.js"
+      - "engine/**"
+      - "functions/**"
+      - "workers/**"
+      - "scripts/**"
+      - "assets/**"
+      - "wrangler.toml"
+      - "package.json"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -13,8 +28,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Embed current static assets in the Pages Worker
-        run: node scripts/build-worker.mjs
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify source and tests
+        run: |
+          npm run check
+          npm test
+          npm run build
 
       - name: Check Cloudflare deployment credential
         id: auth
@@ -23,7 +46,7 @@ jobs:
         run: |
           if [ -z "$TOKEN" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Deployment is not configured. Add CLOUDFLARE_API_TOKEN to repository Actions secrets."
+            echo "::notice::Deployment skipped. Add CLOUDFLARE_API_TOKEN to repository Actions secrets."
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
