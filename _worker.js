@@ -790,6 +790,36 @@ async function handleApi(request, env) {
     return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:Boolean(oneTimeAvailable&&env.PAYPAL_PLAN_ID),environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
+
+  if(path==="/api/billing/paypal/subscription/verify"&&method==="GET"){
+    const rate=await enforceRateLimit(request,db,env,"paypal-subscription-verify",10,10*60*1000);
+    if(rate.unavailable)return json({error:"Subscription verification protection is not configured"},503);
+    if(!rate.allowed)return json({error:"Too many verification attempts"},429,{"retry-after":String(rate.retryAfter)});
+    if(!db)return json({error:"Billing database is not configured"},503);
+    const id=url.searchParams.get("subscription_id")||"";
+    if(!/^I-[A-Z0-9]{6,40}$/.test(id))return json({error:"A valid PayPal subscription id is required"},400);
+    try{
+      const local=await db.prepare("SELECT id,paypal_subscription_id,customer_email,plan_id,status FROM billing_subscriptions WHERE paypal_subscription_id=?").bind(id).first();
+      if(!local)return json({error:"Subscription record not found"},404);
+      const remote=await paypalRequest(env,"/v1/billing/subscriptions/"+encodeURIComponent(id));
+      const remoteEmail=String(remote.subscriber?.email_address||"").trim().toLowerCase();
+      if(remote.id!==local.paypal_subscription_id||remote.custom_id!==local.id||remote.plan_id!==local.plan_id||
+        (remoteEmail&&remoteEmail!==local.customer_email.toLowerCase()))return json({error:"Provider subscription did not match the NODUS billing record"},409);
+      const statuses={ACTIVE:"active",SUSPENDED:"suspended",CANCELLED:"cancelled",EXPIRED:"expired",APPROVAL_PENDING:"approval_pending"};
+      const status=statuses[remote.status];
+      if(!status)return json({error:"PayPal returned an unsupported subscription state"},409);
+      const now=new Date().toISOString();
+      const statements=[db.prepare("UPDATE billing_subscriptions SET status=?,raw_event_json=?,updated_at=? WHERE id=?").bind(status,JSON.stringify(remote),now,local.id)];
+      if(status==="active"){
+        statements.push(db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,created_at) VALUES (?,?, 'subscription',?,'nodus_workspace','active',?,?)").bind(crypto.randomUUID(),local.customer_email,local.id,now,now));
+      }else if(["suspended","cancelled","expired"].includes(status)){
+        statements.push(db.prepare("UPDATE customer_entitlements SET status=? WHERE source_type='subscription' AND source_id=?").bind(status==="suspended"?"suspended":"revoked",local.id));
+      }
+      await db.batch(statements);
+      return json({ok:true,verified:true,status,entitlement_active:status==="active",customer_email:local.customer_email});
+    }catch(error){return json({error:"PayPal subscription could not be verified: "+String(error.message||"provider error").slice(0,220)},502)}
+  }
+
   if (path === "/api/billing/paypal/order" && method === "POST") {
     const rate = await enforceRateLimit(request, db, env, "paypal-order", 5, 10 * 60 * 1000);
     if (rate.unavailable) return json({ error: "Checkout protection is not configured." }, 503);
