@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);letter-spacin
 ::selection{background:rgba(199,173,121,.28);color:var(--ink)}
 a{color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-header{background:rgba(11,14,16,.88)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+header{background:rgba(11,14,16,.88)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}\n.site-header{height:72px;position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 max(18px,calc((100vw - var(--content))/2))}\n.site-header .brand{display:flex;align-items:center;gap:11px;text-decoration:none}\n.site-header .brand img{width:30px;height:30px}\n.site-header .brand b{font:800 14px var(--display);letter-spacing:.18em}\n.site-header .brand small{font:9px var(--mono);color:var(--subtle);letter-spacing:.12em}\n.site-header nav{display:flex;align-items:center;gap:24px}\n.site-header nav a{font-size:12px;color:var(--muted);text-decoration:none}\n.site-header .nav-cta{font-size:12px;color:var(--ink);border:1px solid var(--line);padding:10px 13px;text-decoration:none}\n.skip-link{position:absolute;left:16px;top:-60px;z-index:100;padding:12px 16px;background:var(--accent);color:#111!important;border-radius:5px}\n.skip-link:focus{top:12px}
 .brand{letter-spacing:.16em!important}
 .brand img{object-fit:contain}
 header nav a,header .nav-cta,footer a{transition:color .18s ease,border-color .18s ease}
@@ -88,7 +88,7 @@ footer{border-top:1px solid var(--line)!important;background:#0a0d0f!important}
 .page-footer{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:28px 0 42px;color:var(--subtle);font:10px var(--mono);letter-spacing:.08em}
 .page-footer a{color:var(--muted);text-decoration:none}
 .page-footer a:hover{color:var(--accent)}
-@media(max-width:760px){
+@media(max-width:760px){\n  .site-header{gap:12px;padding-inline:18px}\n  .site-header nav{gap:12px}\n  .site-header nav a{font-size:11px}\n  .site-header .brand small{display:none}\n  .site-header .nav-cta{display:none}
   .data-grid{grid-template-columns:1fr}
   .arch-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .page-hero{padding:76px 0 48px}
