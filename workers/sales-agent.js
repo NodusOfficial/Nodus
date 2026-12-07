@@ -60,7 +60,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       });
       const raw = typeof generated?.response === "string" ? generated.response : typeof generated === "string" ? generated : "";
       if (!raw || raw.length > 24000) throw new Error("AI response was empty or exceeded the accepted size");
-      const structured = JSON.parse(raw.replace(/^\\s*\x60\x60\x60(?:json)?/i, "").replace(/\x60\x60\x60\\s*$/, "").trim());
+      const structured = JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i, "").replace(/\x60\x60\x60\s*$/, "").trim());
       if (!structured || typeof structured !== "object" || Array.isArray(structured)) throw new Error("AI response must be a JSON object");
       report = { ...report, strategic_analysis: structured };
       model = MODEL;
