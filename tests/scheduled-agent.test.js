@@ -77,6 +77,21 @@ test("scheduled agent persists per-workspace failures so broken tenants do not m
   assert.match(failureRecord.args[2], /simulated tenant data failure/);
 });
 
+test("paused workspaces record a heartbeat and rotate out of the dispatch head", async () => {
+  const { db, calls } = databaseFixture();
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    const statement = originalPrepare(sql);
+    if (sql.includes("FROM customer_sales_agent_settings")) {
+      statement.first = async () => ({ enabled: 0, stale_after_days: 7 });
+    }
+    return statement;
+  };
+  const result = await runScheduledSalesAgent({ LEADS_DB: db }, new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.paused, 1);
+  assert.equal(result.results[0].status, "paused");
+  assert.ok(calls.some(call => call.sql.includes("INSERT INTO customer_sales_agent_runs")));
+});
 test("scheduled agent fails closed when the D1 binding is absent", async () => {
   await assert.rejects(() => runScheduledSalesAgent({}), /LEADS_DB binding is required/);
 });
