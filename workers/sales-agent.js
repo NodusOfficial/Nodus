@@ -16,7 +16,13 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
   const settings = await db.prepare(
     "SELECT enabled,stale_after_days FROM customer_sales_agent_settings WHERE workspace_id=?"
   ).bind(workspaceId).first();
-  if (settings && Number(settings.enabled) !== 1) return { workspace_id: workspaceId, status: "paused" };
+  if (settings && Number(settings.enabled) !== 1) {
+    // Persist a paused heartbeat so intentionally paused tenants do not occupy the
+    // first dispatcher page on every cron tick and starve active paid workspaces.
+    await db.prepare("INSERT INTO customer_sales_agent_runs (id,workspace_id,status,model,input_count,output_json,created_at) VALUES (?,?,'completed','deterministic',0,?,?)")
+      .bind(crypto.randomUUID(), workspaceId, JSON.stringify({ status: "paused", reason: "Customer disabled scheduled sales analysis" }), now.toISOString()).run();
+    return { workspace_id: workspaceId, status: "paused" };
+  }
 
   // Prioritise overdue work and records with the oldest known activity. A newest-first
   // query silently starved older opportunities once a workspace exceeded LEAD_LIMIT.
