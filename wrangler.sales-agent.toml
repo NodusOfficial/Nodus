@@ -1,4 +1,5 @@
 name = "nodus-sales-agent"
+account_id = "ba24ba2f6a85d26f9401fc6e6a92968c"
 main = "workers/sales-agent.js"
 compatibility_date = "2026-12-05"
 workers_dev = false
