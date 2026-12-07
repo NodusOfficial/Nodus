@@ -4,6 +4,7 @@ import { evaluatePermission } from "./engine/permissions.js";
 import { validateMemoryEntry, memoryInsertStatement } from "./engine/memory.js";
 import { rateLimitDecision } from "./engine/rate-limit.js";
 import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.js";
+import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
   status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
@@ -1302,9 +1303,10 @@ async function handleApi(request, env) {
             ],max_tokens:1800,temperature:0.15});
             const raw=typeof generated?.response==="string"?generated.response:typeof generated==="string"?generated:"";
             if(!raw||raw.length>24000)throw new Error("AI response was empty or too large");
+            if(!raw||raw.length>24000)throw new Error("AI response was empty or too large");
             const parsed=JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60\s*$/,"").trim());
             if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("AI response must be a JSON object");
-            report={...report,strategic_analysis:parsed};model="@cf/meta/llama-3.1-8b-instruct";
+            report={...report,strategic_analysis:normaliseSalesAgentAdvice(parsed,review.summary),ai_status:"completed"};model="@cf/meta/llama-3.1-8b-instruct";
           }catch{report.ai_status="unavailable_or_invalid_output; deterministic review retained"}
         }else report.ai_status="Workers AI binding unavailable; deterministic review completed";
         await db.prepare("INSERT INTO customer_sales_agent_runs (id,workspace_id,status,model,input_count,output_json,created_at) VALUES (?,?, 'completed',?,?,?,?)")
