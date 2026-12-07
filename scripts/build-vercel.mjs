@@ -9,6 +9,8 @@ const assets = [
   "architecture.html",
   "trust.html",
   "enterprise.css",
+  "neural.css",
+  "neural-ui.js",
   "styles.css",
   "app.js",
   "nodus-mark.svg",

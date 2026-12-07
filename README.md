@@ -195,3 +195,8 @@ NODUS remains platform-independent. Shopify and other business systems are optio
 NODUS also supports Vercel as a static frontend host while keeping the existing Cloudflare backend intact. Vercel serves the public pages from `dist/` and proxies `/api/*` plus the billing return routes to the existing Cloudflare Pages origin. D1, Workers AI, the advanced-mode Worker and the scheduled sales Worker remain on Cloudflare.
 
 Use `npm run build:vercel` for the Vercel static build. The existing `npm run build` remains the Cloudflare Worker build. See [Vercel deployment](./docs/VERCEL_DEPLOYMENT.md) for project settings and verification steps. The `vercel.json` rewrites assume the Cloudflare origin remains `https://nodus-official.pages.dev`.
+
+
+## Neural Expressive interface
+
+The public experience uses the shared `neural.css` design layer and `neural-ui.js` interaction layer: floating pill navigation, responsive bottom-sheet navigation, ambient gradient surfaces, superellipse cards, capsule actions, and reduced-motion-aware staggered reveals. Both the Cloudflare Worker asset bundle and Vercel static build include these assets.

@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 
-const paths = ["index.html", "platform.html", "agent.html", "founder.html", "sales.html", "architecture.html", "trust.html", "enterprise.css", "styles.css", "app.js", "nodus-mark.svg", "privacy.html", "terms.html", "customer.html", "customer-sales.html", "customers.html", "billing.html", "billing-return.html", "billing-cancel.html"];
+const paths = ["index.html", "platform.html", "agent.html", "founder.html", "sales.html", "architecture.html", "trust.html", "enterprise.css", "neural.css", "neural-ui.js", "styles.css", "app.js", "nodus-mark.svg", "privacy.html", "terms.html", "customer.html", "customer-sales.html", "customers.html", "billing.html", "billing-return.html", "billing-cancel.html"];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
 
