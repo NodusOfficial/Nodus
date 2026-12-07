@@ -26,7 +26,7 @@ footer{max-width:1320px;margin:auto;padding:28px 30px 40px;display:flex;justify-
 @media(max-width:760px){header{padding:0 16px}.brand small,nav{display:none}.hero{grid-template-columns:1fr;padding:75px 0 55px}.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}.boundary,.pricing{grid-template-columns:1fr;gap:22px}main{padding:0 19px}section{padding:60px 0}footer{padding:24px 19px;flex-direction:column}}
 </style>
 <link rel="stylesheet" href="/enterprise.css">
-<link rel="stylesheet" href="/neural.css">
+<link rel="stylesheet" href="/core.css">
 </head>
 <body class="agent-page">
 <header><a class="brand" href="/platform.html"><img src="/nodus-mark.svg" alt="NODUS mark"><b>NODUS</b><small>SALES OPERATIONS</small></a><nav><a href="#capabilities">Capabilities</a><a href="#runtime">Operating model</a><a href="/architecture.html">Architecture</a><a href="/trust.html">Trust</a><a href="#availability">Availability</a></nav><a class="nav-cta" href="/customer.html">Customer access ↗</a></header>
@@ -56,5 +56,5 @@ footer{max-width:1320px;margin:auto;padding:28px 30px 40px;display:flex;justify-
 <script>
 (async()=>{const price=document.getElementById('price'),note=document.getElementById('price-note'),state=document.getElementById('billing-state');try{const r=await fetch('/api/billing/config',{headers:{accept:'application/json'}});if(!r.ok)throw new Error('Billing service unavailable');const d=await r.json();if(d.one_time_available&&d.one_time_price){price.textContent=new Intl.NumberFormat('en-US',{style:'currency',currency:d.currency||'USD'}).format(Number(d.one_time_price));note.textContent='One-time checkout is configured on the server. Confirm the scope and terms before payment.';state.textContent=d.subscription_available?'One-time and recurring checkout configured.':'One-time checkout configured; recurring plan unavailable.';}else{price.textContent='Not configured';note.textContent='No price is displayed until the server verifies the billing database, PayPal credentials and fixed-price configuration.';state.textContent='Checkout unavailable · configuration required';}}catch{price.textContent='Unavailable';note.textContent='The billing service could not be reached. No payment status is inferred.';state.textContent='Billing configuration could not be verified';}})();
 </script>
-<script src="/neural-ui.js" defer></script>
+
 </body></html>
