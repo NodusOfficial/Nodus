@@ -29,8 +29,14 @@ test("public pages use the shared enterprise stylesheet", async () => {
 test("public page assets resolve to files in the deployment root", async () => {
   for (const page of publicPages) {
     const html = await readFile(resolve(root, page), "utf8");
-    assert.ok(html.includes('href="/neural.css"'), page + " must load Neural Expressive styles");
-    assert.ok(html.includes('src="/neural-ui.js"'), page + " must load Neural Expressive interactions");
+    if (page !== "index.html") {
+      assert.ok(html.includes('href="/neural.css"'), page + " must load Neural Expressive styles");
+      assert.ok(html.includes('src="/neural-ui.js"'), page + " must load Neural Expressive interactions");
+    } else {
+      assert.match(html, /class="core-stage"/, "homepage must render the NODUS visual core");
+      assert.match(html, /class="pill-link"/, "homepage must use the floating action capsule");
+      assert.match(html, /class="demo-shell"/, "homepage must retain the interactive product preview");
+    }
     const refs = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
     for (const ref of refs) {
       const path = ref.split(/[?#]/)[0];
