@@ -88,7 +88,8 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     .bind(runId, workspaceId, model, leads.length, JSON.stringify(report), createdAt).run();
   return {
     workspace_id: workspaceId, status: "completed", run_id: runId,
-    leads_reviewed: leads.length, proposals: review.proposals.length, tasks_created: tasksCreated, model
+    leads_reviewed: leads.length, proposals: review.proposals.length, tasks_created: tasksCreated, model,
+    ai_status: report.ai_status
   };
 }
 
