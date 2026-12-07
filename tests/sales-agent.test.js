@@ -7,3 +7,32 @@ test("flags stale opportunities and missing next steps without inventing deal va
 test("ignores closed, unknown, and duplicate records",()=>{const r=analyzeSalesPipeline({now:NOW,leads:[{id:"w",stage:"won"},{id:"x",stage:"unknown"},{id:"a",stage:"new"},{id:"a",stage:"new"}]});assert.equal(r.summary.active_leads_reviewed,1);});
 test("does not send messages or execute external actions",()=>{const r=analyzeSalesPipeline({now:NOW,leads:[{id:"l",stage:"new"}]});assert.equal(r.autonomy.performed_external_actions,false);assert.equal(r.proposals[0].execution,"internal_task_only");assert.equal(r.proposals[0].requires_human_approval,true);});
 test("rejects malformed input and invalid clock",()=>{assert.throws(()=>analyzeSalesPipeline({leads:{}}),/arrays/);assert.throws(()=>analyzeSalesPipeline({now:"not-a-date"}),/timestamp/);});
+
+import { buildCustomerSalesReview, taskPriority } from "../engine/customer-sales.js";
+
+test("recent recorded activity prevents a stale-deal proposal",()=>{
+ const r=analyzeSalesPipeline({now:NOW,leads:[{id:"recent",stage:"contacted",updated_at:"2026-11-01T00:00:00Z",next_action:"Wait for reply"}],activities:[{lead_id:"recent",created_at:"2026-12-05T00:00:00Z"}]});
+ assert.equal(r.summary.stale_deals,0);
+ assert.equal(r.proposals.length,0);
+});
+
+test("task IDs remain stable across repeated analysis for idempotent task creation",()=>{
+ const input={now:NOW,tenantId:"tenant-a",leads:[{id:"repeat",stage:"new",next_follow_up_at:"2026-12-01T00:00:00Z"}]};
+ const a=analyzeSalesPipeline(input),b=analyzeSalesPipeline(input);
+ assert.equal(a.proposals[0].idempotency_key,b.proposals[0].idempotency_key);
+});
+
+test("customer review scopes proposals to its workspace and caps priorities",()=>{
+ const leads=Array.from({length:30},(_,i)=>({id:"lead-"+i,stage:"new"}));
+ const r=buildCustomerSalesReview({workspaceId:"workspace-b",leads,now:NOW});
+ assert.equal(r.proposals.every(x=>x.tenant_id==="workspace-b"),true);
+ assert.equal(r.priorities.length,25);
+ assert.equal(r.autonomy.performed_external_actions,false);
+});
+
+test("task priority thresholds are deterministic",()=>{
+ assert.equal(taskPriority(70),"urgent");
+ assert.equal(taskPriority(45),"high");
+ assert.equal(taskPriority(20),"normal");
+ assert.equal(taskPriority(19),"low");
+});
