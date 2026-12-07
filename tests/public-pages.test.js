@@ -6,7 +6,6 @@ import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = [
-  "index.html",
   "platform.html",
   "agent.html",
   "architecture.html",
@@ -14,6 +13,7 @@ const pages = [
   "privacy.html",
   "terms.html"
 ];
+const publicPages = ["index.html", ...pages];
 
 test("public pages use the shared enterprise stylesheet", async () => {
   for (const page of pages) {
@@ -27,8 +27,10 @@ test("public pages use the shared enterprise stylesheet", async () => {
 });
 
 test("public page assets resolve to files in the deployment root", async () => {
-  for (const page of pages) {
+  for (const page of publicPages) {
     const html = await readFile(resolve(root, page), "utf8");
+    assert.match(html, /href="\\/neural\\.css"/, page + " must load Neural Expressive styles");
+    assert.match(html, /src="\\/neural-ui\\.js"/, page + " must load Neural Expressive interactions");
     const refs = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
     for (const ref of refs) {
       const path = ref.split(/[?#]/)[0];
@@ -57,7 +59,7 @@ test("sales page describes supervised rather than autonomous execution", async (
 
 test("advanced-mode Worker embeds every linked public page and shared stylesheet", async () => {
   const build = await readFile(resolve(root, "scripts/build-worker.mjs"), "utf8");
-  for (const asset of [...pages, "enterprise.css", "neural.css", "neural-ui.js"]) {
+  for (const asset of [...publicPages, ...pages, "enterprise.css", "neural.css", "neural-ui.js"]) {
     assert.ok(build.includes('"'+asset+'"'), "Worker asset manifest must include "+asset);
   }
 });
