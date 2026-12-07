@@ -1303,7 +1303,6 @@ async function handleApi(request, env) {
             ],max_tokens:1800,temperature:0.15});
             const raw=typeof generated?.response==="string"?generated.response:typeof generated==="string"?generated:"";
             if(!raw||raw.length>24000)throw new Error("AI response was empty or too large");
-            if(!raw||raw.length>24000)throw new Error("AI response was empty or too large");
             const parsed=JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60\s*$/,"").trim());
             if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("AI response must be a JSON object");
             report={...report,strategic_analysis:normaliseSalesAgentAdvice(parsed,review.summary),ai_status:"completed"};model="@cf/meta/llama-3.1-8b-instruct";
