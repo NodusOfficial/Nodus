@@ -6,27 +6,16 @@ import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-test("Neural Expressive component primitives are available", async () => {
-  const css = await readFile(resolve(root, "neural.css"), "utf8");
-  const components = [
-    "floating-pill", "prompt-capsule", "circular-action-button",
-    "rounded-bottom-sheet", "horizontal-media-carousel", "ambient-gradient-surface",
-    "neural-spark", "gradient-orb", "waveform-capsule", "floating-surface-card",
-    "full-screen-drawer", "superellipse-container", "dynamic-color-surface",
-    "soft-ambient-glow", "expressive-headline", "thin-outline-icon",
-    "staggered-reveal", "fluid-morph", "elastic-transition", "fade-through"
-  ];
-  for (const component of components) {
-    assert.ok(css.includes("." + component), "Missing Neural Expressive primitive: " + component);
+test("NODUS core visual system provides responsive expressive surfaces", async () => {
+  const css = await readFile(resolve(root, "core.css"), "utf8");
+  for (const token of ["--core-bg", "--core-blue", "--core-violet", ".page-hero", ".policy", ".data-card", "prefers-reduced-motion"]) {
+    assert.ok(css.includes(token), "Missing core design token or surface: " + token);
   }
 });
 
-test("mobile navigation is accessible and respects reduced motion", async () => {
-  const js = await readFile(resolve(root, "neural-ui.js"), "utf8");
-  const css = await readFile(resolve(root, "neural.css"), "utf8");
-  assert.match(js, /aria-expanded/);
-  assert.match(js, /Escape/);
-  assert.match(js, /prefers-reduced-motion/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(css, /rounded-bottom-sheet/);
+test("homepage owns its visual core without legacy style injection", async () => {
+  const html = await readFile(resolve(root, "index.html"), "utf8");
+  assert.match(html, /class="core-stage"/);
+  assert.match(html, /class="pill-link"/);
+  assert.doesNotMatch(html, /neural\.css|neural-ui\.js/);
 });
