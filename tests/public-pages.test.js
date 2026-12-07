@@ -30,8 +30,8 @@ test("public page assets resolve to files in the deployment root", async () => {
   for (const page of publicPages) {
     const html = await readFile(resolve(root, page), "utf8");
     if (page !== "index.html") {
-      assert.ok(html.includes('href="/core.css"'), page + " must load Neural Expressive styles");
-      assert.ok(html.includes('src="/neural-ui.js"'), page + " must load Neural Expressive interactions");
+      assert.ok(html.includes('href="/core.css"'), page + " must load the shared NODUS core stylesheet");
+      assert.doesNotMatch(html, /neural\\.css|neural-ui\\.js/, page + " must not load the retired UI experiment");
     } else {
       assert.match(html, /class="core-stage"/, "homepage must render the NODUS visual core");
       assert.match(html, /class="pill-link"/, "homepage must use the floating action capsule");
