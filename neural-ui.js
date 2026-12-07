@@ -1,6 +1,36 @@
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const navs = [...document.querySelectorAll(".nav nav, .site-header nav, header:not(.top) nav")];
+  document.querySelectorAll(".nav,.site-header,header:not(.top)").forEach(header => header.classList.add("floating-pill"));
+  document.querySelectorAll(".hero,.page-hero").forEach(hero => hero.classList.add("ambient-gradient-surface"));
+  document.querySelectorAll(".hero h1,.page-hero h1,.final-cta h2").forEach(title => title.classList.add("expressive-headline"));
+  document.querySelectorAll(".visual,.hero-visual,.guardrails-visual,.flow-graphic").forEach(surface => {
+    surface.classList.add("superellipse-container","soft-ambient-glow");
+    if (!surface.querySelector(".gradient-orb")) {
+      const orb = document.createElement("span");
+      orb.className = "gradient-orb";
+      orb.setAttribute("aria-hidden", "true");
+      surface.append(orb);
+    }
+    if (surface.classList.contains("visual") && !surface.querySelector(".waveform-capsule")) {
+      const wave = document.createElement("span");
+      wave.className = "waveform-capsule";
+      wave.setAttribute("aria-hidden", "true");
+      wave.innerHTML = Array.from({length: 11}, (_, index) => `<i style="--wave:${6 + (index * 7 % 18)}px"></i>`).join("");
+      surface.append(wave);
+    }
+  });
+  document.querySelectorAll(".system-card,.module,.data-card,.price-card,.step,.arch-flow div,.panel").forEach(card => card.classList.add("floating-surface-card","fluid-morph"));
+  document.querySelectorAll(".module-grid").forEach(carousel => carousel.classList.add("horizontal-media-carousel"));
+  document.querySelectorAll(".system-grid,.module-grid,.data-grid,.capabilities,.pricing,.protocol").forEach(grid => grid.classList.add("staggered-reveal"));
+  document.querySelectorAll("#demo-chat").forEach(capsule => {
+    capsule.classList.add("prompt-capsule");
+    const action = capsule.querySelector("button");
+    if (action) action.classList.add("circular-action-button");
+  });
+  document.querySelectorAll(".final-cta,.demo").forEach(surface => surface.classList.add("dynamic-color-surface","soft-ambient-glow"));
+  document.querySelectorAll("svg").forEach(icon => icon.classList.add("thin-outline-icon"));
+  document.querySelectorAll(".btn,.button,.button-light,.nav-cta").forEach(action => action.classList.add("elastic-transition"));
 
   for (const nav of navs) {
     const header = nav.closest("header");
@@ -14,9 +44,10 @@
     header.append(toggle);
 
     const scrim = document.createElement("div");
-    scrim.className = "neural-drawer-scrim";
+    scrim.className = "neural-drawer-scrim full-screen-drawer";
     scrim.setAttribute("aria-hidden", "true");
     const drawerNav = nav.cloneNode(true);
+    drawerNav.classList.add("rounded-bottom-sheet");
     drawerNav.removeAttribute("id");
     drawerNav.querySelectorAll("a").forEach(link => link.addEventListener("click", close));
     scrim.append(drawerNav);
@@ -28,6 +59,8 @@
       toggle.setAttribute("aria-expanded", "true");
       toggle.setAttribute("aria-label", "Close navigation");
       document.body.style.overflow = "hidden";
+      const firstLink = drawerNav.querySelector("a");
+      if (firstLink) firstLink.focus();
     }
     function close() {
       scrim.classList.remove("open");
@@ -35,6 +68,7 @@
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-label", "Open navigation");
       document.body.style.overflow = "";
+      toggle.focus();
     }
     toggle.addEventListener("click", () => scrim.classList.contains("open") ? close() : open());
     scrim.addEventListener("click", event => { if (event.target === scrim) close(); });
@@ -59,4 +93,11 @@
     grid.setAttribute("data-neural-stagger", "");
     if (reduceMotion) grid.classList.add("visible");
   });
+
+  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
+    const main = document.querySelector(".demo-main");
+    if (!main) return;
+    main.classList.remove("fade-through");
+    requestAnimationFrame(() => main.classList.add("fade-through"));
+  }));
 })();
