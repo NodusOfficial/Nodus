@@ -21,6 +21,8 @@ test("public pages use the shared enterprise stylesheet", async () => {
     assert.match(html, /<title>[^<]+<\/title>/, page + " needs a title");
     assert.match(html, /name="description"/, page + " needs a description");
     assert.match(html, /href="\/enterprise\.css"/, page + " must use the shared design system");
+    assert.match(html, /href="\/neural\.css"/, page + " must load Neural Expressive styles");
+    assert.match(html, /src="\/neural-ui\.js"/, page + " must load Neural Expressive interactions");
   }
 });
 
