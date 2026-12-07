@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = [
+  "index.html",
   "platform.html",
   "agent.html",
   "architecture.html",
@@ -54,7 +55,7 @@ test("sales page describes supervised rather than autonomous execution", async (
 
 test("advanced-mode Worker embeds every linked public page and shared stylesheet", async () => {
   const build = await readFile(resolve(root, "scripts/build-worker.mjs"), "utf8");
-  for (const asset of [...pages, "enterprise.css"]) {
+  for (const asset of [...pages, "enterprise.css", "neural.css", "neural-ui.js"]) {
     assert.ok(build.includes('"'+asset+'"'), "Worker asset manifest must include "+asset);
   }
 });
