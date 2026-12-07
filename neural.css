@@ -131,3 +131,24 @@ section{scroll-margin-top:110px}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
  .reveal,.stagger-reveal,[data-neural-stagger]>*{opacity:1!important;filter:none!important}
 }
+/* Existing NODUS interactions mapped to the expressive primitives. */
+#demo-chat,.lead-fields input,.lead-fields textarea,.lead-form select,.contact-form input,.contact-form textarea{border:1px solid #bfc5ff2a!important;border-radius:999px!important;background:rgba(18,23,40,.78)!important;box-shadow:inset 0 1px #ffffff08!important}
+#demo-chat{padding:6px 7px 6px 16px!important;backdrop-filter:blur(20px)!important}
+#demo-chat input{background:transparent!important;border:0!important}
+#demo-chat button{width:42px!important;height:42px!important;flex:none;border:0!important;border-radius:50%!important;background:linear-gradient(140deg,#c8c1ff,#a8d5ff 65%,#a9eee4)!important;color:#11172a!important}
+.lead-fields input,.lead-fields textarea{border-radius:19px!important;padding:15px 17px!important}
+.lead-fields textarea{border-radius:20px!important}
+.lead-form>.btn,.contact-form button,.button-light,.nav-cta{box-shadow:0 8px 32px #9b9aff1c,inset 0 1px #ffffff8a!important}
+.system-card,.module,.data-card,.price-card,.step,.arch-flow div,.panel,.metric,.item{transition:border-color .4s var(--neural-ease),background .5s var(--neural-ease),box-shadow .5s var(--neural-ease),border-radius .5s var(--neural-ease)!important}
+.system-card:hover,.module:hover,.data-card:hover,.price-card:hover,.step:hover,.arch-flow div:hover{border-color:#b9b2ff4d!important;box-shadow:0 22px 75px #05071166,inset 0 1px #ffffff0d!important}
+.eyebrow:before,.label:before{content:"✳";font-size:1.25em;color:#c8c0ff;text-shadow:0 0 20px #a89bff88}
+.demo{background:radial-gradient(ellipse at 15% 0%,#8e83ff12,transparent 42%),#101421!important}
+.demo-shell{border-radius:32px!important;overflow:hidden}
+.demo-top{border-radius:30px 30px 0 0}
+.visual,.hero-visual,.guardrails-visual{box-shadow:0 35px 110px #02040b88,0 0 90px #8c83ff12,inset 0 1px #ffffff10!important}
+svg.thin-outline-icon{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:650px){
+ .module-grid{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;scrollbar-width:none!important;gap:12px!important;border:0!important;background:transparent!important;padding:2px 2px 18px!important}
+ .module-grid::-webkit-scrollbar{display:none}
+ .module-grid .module{flex:0 0 min(82vw,330px)!important;scroll-snap-align:start!important;border:1px solid var(--neural-line)!important;border-radius:26px!important}
+}
