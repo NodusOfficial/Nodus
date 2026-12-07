@@ -22,7 +22,7 @@ test("Vercel build includes every public asset embedded by the Cloudflare Worker
   for (const asset of assets) {
     assert.ok(cloudflareBuild.includes('"' + asset + '"'), "Cloudflare asset manifest is missing " + asset);
   }
-  assert.ok(assets.includes("neural.css"));
+  assert.ok(assets.includes("core.css"));
   assert.ok(assets.includes("neural-ui.js"));
   assert.ok(assets.includes("platform.html"));
   assert.ok(assets.includes("customer.html"));
