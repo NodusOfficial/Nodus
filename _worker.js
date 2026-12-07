@@ -161,7 +161,7 @@ async function handleApi(request, env) {
       mode: "founder-controlled-preview",
       capabilities,
       message: customerSchemaReady
-        ? "Customer identity, workspace and session tables detected. Billing, scheduled-worker deployment and production acceptance require separate verification."
+        ? "Customer identity and workspace tables are detected. The scheduled sales-analysis Worker and 15-minute trigger are deployed. Billing, live payment acceptance, external integrations and full production acceptance remain gated."
         : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; PayPal configuration, deployment verification and live payment acceptance are separate launch gates."
     });
   }
