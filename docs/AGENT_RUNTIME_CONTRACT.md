@@ -12,6 +12,7 @@ The NODUS sales agent is a bounded, scheduled sales-operations worker designed t
 - `engine/memory.js` validates typed business memory and prevents unsupported AI facts.
 - The current Worker health response explicitly reports `autonomousExecution: false`, `externalActions: false`, and `commerceIntegrations: false`.
 - `workers/sales-agent.js` is deployed as a separate Cloudflare Worker with a 15-minute Cron Trigger. It selects active, entitled customer workspaces, loads only workspace-scoped leads and activities, creates idempotent internal follow-up tasks, and persists each run report. Workers AI output is advisory; deterministic priorities remain authoritative.
+- The customer sales workspace now supports tenant-scoped interaction logging for calls, emails, meetings, messages, demos and customer replies. The API validates that the lead belongs to the authenticated workspace, stores the interaction in `customer_sales_activities`, and updates `last_contacted_at`. These are customer-entered records, not provider-verified communications; connector receipts remain a separate future acceptance gate.
 - This is scheduled sales analysis and internal task generation, not autonomous prospect outreach or deal closing. External email, WhatsApp, calendar and CRM write actions are not connected. The runtime must not be described as a fully autonomous sales manager until connector, approval, delivery-receipt and tenant-isolation acceptance gates pass.
 
 ## Runtime architecture to complete
