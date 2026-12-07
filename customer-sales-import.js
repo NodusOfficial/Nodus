@@ -43,7 +43,7 @@ export function parseSalesLeadCsv(source, { maxRows = 100 } = {}) {
     const item = Object.fromEntries(headers.map((header, i) => [header, String(values[i] ?? "").trim()]));
     item.name = item.name.slice(0, 100);
     item.need = item.need.slice(0, 2000);
-    item.email = item.email.toLowerCase().slice(0, 200);
+    item.email = String(item.email || "").toLowerCase().slice(0, 200);
     item.company = (item.company || "").slice(0, 120);
     item.role = (item.role || "").slice(0, 100);
     item.stage = (item.stage || "new").toLowerCase();
