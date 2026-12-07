@@ -197,6 +197,6 @@ NODUS also supports Vercel as a static frontend host while keeping the existing 
 Use `npm run build:vercel` for the Vercel static build. The existing `npm run build` remains the Cloudflare Worker build. See [Vercel deployment](./docs/VERCEL_DEPLOYMENT.md) for project settings and verification steps. The `vercel.json` rewrites assume the Cloudflare origin remains `https://nodus-official.pages.dev`.
 
 
-## Neural Expressive interface
+## NODUS core interface
 
-The public experience uses the shared `neural.css` design layer and `neural-ui.js` interaction layer: floating pill navigation, responsive bottom-sheet navigation, ambient gradient surfaces, superellipse cards, capsule actions, and reduced-motion-aware staggered reveals. Both the Cloudflare Worker asset bundle and Vercel static build include these assets.
+The public experience uses a purpose-built visual system: a luminous operating core, restrained ambient colour, pill-shaped actions, editorial product sections, responsive workspace previews and accessible motion. The homepage owns its interactions; secondary public pages share `core.css`. The earlier UI experiment has been retired from the public build. Both Cloudflare and Vercel builds include the current core stylesheet.
