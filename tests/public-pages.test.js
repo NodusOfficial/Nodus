@@ -15,14 +15,14 @@ const pages = [
 ];
 const publicPages = ["index.html", ...pages];
 
-test("public pages use the shared enterprise stylesheet", async () => {
+test("public pages use the shared NODUS core stylesheet", async () => {
   for (const page of pages) {
     const html = await readFile(resolve(root, page), "utf8");
     assert.match(html, /<title>[^<]+<\/title>/, page + " needs a title");
     assert.match(html, /name="description"/, page + " needs a description");
     assert.match(html, /href="\/enterprise\.css"/, page + " must use the shared design system");
-    assert.match(html, /href="\/neural\.css"/, page + " must load Neural Expressive styles");
-    assert.match(html, /src="\/neural-ui\.js"/, page + " must load Neural Expressive interactions");
+    assert.match(html, /href="\/core\.css"/, page + " must load the shared NODUS core styles");
+    assert.doesNotMatch(html, /neural-ui\.js/, page + " must not load the retired UI experiment");
   }
 });
 
