@@ -29,8 +29,8 @@ test("public pages use the shared enterprise stylesheet", async () => {
 test("public page assets resolve to files in the deployment root", async () => {
   for (const page of publicPages) {
     const html = await readFile(resolve(root, page), "utf8");
-    assert.match(html, /href="\\/neural\\.css"/, page + " must load Neural Expressive styles");
-    assert.match(html, /src="\\/neural-ui\\.js"/, page + " must load Neural Expressive interactions");
+    assert.ok(html.includes('href="/neural.css"'), page + " must load Neural Expressive styles");
+    assert.ok(html.includes('src="/neural-ui.js"'), page + " must load Neural Expressive interactions");
     const refs = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
     for (const ref of refs) {
       const path = ref.split(/[?#]/)[0];
