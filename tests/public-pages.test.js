@@ -30,7 +30,7 @@ test("public page assets resolve to files in the deployment root", async () => {
   for (const page of publicPages) {
     const html = await readFile(resolve(root, page), "utf8");
     if (page !== "index.html") {
-      assert.ok(html.includes('href="/neural.css"'), page + " must load Neural Expressive styles");
+      assert.ok(html.includes('href="/core.css"'), page + " must load Neural Expressive styles");
       assert.ok(html.includes('src="/neural-ui.js"'), page + " must load Neural Expressive interactions");
     } else {
       assert.match(html, /class="core-stage"/, "homepage must render the NODUS visual core");
@@ -65,7 +65,7 @@ test("sales page describes supervised rather than autonomous execution", async (
 
 test("advanced-mode Worker embeds every linked public page and shared stylesheet", async () => {
   const build = await readFile(resolve(root, "scripts/build-worker.mjs"), "utf8");
-  for (const asset of [...publicPages, ...pages, "enterprise.css", "neural.css", "neural-ui.js"]) {
+  for (const asset of [...publicPages, ...pages, "enterprise.css", "core.css", "neural.css", "neural-ui.js"]) {
     assert.ok(build.includes('"'+asset+'"'), "Worker asset manifest must include "+asset);
   }
 });
