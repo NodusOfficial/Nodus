@@ -36,3 +36,21 @@ test("task priority thresholds are deterministic",()=>{
  assert.equal(taskPriority(20),"normal");
  assert.equal(taskPriority(19),"low");
 });
+
+test("administrative edits do not make an old opportunity look recently contacted", () => {
+ const r=analyzeSalesPipeline({now:new Date("2026-12-07T12:00:00.000Z"),policy:{stale_after_days:7},leads:[{id:"old",stage:"qualified",created_at:"2026-11-20T12:00:00.000Z",updated_at:"2026-12-07T11:55:00.000Z",last_contacted_at:"2026-11-20T12:00:00.000Z",next_action:"Review account"}],activities:[{lead_id:"old",activity_type:"opportunity_updated",created_at:"2026-12-07T11:55:00.000Z"}]});
+ assert.equal(r.summary.stale_deals,1);
+ assert.equal(r.lead_reviews[0].last_activity_days,17);
+ assert.equal(r.proposals[0].reason,"stalled_deal");
+});
+
+test("a recorded customer interaction resets the stale clock", () => {
+ const r=analyzeSalesPipeline({now:new Date("2026-12-07T12:00:00.000Z"),policy:{stale_after_days:7},leads:[{id:"recent",stage:"contacted",created_at:"2026-11-01T12:00:00.000Z",updated_at:"2026-12-07T11:55:00.000Z"}],activities:[{lead_id:"recent",activity_type:"customer_call",created_at:"2026-12-06T12:00:00.000Z"}]});
+ assert.equal(r.summary.stale_deals,0);
+ assert.equal(r.lead_reviews[0].last_activity_days,1);
+});
+
+test("never-contacted old leads use creation time rather than update time", () => {
+ const r=analyzeSalesPipeline({now:new Date("2026-12-07T12:00:00.000Z"),leads:[{id:"uncontacted",stage:"new",created_at:"2026-11-01T12:00:00.000Z",updated_at:"2026-12-07T11:55:00.000Z"}]});
+ assert.equal(r.summary.stale_deals,1);
+});
