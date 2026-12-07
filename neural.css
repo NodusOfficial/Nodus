@@ -96,8 +96,8 @@ section{scroll-margin-top:110px}
 .elastic-transition{transition:all .7s cubic-bezier(.16,1.2,.3,1)}
 .fade-through{animation:fade-through .48s var(--neural-ease) both}
 @keyframes fade-through{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
-.neural-drawer-scrim{position:fixed;inset:0;z-index:70;background:#050711a8;backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .35s var(--neural-ease)}
-.neural-drawer-scrim.open{opacity:1;pointer-events:auto}
+.neural-drawer-scrim{position:fixed;inset:0;z-index:70;background:#050711a8;backdrop-filter:blur(9px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s var(--neural-ease),visibility .35s var(--neural-ease)}
+.neural-drawer-scrim.open{opacity:1;visibility:visible;pointer-events:auto}
 @media(max-width:900px){
  .nav,.site-header,header:not(.top){width:calc(100% - 24px)!important}
  .nav nav,.site-header nav,header:not(.top) nav{display:none!important}
@@ -152,3 +152,6 @@ svg.thin-outline-icon{fill:none;stroke:currentColor;stroke-width:1.5;stroke-line
  .module-grid::-webkit-scrollbar{display:none}
  .module-grid .module{flex:0 0 min(82vw,330px)!important;scroll-snap-align:start!important;border:1px solid var(--neural-line)!important;border-radius:26px!important}
 }
+.visual>.gradient-orb,.hero-visual>.gradient-orb,.guardrails-visual>.gradient-orb,.flow-graphic>.gradient-orb{right:8%;top:12%;width:160px;opacity:.2;filter:blur(14px)}
+.visual>.waveform-capsule{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:2}
+.neural-drawer-scrim nav.rounded-bottom-sheet{border-radius:30px!important}
