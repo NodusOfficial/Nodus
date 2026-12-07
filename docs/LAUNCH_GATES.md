@@ -28,7 +28,8 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [x] Customer workspace and onboarding connected to tenant-scoped APIs.
 - [x] Billing entitlements are checked by customer authentication and workspace session authorisation.
 - [x] Scheduled sales analysis and idempotent internal follow-up task implementation with a 15-minute Cron configuration.
-- [ ] Verify the separate scheduled Worker is deployed, bound to the intended D1 database and producing successful Cron runs.
+- [x] Deploy the separate scheduled Worker and verify its intended D1 database binding, Workers AI binding and 15-minute Cron trigger.
+- [ ] Verify successful Cron invocations and persisted customer run reports. The production customer account, workspace and entitlement tables currently contain zero customer records, so customer delivery is not yet demonstrated.
 - [ ] Adversarial two-tenant isolation acceptance tests and independent security review.
 - [ ] Durable job leases, bounded retries, dead-letter handling and scheduler recovery.
 - [ ] External tool registry with encrypted scoped credentials and revocation.
