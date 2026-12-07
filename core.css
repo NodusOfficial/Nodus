@@ -6,7 +6,7 @@
  --core-ease:cubic-bezier(.2,.75,.2,1)
 }
 html{background:var(--core-bg)!important;scroll-behavior:smooth}
-body{background:var(--core-bg)!important;color:var(--core-ink)!important;font-family:var(--core-body)!important;letter-spacing:-.02em}
+body{isolation:isolate;background:var(--core-bg)!important;color:var(--core-ink)!important;font-family:var(--core-body)!important;letter-spacing:-.02em}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#596bcb24,transparent 44%),radial-gradient(ellipse at 5% 70%,#6e8bff0c,transparent 35%),radial-gradient(ellipse at 95% 45%,#aa83ff0c,transparent 34%)}
 ::selection{background:#a9baff55;color:white}
 a,button{ -webkit-tap-highlight-color:transparent}
