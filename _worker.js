@@ -1270,7 +1270,7 @@ async function handleApi(request, env) {
     }
     if(path==="/api/customer/sales/agent/runs"&&method==="GET"){
       const result=await db.prepare("SELECT id,status,model,input_count,output_json,created_at FROM customer_sales_agent_runs WHERE workspace_id=? ORDER BY created_at DESC LIMIT 20").bind(customer.workspace_id).all();
-      return json({runs:(result.results||[]).map(x=>({id:x.id,status:x.status,model:x.model,input_count:x.input_count,report:JSON.parse(x.output_json),created_at:x.created_at}))});
+      return json({runs:(result.results||[]).map(x=>{let report;try{report=JSON.parse(x.output_json)}catch{report={error:"Stored run report is unreadable; contact support with run ID "+x.id}}return{id:x.id,status:x.status,model:x.model,input_count:x.input_count,report,created_at:x.created_at}})});
     }
     if(path==="/api/customer/sales/agent/run"&&method==="POST"){
       const rate=await enforceRateLimit(request,db,env,"customer-sales-agent-run",12,60*60*1000);
@@ -1280,13 +1280,14 @@ async function handleApi(request, env) {
       try{settings=await db.prepare("SELECT enabled,stale_after_days FROM customer_sales_agent_settings WHERE workspace_id=?").bind(customer.workspace_id).first()}catch{return json({error:"Apply customer sales migration 0013 first"},503)}
       if(settings&&Number(settings.enabled)!==1)return json({error:"Sales agent is paused for this workspace"},403);
       try{
+        const reviewAt=new Date().toISOString();
         const [leadResult,activityResult]=await Promise.all([
-          db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 200").bind(customer.workspace_id).all(),
+          db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY CASE WHEN next_follow_up_at<>'' AND next_follow_up_at<=? THEN 0 ELSE 1 END,CASE WHEN next_follow_up_at='' THEN 1 ELSE 0 END,next_follow_up_at ASC,CASE WHEN last_contacted_at='' THEN 0 ELSE 1 END,last_contacted_at ASC,updated_at ASC LIMIT 200").bind(customer.workspace_id,reviewAt).all(),
           db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 500").bind(customer.workspace_id).all()
         ]);
         const leads=leadResult.results||[],activities=activityResult.results||[];
         const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,staleAfterDays:settings?.stale_after_days||7});
-        const now=new Date().toISOString(),id=crypto.randomUUID();
+        const now=reviewAt,id=crypto.randomUUID();
         const taskStatements=review.proposals.map(p=>db.prepare("INSERT OR IGNORE INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',1,?,?)")
           .bind(crypto.randomUUID(),customer.workspace_id,p.lead_id,p.idempotency_key,p.title,p.description,taskPriority(p.priority_score),now,now));
         const taskResults=taskStatements.length?await db.batch(taskStatements):[];
@@ -1300,7 +1301,9 @@ async function handleApi(request, env) {
               {role:"user",content:JSON.stringify({workspace_id:customer.workspace_id,request:"Review this workspace pipeline and recommend the next best sales actions.",deterministic_review:review,leads:leads.map(({id,name,company,role,need,stage,deal_value,currency,notes,next_follow_up_at,last_contacted_at,next_action})=>({id,name,company,role,need,stage,deal_value,currency,notes,next_follow_up_at,last_contacted_at,next_action}))})}
             ],max_tokens:1800,temperature:0.15});
             const raw=typeof generated?.response==="string"?generated.response:typeof generated==="string"?generated:"";
-            const parsed=JSON.parse(raw.replace(/^\\s*\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60\\s*$/,"").trim());
+            if(!raw||raw.length>24000)throw new Error("AI response was empty or too large");
+            const parsed=JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60\s*$/,"").trim());
+            if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("AI response must be a JSON object");
             report={...report,strategic_analysis:parsed};model="@cf/meta/llama-3.1-8b-instruct";
           }catch{report.ai_status="unavailable_or_invalid_output; deterministic review retained"}
         }else report.ai_status="Workers AI binding unavailable; deterministic review completed";
