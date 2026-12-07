@@ -4,6 +4,7 @@ import { runScheduledSalesAgent } from "../workers/sales-agent.js";
 
 function databaseFixture() {
   const calls = [];
+  const batchSizes = [];
   const db = {
     prepare(sql) {
       const statement = {
@@ -26,11 +27,12 @@ function databaseFixture() {
       return statement;
     },
     async batch(statements) {
+      batchSizes.push(statements.length);
       for (const statement of statements) calls.push({ sql: statement.sql, args: statement.args });
       return statements.map(() => ({ meta: { changes: 1 } }));
     }
   };
-  return { db, calls };
+  return { db, calls, batchSizes };
 }
 
 test("scheduled agent reviews only active paid workspaces and creates idempotent internal tasks", async () => {
@@ -77,6 +79,25 @@ test("scheduled agent persists per-workspace failures so broken tenants do not m
   assert.match(failureRecord.args[2], /simulated tenant data failure/);
 });
 
+test("scheduled agent chunks large task batches without dropping proposals", async () => {
+  const { db, batchSizes } = databaseFixture();
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    const statement = originalPrepare(sql);
+    if (sql.includes("FROM customer_sales_leads")) {
+      statement.all = async () => ({ results: Array.from({ length: 120 }, (_, i) => ({
+        id: "lead-" + i, name: "Buyer " + i, company: "Company " + i, stage: "qualified",
+        next_follow_up_at: "2026-12-01T00:00:00.000Z", currency: "USD"
+      })) });
+    }
+    return statement;
+  };
+  const result = await runScheduledSalesAgent({ LEADS_DB: db }, new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.completed, 1);
+  assert.equal(result.results[0].proposals, 120);
+  assert.equal(result.results[0].tasks_created, 120);
+  assert.deepEqual(batchSizes, [50, 50, 20]);
+});
 test("paused workspaces record a heartbeat and rotate out of the dispatch head", async () => {
   const { db, calls } = databaseFixture();
   const originalPrepare = db.prepare.bind(db);
