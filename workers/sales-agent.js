@@ -1,4 +1,5 @@
 import { buildCustomerSalesReview, taskPriority } from "../engine/customer-sales.js";
+import { normaliseSalesAgentAdvice } from "../engine/sales-agent-output.js";
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct";
 const WORKSPACE_LIMIT = 50;
@@ -72,7 +73,8 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       if (!raw || raw.length > 24000) throw new Error("AI response was empty or exceeded the accepted size");
       const structured = JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i, "").replace(/\x60\x60\x60\s*$/, "").trim());
       if (!structured || typeof structured !== "object" || Array.isArray(structured)) throw new Error("AI response must be a JSON object");
-      report = { ...report, strategic_analysis: structured };
+      const validated = normaliseSalesAgentAdvice(structured, review.summary);
+      report = { ...report, strategic_analysis: validated, ai_status: "completed" };
       model = MODEL;
     } catch {
       report.ai_status = "unavailable_or_invalid_output; deterministic_review_retained";
