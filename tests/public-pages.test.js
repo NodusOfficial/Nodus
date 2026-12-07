@@ -35,7 +35,7 @@ test("public page assets resolve to files in the deployment root", async () => {
     } else {
       assert.match(html, /class="core-stage"/, "homepage must render the NODUS visual core");
       assert.match(html, /class="pill-link"/, "homepage must use the floating action capsule");
-      assert.match(html, /class="demo-shell(?:\\s|")/, "homepage must retain the interactive product preview");
+      assert.ok(html.includes('class="demo-shell reveal"'), "homepage must retain the interactive product preview");
     }
     const refs = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
     for (const ref of refs) {
