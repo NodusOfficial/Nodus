@@ -44,7 +44,11 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       .bind(crypto.randomUUID(), workspaceId, proposal.lead_id, proposal.idempotency_key,
         proposal.title, proposal.description, taskPriority(proposal.priority_score), createdAt, createdAt)
   );
-  const taskResults = statements.length ? await db.batch(statements) : [];
+  const taskResults = [];
+  // Keep each D1 batch comfortably below request/statement limits for large pipelines.
+  for (let offset = 0; offset < statements.length; offset += 50) {
+    taskResults.push(...await db.batch(statements.slice(offset, offset + 50)));
+  }
   const tasksCreated = taskResults.reduce((count, result) => count + Number(result.meta?.changes || 0), 0);
 
   let model = "deterministic";
