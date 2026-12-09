@@ -6,7 +6,6 @@ Disallow: /founder.html
 Disallow: /customer.html
 Disallow: /customer-sales.html
 Disallow: /customers.html
-Disallow: /billing.html
 Disallow: /billing-return.html
 Disallow: /billing-cancel.html
 Disallow: /billing/
