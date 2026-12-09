@@ -144,7 +144,7 @@ test("billing page disables payment submission until the billing ledger is ready
   assert.match(html, /id="submit" type="button" disabled/);
   assert.match(html, /submit\.disabled=!ready/);
   assert.match(html, /Payment intake is unavailable/);
-  assert.match(html, /Do not send funds or submit a transaction reference/);
+  assert.match(html, /Do not send funds or submit a transaction reference/);\n  assert.match(html, /Payment instructions are shared privately/);\n  assert.doesNotMatch(html, /NODUS_PAYPAL_ME_URL/);
 });test("manual payment intake is enabled by the applied schema without exposing a payment destination", async () => {
   const db = schemaReadyDatabase();
   const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
@@ -159,14 +159,7 @@ test("billing page disables payment submission until the billing ledger is ready
   assert.equal(body.subscription_available, false);
 });
 
-test("billing page disables payment submission until the billing ledger is ready", async () => {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const html = await readFile(resolve(root, "billing.html"), "utf8");
-  assert.match(html, /id="submit" type="button" disabled/);
-  assert.match(html, /submit\.disabled=!ready/);
-  assert.match(html, /Payment intake is unavailable/);
-  assert.match(html, /Do not send funds or submit a transaction reference/);
-});
+
 
 
 test("manual payment readiness depends on its own ledger, not automated billing tables", async () => {
