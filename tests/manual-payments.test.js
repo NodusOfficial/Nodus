@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../_worker.js";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 test("manual payment verification grants a 30-day entitlement before marking payment verified", async () => {
   const payment = {
@@ -146,4 +149,14 @@ test("manual billing rejects non-PayPal.Me, insecure, credential-bearing and dec
     assert.equal(body.manual_payment_available, false, invalidUrl);
     assert.ok(body.tiers.every(tier => !tier.manual_payment_url), invalidUrl);
   }
+});
+
+
+test("billing page disables payment submission until a verified destination is configured", async () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const html = await readFile(resolve(root, "billing.html"), "utf8");
+  assert.match(html, /id="submit" type="button" disabled/);
+  assert.match(html, /submit\.disabled=!ready/);
+  assert.match(html, /No payment destination is configured/);
+  assert.match(html, /Do not send funds or submit a transaction reference/);
 });
