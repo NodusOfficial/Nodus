@@ -48,7 +48,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] Server-side PayPal adapter, OAuth, fixed-price order/capture, subscription creation, webhook verification, deduplication, refunds and cancellation logic exist in the repository.
 - [x] Production Pages billing endpoint confirms PayPal is configured in sandbox mode.
-- [x] D1 migration 0015 applied; manual payment submissions and time-limited entitlement records are present.
+- [x] D1 migration 0015 applied; manual payment submissions and time-limited entitlement records are present. Founder-only intake is disabled unless `NODUS_ADMIN_TOKEN` is configured.
 - [x] Founder-only payment review requires explicit operator verification before access is granted; regression coverage verifies entitlement creation order.
 - [x] Manual payment intake does not require the PayPal.Me URL to be stored in NODUS. The authorised operator shares the link directly with each approved customer; the public site stores no payment destination.
 - [ ] End-to-end manual payment submission, independent receiving-account verification and invitation must be tested by the authorised operator.
