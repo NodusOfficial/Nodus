@@ -13,8 +13,8 @@
 <label for="email">Business billing email</label><input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com">
 <label for="tier">Purchased tier</label><select id="tier"><option value="starter">Starter — USD 299</option><option value="growth">Growth — USD 399</option><option value="scale">Scale — USD 499</option></select>
 <label for="reference">PayPal transaction reference</label><input id="reference" autocomplete="off" maxlength="120" placeholder="Transaction ID from your PayPal receipt">
-<button class="btn" id="submit" type="button" disabled>Submit payment for verification</button><div class="status" id="status" aria-live="polite">Payment verification is manual during the initial launch.</div>
-<div class="notice" id="payment-notice">Payment intake is unavailable until the NODUS billing ledger is ready. Do not send funds or submit a transaction reference yet.</div></section>
+<button class="btn" id="submit" type="button" disabled>Submit payment for verification</button><div class="status" id="status" aria-live="polite">Checking NODUS manual-payment readiness…</div>
+<div class="notice" id="payment-notice">Payment status is being checked. Do not send funds or submit a transaction reference until this page confirms that intake is active and the authorised operator has shared payment instructions.</div></section>
 <p class="muted small">By continuing, you acknowledge the <a href="/terms.html">website terms</a> and <a href="/privacy.html">privacy notice</a>. Monthly renewal is manual during this initial payment phase; there is no automatic recurring charge.</p></main>
 <script>
 const $=id=>document.getElementById(id);let config=null;
