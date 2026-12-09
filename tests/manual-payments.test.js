@@ -125,7 +125,8 @@ test("manual billing stays disabled until a valid operator-owned PayPal.Me desti
   });
   const configuredBody = await configured.json();
   assert.equal(configuredBody.manual_payment_available, true);
-  assert.ok(configuredBody.tiers.every(tier => tier.manual_payment_url === "https://paypal.me/AuthorisedOperator"));
+  assert.ok(configuredBody.tiers.every(tier => !Object.hasOwn(tier, "manual_payment_url")),
+    "The payment destination must never be returned to the public billing API.");
 });
 
 test("manual billing rejects non-PayPal.Me, insecure, credential-bearing and decorated URLs", async () => {
