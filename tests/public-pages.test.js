@@ -34,8 +34,8 @@ test("public page assets resolve to files in the deployment root", async () => {
       assert.ok(html.includes('href="/core.css"'), page + " must load the shared NODUS core stylesheet");
       assert.ok(!html.includes("neural.css") && !html.includes("neural-ui.js"), page + " must not load the retired UI experiment");
     } else {
-      assert.match(html, /class="core-stage"/, "homepage must render the NODUS visual core");
-      assert.match(html, /class="pill-link"/, "homepage must use the floating action capsule");
+      assert.match(html, /class="hero-visual"/, "homepage must render the NODUS sales visual");
+      assert.match(html, /class="button-light"/, "homepage must provide the primary sales action");
       assert.ok(html.includes('class="agent-workbench"'), "homepage must retain the sales agent walkthrough");
     }
     const refs = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
