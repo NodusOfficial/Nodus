@@ -24,12 +24,13 @@ function add(map, key, amount) {
  * Inputs must already have been loaded with workspace-scoped SQL predicates.
  * @returns {object} snapshot, graph, metrics, evidence_quality and anomalies.
  */
-export function buildBusinessTwin({ workspaceId, leads = [], activities = [], now = new Date() } = {}) {
+export function buildBusinessTwin({ workspaceId, leads = [], activities = [], now = new Date(), staleAfterDays = 7 } = {}) {
   if (typeof workspaceId !== "string" || !workspaceId.trim()) throw new Error("workspaceId is required");
   if (!Array.isArray(leads) || !Array.isArray(activities)) throw new Error("leads and activities must be arrays");
   const at = now instanceof Date ? now : new Date(now);
   if (!Number.isFinite(at.getTime())) throw new Error("A valid snapshot timestamp is required");
 
+  const staleDays = Number.isInteger(Number(staleAfterDays)) ? Math.max(1, Math.min(90, Number(staleAfterDays))) : 7;
   const anomalies = [];
   const seenLeadIds = new Set();
   const leadById = new Map();
@@ -79,7 +80,7 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
     const activityTimes = (activityByLead.get(id) || []).map(item => timestamp(item.created_at)).filter(value => value !== null);
     const latestActivity = activityTimes.length ? Math.max(...activityTimes) : null;
     const lastTouch = [contacted, latestActivity, created].filter(value => value !== null).reduce((max, value) => Math.max(max, value), -Infinity);
-    if (Number.isFinite(lastTouch) && at.getTime() - lastTouch >= 7 * DAY && !CLOSED.has(stage)) stale++;
+    if (Number.isFinite(lastTouch) && at.getTime() - lastTouch >= staleDays * DAY && !CLOSED.has(stage)) stale++;
     if (!String(lead.next_action || "").trim() && !lead.next_follow_up_at && !CLOSED.has(stage)) missingNextStep++;
 
     const companyName = String(lead.company || "").trim();
@@ -132,7 +133,8 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
       leads_received: total,
       active_opportunities: active,
       overdue_follow_ups: overdue,
-      stale_opportunities_7d: stale,
+      stale_opportunities: stale,
+      stale_after_days: staleDays,
       missing_next_steps: missingNextStep,
       stage_counts: stageCounts,
       open_pipeline_value_by_currency: pipelineByCurrency,
