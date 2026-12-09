@@ -1438,6 +1438,10 @@ async function handleApi(request, env) {
     if(rate.unavailable)return json({error:"Payment submission protection is not configured"},503);
     if(!rate.allowed)return json({error:"Too many payment submissions. Try again later."},429,{"retry-after":String(rate.retryAfter)});
     if(!db)return json({error:"Billing database is not configured"},503);
+    try{
+      await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();
+      await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();
+    }catch{return json({error:"Manual payment schema is not ready"},503)}
     let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
     const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
     const tier=String(body.tier||"").toLowerCase();
