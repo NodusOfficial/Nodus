@@ -2,7 +2,7 @@
 
 **NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
 
-This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. This remains a controlled preview. The production D1 schema is now applied and tracked, but The initial payment path is PayPal.Me with manual transaction review and 30-day entitlements; it requires NODUS_PAYPAL_ME_URL and migration 0015. Automated PayPal checkout remains optional. Customer flows, security, backup, support and legal controls still require acceptance.
+This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. The initial payment path is PayPal.Me with manual transaction review and 30-day entitlements; it requires NODUS_PAYPAL_ME_URL and migration 0015. Automated PayPal checkout remains optional. This is not yet a production-accepted service: customer flows, security, backup, support and legal controls still require final acceptance.
 
 ## Runtime architecture
 
@@ -10,7 +10,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions, billing records and entitlements.
 - **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
 - **Scheduled sales agent:** `workers/sales-agent.js` is a separate Cloudflare Worker configured by `wrangler.sales-agent.toml`. Its 15-minute Cron Trigger reviews active paid workspaces, applies deterministic follow-up rules, and creates idempotent internal tasks. It uses optional Workers AI for advisory strategy; external communication remains disabled.
-- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
+- **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).\n- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **PayPal adapter:** `engine/paypal.js` performs server-side OAuth, checkout order creation/capture, subscription creation, refund, cancellation and webhook signature verification.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
@@ -35,7 +35,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - L1/L2/L3 permission model. Unknown action types default to L3; L3 actions require an unexpired explicit grant and per-execution approval. Kill switch and daily spend-limit primitives are implemented.
 - Engine execution is currently limited to creating internal follow-up tasks. No customer communications, external CRM writes, legal commitments or financial actions are autonomously executed.
 - Paid customer workspaces have a separate CRM schema and customer-session-authenticated sales APIs. Each query is scoped to the authenticated workspace ID; customer records are not read from or written to the founder pipeline.
-- Customer sales analysis combines deterministic evidence scoring with optional Workers AI strategic review. Agent runs and internal follow-up tasks are persisted per workspace. Repeated runs use idempotency keys to avoid duplicate tasks.
+- Customer sales analysis combines the Business Digital Twin, deterministic evidence scoring and optional Workers AI strategic review. Agent runs and internal follow-up tasks are persisted per workspace. Repeated runs use idempotency keys to avoid duplicate tasks.
 - Customer sales analysis is available on demand in the Pages app and as a scheduled background Worker. The scheduled Worker is a separate deployment and is not active merely because the Pages site is deployed. Email, WhatsApp, calendar and external CRM write integrations are not connected; external communication and commitments remain disabled.
 - Execution results are not reported as complete unless the runtime verifies the stored result.
 
