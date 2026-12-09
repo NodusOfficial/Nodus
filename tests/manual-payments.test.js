@@ -115,7 +115,8 @@ function schemaReadyDatabase() {
 
 test("manual payment intake is available only when its D1 ledger is ready and never exposes the payment destination", async () => {
   const ready = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
-    LEADS_DB: schemaReadyDatabase()
+    LEADS_DB: schemaReadyDatabase(),
+    NODUS_ADMIN_TOKEN: "test-admin-token"
   });
   const readyBody = await ready.json();
   assert.equal(readyBody.manual_payment_available, true);
@@ -133,7 +134,8 @@ test("manual payment intake is available only when its D1 ledger is ready and ne
     }
   };
   const unavailable = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
-    LEADS_DB: unavailableDb
+    LEADS_DB: unavailableDb,
+    NODUS_ADMIN_TOKEN: "test-admin-token"
   });
   assert.equal((await unavailable.json()).manual_payment_available, false);
 });
@@ -148,7 +150,8 @@ test("billing page disables payment submission until the billing ledger is ready
 });test("manual payment intake is enabled by the applied schema without exposing a payment destination", async () => {
   const db = schemaReadyDatabase();
   const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
-    LEADS_DB: db
+    LEADS_DB: db,
+    NODUS_ADMIN_TOKEN: "test-admin-token"
   });
   const body = await response.json();
   assert.equal(body.manual_payment_available, true);
