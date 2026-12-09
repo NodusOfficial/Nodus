@@ -24,6 +24,7 @@ Configure the production Pages/Worker environment:
 | `AI` | Workers AI binding | AI-assisted plans and sales reviews |
 | `NODUS_ADMIN_TOKEN` | Secret | Founder API and rate-limit keying |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application URL |
+| `NODUS_PAYPAL_ME_URL` | Variable | Adult-operated commercial PayPal.Me base URL |
 
 Keep preview and production bindings separate. Never put the founder token in a public HTML file, source code, URL or client-side JavaScript.
 
@@ -43,10 +44,11 @@ Back up the production database before changing its schema. Apply the following 
 10. `schema/0011_customer_password_recovery.sql`
 11. `schema/0012_customer_account_lifecycle.sql`
 12. `schema/0013_customer_sales_agent.sql`
+13. `schema/0015_manual_payments.sql`
 
 There is no `0002` migration in this repository. Do not infer or invent one. Migration 0013 creates the customer CRM, sales-agent settings, persisted agent runs and internal tasks. `docs/future/0014_workspace_sales_operations.sql` is reserved for a separate, currently unused `workspace_*` data model; do not apply it until the application APIs are migrated to that model.
 
-The production database has been schema-checked and the active migrations 0001 and 0003–0013 are recorded in Wrangler's standard `d1_migrations` ledger. The reserved 0014 schema is stored outside `schema/` and is not included in active migrations. Use the dedicated configuration for future checks and updates:
+The production database has been schema-checked and the active migrations 0001 and 0003–0013 are recorded in Wrangler's standard `d1_migrations` ledger. The reserved 0014 schema is stored outside `schema/` and is not included in active migrations. Migration 0015 adds the manual PayPal.Me ledger and expands entitlement source types. Use the dedicated configuration for future checks and updates:
 
 ```sh
 npx wrangler d1 migrations list LEADS_DB --remote --config wrangler.migrations.toml
@@ -122,3 +124,16 @@ An adult legally authorised to operate the payment account and approve customer 
 The Pages deployment workflow requires the repository Actions secret `CLOUDFLARE_API_TOKEN`. Add a Cloudflare API token with the minimum permissions required to deploy the intended Pages project under **GitHub → Settings → Secrets and variables → Actions**. Do not paste the token into chat, issues, commits or workflow files.
 
 The workflow now fails if this secret is absent. A green deployment job must include a successful **Deploy NODUS Pages project** step; a skipped deploy step is not a deployment.
+
+
+## PayPal.Me initial payment operations
+
+1. The authorised adult account holder configures NODUS_PAYPAL_ME_URL as an HTTPS paypal.me base URL. Use a commercial link, not a personal-use link.
+2. Back up D1, then apply migration 0015 with the dedicated migrations configuration.
+3. Deploy the updated Pages Worker and verify /api/billing/config reports manual_payment_available=true and returns three fixed tier links.
+4. A customer pays through PayPal.Me, then submits their business billing email, tier and transaction reference at /billing.html.
+5. The founder opens /customers.html, compares the exact transaction, payer, amount and completed status in the authorised receiving account, then selects Verify payment & grant 30 days. Reject pending, reversed, duplicate or mismatched transactions.
+6. Only a verified submission creates a 30-day manual entitlement. The founder then issues the invitation using the matching billing email. Renewal requires a new payment and a new verification.
+7. Never ask for PayPal credentials, card details or security codes. A submitted reference is a claim, not proof of payment.
+
+PayPal's India terms require individual account holders to be at least 18 and state that Indian receiving accounts support international payments, not domestic Indian payments. The receiving account must be genuinely owned and operated by an eligible adult; do not share credentials or represent an adult's account as a minor's account.
