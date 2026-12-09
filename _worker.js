@@ -1438,6 +1438,7 @@ async function handleApi(request, env) {
     if(rate.unavailable)return json({error:"Payment submission protection is not configured"},503);
     if(!rate.allowed)return json({error:"Too many payment submissions. Try again later."},429,{"retry-after":String(rate.retryAfter)});
     if(!db)return json({error:"Billing database is not configured"},503);
+    if(!env.NODUS_ADMIN_TOKEN)return json({error:"Manual payment intake is not enabled"},503);
     try{
       await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();
       await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();
