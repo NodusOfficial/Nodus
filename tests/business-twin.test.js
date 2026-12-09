@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildBusinessTwin } from "../engine/business-twin.js";
+import { buildCustomerSalesReview } from "../engine/customer-sales.js";
+
+const now = new Date("2026-12-09T12:00:00.000Z");
+
+test("Business Twin keeps pipeline values separate by currency", () => {
+  const twin = buildBusinessTwin({ workspaceId:"tenant-a", now, leads:[
+    {id:"a",company:"Acme",stage:"proposal",deal_value:100,currency:"USD",created_at:"2026-12-01T00:00:00.000Z"},
+    {id:"b",company:"Beta",stage:"qualified",deal_value:200,currency:"EUR",created_at:"2026-12-01T00:00:00.000Z"}
+  ]});
+  assert.deepEqual(twin.metrics.open_pipeline_value_by_currency,{USD:100,EUR:200});
+  assert.equal(twin.metrics.active_opportunities,2);
+  assert.equal(twin.evidence_quality.status,"clean");
+});
+
+test("Business Twin flags bad records instead of inventing values", () => {
+  const twin = buildBusinessTwin({workspaceId:"tenant-a",now,leads:[
+    {id:"a",stage:"mystery",deal_value:"unknown",currency:"USD"},
+    {id:"a",stage:"new"},
+    {id:"b",stage:"new",deal_value:50,currency:"US"}
+  ],activities:[{id:"orphan",lead_id:"missing",activity_type:"email"}]});
+  const codes=twin.anomalies.map(x=>x.code);
+  assert.ok(codes.includes("unknown_stage"));
+  assert.ok(codes.includes("duplicate_lead_id"));
+  assert.ok(codes.includes("invalid_deal_value"));
+  assert.ok(codes.includes("orphan_activity"));
+  assert.equal(twin.metrics.open_pipeline_value_by_currency.USD,undefined);
+  assert.equal(twin.evidence_quality.status,"review_required");
+});
+
+test("Business Twin builds a tenant-scoped relationship graph", () => {
+  const twin=buildBusinessTwin({workspaceId:"tenant-a",now,leads:[
+    {id:"lead-1",company:"Acme Ltd",stage:"contacted",created_at:"2026-12-08T00:00:00.000Z"}
+  ],activities:[{id:"act-1",lead_id:"lead-1",activity_type:"meeting",created_at:"2026-12-08T10:00:00.000Z"}]});
+  assert.equal(twin.workspace_id,"tenant-a");
+  assert.ok(twin.graph.edges.some(x=>x.type==="has_opportunity"));
+  assert.ok(twin.graph.edges.some(x=>x.type==="has_activity"));
+});
+
+test("Customer sales review includes the Business Twin used by the live agent", () => {
+  const review=buildCustomerSalesReview({workspaceId:"tenant-a",leads:[],activities:[],now});
+  assert.equal(review.business_twin.workspace_id,"tenant-a");
+  assert.equal(review.business_twin.metrics.leads_received,0);
+});
