@@ -53,3 +53,21 @@ test("Business Twin follows the workspace staleness policy", () => {
   assert.equal(strict.metrics.stale_opportunities,1);
   assert.equal(strict.metrics.stale_after_days,2);
 });
+
+test("administrative edits do not reset customer-touch recency in the Business Twin", () => {
+  const twin=buildBusinessTwin({workspaceId:"tenant-a",now,staleAfterDays:2,leads:[
+    {id:"lead-1",stage:"qualified",created_at:"2026-12-01T00:00:00.000Z",updated_at:"2026-12-09T11:00:00.000Z"}
+  ],activities:[
+    {id:"admin-1",lead_id:"lead-1",activity_type:"opportunity_updated",created_at:"2026-12-09T11:00:00.000Z"}
+  ]});
+  assert.equal(twin.metrics.stale_opportunities,1);
+});
+
+test("live customer review includes commercial diagnosis and evidence limits", () => {
+  const review=buildCustomerSalesReview({workspaceId:"tenant-a",now,leads:[
+    {id:"lead-1",company:"Acme",stage:"proposal",need:"CRM rollout",deal_value:1000,currency:"USD",created_at:"2026-11-01T00:00:00.000Z",next_follow_up_at:"2026-12-01T00:00:00.000Z"}
+  ]});
+  assert.equal(review.commercial_intelligence.workspace_id,"tenant-a");
+  assert.equal(review.commercial_intelligence.priority_opportunities[0].lead_id,"lead-1");
+  assert.ok(review.commercial_intelligence.interpretation_limits.some(x=>x.includes("not close probabilities")));
+});
