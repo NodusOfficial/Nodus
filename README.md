@@ -82,6 +82,7 @@ Use the dedicated `wrangler.migrations.toml` configuration so Wrangler reads `sc
 Repository settings:
 
 - Pages project name: `nodus-official`
+- Pages build command: `npm run build` (embeds current static assets into the advanced-mode Worker)
 - Pages output directory: `.`
 - Advanced-mode Worker: `_worker.js`
 - D1 binding: `LEADS_DB`
@@ -192,20 +193,11 @@ A successful GitHub commit or CI build is not proof of a live deployment. Verify
 NODUS remains platform-independent. Shopify and other business systems are optional adapters, not prerequisites or the product boundary. Prioritise integrations only when a paying customer's workflow requires them. The core product is the persistent business context, intelligence, decision, execution, verification and audit system.
 
 
-## Vercel frontend deployment
+## Production deployment target
 
-NODUS also supports Vercel as a static frontend host while keeping the existing Cloudflare backend intact. Vercel serves the public pages from `dist/` and proxies `/api/*` plus the billing return routes to the existing Cloudflare Pages origin. D1, Workers AI, the advanced-mode Worker and the scheduled sales Worker remain on Cloudflare.
-
-Use `npm run build:vercel` for the Vercel static build. The existing `npm run build` remains the Cloudflare Worker build. See [Vercel deployment](./docs/VERCEL_DEPLOYMENT.md) for project settings and verification steps. The `vercel.json` rewrites assume the Cloudflare origin remains `https://nodus-official.pages.dev`.
+Cloudflare Pages, Workers, D1 and Workers AI are the supported production infrastructure for NODUS. Vercel is not part of the commercial deployment path. Legacy Vercel configuration files are retained for historical reference only and must not be used for production releases.
 
 
 ## NODUS core interface
 
-The public experience uses a purpose-built visual system: a luminous operating core, restrained ambient colour, pill-shaped actions, editorial product sections, responsive workspace previews and accessible motion. The homepage owns its interactions; secondary public pages share `core.css`. The earlier UI experiment has been retired from the public build. Both Cloudflare and Vercel builds include the current core stylesheet.
-
-
-## Initial payment mode: PayPal.Me
-
-The first launch uses manual payment verification, not automatic subscriptions. Configure NODUS_PAYPAL_ME_URL with the authorised adult account holder's commercial PayPal.Me base URL. The billing page creates fixed USD links for Starter (299), Growth (399) and Scale (499). Customers submit their business email, tier and transaction reference. The submission remains pending until the founder independently confirms the completed payment in the receiving account. Verification creates a 30-day manual entitlement; duplicate transaction references are rejected. Renewals are manual. Customer claims never activate access. Apply migration 0015 before enabling this flow.
-
-For India-based account holders, PayPal's terms require an individual account holder to be at least 18, and PayPal India supports international receiving payments rather than domestic Indian payments. The receiving account must be genuinely owned and operated by an eligible adult. Never share account credentials or misrepresent account ownership.
+The public experience uses an obsidian and olive foundation with warm champagne-gold accents, editorial typography, restrained motion and evidence-led product demonstrations. The root homepage is the canonical public product page. The Cloudflare Pages build embeds the current public pages and SEO assets into the advanced-mode Worker.

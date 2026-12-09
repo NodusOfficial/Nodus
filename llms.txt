@@ -1,0 +1,36 @@
+# NODUS
+
+> NODUS is a business intelligence and supervised sales-operations system. Its initial commercial product helps growing B2B businesses maintain pipeline context, identify neglected opportunities, prioritise follow-up work and review execution with evidence.
+
+## Current product
+
+- Sales pipeline visibility and structured opportunity records.
+- Evidence-linked identification of overdue follow-ups, stale opportunities and missing next steps.
+- Deterministic priority scoring and internal task proposals.
+- AI-assisted sales analysis with bounded, validated output.
+- Persistent customer workspace records and scheduled analysis for active, entitled workspaces.
+- Human-controlled approval for consequential customer-facing actions.
+- A founder-operated Sales Operations Pilot with a baseline review, prioritised action brief and weekly operating review.
+
+## Current release boundaries
+
+- The scheduled agent creates internal follow-up tasks; it does not send email, WhatsApp or other external communications.
+- Third-party CRM, calendar and messaging write integrations are not enabled.
+- The customer workspace is invitation-only and requires an active entitlement.
+- PayPal is currently configured in sandbox mode. Public one-time and recurring checkout are unavailable until the required plans and acceptance tests are complete.
+- Sample data in product demonstrations is illustrative, not customer evidence.
+- NODUS does not guarantee revenue, conversion or sales outcomes.
+
+## Public resources
+
+- Product and company: https://nodus-official.pages.dev/
+- Sales agent: https://nodus-official.pages.dev/agent.html
+- Free pipeline assessment: https://nodus-official.pages.dev/assessment.html
+- Architecture: https://nodus-official.pages.dev/architecture.html
+- Trust and security: https://nodus-official.pages.dev/trust.html
+- Privacy: https://nodus-official.pages.dev/privacy.html
+- Terms: https://nodus-official.pages.dev/terms.html
+
+## Accuracy
+
+Describe current capabilities separately from planned capabilities. Do not infer that an integration, payment method, autonomous action or customer outcome is available unless it has been independently verified in the live product.

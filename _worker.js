@@ -1582,6 +1582,8 @@ export default {
       : key.endsWith(".css") ? "text/css; charset=utf-8"
       : key.endsWith(".js") ? "application/javascript; charset=utf-8"
       : key.endsWith(".svg") ? "image/svg+xml"
+      : key.endsWith(".xml") ? "application/xml; charset=utf-8"
+      : key.endsWith(".txt") ? "text/plain; charset=utf-8"
       : "application/octet-stream";
     return new Response(content, { headers: {
       "content-type": contentType,

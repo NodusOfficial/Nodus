@@ -1,7 +1,7 @@
 # NODUS platform architecture
 
 **Document status:** Current architecture and implementation boundary  
-**Last reviewed:** 6 December 2026  
+**Last reviewed:** 9 December 2026  
 **Source of truth:** Application code, migrations, tests and deployment configuration. This document separates repository implementation from environment-dependent deployment and future design.
 
 ## 1. System purpose
@@ -37,7 +37,7 @@ The architecture is platform-independent at the product level. The current produ
 
 ### 4.1 Pages application
 
-- Cloudflare Pages serves the static application.
+- Cloudflare Pages serves the static application. The production build command is npm run build, which embeds the current public assets into _worker.js before deployment.
 - _worker.js is the advanced-mode Worker entry and API router.
 - LEADS_DB is the D1 binding for operational, customer and billing data.
 - AI is an optional Workers AI binding.

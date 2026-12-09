@@ -1,74 +1,86 @@
 # NODUS launch gates
 
-A launch is complete only when a real customer can safely onboard, receive a useful result, understand limitations, pay through a working flow and obtain support.
+**Status date:** 9 December 2026  
+**Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
+**Public origin:** https://nodus-official.pages.dev
+
+A launch is complete only when a real customer can safely onboard, receive the promised service, understand its limitations, pay through a verified flow and obtain support. Repository code, a green CI run and a successful deployment are separate forms of evidence.
 
 ## Gate 1 — Public presence
-- [x] Production Pages deployment created from the verified `main` commit (`3cd5316175ef1b355efe8776995835e5f060ffa9`); automatic Git integration remains unavailable.
-- [ ] Production domain and HTTPS verified.
-- [ ] Mobile, accessibility and performance checks passed.
-- [ ] Every CTA and form tested in production.
-- [ ] Privacy notice and terms reviewed for the operating entity and published.
 
-## Gate 2 — Founder operations preview
-- [x] D1 schema and founder-token access foundation.
-- [x] Public enquiry intake and founder sales pipeline.
-- [x] Persistent founder business memory and AI planning/sales-review endpoints.
-- [x] CSV-derived dataset import and deterministic profiling.
-- [x] Internal task management and approval queue.
-- [x] Deterministic 12-stage engine connected to the Pages Worker.
-- [x] L1/L2/L3 permission evaluation, fail-closed kill switch, typed memory and verified task execution.
-- [x] Engine decision and execution audit tables.
-- [x] Node 22 syntax checks, unit tests and Worker build pass in GitHub Actions.
-- [x] Verify migrations 0001 and 0003–0013 are applied to the intended remote D1 database; active migration ledger recorded.
-- [x] Production deployment and public page assets smoke-checked against the current commit.
-- [ ] Rate limiting, abuse controls, consent, retention and deletion process tested.
+- [x] Cloudflare Pages production project connected to NodusOfficial/Nodus, branch main.
+- [x] Pages build command configured as npm run build; output directory is the repository root.
+- [x] Public product page, agent explanation, architecture, trust, privacy, terms and browser-local assessment are present.
+- [x] Public lead form routes enquiries to the founder pipeline API.
+- [x] robots.txt, sitemap.xml and llms.txt are included in the Pages Worker build.
+- [ ] Confirm public lead form submission and founder pipeline receipt in production.
+- [ ] Complete mobile, keyboard-accessibility and performance acceptance.
+- [ ] Review privacy notice, terms and customer agreement for the actual contracting entity.
+- [ ] Configure a custom domain when the authorised operator approves the purchase; the Pages hostname remains usable for initial validation.
 
-## Gate 3 — Customer-ready product
-- [x] Invitation-only customer identity, password recovery, workspace lifecycle, export and deletion endpoints implemented.
-- [x] Customer workspace and onboarding connected to tenant-scoped APIs.
-- [x] Billing entitlements are checked by customer authentication and workspace session authorisation.
-- [x] Scheduled sales analysis and idempotent internal follow-up task implementation with a 15-minute Cron configuration.
-- [x] Deploy the separate scheduled Worker and verify its intended D1 database binding, Workers AI binding and 15-minute Cron trigger.
-- [ ] Verify successful Cron invocations and persisted customer run reports. The production customer account, workspace and entitlement tables currently contain zero customer records, so customer delivery is not yet demonstrated.
-- [ ] Adversarial two-tenant isolation acceptance tests and independent security review.
-- [ ] Durable job leases, bounded retries, dead-letter handling and scheduler recovery.
-- [ ] External tool registry with encrypted scoped credentials and revocation.
-- [ ] Email/WhatsApp/CRM connectors, consent/suppression handling, approval records and provider-side delivery verification.
-- [ ] Support, incident response, backups and recovery tests.
+## Gate 2 — Founder operations
 
-## Gate 4 — PayPal payment infrastructure
-- [x] Server-side PayPal OAuth and API adapter.
-- [x] Server-priced one-time order creation and server-side capture.
-- [x] Amount, currency, internal order reference and payer-email checks before capture entitlement.
-- [x] PayPal webhook signature verification through PayPal's verification API.
-- [x] Webhook event deduplication and D1 order/subscription/entitlement ledgers.
-- [x] Recurring subscription creation and lifecycle event handling.
-- [x] Founder-token protected refund and subscription-cancellation endpoints.
-- [ ] Confirm the receiving PayPal account's adult account holder, legal identity, commercial classification and regional eligibility.
-- [x] Implement PayPal.Me payment links, pending transaction submissions, founder-only verification and 30-day manual entitlements in code.
-- [ ] Configure the authorised commercial PayPal.Me base URL in NODUS_PAYPAL_ME_URL.
-- [ ] Apply migration 0015 and verify the live Pages Worker exposes all three fixed-price links.
-- [ ] Test an international commercial payment, transaction-reference verification, duplicate rejection, entitlement expiry and renewal.
-- [ ] For a later automated subscription phase, set PAYPAL_PLAN_STARTER_ID, PAYPAL_PLAN_GROWTH_ID and PAYPAL_PLAN_SCALE_ID.
-- [ ] For a later automated subscription phase, configure sandbox credentials, webhook ID and event subscriptions.
-- [ ] For a later automated subscription phase, complete real sandbox order, capture, webhook, refund, subscription and cancellation tests.
-- [ ] Reconcile provider transactions against D1 records.
-- [ ] Configure production credentials only after sandbox acceptance.
-- [ ] Enforce paid entitlements through customer authentication before taking live customer payments.
+- [x] D1 founder pipeline, business memory, lead intake and task-management foundation.
+- [x] Deterministic 12-stage engine, permission evaluation, approval records and execution audit tables.
+- [x] CSV import, deterministic profiling and AI-assisted sales review.
+- [x] Public assessment uses aggregate counts locally in the browser; it does not request customer records.
+- [ ] Confirm rate-limit behaviour, abuse controls, consent and retention in production.
+- [ ] Confirm founder console access and enquiry handling with the authorised operator.
+
+## Gate 3 — Customer product and agent
+
+- [x] Invitation-only customer identity, password recovery, workspace lifecycle, export and deletion endpoints.
+- [x] Customer workspace and tenant-scoped sales APIs.
+- [x] Entitlement checks on customer authentication and workspace access.
+- [x] Scheduled sales Worker deployed as nodus-sales-agent, version 7, with D1 and Workers AI bindings.
+- [x] Cloudflare Cron Trigger remains configured at */15 * * * *.
+- [x] Current Worker source from the verified main branch deployed on 9 December 2026.
+- [ ] Production currently contains zero customer accounts, workspaces, entitlements, customer sales leads, customer sales tasks and customer agent runs; customer delivery is therefore not yet demonstrated.
+- [ ] Run adversarial two-tenant isolation tests and independent security review.
+- [ ] Verify scheduled Worker invocations and persisted run reports against an entitled test workspace.
+- [ ] Implement durable job leases, bounded retries and dead-letter handling before expanding autonomous execution.
+- [ ] Implement and verify external CRM, email, calendar or messaging connectors only when a customer workflow requires them.
+- [ ] Verify invitation delivery, support ownership, backups, recovery and incident response.
+
+**Current agent boundary:** the scheduled agent analyses entitled customer workspaces, creates internal follow-up tasks and records run reports. AI interpretation is advisory. It does not send external communications, write to third-party CRMs, close deals or guarantee revenue.
+
+## Gate 4 — Billing and payment
+
+- [x] Server-side PayPal adapter, OAuth, fixed-price order/capture, subscription creation, webhook verification, deduplication, refunds and cancellation logic exist in the repository.
+- [x] Production Pages billing endpoint confirms PayPal is configured in sandbox mode.
+- [ ] Three active monthly PayPal plan IDs are not configured: Starter USD 299, Growth USD 399 and Scale USD 499.
+- [ ] Live billing endpoint currently reports one-time checkout unavailable and recurring checkout unavailable.
+- [ ] Complete sandbox order, capture, subscription activation, webhook, cancellation, refund and D1 reconciliation tests.
+- [ ] Verify the authorised recipient account's legal identity, business status and regional eligibility.
+- [ ] Configure production credentials and webhook only after sandbox acceptance and adult account-operator approval.
+- [ ] Verify trial duration and entitlement start/end logic before advertising a one-day trial.
+- [ ] Verify billing failure, renewal, suspension and cancellation states against provider records.
+
+The Cloudflare API redacts secret values. The public billing endpoint is the operational readiness check; do not infer that a payment is available merely because secret names appear in the dashboard.
 
 ## Gate 5 — Commercial proof
-- [ ] Validate a specific buyer problem with evidence of existing spend or willingness to pay.
-- [ ] First paid pilot delivered.
-- [ ] Customer outcome reviewed with evidence.
+
+- [ ] First qualified business buyer identified and problem validated.
+- [ ] First paid pilot accepted under clear service terms.
+- [ ] First pilot delivered with evidence-linked outputs.
+- [ ] Customer outcome and delivery cost measured.
 - [ ] Renewal decision recorded.
-- [ ] Repeatable acquisition and delivery economics established before broad expansion.
+- [ ] Repeatable acquisition, service capacity and gross margin established.
 
-## Current deployment constraints
-- _worker.js is the Pages advanced-mode runtime; it imports the engine and PayPal modules from engine/.
-- GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. Check the latest run before release.
-- GitHub source checks and unit tests pass. The automated Pages workflow currently cannot deploy because the repository Actions secret `CLOUDFLARE_API_TOKEN` is absent. The current production release was deployed through the authenticated Pages Direct Upload API.
-- Active D1 migrations 0001 and 0003–0013 were previously applied. Migration 0015 is new and must be backed up, applied and verified before enabling PayPal.Me intake. Pages production has D1 and AI bindings plus the founder admin secret.
-- Apply customer migrations 0010–0013 and the new 0015 only after a production backup. Migration 0014 is an unused future schema and must not be applied until its API layer is shipped.
-- Customer identity and workspace APIs are implemented. The customer sales scheduler has a separate deployment configuration, but deployment and successful Cron execution still require verification. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
+## Production evidence snapshot
 
-Do not mark a gate complete without production evidence. Shopify and any other vendor connector are optional integrations, not launch gates.
+Verified on 9 December 2026:
+
+- Latest Pages deployment observed before this documentation update: commit a9e579972e9e09e1dd1967ca43873c03b761ab21, deployment 0c768988-79a2-4376-8dad-84217f988183.
+- /api/health reports controlled-preview. Billing, live payment acceptance, external integrations and autonomous external execution remain gated.
+- /api/billing/config reports environment sandbox, one-time checkout unavailable and subscription checkout unavailable.
+- D1 migrations 0001 and 0003–0013 are recorded as applied.
+- Production counts: customer accounts 0; customer workspaces 0; entitlements 0; subscriptions 0; customer sales leads 0; customer sales tasks 0; customer agent runs 0.
+- The separate scheduled Worker was updated to version 7 on 9 December. Its 15-minute Cron schedule and D1/AI bindings were re-verified.
+- GitHub source checks passed on the pre-release main commit. The scheduled Worker GitHub Actions deployment workflow lacks the CLOUDFLARE_API_TOKEN repository secret; the Worker was deployed directly through the authenticated Cloudflare integration.
+
+Recheck live endpoints, the latest Pages deployment and Worker version after every release. This snapshot is evidence at the stated time, not a permanent status assertion.
+
+## Release rule
+
+Do not label NODUS fully launched, paid or autonomous until the corresponding gates have passed. The initial commercial offer may be a founder-operated Sales Operations Pilot, provided the customer receives the stated deliverables and all software-generated versus human-assisted work is disclosed.
