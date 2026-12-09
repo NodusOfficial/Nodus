@@ -4,6 +4,7 @@
 
 const STAGES = new Set(["new","qualified","contacted","pilot","proposal","negotiation","won","lost"]);
 const CLOSED = new Set(["won","lost"]);
+const NON_CUSTOMER_ACTIVITY = new Set(["lead_created","opportunity_updated","task_created","task_completed","agent_run","system_note","sales_agent_task"]);
 const DAY = 86_400_000;
 
 function timestamp(value) {
