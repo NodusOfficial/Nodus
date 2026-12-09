@@ -103,7 +103,6 @@ Required secrets and variables:
 | `PAYPAL_PLAN_GROWTH_ID` | Variable | Active PayPal monthly plan priced at USD 399.00 |
 | `PAYPAL_PLAN_SCALE_ID` | Variable | Active PayPal monthly plan priced at USD 499.00 |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
-| `NODUS_PAYPAL_ME_URL` | Variable | Authorised adult-operated commercial PayPal.Me base URL |
 
 Never commit secrets. Configure the PayPal REST app under the intended eligible adult recipient's PayPal account. In PayPal, register the webhook URL `https://YOUR_DOMAIN/api/billing/paypal/webhook` and subscribe to:
 
