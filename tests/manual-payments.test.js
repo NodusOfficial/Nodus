@@ -5,14 +5,23 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-test("manual payment verification grants a 30-day entitlement before marking payment verified", async () => {
-  const payment = {
-    id: "payment-1",
-    customer_email: "buyer@example.com",
-    tier: "starter",
-    amount: "299.00",
-    status: "pending"
+function schemaReadyDatabase({ missing = [] } = {}) {
+  return {
+    prepare(sql) {
+      return {
+        async all() {
+          if (missing.some(table => sql.includes("FROM " + table))) throw new Error("Missing schema");
+          if (["customer_entitlements","manual_payment_submissions","billing_orders","billing_subscriptions"]
+            .some(table => sql.includes("FROM " + table))) return { results: [] };
+          throw new Error("Unexpected schema probe: " + sql);
+        }
+      };
+    }
   };
+}
+
+test("manual payment verification grants a 30-day entitlement before marking payment verified", async () => {
+  const payment = { id:"payment-1", customer_email:"buyer@example.com", tier:"starter", amount:"299.00", status:"pending" };
   const entitlements = [];
   const statements = [];
   const db = {
@@ -22,12 +31,8 @@ test("manual payment verification grants a 30-day entitlement before marking pay
         sql,
         bind(...values) { params = values; this.params = values; return this; },
         async first() {
-          if (sql.startsWith("SELECT id,customer_email,tier,amount,status FROM manual_payment_submissions")) {
-            return payment ? { ...payment } : null;
-          }
-          if (sql.startsWith("SELECT status FROM manual_payment_submissions")) {
-            return payment ? { status: payment.status } : null;
-          }
+          if (sql.startsWith("SELECT id,customer_email,tier,amount,status FROM manual_payment_submissions")) return { ...payment };
+          if (sql.startsWith("SELECT status FROM manual_payment_submissions")) return { status:payment.status };
           throw new Error("Unexpected first query: " + sql);
         },
         async run() {
@@ -37,7 +42,7 @@ test("manual payment verification grants a 30-day entitlement before marking pay
               payment.reviewed_at = params[0];
               payment.reviewed_by = "founder";
             }
-            return { meta: { changes: 1 } };
+            return { meta:{ changes:1 } };
           }
           throw new Error("Unexpected run query: " + sql);
         }
@@ -49,41 +54,23 @@ test("manual payment verification grants a 30-day entitlement before marking pay
         statements.push(statement.sql);
         if (statement.sql.startsWith("INSERT OR IGNORE INTO customer_entitlements")) {
           const [entitlementId, sourceId, startsAt, endsAt, createdAt, paymentId] = statement.params;
-          // Mirror D1's sequential batch semantics: this SELECT sees the payment's
-          // state at the exact point this statement runs.
           if (payment.status === "pending" && payment.id === paymentId) {
-            entitlements.push({
-              id: entitlementId,
-              customer_email: payment.customer_email,
-              source_type: "manual",
-              source_id: sourceId,
-              status: "active",
-              starts_at: startsAt,
-              ends_at: endsAt,
-              created_at: createdAt
-            });
+            entitlements.push({ id:entitlementId, customer_email:payment.customer_email, source_type:"manual",
+              source_id:sourceId, status:"active", starts_at:startsAt, ends_at:endsAt, created_at:createdAt });
           }
         } else if (statement.sql.startsWith("UPDATE manual_payment_submissions SET status='verified'")) {
           await statement.run();
-        } else {
-          throw new Error("Unexpected batch query: " + statement.sql);
-        }
+        } else throw new Error("Unexpected batch query: " + statement.sql);
       }
-      return { success: true };
+      return { success:true };
     }
   };
 
   const response = await worker.fetch(new Request("https://nodus.example/api/admin/manual-payments", {
-    method: "POST",
-    headers: {
-      "Authorization": "Bearer test-admin-token",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ id: "payment-1", action: "verify" })
-  }), {
-    NODUS_ADMIN_TOKEN: "test-admin-token",
-    LEADS_DB: db
-  });
+    method:"POST",
+    headers:{ "Authorization":"Bearer test-admin-token", "Content-Type":"application/json" },
+    body:JSON.stringify({ id:"payment-1", action:"verify" })
+  }), { NODUS_ADMIN_TOKEN:"test-admin-token", LEADS_DB:db });
 
   const result = await response.json();
   assert.equal(response.status, 200);
@@ -96,98 +83,54 @@ test("manual payment verification grants a 30-day entitlement before marking pay
   assert.ok(statements[1].startsWith("UPDATE manual_payment_submissions"));
 });
 
-
-function schemaReadyDatabase() {
-  return {
-    prepare(sql) {
-      return {
-        async all() {
-          if (!sql.includes("FROM billing_orders") && !sql.includes("FROM customer_entitlements") &&
-            !sql.includes("FROM billing_subscriptions") && !sql.includes("FROM manual_payment_submissions")) {
-            throw new Error("Unexpected schema probe: " + sql);
-          }
-          return { results: [] };
-        }
-      };
-    }
-  };
-}
-
-test("manual payment intake is available only when its D1 ledger is ready and never exposes the payment destination", async () => {
+test("manual payment intake requires both its D1 ledger and founder operations access", async () => {
   const ready = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
-    LEADS_DB: schemaReadyDatabase(),
-    NODUS_ADMIN_TOKEN: "test-admin-token"
+    LEADS_DB:schemaReadyDatabase(), NODUS_ADMIN_TOKEN:"test-admin-token"
   });
   const readyBody = await ready.json();
   assert.equal(readyBody.manual_payment_available, true);
-  assert.ok(readyBody.tiers.every(tier => !Object.hasOwn(tier, "manual_payment_url")),
-    "The operator's payment destination must never be returned by the public billing API.");
+  assert.equal(readyBody.manual_payment_mode, "operator_verified");
+  assert.ok(readyBody.tiers.every(tier => !Object.hasOwn(tier, "manual_payment_url")));
 
-  const unavailableDb = {
-    prepare(sql) {
-      return {
-        async all() {
-          if (sql.includes("FROM manual_payment_submissions")) throw new Error("Migration not applied");
-          return { results: [] };
-        }
-      };
-    }
-  };
-  const unavailable = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
-    LEADS_DB: unavailableDb,
-    NODUS_ADMIN_TOKEN: "test-admin-token"
+  const noFounderAccess = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+    LEADS_DB:schemaReadyDatabase()
   });
-  assert.equal((await unavailable.json()).manual_payment_available, false);
+  assert.equal((await noFounderAccess.json()).manual_payment_available, false);
+
+  const missingLedger = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+    LEADS_DB:schemaReadyDatabase({ missing:["manual_payment_submissions"] }),
+    NODUS_ADMIN_TOKEN:"test-admin-token"
+  });
+  assert.equal((await missingLedger.json()).manual_payment_available, false);
 });
 
-test("billing page disables payment submission until the billing ledger is ready", async () => {
+test("manual intake can operate without automated billing tables", async () => {
+  const db = schemaReadyDatabase({ missing:["billing_orders","billing_subscriptions"] });
+  const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+    LEADS_DB:db, NODUS_ADMIN_TOKEN:"test-admin-token"
+  });
+  const body = await response.json();
+  assert.equal(body.manual_payment_available, true);
+  assert.equal(body.one_time_available, false);
+  assert.equal(body.subscription_available, false);
+});
+
+test("manual payment submissions fail closed without founder operations access", async () => {
+  const response = await worker.fetch(new Request("https://nodus.example/api/billing/manual/submit", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ email:"buyer@example.com", tier:"starter", reference:"PAYMENT-123456" })
+  }), { LEADS_DB:{} });
+  assert.equal(response.status, 503);
+});
+
+test("billing page disables payment submission until the ledger and founder access are ready", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const html = await readFile(resolve(root, "billing.html"), "utf8");
   assert.match(html, /id="submit" type="button" disabled/);
   assert.match(html, /submit\.disabled=!ready/);
   assert.match(html, /Payment intake is unavailable/);
-  assert.match(html, /Do not send funds or submit a transaction reference/);\n  assert.match(html, /Payment instructions are shared privately/);\n  assert.doesNotMatch(html, /NODUS_PAYPAL_ME_URL/);
-});
-
-test("manual payment intake is enabled by the applied schema without exposing a payment destination", async () => {
-  const db = schemaReadyDatabase();
-  const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
-    LEADS_DB: db,
-    NODUS_ADMIN_TOKEN: "test-admin-token"
-  });
-  const body = await response.json();
-  assert.equal(body.manual_payment_available, true);
-  assert.equal(body.manual_payment_mode, "operator_verified");
-  assert.ok(body.tiers.every(tier => !Object.hasOwn(tier, "manual_payment_url")),
-    "The PayPal.Me destination is shared privately by the authorised operator, never exposed by the public API.");
-  assert.equal(body.one_time_available, false);
-  assert.equal(body.subscription_available, false);
-});
-
-
-
-
-test("manual payment readiness depends on its own ledger, not automated billing tables", async () => {
-  const db = {
-    prepare(sql) {
-      return {
-        async all() {
-          if (sql.includes("FROM billing_orders") || sql.includes("FROM billing_subscriptions")) {
-            throw new Error("Automated billing schema is not installed");
-          }
-          if (sql.includes("FROM customer_entitlements") || sql.includes("FROM manual_payment_submissions")) {
-            return { results: [] };
-          }
-          throw new Error("Unexpected schema probe: " + sql);
-        }
-      };
-    }
-  };
-  const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
-    LEADS_DB: db
-  });
-  const body = await response.json();
-  assert.equal(body.manual_payment_available, true);
-  assert.equal(body.one_time_available, false);
-  assert.equal(body.subscription_available, false);
+  assert.match(html, /Do not send funds or submit a transaction reference/);
+  assert.match(html, /Payment instructions are shared privately/);
+  assert.doesNotMatch(html, /NODUS_PAYPAL_ME_URL/);
 });
