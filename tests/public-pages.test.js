@@ -5,77 +5,76 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const pages = [
-  "platform.html",
-  "assessment.html",
-  "agent.html",
-  "architecture.html",
-  "trust.html",
-  "privacy.html",
-  "terms.html"
-];
-const publicPages = ["index.html", ...pages];
+const pages = ["platform.html","assessment.html","agent.html","architecture.html","trust.html","privacy.html","terms.html"];
+const publicPages = ["index.html",...pages,"desktop-download.html"];
 
 test("public pages use the shared NODUS core stylesheet", async () => {
   for (const page of pages) {
-    const html = await readFile(resolve(root, page), "utf8");
-    assert.match(html, /<title>[^<]+<\/title>/, page + " needs a title");
-    assert.match(html, /name="description"/, page + " needs a description");
-    assert.match(html, /href="\/enterprise\.css"/, page + " must use the shared design system");
-    assert.match(html, /href="\/core\.css"/, page + " must load the shared NODUS core styles");
-    assert.doesNotMatch(html, /neural-ui\.js/, page + " must not load the retired UI experiment");
+    const html = await readFile(resolve(root,page),"utf8");
+    assert.match(html,/<title>[^<]+<\/title>/,page+" needs a title");
+    assert.match(html,/name="description"/,page+" needs a description");
+    assert.match(html,/href="\/enterprise\.css"/,page+" must use the shared design system");
+    assert.match(html,/href="\/core\.css"/,page+" must load the shared NODUS core styles");
+    assert.doesNotMatch(html,/neural-ui\.js/,page+" must not load the retired UI experiment");
   }
 });
 
 test("public page assets resolve to files in the deployment root", async () => {
   for (const page of publicPages) {
-    const html = await readFile(resolve(root, page), "utf8");
-    if (page !== "index.html") {
-      assert.ok(html.includes('href="/core.css"'), page + " must load the shared NODUS core stylesheet");
-      assert.ok(!html.includes("neural.css") && !html.includes("neural-ui.js"), page + " must not load the retired UI experiment");
-    } else {
-      assert.match(html, /class="hero-visual"/, "homepage must render the NODUS sales visual");
-      assert.match(html, /class="button-light"/, "homepage must provide the primary sales action");
-      assert.ok(html.includes('class="agent-workbench"'), "homepage must retain the sales agent walkthrough");
+    const html = await readFile(resolve(root,page),"utf8");
+    if (pages.includes(page)) {
+      assert.ok(html.includes('href="/core.css"'),page+" must load the shared NODUS core stylesheet");
+      assert.ok(!html.includes("neural.css")&&!html.includes("neural-ui.js"),page+" must not load the retired UI experiment");
     }
-    const refs = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
-    for (const ref of refs) {
-      const path = ref.split(/[?#]/)[0];
-      if (!/\.(?:html|css|js|svg|png|webp|woff2?)$/i.test(path)) continue;
-      await access(resolve(root, "." + path));
+    if (page==="index.html") {
+      assert.match(html,/Revenue work\./,"homepage must establish the NODUS product position");
+      assert.match(html,/id="demo-form"/,"homepage must include a working local demonstration");
+      assert.match(html,/SAMPLE DATA|sample data/i,"homepage must label illustrative data");
+      assert.match(html,/href="\/customer.html"/,"homepage must link to the customer workspace");
     }
+    const refs=[...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(match=>match[1]);
+    for(const ref of refs){const path=ref.split(/[?#]/)[0];if(!/\.(?:html|css|js|svg|png|webp|woff2?)$/i.test(path))continue;await access(resolve(root,"."+path));}
   }
 });
 
 test("architecture and trust pages disclose current product boundaries", async () => {
-  const architecture = await readFile(resolve(root, "architecture.html"), "utf8");
-  const trust = await readFile(resolve(root, "trust.html"), "utf8");
-  assert.match(architecture, /separate Worker/i);
-  assert.match(architecture, /not autonomously/i);
-  assert.match(trust, /does not claim a security certification/i);
-  assert.match(trust, /independent security review/i);
+  const architecture=await readFile(resolve(root,"architecture.html"),"utf8");
+  const trust=await readFile(resolve(root,"trust.html"),"utf8");
+  assert.match(architecture,/separate Worker/i);
+  assert.match(architecture,/not autonomously/i);
+  assert.match(trust,/does not claim a security certification/i);
+  assert.match(trust,/independent security review/i);
 });
 
 test("sales page describes supervised rather than autonomous execution", async () => {
-  const sales = await readFile(resolve(root, "agent.html"), "utf8");
-  assert.match(sales, /SUPERVISED SALES OPERATIONS/);
-  assert.match(sales, /External CRM and communication execution are not enabled/);
-  assert.doesNotMatch(sales, /NODUS \/ AUTONOMOUS SALES OPERATIONS/);
+  const sales=await readFile(resolve(root,"agent.html"),"utf8");
+  assert.match(sales,/SUPERVISED SALES OPERATIONS/);
+  assert.match(sales,/External CRM and communication execution are not enabled/);
+  assert.doesNotMatch(sales,/NODUS \/ AUTONOMOUS SALES OPERATIONS/);
 });
 
-
-test("advanced-mode Worker embeds every linked public page and shared stylesheet", async () => {
-  const build = await readFile(resolve(root, "scripts/build-worker.mjs"), "utf8");
-  for (const asset of [...publicPages, ...pages, "enterprise.css", "core.css"]) {
-    assert.ok(build.includes('"'+asset+'"'), "Worker asset manifest must include "+asset);
-  }
+test("advanced-mode Worker embeds the desktop download page and public product assets", async () => {
+  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
+  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","desktop-download.html"])
+    assert.ok(build.includes('"'+asset+'"'),"Worker asset manifest must include "+asset);
 });
 
+test("desktop client is a restricted native shell, not an invented offline CRM", async () => {
+  const rust=await readFile(resolve(root,"desktop/src-tauri/src/main.rs"),"utf8");
+  const config=await readFile(resolve(root,"desktop/src-tauri/tauri.conf.json"),"utf8");
+  const workflow=await readFile(resolve(root,".github/workflows/desktop-release.yml"),"utf8");
+  assert.match(rust,/nodus-official\.pages\.dev/);
+  assert.match(rust,/on_navigation/);
+  assert.match(config,/"identifier": "com\.nodus\.salesoperations"/);
+  assert.match(workflow,/windows-latest/);
+  assert.match(workflow,/macos-latest/);
+  assert.match(workflow,/ubuntu-22\.04/);
+});
 
 test("pipeline assessment is an honest aggregate self-assessment with an opt-in lead path", async () => {
-  const html = await readFile(resolve(root, "assessment.html"), "utf8");
-  assert.match(html, /self-reported/i);
-  assert.match(html, /sales forecast or prediction of revenue/i);
-  assert.match(html, /\/api\/leads/);
-  assert.match(html, /Do not submit customer names or confidential records/i);
+  const html=await readFile(resolve(root,"assessment.html"),"utf8");
+  assert.match(html,/self-reported/i);
+  assert.match(html,/sales forecast or prediction of revenue/i);
+  assert.match(html,/\/api\/leads/);
+  assert.match(html,/Do not submit customer names or confidential records/i);
 });
