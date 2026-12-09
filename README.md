@@ -2,7 +2,7 @@
 
 **NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
 
-This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. This remains a controlled preview. The production D1 schema is now applied and tracked, but PayPal credentials and plan IDs are not configured in the current Pages project; customer flows, deployment provenance, security, backup, support and legal controls still require acceptance.
+This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. This remains a controlled preview. The production D1 schema is now applied and tracked, but The initial payment path is PayPal.Me with manual transaction review and 30-day entitlements; it requires NODUS_PAYPAL_ME_URL and migration 0015. Automated PayPal checkout remains optional. Customer flows, security, backup, support and legal controls still require acceptance.
 
 ## Runtime architecture
 
@@ -17,7 +17,7 @@ This repository contains a founder-controlled preview plus an invitation-only cu
 - **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests, billing history, self-service subscription cancellation and JSON data export.
 - **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated CRM, opportunity stages, follow-up scheduling, deterministic sales scoring, AI-assisted pipeline analysis and internal task management.
 - **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
-- **Billing interface:** `/billing.html` reads server-side checkout readiness, redirects customers to PayPal approval and returns to provider-verified one-time capture or subscription status pages at `/billing/return` and `/billing/cancel`.
+- **Billing interface:** `/billing.html` displays tier-specific PayPal.Me links and accepts transaction references for manual review. Founder verification grants a 30-day entitlement; customer claims never activate access. The original API checkout and webhook adapter remain available for a later automated-billing phase.
 
 ## Implemented capabilities
 
@@ -71,6 +71,7 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 10. `schema/0011_customer_password_recovery.sql`
 11. `schema/0012_customer_account_lifecycle.sql`
 12. `schema/0013_customer_sales_agent.sql`
+13. `schema/0015_manual_payments.sql`
 
 `docs/future/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
 
@@ -101,6 +102,7 @@ Required secrets and variables:
 | `PAYPAL_PLAN_GROWTH_ID` | Variable | Active PayPal monthly plan priced at USD 399.00 |
 | `PAYPAL_PLAN_SCALE_ID` | Variable | Active PayPal monthly plan priced at USD 499.00 |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
+| `NODUS_PAYPAL_ME_URL` | Variable | Authorised adult-operated commercial PayPal.Me base URL |
 
 Never commit secrets. Configure the PayPal REST app under the intended eligible adult recipient's PayPal account. In PayPal, register the webhook URL `https://YOUR_DOMAIN/api/billing/paypal/webhook` and subscribe to:
 
@@ -200,3 +202,10 @@ Use `npm run build:vercel` for the Vercel static build. The existing `npm run bu
 ## NODUS core interface
 
 The public experience uses a purpose-built visual system: a luminous operating core, restrained ambient colour, pill-shaped actions, editorial product sections, responsive workspace previews and accessible motion. The homepage owns its interactions; secondary public pages share `core.css`. The earlier UI experiment has been retired from the public build. Both Cloudflare and Vercel builds include the current core stylesheet.
+
+
+## Initial payment mode: PayPal.Me
+
+The first launch uses manual payment verification, not automatic subscriptions. Configure NODUS_PAYPAL_ME_URL with the authorised adult account holder's commercial PayPal.Me base URL. The billing page creates fixed USD links for Starter (299), Growth (399) and Scale (499). Customers submit their business email, tier and transaction reference. The submission remains pending until the founder independently confirms the completed payment in the receiving account. Verification creates a 30-day manual entitlement; duplicate transaction references are rejected. Renewals are manual. Customer claims never activate access. Apply migration 0015 before enabling this flow.
+
+For India-based account holders, PayPal's terms require an individual account holder to be at least 18, and PayPal India supports international receiving payments rather than domestic Indian payments. The receiving account must be genuinely owned and operated by an eligible adult. Never share account credentials or misrepresent account ownership.
