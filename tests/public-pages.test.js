@@ -5,8 +5,14 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const pages = ["platform.html","assessment.html","agent.html","architecture.html","trust.html","privacy.html","terms.html"];
-const publicPages = ["index.html",...pages,"desktop-download.html", "customer-sales.html"];
+const pages = ["assessment.html","agent.html","architecture.html","trust.html","privacy.html","terms.html"];
+const publicPages = ["index.html","platform.html",...pages,"desktop-download.html","customer.html","customer-sales.html","billing.html"];
+
+test("legacy platform route redirects to the new product homepage", async () => {
+  const html=await readFile(resolve(root,"platform.html"),"utf8");
+  assert.match(html,/location\.replace\("\/"\)/);
+  assert.match(html,/rel="canonical"/);
+});
 
 test("public pages use the shared NODUS core stylesheet", async () => {
   for (const page of pages) {
@@ -55,7 +61,7 @@ test("sales page describes supervised rather than autonomous execution", async (
 
 test("advanced-mode Worker embeds the desktop download page and public product assets", async () => {
   const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
-  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","desktop-download.html"])
+  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","desktop-download.html","customer-workspace.css"])
     assert.ok(build.includes('"'+asset+'"'),"Worker asset manifest must include "+asset);
 });
 
