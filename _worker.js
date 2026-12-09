@@ -834,8 +834,7 @@ async function handleApi(request, env) {
       {id:"scale",name:"Scale",amount:"499.00",plan_id:String(env.PAYPAL_PLAN_SCALE_ID||"")}
     ].map(tier=>({
       id:tier.id,name:tier.name,amount:tier.amount,
-      available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id)),
-      ...(manualPaymentAvailable?{manual_payment_url:manualPaymentUrl}:{})
+      available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))
     }));
     return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:manualPaymentAvailable,manual_payment_mode:"operator_verified",tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
