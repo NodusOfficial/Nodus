@@ -167,3 +167,29 @@ test("billing page disables payment submission until the billing ledger is ready
   assert.match(html, /Payment intake is unavailable/);
   assert.match(html, /Do not send funds or submit a transaction reference/);
 });
+
+
+test("manual payment readiness depends on its own ledger, not automated billing tables", async () => {
+  const db = {
+    prepare(sql) {
+      return {
+        async all() {
+          if (sql.includes("FROM billing_orders") || sql.includes("FROM billing_subscriptions")) {
+            throw new Error("Automated billing schema is not installed");
+          }
+          if (sql.includes("FROM customer_entitlements") || sql.includes("FROM manual_payment_submissions")) {
+            return { results: [] };
+          }
+          throw new Error("Unexpected schema probe: " + sql);
+        }
+      };
+    }
+  };
+  const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+    LEADS_DB: db
+  });
+  const body = await response.json();
+  assert.equal(body.manual_payment_available, true);
+  assert.equal(body.one_time_available, false);
+  assert.equal(body.subscription_available, false);
+});
