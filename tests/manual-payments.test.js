@@ -19,8 +19,8 @@ test("manual payment verification grants a 30-day entitlement before marking pay
         sql,
         bind(...values) { params = values; this.params = values; return this; },
         async first() {
-          if (sql.startsWith("SELECT id,status FROM manual_payment_submissions")) {
-            return payment ? { id: payment.id, status: payment.status } : null;
+          if (sql.startsWith("SELECT id,customer_email,tier,amount,status FROM manual_payment_submissions")) {
+            return payment ? { ...payment } : null;
           }
           if (sql.startsWith("SELECT status FROM manual_payment_submissions")) {
             return payment ? { status: payment.status } : null;
