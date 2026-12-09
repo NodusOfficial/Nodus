@@ -1468,7 +1468,7 @@ async function handleApi(request, env) {
       await db.prepare("UPDATE manual_payment_submissions SET status='rejected',reviewed_at=?,reviewed_by='founder',rejection_reason=? WHERE id=? AND status='pending'").bind(timestamp,reason,id).run();
       const final=await db.prepare("SELECT status FROM manual_payment_submissions WHERE id=?").bind(id).first();
       return json({ok:true,status:final?.status||"unknown"});
-    }catch{return json({error:"Manual payment review failed. Verify migration 0015 and inspect the billing ledger."},503)}
+    }catch(error){console.error("NODUS manual payment review failed",String(error?.message||error).slice(0,240));return json({error:"Manual payment review failed. Verify migration 0015 and inspect the billing ledger."},503)}
   }
 
   if(path==="/api/admin/customer-workspaces"&&method==="GET"){
