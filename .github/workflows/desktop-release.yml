@@ -15,7 +15,7 @@ jobs:
       matrix:
         include:
           - platform: windows-latest
-            bundle: nsis,msi
+            bundle: "nsis msi"
             artifact: nodus-windows
             files: desktop/src-tauri/target/release/bundle/**
           - platform: macos-latest
@@ -23,7 +23,7 @@ jobs:
             artifact: nodus-macos
             files: desktop/src-tauri/target/release/bundle/**
           - platform: ubuntu-24.04
-            bundle: appimage,deb
+            bundle: "appimage deb"
             artifact: nodus-linux
             files: desktop/src-tauri/target/release/bundle/**
     runs-on: ${{ matrix.platform }}
