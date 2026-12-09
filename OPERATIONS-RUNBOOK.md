@@ -130,7 +130,7 @@ The workflow now fails if this secret is absent. A green deployment job must inc
 
 1. The authorised adult account operator shares payment instructions privately with an approved customer after the pilot scope and terms are confirmed. NODUS does not store the payment destination or expose it through the public API.
 2. Migration 0015 is applied to the production D1 database. On a new environment, back up D1 and apply it through the dedicated migrations configuration.
-3. Verify /api/billing/config reports manual_payment_available=true and manual_payment_mode=operator_verified after migration 0015 is applied. The public page displays a request-for-instructions link, not a payment URL.
+3. Verify /api/billing/config reports manual_payment_available=true and manual_payment_mode=operator_verified only after migration 0015 is applied and founder operations access is configured. The public page displays a request-for-instructions link, not a payment URL.
 4. The customer pays using the link supplied directly by NODUS, then submits the business billing email, tier and transaction reference at /billing.html.
 5. The authorised operator opens /customers.html, compares the exact transaction, payer, amount and completed status in the receiving account, then selects Verify payment & grant 30 days. Reject pending, reversed, duplicate or mismatched transactions.
 6. Only a verified submission creates a 30-day manual entitlement. The operator then issues the invitation using the matching billing email. Renewal requires a new payment and a new verification; there is no automatic recurring charge in this initial path.
