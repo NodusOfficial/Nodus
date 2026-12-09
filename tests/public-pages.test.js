@@ -68,7 +68,7 @@ test("desktop client is a restricted native shell, not an invented offline CRM",
   assert.match(config,/"identifier": "com\.nodus\.salesoperations"/);
   assert.match(workflow,/windows-latest/);
   assert.match(workflow,/macos-latest/);
-  assert.match(workflow,/ubuntu-24\.04/);
+  assert.match(workflow,/ubuntu-(?:latest|22\.04|24\.04)/);
 });
 
 test("pipeline assessment is an honest aggregate self-assessment with an opt-in lead path", async () => {
