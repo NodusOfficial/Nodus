@@ -4,7 +4,7 @@ import { buildBusinessTwin } from "./business-twin.js";
 
 export function buildCustomerSalesReview({workspaceId,leads,activities=[],now=new Date(),staleAfterDays=7}={}) {
  if(!workspaceId) throw new Error("workspaceId is required");
- const twin=buildBusinessTwin({workspaceId,leads,activities,now});
+ const twin=buildBusinessTwin({workspaceId,leads,activities,now,staleAfterDays});
  const result=analyzeSalesPipeline({tenantId:workspaceId,leads,activities,now,policy:{stale_after_days:staleAfterDays}});
  return {
   generated_at:result.generated_at,
