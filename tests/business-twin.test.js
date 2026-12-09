@@ -44,3 +44,12 @@ test("Customer sales review includes the Business Twin used by the live agent", 
   assert.equal(review.business_twin.workspace_id,"tenant-a");
   assert.equal(review.business_twin.metrics.leads_received,0);
 });
+
+test("Business Twin follows the workspace staleness policy", () => {
+  const leads=[{id:"lead-stale",stage:"qualified",created_at:"2026-12-06T00:00:00.000Z"}];
+  const standard=buildBusinessTwin({workspaceId:"tenant-a",now,leads,staleAfterDays:7});
+  const strict=buildBusinessTwin({workspaceId:"tenant-a",now,leads,staleAfterDays:2});
+  assert.equal(standard.metrics.stale_opportunities,0);
+  assert.equal(strict.metrics.stale_opportunities,1);
+  assert.equal(strict.metrics.stale_after_days,2);
+});
