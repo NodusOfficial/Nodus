@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = ["platform.html","assessment.html","agent.html","architecture.html","trust.html","privacy.html","terms.html"];
-const publicPages = ["index.html",...pages,"desktop-download.html"];
+const publicPages = ["index.html",...pages,"desktop-download.html", "customer-sales.html"];
 
 test("public pages use the shared NODUS core stylesheet", async () => {
   for (const page of pages) {
