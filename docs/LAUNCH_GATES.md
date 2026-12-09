@@ -32,7 +32,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Invitation-only customer identity, password recovery, workspace lifecycle, export and deletion endpoints.
 - [x] Customer workspace and tenant-scoped sales APIs.
 - [x] Entitlement checks on customer authentication and workspace access.
-- [x] Scheduled sales Worker deployed as nodus-sales-agent, version 7, with D1 and Workers AI bindings.
+- [x] Scheduled sales Worker deployed as nodus-sales-agent, version 13, with D1 and Workers AI bindings.
 - [x] Cloudflare Cron Trigger remains configured at */15 * * * *.
 - [x] Current Worker source from the verified main branch deployed on 9 December 2026.
 - [ ] Production currently contains zero customer accounts, workspaces, entitlements, customer sales leads, customer sales tasks and customer agent runs; customer delivery is therefore not yet demonstrated.
@@ -74,13 +74,15 @@ The PayPal.Me destination is intentionally not stored in NODUS or exposed by the
 
 Verified on 9 December 2026:
 
-- Latest Pages deployment observed before this documentation update: commit a9e579972e9e09e1dd1967ca43873c03b761ab21, deployment 0c768988-79a2-4376-8dad-84217f988183.
+- Latest successful production Pages deployment: main commit b91e58819f86930652791742846caaa7b6b622d8, deployment 51fe20fd-d27a-4adc-aad0-64a01df9d46b. Canonical origin: https://nodus-official.pages.dev.
 - /api/health reports controlled-preview. Billing, live payment acceptance, external integrations and autonomous external execution remain gated.
 - /api/billing/config must report manual intake available when migration 0015 is present; the payment destination remains operator-held and is not returned by the API. Automated one-time checkout and recurring subscription checkout remain unavailable.
 - D1 migrations 0001 and 0003–0013, plus manual-payment migration 0015, are recorded as applied.
-- Production counts: customer accounts 0; customer workspaces 0; entitlements 0; subscriptions 0; customer sales leads 0; customer sales tasks 0; customer agent runs 0.
-- The separate scheduled Worker was updated to version 7 on 9 December. Its 15-minute Cron schedule and D1/AI bindings were re-verified.
-- GitHub source checks passed on the pre-release main commit. The scheduled Worker GitHub Actions deployment workflow lacks the CLOUDFLARE_API_TOKEN repository secret; the Worker was deployed directly through the authenticated Cloudflare integration.
+- Production counts: inbound leads 0; customer accounts 0; customer workspaces 0; entitlements 0; manual payment submissions 0; subscriptions 0; customer sales leads 0; customer sales tasks 0; customer sales agent runs 0; engine agent runs 0.
+- The separate scheduled Worker is at version 13 (version ID f71e8482-3db5-472e-bcf8-38d0511989a4; deployed 2026-12-09 13:22:47Z). Its 15-minute Cron schedule and D1/Workers AI bindings were re-verified after deployment.
+- GitHub source checks passed on main commit b91e58819f86930652791742846caaa7b6b622d8. The scheduled Worker GitHub Actions deployment workflow lacks the CLOUDFLARE_API_TOKEN repository secret; version 13 was deployed directly through the authenticated Cloudflare integration. Future Worker source changes require a direct Cloudflare deployment or an authorised deployment credential.
+- The repository contains only SVG logo assets (assets/nodus-mark.svg and nodus-mark.svg); the exact official PNG has not yet been supplied as a build asset. The existing mark has not been redrawn or substituted.
+- The native desktop build pipeline is present, but no tagged desktop release artifacts have been published; the download page states this boundary.
 
 Recheck live endpoints, the latest Pages deployment and Worker version after every release. This snapshot is evidence at the stated time, not a permanent status assertion.
 
