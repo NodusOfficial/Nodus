@@ -74,13 +74,13 @@ The PayPal.Me destination is intentionally not stored in NODUS or exposed by the
 
 Verified on 9 December 2026:
 
-- Latest successful production Pages deployment: main commit b91e58819f86930652791742846caaa7b6b622d8, deployment 51fe20fd-d27a-4adc-aad0-64a01df9d46b. Canonical origin: https://nodus-official.pages.dev.
+- Latest successful production Pages deployment before this documentation refresh: main commit 45db9a53f7000b5e19e9e60ab041eb7e263af2cf, deployment ff5f3d25-0be2-4ea1-b793-76563558735d (completed 2026-12-09 13:28:11Z). Canonical origin: https://nodus-official.pages.dev.
 - /api/health reports controlled-preview. Billing, live payment acceptance, external integrations and autonomous external execution remain gated.
 - /api/billing/config must report manual intake available when migration 0015 is present; the payment destination remains operator-held and is not returned by the API. Automated one-time checkout and recurring subscription checkout remain unavailable.
 - D1 migrations 0001 and 0003–0013, plus manual-payment migration 0015, are recorded as applied.
 - Production counts: inbound leads 0; customer accounts 0; customer workspaces 0; entitlements 0; manual payment submissions 0; subscriptions 0; customer sales leads 0; customer sales tasks 0; customer sales agent runs 0; engine agent runs 0.
 - The separate scheduled Worker is at version 13 (version ID f71e8482-3db5-472e-bcf8-38d0511989a4; deployed 2026-12-09 13:22:47Z). Its 15-minute Cron schedule and D1/Workers AI bindings were re-verified after deployment.
-- GitHub source checks passed on main commit b91e58819f86930652791742846caaa7b6b622d8. The scheduled Worker GitHub Actions deployment workflow lacks the CLOUDFLARE_API_TOKEN repository secret; version 13 was deployed directly through the authenticated Cloudflare integration. Future Worker source changes require a direct Cloudflare deployment or an authorised deployment credential.
+- GitHub source checks passed on main commit 45db9a53f7000b5e19e9e60ab041eb7e263af2cf. The scheduled Worker GitHub Actions deployment workflow lacks the CLOUDFLARE_API_TOKEN repository secret; version 13 was deployed directly through the authenticated Cloudflare integration. Future Worker source changes require a direct Cloudflare deployment or an authorised deployment credential.
 - The repository contains only SVG logo assets (assets/nodus-mark.svg and nodus-mark.svg); the exact official PNG has not yet been supplied as a build asset. The existing mark has not been redrawn or substituted.
 - The native desktop build pipeline is present, but no tagged desktop release artifacts have been published; the download page states this boundary.
 
