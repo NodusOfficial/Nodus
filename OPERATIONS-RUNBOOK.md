@@ -128,7 +128,7 @@ The workflow now fails if this secret is absent. A green deployment job must inc
 
 ## PayPal.Me initial payment operations
 
-1. The authorised adult account operator shares the official PayPal.Me link privately with an approved customer after the pilot scope and terms are confirmed. The link is intentionally not stored in the public site or in chat.
+1. The authorised adult account operator shares the official PayPal.Me link privately with an approved customer after the pilot scope and terms are confirmed. Store the verified base URL only as the NODUS_PAYPAL_ME_URL Cloudflare Pages secret. The public billing API returns only an availability flag and never returns the URL; do not share the link in this chat.
 2. Migration 0015 is applied to the production D1 database. On a new environment, back up D1 and apply it through the dedicated migrations configuration.
 3. Deploy the Pages Worker and verify /api/billing/config reports manual_payment_available=true and manual_payment_mode=operator_verified. The public page displays a request-for-instructions link, not a payment URL.
 4. The customer pays using the link supplied directly by NODUS, then submits the business billing email, tier and transaction reference at /billing.html.
