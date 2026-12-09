@@ -44,10 +44,11 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
   const companies = new Map();
   let active = 0, overdue = 0, stale = 0, missingNextStep = 0, invalidMoney = 0;
 
-  // Index interactions before scoring so actual recorded activity outranks a stale creation date.
+  // Index customer-originated interactions before scoring. Internal administrative
+  // events remain in the audit graph but must not reset customer-touch recency.
   for (const activity of activities) {
     const leadId = String(activity?.lead_id || "").trim();
-    if (!leadId) continue;
+    if (!leadId || NON_CUSTOMER_ACTIVITY.has(String(activity?.activity_type || "").toLowerCase())) continue;
   }
 
   for (const lead of leads) {
