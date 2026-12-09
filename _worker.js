@@ -10,6 +10,18 @@ const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
   status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
 });
 
+function getPayPalMeUrl(env) {
+  const raw = typeof env.NODUS_PAYPAL_ME_URL === "string" ? env.NODUS_PAYPAL_ME_URL.trim() : "";
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    const match = url.pathname.match(/^\/([A-Za-z0-9]{1,20})\/?$/);
+    if (url.protocol !== "https:" || url.hostname !== "paypal.me" || url.port ||
+      url.username || url.password || url.search || url.hash || !match) return "";
+    return "https://paypal.me/" + match[1];
+  } catch { return ""; }
+}
+
 function isAdmin(request, env) {
   const expected = env.NODUS_ADMIN_TOKEN;
   const supplied = request.headers.get("Authorization") || "";
@@ -814,12 +826,18 @@ async function handleApi(request, env) {
     if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();schemaReady=true}catch{}}
     try{paypalConfig(env);providerReady=true}catch{}
     const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
+    const manualPaymentUrl=getPayPalMeUrl(env);
+    const manualPaymentAvailable=Boolean(schemaReady&&manualPaymentUrl);
     const tiers=[
       {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
       {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
       {id:"scale",name:"Scale",amount:"499.00",plan_id:String(env.PAYPAL_PLAN_SCALE_ID||"")}
-    ].map(tier=>({id:tier.id,name:tier.name,amount:tier.amount,available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))}));
-    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:Boolean(schemaReady),manual_payment_mode:"operator_verified",tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
+    ].map(tier=>({
+      id:tier.id,name:tier.name,amount:tier.amount,
+      available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id)),
+      ...(manualPaymentAvailable?{manual_payment_url:manualPaymentUrl}:{})
+    }));
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:manualPaymentAvailable,manual_payment_mode:"operator_verified",tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
 
@@ -1420,6 +1438,7 @@ async function handleApi(request, env) {
     if(rate.unavailable)return json({error:"Payment submission protection is not configured"},503);
     if(!rate.allowed)return json({error:"Too many payment submissions. Try again later."},429,{"retry-after":String(rate.retryAfter)});
     if(!db)return json({error:"Billing database is not configured"},503);
+    if(!getPayPalMeUrl(env))return json({error:"Manual payment intake is not configured"},503);
     let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
     const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
     const tier=String(body.tier||"").toLowerCase();
