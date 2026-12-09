@@ -42,6 +42,12 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
   const companies = new Map();
   let active = 0, overdue = 0, stale = 0, missingNextStep = 0, invalidMoney = 0;
 
+  // Index interactions before scoring so actual recorded activity outranks a stale creation date.
+  for (const activity of activities) {
+    const leadId = String(activity?.lead_id || "").trim();
+    if (!leadId) continue;
+  }
+
   for (const lead of leads) {
     const id = String(lead?.id || "").trim();
     if (!id) { anomalies.push({ code: "lead_missing_id", severity: "high" }); continue; }
@@ -70,8 +76,10 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
     if (lead.next_follow_up_at && followUp === null) anomalies.push({ code: "invalid_follow_up_timestamp", severity: "medium", lead_id: id });
     if (lead.created_at && created === null) anomalies.push({ code: "invalid_created_timestamp", severity: "low", lead_id: id });
     if (followUp !== null && followUp <= at.getTime() && !CLOSED.has(stage)) overdue++;
-    const lastTouch = contacted ?? created;
-    if (lastTouch !== null && at.getTime() - lastTouch >= 7 * DAY && !CLOSED.has(stage)) stale++;
+    const activityTimes = (activityByLead.get(id) || []).map(item => timestamp(item.created_at)).filter(value => value !== null);
+    const latestActivity = activityTimes.length ? Math.max(...activityTimes) : null;
+    const lastTouch = [contacted, latestActivity, created].filter(value => value !== null).reduce((max, value) => Math.max(max, value), -Infinity);
+    if (Number.isFinite(lastTouch) && at.getTime() - lastTouch >= 7 * DAY && !CLOSED.has(stage)) stale++;
     if (!String(lead.next_action || "").trim() && !lead.next_follow_up_at && !CLOSED.has(stage)) missingNextStep++;
 
     const companyName = String(lead.company || "").trim();
