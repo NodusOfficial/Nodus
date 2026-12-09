@@ -17,7 +17,7 @@
 - The scheduled agent creates internal follow-up tasks; it does not send email, WhatsApp or other external communications.
 - Third-party CRM, calendar and messaging write integrations are not enabled.
 - The customer workspace is invitation-only and requires an active entitlement.
-- PayPal is currently configured in sandbox mode. Public one-time and recurring checkout are unavailable until the required plans and acceptance tests are complete.
+- Manual PayPal.Me payment intake is available for operator verification and 30-day entitlements. The authorised adult operator shares the payment link privately; the public site does not expose it. Renewal is manual. Automated one-time and recurring PayPal checkout are not enabled.
 - Sample data in product demonstrations is illustrative, not customer evidence.
 - NODUS does not guarantee revenue, conversion or sales outcomes.
 

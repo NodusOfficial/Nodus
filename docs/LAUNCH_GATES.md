@@ -48,15 +48,18 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] Server-side PayPal adapter, OAuth, fixed-price order/capture, subscription creation, webhook verification, deduplication, refunds and cancellation logic exist in the repository.
 - [x] Production Pages billing endpoint confirms PayPal is configured in sandbox mode.
-- [ ] Three active monthly PayPal plan IDs are not configured: Starter USD 299, Growth USD 399 and Scale USD 499.
-- [ ] Live billing endpoint currently reports one-time checkout unavailable and recurring checkout unavailable.
+- [x] D1 migration 0015 applied; manual payment submissions and 30-day entitlement records are available.
+- [x] Manual payment review is protected by founder authentication and requires explicit operator verification before access is granted.
+- [ ] The authorised adult operator must share the official PayPal.Me link privately with each approved customer; the link is intentionally not stored in the public site.
+- [ ] End-to-end manual payment submission, independent receiving-account verification and invitation must be tested with the authorised operator.
+- [ ] Automated one-time checkout and recurring PayPal subscriptions remain unavailable; the initial manual path requires a new payment every 30 days.
 - [ ] Complete sandbox order, capture, subscription activation, webhook, cancellation, refund and D1 reconciliation tests.
 - [ ] Verify the authorised recipient account's legal identity, business status and regional eligibility.
 - [ ] Configure production credentials and webhook only after sandbox acceptance and adult account-operator approval.
 - [ ] Verify trial duration and entitlement start/end logic before advertising a one-day trial.
 - [ ] Verify billing failure, renewal, suspension and cancellation states against provider records.
 
-The Cloudflare API redacts secret values. The public billing endpoint is the operational readiness check; do not infer that a payment is available merely because secret names appear in the dashboard.
+The Cloudflare API redacts secret values. Manual payment intake does not expose the receiving account link. The authorised adult operator shares it privately and independently verifies each transaction before access is granted.
 
 ## Gate 5 — Commercial proof
 
@@ -73,8 +76,8 @@ Verified on 9 December 2026:
 
 - Latest Pages deployment observed before this documentation update: commit a9e579972e9e09e1dd1967ca43873c03b761ab21, deployment 0c768988-79a2-4376-8dad-84217f988183.
 - /api/health reports controlled-preview. Billing, live payment acceptance, external integrations and autonomous external execution remain gated.
-- /api/billing/config reports environment sandbox, one-time checkout unavailable and subscription checkout unavailable.
-- D1 migrations 0001 and 0003–0013 are recorded as applied.
+- /api/billing/config reports manual operator-verified intake available; automated one-time checkout and recurring subscription checkout remain unavailable.
+- D1 migrations 0001 and 0003–0013, plus manual-payment migration 0015, are recorded as applied.
 - Production counts: customer accounts 0; customer workspaces 0; entitlements 0; subscriptions 0; customer sales leads 0; customer sales tasks 0; customer agent runs 0.
 - The separate scheduled Worker was updated to version 7 on 9 December. Its 15-minute Cron schedule and D1/AI bindings were re-verified.
 - GitHub source checks passed on the pre-release main commit. The scheduled Worker GitHub Actions deployment workflow lacks the CLOUDFLARE_API_TOKEN repository secret; the Worker was deployed directly through the authenticated Cloudflare integration.

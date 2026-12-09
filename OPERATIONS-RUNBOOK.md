@@ -24,7 +24,7 @@ Configure the production Pages/Worker environment:
 | `AI` | Workers AI binding | AI-assisted plans and sales reviews |
 | `NODUS_ADMIN_TOKEN` | Secret | Founder API and rate-limit keying |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application URL |
-| `NODUS_PAYPAL_ME_URL` | Variable | Adult-operated commercial PayPal.Me base URL |
+
 
 Keep preview and production bindings separate. Never put the founder token in a public HTML file, source code, URL or client-side JavaScript.
 
@@ -128,12 +128,12 @@ The workflow now fails if this secret is absent. A green deployment job must inc
 
 ## PayPal.Me initial payment operations
 
-1. The authorised adult account holder configures NODUS_PAYPAL_ME_URL as an HTTPS paypal.me base URL. Use a commercial link, not a personal-use link.
-2. Back up D1, then apply migration 0015 with the dedicated migrations configuration.
-3. Deploy the updated Pages Worker and verify /api/billing/config reports manual_payment_available=true and returns three fixed tier links.
-4. A customer pays through PayPal.Me, then submits their business billing email, tier and transaction reference at /billing.html.
-5. The founder opens /customers.html, compares the exact transaction, payer, amount and completed status in the authorised receiving account, then selects Verify payment & grant 30 days. Reject pending, reversed, duplicate or mismatched transactions.
-6. Only a verified submission creates a 30-day manual entitlement. The founder then issues the invitation using the matching billing email. Renewal requires a new payment and a new verification.
-7. Never ask for PayPal credentials, card details or security codes. A submitted reference is a claim, not proof of payment.
+1. The authorised adult account operator shares the official PayPal.Me link privately with an approved customer after the pilot scope and terms are confirmed. The link is intentionally not stored in the public site or in chat.
+2. Migration 0015 is applied to the production D1 database. On a new environment, back up D1 and apply it through the dedicated migrations configuration.
+3. Deploy the Pages Worker and verify /api/billing/config reports manual_payment_available=true and manual_payment_mode=operator_verified. The public page displays a request-for-instructions link, not a payment URL.
+4. The customer pays using the link supplied directly by NODUS, then submits the business billing email, tier and transaction reference at /billing.html.
+5. The authorised operator opens /customers.html, compares the exact transaction, payer, amount and completed status in the receiving account, then selects Verify payment & grant 30 days. Reject pending, reversed, duplicate or mismatched transactions.
+6. Only a verified submission creates a 30-day manual entitlement. The operator then issues the invitation using the matching billing email. Renewal requires a new payment and a new verification; there is no automatic recurring charge in this initial path.
+7. Never request PayPal credentials, card details or security codes. A submitted reference is a claim, not proof of payment.
 
 PayPal's India terms require individual account holders to be at least 18 and state that Indian receiving accounts support international payments, not domestic Indian payments. The receiving account must be genuinely owned and operated by an eligible adult; do not share credentials or represent an adult's account as a minor's account.

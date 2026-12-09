@@ -70,7 +70,7 @@ Defer engagements that require unsupported integrations, unapproved access to cu
 
 ## Pricing and billing
 
-The proposed USD 299 / 399 / 499 monthly tiers remain pricing hypotheses. Do not present checkout as available until each PayPal plan is active in the intended environment, the webhook lifecycle is tested, customer entitlements are reconciled and the customer workspace is accepted. A one-day trial must be configured and verified in the provider plan and entitlement logic; it must not be advertised merely because it was discussed.
+The proposed USD 299 / 399 / 499 monthly tiers remain pricing hypotheses. The initial payment path is manual PayPal.Me payment with operator verification and a 30-day entitlement. The authorised adult account operator shares the payment link privately after scope confirmation; the public site does not expose the link. Renewal requires a new payment and a new verification. Automated recurring subscriptions remain unavailable until active provider plans, webhook lifecycle, entitlement reconciliation and customer acceptance are complete. A one-day trial must not be advertised until configured and verified.
 
 The initial pilot may be scoped manually. State the service period, data boundaries, deliverables, customer responsibilities and payment terms before accepting payment. Any live payment account and business eligibility must be approved by the authorised adult account operator.
 

@@ -813,15 +813,13 @@ async function handleApi(request, env) {
     let schemaReady=false,providerReady=false;
     if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();schemaReady=true}catch{}}
     try{paypalConfig(env);providerReady=true}catch{}
-    let paypalMeBase="";
-    try{const candidate=new URL(String(env.NODUS_PAYPAL_ME_URL||""));if(candidate.protocol==="https:"&&candidate.hostname==="paypal.me"&&/^\/[A-Za-z0-9]{1,20}\/?$/.test(candidate.pathname))paypalMeBase=candidate.origin+candidate.pathname.replace(/\/$/,"")}catch{}
     const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
     const tiers=[
       {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
       {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
       {id:"scale",name:"Scale",amount:"499.00",plan_id:String(env.PAYPAL_PLAN_SCALE_ID||"")}
-    ].map(tier=>({id:tier.id,name:tier.name,amount:tier.amount,available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id)),manual_payment_url:paypalMeBase?paypalMeBase+"/"+tier.amount+"USD":null}));
-    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:Boolean(schemaReady&&paypalMeBase),tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
+    ].map(tier=>({id:tier.id,name:tier.name,amount:tier.amount,available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))}));
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:Boolean(schemaReady),manual_payment_mode:"operator_verified",tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
 
@@ -1430,8 +1428,6 @@ async function handleApi(request, env) {
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"A valid business billing email is required"},400);
     if(!plans[tier]||! /^[A-Za-z0-9-]{6,120}$/.test(reference))return json({error:"A valid tier and PayPal transaction reference are required"},400);
     try{
-      const paymentUrl=new URL(String(env.NODUS_PAYPAL_ME_URL||""));
-      if(paymentUrl.protocol!=="https:"||paymentUrl.hostname!=="paypal.me"||!/^\/[A-Za-z0-9]{1,20}\/?$/.test(paymentUrl.pathname))return json({error:"PayPal.Me payment intake is not configured"},503);
       const id=crypto.randomUUID(),now=new Date().toISOString();
       await db.prepare("INSERT INTO manual_payment_submissions (id,customer_email,tier,amount,currency,payment_reference,status,submitted_at) VALUES (?,?,?,?,'USD',?,'pending',?)")
         .bind(id,email,tier,plans[tier],reference,now).run();
@@ -1585,6 +1581,8 @@ export default {
       : key.endsWith(".css") ? "text/css; charset=utf-8"
       : key.endsWith(".js") ? "application/javascript; charset=utf-8"
       : key.endsWith(".svg") ? "image/svg+xml"
+      : key.endsWith(".xml") ? "application/xml; charset=utf-8"
+      : key.endsWith(".txt") ? "text/plain; charset=utf-8"
       : "application/octet-stream";
     return new Response(content, { headers: {
       "content-type": contentType,
