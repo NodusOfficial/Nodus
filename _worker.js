@@ -1456,9 +1456,12 @@ async function handleApi(request, env) {
       const now=new Date(),timestamp=now.toISOString(),end=new Date(now.getTime()+30*24*60*60*1000).toISOString();
       if(action==="verify"){
         await db.batch([
-          db.prepare("UPDATE manual_payment_submissions SET status='verified',reviewed_at=?,reviewed_by='founder' WHERE id=? AND status='pending'").bind(timestamp,id),
+          // Read the pending row and create its entitlement before changing its status.
+          // D1 batches execute statements in order; updating first makes the pending-row
+          // SELECT return nothing and silently leaves a verified payment without access.
           db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) SELECT ?,customer_email,'manual',?,'nodus_workspace','active',?,?,? FROM manual_payment_submissions WHERE id=? AND status='pending'")
-            .bind(crypto.randomUUID(),id,timestamp,end,timestamp,id)
+            .bind(crypto.randomUUID(),id,timestamp,end,timestamp,id),
+          db.prepare("UPDATE manual_payment_submissions SET status='verified',reviewed_at=?,reviewed_by='founder' WHERE id=? AND status='pending'").bind(timestamp,id)
         ]);
         const verified=await db.prepare("SELECT status FROM manual_payment_submissions WHERE id=?").bind(id).first();
         if(verified?.status!=="verified")return json({error:"Payment review changed concurrently; refresh and inspect the record"},409);
