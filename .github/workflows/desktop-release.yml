@@ -1,11 +1,13 @@
-name: Desktop release
+name: Desktop application builds
 on:
   push:
-    tags:
-      - "desktop-v*"
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-release.yml"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     strategy:
@@ -13,32 +15,36 @@ jobs:
       matrix:
         include:
           - platform: windows-latest
-            args: "--bundles nsis,msi"
+            bundle: nsis,msi
+            artifact: nodus-windows
+            files: desktop/src-tauri/target/release/bundle/nsis/*.exe\ndesktop/src-tauri/target/release/bundle/msi/*.msi
           - platform: macos-latest
-            args: "--bundles dmg"
-          - platform: ubuntu-22.04
-            args: "--bundles appimage,deb"
+            bundle: dmg
+            artifact: nodus-macos
+            files: desktop/src-tauri/target/release/bundle/dmg/*.dmg
+          - platform: ubuntu-24.04
+            bundle: appimage,deb
+            artifact: nodus-linux
+            files: desktop/src-tauri/target/release/bundle/appimage/*.AppImage\ndesktop/src-tauri/target/release/bundle/deb/*.deb
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: matrix.platform == 'ubuntu-24.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --locked --version "^2.0"
       - name: Build native installer
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: desktop/src-tauri
+        run: cargo tauri build --bundles ${{ matrix.bundle }}
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
         with:
-          projectPath: desktop/src-tauri
-          tagName: desktop-v__VERSION__
-          releaseName: "NODUS Desktop v__VERSION__"
-          releaseBody: "NODUS desktop client. Requires internet and an active NODUS customer account."
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
+          name: ${{ matrix.artifact }}
+          path: |
+            ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 30
