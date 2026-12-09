@@ -1205,6 +1205,32 @@ async function handleApi(request, env) {
     if(path==="/api/customer/workspace"&&method==="GET"){
       return json({workspace:{id:customer.workspace_id,email:customer.email,name:customer.display_name,company:customer.company,status:customer.workspace_status}});
     }
+    if(path==="/api/customer/sales/activities"&&(method==="GET"||method==="POST")){
+      if(method==="GET"){
+        const result=await db.prepare("SELECT id,lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
+        return json({activities:result.results||[]});
+      }
+      const rate=await enforceRateLimit(request,db,env,"customer-sales-activity-create",60,60*60*1000);
+      if(rate.unavailable)return json({error:"Sales activity protection is not configured"},503);
+      if(!rate.allowed)return json({error:"Too many activity records. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+      let body;try{body=await readJson(request,3500)}catch(error){return json({error:error.message},400)}
+      const leadId=typeof body.lead_id==="string"?body.lead_id.trim():"";
+      const type=String(body.activity_type||"");
+      const note=typeof body.body==="string"?body.body.trim():"";
+      const allowedTypes=new Set(["customer_call","customer_email","customer_meeting","customer_message","customer_demo","customer_reply"]);
+      if(!leadId||leadId.length>80||!allowedTypes.has(type)||!note||note.length>2000)return json({error:"Choose an opportunity, interaction type and a summary of up to 2,000 characters."},400);
+      const now=new Date().toISOString();
+      try{
+        const lead=await db.prepare("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?").bind(leadId,customer.workspace_id).first();
+        if(!lead)return json({error:"Opportunity not found in this workspace"},404);
+        const activityId=crypto.randomUUID();
+        await db.batch([
+          db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,?,?,?)").bind(activityId,customer.workspace_id,leadId,type,note,now),
+          db.prepare("UPDATE customer_sales_leads SET last_contacted_at=?,updated_at=? WHERE id=? AND workspace_id=?").bind(now,now,leadId,customer.workspace_id)
+        ]);
+        return json({ok:true,id:activityId,lead_id:leadId,activity_type:type,created_at:now},201);
+      }catch{return json({error:"Unable to record the customer interaction. Verify migration 0013."},503)}
+    }
     if(path==="/api/customer/sales/leads"&&(method==="GET"||method==="POST"||method==="PATCH")){
       if(method==="GET"){
         const result=await db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,source,notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 200").bind(customer.workspace_id).all();
