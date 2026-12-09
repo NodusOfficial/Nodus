@@ -10,18 +10,6 @@ const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
   status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
 });
 
-function getPayPalMeUrl(env) {
-  const raw = typeof env.NODUS_PAYPAL_ME_URL === "string" ? env.NODUS_PAYPAL_ME_URL.trim() : "";
-  if (!raw) return "";
-  try {
-    const url = new URL(raw);
-    const match = url.pathname.match(/^\/([A-Za-z0-9]{1,20})\/?$/);
-    if (url.protocol !== "https:" || url.hostname !== "paypal.me" || url.port ||
-      url.username || url.password || url.search || url.hash || !match) return "";
-    return "https://paypal.me/" + match[1];
-  } catch { return ""; }
-}
-
 function isAdmin(request, env) {
   const expected = env.NODUS_ADMIN_TOKEN;
   const supplied = request.headers.get("Authorization") || "";
@@ -176,8 +164,8 @@ async function handleApi(request, env) {
       mode: "founder-controlled-preview",
       capabilities,
       message: customerSchemaReady
-        ? "Customer identity and workspace tables are detected. The scheduled sales-analysis Worker and 15-minute trigger are deployed. Billing, live payment acceptance, external integrations and full production acceptance remain gated."
-        : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; PayPal configuration, deployment verification and live payment acceptance are separate launch gates."
+        ? "Customer identity and workspace tables are detected. The scheduled sales-analysis Worker and 15-minute trigger are deployed. Operator-verified PayPal.Me intake is available when migration 0015 is present; live payment verification, automated subscriptions, external integrations and full production acceptance remain gated."
+        : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; database readiness, payment verification, deployment verification and full production acceptance are separate launch gates."
     });
   }
 
