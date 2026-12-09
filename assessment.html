@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11120f">
+<meta name="description" content="Assess overdue follow-ups, missing next steps and stale opportunities in your sales pipeline. A free, private, aggregate self-assessment from NODUS.">
+<meta property="og:title" content="NODUS — Sales pipeline health assessment">
+<meta property="og:description" content="Identify follow-up gaps and pipeline hygiene risks using aggregate figures.">
+<title>Sales pipeline assessment · NODUS</title>
+<link rel="icon" href="/nodus-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/enterprise.css">
+<link rel="stylesheet" href="/core.css">
+<style>
+:root{color-scheme:dark;--bg:#11120f;--panel:#191a16;--line:#38392f;--ink:#eeeade;--muted:#a5a394;--gold:#c5a873;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--display:Manrope,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);letter-spacing:-.02em}a{color:inherit;text-decoration:none}button,input{font:inherit}
+header{height:66px;position:sticky;top:12px;z-index:5;width:min(1180px,calc(100% - 32px));margin:12px auto 0;padding:0 20px;border:1px solid #ffffff12;border-radius:16px;background:#1b1c16df;backdrop-filter:blur(22px);display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:30px;height:30px}.brand b{font:800 13px var(--display);letter-spacing:.22em}.brand small{font:7px var(--mono);letter-spacing:.12em;color:#898675;border-left:1px solid var(--line);padding-left:10px}
+.nav{font:9px var(--mono);letter-spacing:.08em;color:#c5c0ae}.nav:hover{color:var(--gold)}
+main{width:min(1100px,calc(100% - 36px));margin:0 auto;padding:78px 0 100px}.eyebrow{font:9px var(--mono);letter-spacing:.16em;color:var(--gold)}h1{font:500 clamp(42px,7vw,76px)/1.02 var(--display);letter-spacing:-.075em;margin:18px 0 20px;max-width:800px}h1 em,h2 em{font:italic 400 1em Georgia,serif;color:var(--gold)}.intro{max-width:680px;color:var(--muted);font-size:14px;line-height:1.9}
+.notice{margin:26px 0;padding:15px 18px;border-left:2px solid var(--gold);background:#1b1c16;color:#bdb8a8;font-size:11px;line-height:1.8}.notice strong{color:var(--ink)}
+.layout{display:grid;grid-template-columns:1fr .72fr;gap:18px;margin-top:34px;align-items:start}.panel{border:1px solid var(--line);background:linear-gradient(145deg,#1b1c17,#151610);padding:26px}.panel h2{font:500 23px var(--display);letter-spacing:-.04em;margin:0 0 8px}.panel>p{font-size:11px;color:var(--muted);line-height:1.8;margin:0 0 22px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font:8px var(--mono);letter-spacing:.1em;color:#b2ad9b;margin-bottom:7px}.field input{width:100%;background:#11120f;border:1px solid #414237;border-radius:4px;color:var(--ink);padding:12px;font-size:13px;outline:none}.field input:focus{border-color:var(--gold)}.hint{font-size:9px;color:#858273;margin-top:6px;line-height:1.6}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--gold);background:var(--gold);color:#171812;padding:13px 17px;border-radius:3px;font-size:10px;font-weight:700;cursor:pointer}.button.secondary{background:transparent;color:var(--ink);border-color:#555344}.field.full button{width:100%;margin-top:5px}.status{min-height:18px;margin-top:12px;font-size:10px;color:var(--muted)}
+.side{position:sticky;top:95px}.side .eyebrow{margin-bottom:15px}.side h2{font:500 27px/1.1 var(--display);letter-spacing:-.05em;margin:0 0 13px}.side p,.side li{font-size:11px;line-height:1.8;color:var(--muted)}.side ul{padding-left:18px;margin:15px 0 0}.side li{margin:7px 0}.result{display:none;margin-top:22px}.result.show{display:block}.score-row{display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line);padding:15px 0}.score{font:500 56px/.9 var(--display);letter-spacing:-.07em;color:var(--gold)}.score small{font:9px var(--mono);letter-spacing:.1em;color:var(--muted)}.grade{font:9px var(--mono);letter-spacing:.1em;color:var(--gold);text-align:right}.metric{padding:13px 0;border-bottom:1px solid #34352d}.metric-top{display:flex;justify-content:space-between;gap:12px;font-size:10px}.metric-top span:last-child{font-family:var(--mono);color:var(--gold)}.bar{height:4px;background:#34352d;margin-top:9px}.bar i{display:block;height:4px;background:var(--gold);width:0}.priority{margin-top:17px;padding:15px;background:#11120f;border:1px solid var(--line)}.priority h3{font:500 14px var(--display);margin:0 0 8px}.priority p{font-size:10px;line-height:1.8;color:var(--muted);margin:7px 0}
+.capture{display:none;margin-top:18px}.capture.show{display:block}.capture .fields{margin-top:16px}.capture .field input{font-size:12px}.fine{font-size:9px;color:#8d897a;line-height:1.7;margin-top:13px}.hidden{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{border-top:1px solid var(--line);padding:22px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:#8d897a;font:8px var(--mono);letter-spacing:.1em}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;grid-row:1}.panel{padding:20px}main{padding-top:55px}}
+@media(max-width:520px){header{width:calc(100% - 18px);padding:0 12px}.brand small{display:none}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}h1{font-size:48px}.score{font-size:48px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/platform.html"><img src="/nodus-mark.svg" alt=""><b>NODUS</b><small>SALES OPERATIONS</small></a><a class="nav" href="/platform.html">RETURN TO NODUS ↗</a></header>
+<main>
+<div class="eyebrow">NODUS / FREE PIPELINE ASSESSMENT</div>
+<h1>Find the gaps<br>that keep sales <em>waiting.</em></h1>
+<p class="intro">A short assessment of follow-up discipline, next-step coverage and pipeline freshness. Use aggregate counts from your current CRM or spreadsheet. Receive an immediate diagnostic and a practical priority list.</p>
+<div class="notice"><strong>Private by design.</strong> Your figures are processed in this browser. No customer names, contact records, files or CRM credentials are requested. Nothing is sent to NODUS unless you choose to submit your assessment with your contact details.</div>
+<div class="layout">
+<section class="panel">
+<h2>01 / Your current pipeline</h2>
+<p>Enter approximate counts for open opportunities. Use the same pipeline and reporting date for all four figures.</p>
+<form id="assessment-form" class="fields">
+<div class="field full"><label for="open">OPEN OPPORTUNITIES</label><input id="open" name="open" type="number" min="1" max="100000" step="1" required placeholder="e.g. 80"><div class="hint">Active opportunities not marked won or lost.</div></div>
+<div class="field"><label for="overdue">OVERDUE FOLLOW-UPS</label><input id="overdue" name="overdue" type="number" min="0" max="100000" step="1" required placeholder="e.g. 18"></div>
+<div class="field"><label for="missing">NO RECORDED NEXT STEP</label><input id="missing" name="missing" type="number" min="0" max="100000" step="1" required placeholder="e.g. 24"></div>
+<div class="field full"><label for="stale">NO CUSTOMER CONTACT IN 14+ DAYS</label><input id="stale" name="stale" type="number" min="0" max="100000" step="1" required placeholder="e.g. 12"><div class="hint">Count opportunities with no recorded customer interaction in the last 14 days.</div></div>
+<div class="field full"><button type="submit">Calculate pipeline assessment <span>↗</span></button></div>
+</form>
+<div id="form-status" class="status" role="status"></div>
+<div id="result" class="result" aria-live="polite">
+<div class="score-row"><div><div class="eyebrow">PIPELINE HYGIENE INDICATOR</div><div class="score"><span id="score">—</span><small> / 100</small></div></div><div id="grade" class="grade">—</div></div>
+<div class="metric"><div class="metric-top"><span>Overdue follow-up exposure</span><span id="overdue-rate">—</span></div><div class="bar"><i id="overdue-bar"></i></div></div>
+<div class="metric"><div class="metric-top"><span>Missing next-step exposure</span><span id="missing-rate">—</span></div><div class="bar"><i id="missing-bar"></i></div></div>
+<div class="metric"><div class="metric-top"><span>Stale opportunity exposure</span><span id="stale-rate">—</span></div><div class="bar"><i id="stale-bar"></i></div></div>
+<div id="priority" class="priority"></div>
+<div class="fine">This indicator is calculated from self-reported aggregate counts. It is not an industry benchmark, independent audit, sales forecast or prediction of revenue. The three categories may overlap; they are weighted signals, not unique affected-opportunity counts.</div>
+</div>
+</section>
+<aside class="side">
+<div class="eyebrow">02 / WHAT THIS REVEALS</div>
+<h2>Operational discipline, made <em>visible.</em></h2>
+<p>Three recurring sources of pipeline friction:</p>
+<ul>
+<li><strong>Overdue follow-ups:</strong> opportunities whose next contact date has passed.</li>
+<li><strong>Missing next steps:</strong> open opportunities without a recorded action or owner commitment.</li>
+<li><strong>Stale opportunities:</strong> records with no recent customer interaction.</li>
+</ul>
+<p>NODUS uses the same operating principles in its supervised sales review: evidence first, deterministic priorities, clear ownership and human-approved action.</p>
+<a class="button secondary" href="/platform.html#contact">Discuss a scoped sales pilot ↗</a>
+</aside>
+</div>
+<section id="capture" class="panel capture">
+<div class="eyebrow">03 / OPTIONAL FOLLOW-UP</div>
+<h2>Put the findings to work.</h2>
+<p>Request a review of your results and the workflow behind them. The assessment is free; any further engagement is scoped separately.</p>
+<form id="lead-form" class="fields">
+<div class="field"><label for="name">CONTACT NAME</label><input id="name" name="name" required maxlength="100" autocomplete="name"></div>
+<div class="field"><label for="email">BUSINESS EMAIL</label><input id="email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
+<div class="field"><label for="company">ORGANISATION</label><input id="company" name="company" maxlength="120" autocomplete="organization"></div>
+<div class="field"><label for="role">ROLE</label><input id="role" name="role" maxlength="100"></div>
+<div class="field full"><label for="business_type">BUSINESS CATEGORY</label><input id="business_type" name="business_type" maxlength="100"></div>
+<label class="hidden">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<div class="field full"><button type="submit" id="lead-submit">Request an assessment review <span>↗</span></button></div>
+</form>
+<div id="lead-status" class="status" role="status"></div>
+<div class="fine">Do not submit customer names or confidential records. By submitting, you ask NODUS to contact you about this assessment. See the <a href="/privacy.html">privacy notice</a>.</div>
+</section>
+</main>
+<footer><span>© 2026 NODUS</span><span>INTELLIGENCE INTO OPERATION</span><a href="/privacy.html">PRIVACY</a><a href="/terms.html">TERMS</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+let latest=null;
+function pct(n,total){return total?Math.round(n/total*100):0}
+function calculate(data){
+ const open=data.open, overdueRate=data.overdue/open, missingRate=data.missing/open, staleRate=data.stale/open;
+ const risk=Math.min(100,Math.round(100*(.4*overdueRate+.3*missingRate+.3*staleRate)));
+ const score=100-risk;
+ const grade=score>=85?"CONTROLLED":score>=65?"ATTENTION REQUIRED":"HIGH FOLLOW-UP EXPOSURE";
+ const items=[
+  {name:"Overdue follow-up exposure",value:data.overdue,rate:overdueRate,weight:.4},
+  {name:"Missing next-step exposure",value:data.missing,rate:missingRate,weight:.3},
+  {name:"Stale opportunity exposure",value:data.stale,rate:staleRate,weight:.3}
+ ];
+ const top=[...items].sort((a,b)=>b.rate*b.weight-a.rate*a.weight)[0];
+ let action="Assign an owner and a dated next action to every open opportunity. Review the pipeline weekly and record only customer interactions that occurred.";
+ if(top.name.startsWith("Overdue"))action="Clear the overdue queue first. Confirm whether each opportunity is still active, assign an owner and record the next contact date.";
+ else if(top.name.startsWith("Missing"))action="Require a named owner, a specific next action and a due date before an opportunity remains active in the pipeline.";
+ else if(top.name.startsWith("Stale"))action="Review stale opportunities against the latest customer evidence. Re-engage only where appropriate; close or reclassify records that are no longer active.";
+ return {score,grade,items,top,action};
+}
+$("assessment-form").addEventListener("submit",event=>{
+ event.preventDefault();
+ const data=Object.fromEntries(new FormData(event.currentTarget).entries());
+ const parsed={open:Number(data.open),overdue:Number(data.overdue),missing:Number(data.missing),stale:Number(data.stale)};
+ if(!Object.values(parsed).every(Number.isInteger)||parsed.open<1||parsed.open>100000||["overdue","missing","stale"].some(k=>parsed[k]<0||parsed[k]>parsed.open)){
+  $("form-status").textContent="Check the figures. Each gap count must be a whole number between zero and the total open opportunities.";return;
+ }
+ latest={...parsed,...calculate(parsed)};
+ $("score").textContent=latest.score;
+ $("grade").textContent=latest.grade;
+ $("priority").replaceChildren();
+ const h=document.createElement("h3");h.textContent="Recommended first action";
+ const p=document.createElement("p");p.textContent=latest.action;
+ const meta=document.createElement("p");meta.textContent="Highest weighted signal: "+latest.top.name+".";
+ $("priority").append(h,p,meta);
+ for(const item of latest.items){
+  const key=item.name.startsWith("Overdue")?"overdue":item.name.startsWith("Missing")?"missing":"stale";
+  $(key+"-rate").textContent=pct(item.value,latest.open)+"% · "+item.value+" records";
+  $(key+"-bar").style.width=pct(item.value,latest.open)+"%";
+ }
+ $("result").classList.add("show");
+ $("capture").classList.add("show");
+ $("form-status").textContent="Assessment calculated in this browser. Your figures have not been sent.";
+ $("capture").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("lead-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!latest){$("lead-status").textContent="Calculate the assessment before requesting a review.";return}
+ const button=$("lead-submit");button.disabled=true;$("lead-status").textContent="Submitting your request…";
+ const form=Object.fromEntries(new FormData(event.currentTarget).entries());
+ const need=[
+  "NODUS PIPELINE HEALTH ASSESSMENT — self-reported aggregate figures; not independently verified.",
+  "Open opportunities: "+latest.open,
+  "Overdue follow-ups: "+latest.overdue,
+  "No recorded next step: "+latest.missing,
+  "No customer contact in 14+ days: "+latest.stale,
+  "Pipeline hygiene indicator: "+latest.score+"/100 ("+latest.grade+").",
+  "Highest weighted signal: "+latest.top.name+".",
+  "Recommended first action: "+latest.action
+ ].join("\n");
+ try{
+  const response=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:form.name,email:form.email,company:form.company,role:form.role,business_type:form.business_type,need,website:form.website||""})});
+  const body=await response.json();
+  if(!response.ok)throw new Error(body.error||"Request could not be submitted.");
+  event.currentTarget.reset();$("lead-status").textContent="Request received. NODUS will review the assessment brief and respond about a suitable next step.";
+ }catch(error){$("lead-status").textContent=error.message==="Failed to fetch"?"The enquiry service is temporarily unavailable. Please try again shortly.":error.message}
+ finally{button.disabled=false}
+});
+</script>
+</body>
+</html>

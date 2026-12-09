@@ -7,6 +7,7 @@ import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = [
   "platform.html",
+  "assessment.html",
   "agent.html",
   "architecture.html",
   "trust.html",
@@ -68,4 +69,13 @@ test("advanced-mode Worker embeds every linked public page and shared stylesheet
   for (const asset of [...publicPages, ...pages, "enterprise.css", "core.css"]) {
     assert.ok(build.includes('"'+asset+'"'), "Worker asset manifest must include "+asset);
   }
+});
+
+
+test("pipeline assessment is an honest aggregate self-assessment with an opt-in lead path", async () => {
+  const html = await readFile(resolve(root, "assessment.html"), "utf8");
+  assert.match(html, /self-reported/i);
+  assert.match(html, /not a forecast/i);
+  assert.match(html, /\/api\/leads/);
+  assert.match(html, /Do not submit customer names or confidential records/i);
 });
