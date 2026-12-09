@@ -21,7 +21,7 @@ jobs:
           - platform: macos-latest
             bundle: dmg
             artifact: nodus-macos
-            files: desktop/src-tauri/target/release/bundle/dmg/*.dmg
+            files: desktop/src-tauri/target/release/bundle/**
           - platform: ubuntu-24.04
             bundle: appimage,deb
             artifact: nodus-linux
