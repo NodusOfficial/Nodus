@@ -3,7 +3,18 @@
   "productName": "NODUS",
   "version": "0.1.0",
   "identifier": "com.nodus.salesoperations",
-  "build": { "frontendDist": "../desktop-web" },
-  "app": { "withGlobalTauri": false },
-  "bundle": { "active": true, "category": "Business", "shortDescription": "Supervised sales operations workspace", "longDescription": "NODUS is a supervised sales operations system for pipeline intelligence, prioritised internal work and accountable follow-through.", "targets": "all" }
+  "build": {
+    "frontendDist": "../desktop-web"
+  },
+  "app": {
+    "withGlobalTauri": false
+  },
+  "bundle": {
+    "active": true,
+    "category": "Business",
+    "shortDescription": "Supervised sales operations workspace",
+    "longDescription": "NODUS is a supervised sales operations system for pipeline intelligence, prioritised internal work and accountable follow-through.",
+    "targets": "all",
+    "icon": []
+  }
 }
