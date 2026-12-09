@@ -145,4 +145,25 @@ test("billing page disables payment submission until the billing ledger is ready
   assert.match(html, /submit\.disabled=!ready/);
   assert.match(html, /Payment intake is unavailable/);
   assert.match(html, /Do not send funds or submit a transaction reference/);
+});test("manual payment intake is enabled by the applied schema without exposing a payment destination", async () => {
+  const db = schemaReadyDatabase();
+  const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+    LEADS_DB: db
+  });
+  const body = await response.json();
+  assert.equal(body.manual_payment_available, true);
+  assert.equal(body.manual_payment_mode, "operator_verified");
+  assert.ok(body.tiers.every(tier => !Object.hasOwn(tier, "manual_payment_url")),
+    "The PayPal.Me destination is shared privately by the authorised operator, never exposed by the public API.");
+  assert.equal(body.one_time_available, false);
+  assert.equal(body.subscription_available, false);
+});
+
+test("billing page disables payment submission until the billing ledger is ready", async () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const html = await readFile(resolve(root, "billing.html"), "utf8");
+  assert.match(html, /id="submit" type="button" disabled/);
+  assert.match(html, /submit\.disabled=!ready/);
+  assert.match(html, /Payment intake is unavailable/);
+  assert.match(html, /Do not send funds or submit a transaction reference/);
 });
