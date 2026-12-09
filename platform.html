@@ -16,9 +16,46 @@ section{max-width:1600px;margin:auto;padding:105px 6vw}.section-index{display:fl
 footer{border-top:1px solid #303128;padding:30px 6vw 20px;background:#11120f}.footer-top{max-width:1480px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:25px}.footer-top>p{font:italic 17px Georgia,serif;color:#a69b7d}.footer-links{display:flex;gap:17px;flex-wrap:wrap}.footer-links a{font-size:8px;color:#aaa795}.footer-links a:hover{color:var(--gold)}.footer-bottom{max-width:1480px;margin:28px auto 0;padding-top:14px;border-top:1px solid #303128;display:flex;justify-content:space-between;gap:15px;font:7px var(--mono);letter-spacing:.1em;color:#817e70}
 @media(max-width:980px){.hero{grid-template-columns:1fr;padding-top:150px}.hero-visual{height:480px}.section-intro,.trust-grid,.company,.contact-inner{grid-template-columns:1fr;gap:35px}.architecture{grid-template-columns:repeat(2,1fr)}.system-row{grid-template-columns:40px 1fr 1fr}.system-row em{display:none}.footer-top{align-items:flex-start;flex-direction:column}}
 @media(max-width:680px){header{top:8px;width:calc(100% - 16px);height:60px;padding:0 14px}.brand small{display:none}nav{display:none;position:absolute;top:67px;left:0;right:0;padding:18px;background:#1b1c16;border:1px solid var(--line);flex-direction:column;gap:18px}nav.open{display:flex}.nav-right{gap:12px}.nav-cta{font-size:8px;padding:10px}.menu{display:block}.hero{padding:125px 22px 55px;min-height:auto}.hero h1{font-size:clamp(56px,16vw,84px)}.hero-visual{height:400px}.orbit.a{width:320px;height:320px}.orbit.b,.orbit.c{width:250px;height:250px}.core{width:120px;height:120px}.core img{width:58px}.satellite{min-width:105px;padding:8px}.satellite span{font-size:7px}.s1{left:4%;top:17%}.s2{right:4%;top:18%}.s3{right:4%;bottom:15%}.s4{left:4%;bottom:15%}.hero-meta{margin-top:45px;flex-direction:column}.hero-actions{align-items:flex-start;flex-direction:column;gap:18px}section{padding:75px 22px}.section-intro{margin:35px 0 28px}.architecture{grid-template-columns:1fr}.arch-card{min-height:205px}.section-heading{grid-template-columns:1fr;gap:20px}.system-row{grid-template-columns:30px 1fr;gap:10px;padding-left:40px}.system-row p{grid-column:2;margin:0}.lifecycle{grid-template-columns:1fr 1fr}.life-step{border-bottom:1px solid #3b3c31}.life-step:nth-child(2){border-right:0}.life-step:nth-child(3),.life-step:nth-child(4){border-bottom:0}.application-grid{grid-template-columns:1fr}.application{grid-template-columns:65px 1fr;padding:18px}.contact-form{padding:17px}.form-row{grid-template-columns:1fr;gap:0}.footer-links{gap:12px}.footer-bottom{flex-wrap:wrap}.footer-bottom span:last-child{width:100%}}
+
+/* Agent product preview */
+.agent-preview{max-width:1600px;margin:auto;padding:108px 6vw 112px;background:radial-gradient(ellipse at 78% 48%,#b99d5a0d,transparent 42%),#11120f;border-block:1px solid #34352d}
+.agent-preview .preview-head{display:grid;grid-template-columns:1fr .72fr;gap:60px;align-items:end;margin:48px 0 38px}
+.agent-preview h2{font:500 clamp(42px,5.3vw,72px)/1.02 var(--display);letter-spacing:-.085em;margin:14px 0 0}
+.agent-preview .preview-head p{font-size:12px;line-height:1.9;color:var(--muted);max-width:450px;margin:0}
+.agent-workbench{display:grid;grid-template-columns:210px 1fr;border:1px solid #424235;background:#151610;box-shadow:0 35px 100px #0005;min-height:430px}
+.agent-rail{padding:22px 14px;border-right:1px solid #34352d;background:#13140f}
+.agent-rail small{display:block;font:8px var(--mono);letter-spacing:.15em;color:#898675;padding:0 10px 13px}
+.agent-tab{display:block;width:100%;text-align:left;border:0;background:transparent;color:#a9a694;padding:13px 11px;font-size:10px;cursor:pointer;border-radius:3px}
+.agent-tab[aria-selected="true"]{background:#c5a87318;color:#eeeade;box-shadow:inset 2px 0 #c5a873}
+.agent-work{padding:26px 30px;min-width:0}
+.agent-work-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #34352d;padding-bottom:18px}
+.agent-work-top h3{font:500 19px var(--display);margin:0}
+.agent-work-top span,.agent-sample-label{font:8px var(--mono);letter-spacing:.12em;color:#bda36f}
+.agent-sample-label{display:inline-flex;align-items:center;gap:8px}
+.agent-sample-label:before{content:"";width:6px;height:6px;border-radius:50%;background:#c5a873}
+.agent-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.agent-kpi{border:1px solid #34352d;background:#191a15;padding:14px}
+.agent-kpi small{display:block;font:8px var(--mono);letter-spacing:.1em;color:#918d7b}
+.agent-kpi strong{display:block;font:500 27px var(--display);margin-top:8px}
+.agent-kpi em{font:normal 9px var(--sans);color:#a8a28e}
+.agent-output{border:1px solid #34352d;background:#191a15}
+.agent-output-row{display:grid;grid-template-columns:1.1fr .8fr 1fr;gap:14px;padding:13px 15px;border-bottom:1px solid #34352d;font-size:10px;color:#d8d3c4}
+.agent-output-row:last-child{border-bottom:0}
+.agent-output-row.head{font:8px var(--mono);letter-spacing:.1em;color:#898675}
+.agent-output-row small{display:block;color:#928f80;font-size:9px;margin-top:4px}
+.agent-priority{color:#d5b97f}
+.agent-note{padding:14px 15px;margin-top:13px;background:#c5a8730d;border-left:2px solid #c5a873;color:#b8b29f;font-size:10px;line-height:1.8}
+.agent-panel{display:none}
+.agent-panel.active{display:block}
+.agent-preview .preview-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.agent-preview .preview-actions a{display:inline-flex;padding:13px 17px;border:1px solid #c5a873;color:#171812;background:#c5a873;font-size:10px;font-weight:700}
+.agent-preview .preview-actions a.secondary{background:transparent;color:#eeeade;border-color:#4a493c}
+@media(max-width:850px){.agent-preview .preview-head{grid-template-columns:1fr;gap:18px}.agent-workbench{grid-template-columns:1fr}.agent-rail{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid #34352d}.agent-rail small{display:none}.agent-tab{white-space:nowrap;width:auto}.agent-work{padding:20px}}
+@media(max-width:540px){.agent-preview{padding:76px 18px}.agent-kpis{grid-template-columns:1fr 1fr}.agent-output-row{grid-template-columns:1fr;gap:5px}.agent-output-row.head{display:none}.agent-work-top{align-items:flex-start;flex-direction:column}}
+
 </style><link rel="stylesheet" href="/enterprise.css">
 <link rel="stylesheet" href="/core.css"></head><body><div class="grain"></div>
-<header><a class="brand" href="#top"><img src="/nodus-mark.svg" alt="NODUS network mark"><b>NODUS</b><small>BUSINESS OPERATING SYSTEMS</small></a><nav id="nav"><a href="/assessment.html">Free assessment</a><a href="/agent.html">Sales agent</a><a href="/architecture.html">System architecture</a><a href="/trust.html">Trust</a><a href="#architecture">Architecture</a><a href="#systems">Systems</a><a href="#applications">Applications</a><a href="#trust">Governance</a><a href="#company">Company</a></nav><div class="nav-right"><a class="nav-cta" href="#contact">Start a conversation ↗</a><button class="menu" id="menu" aria-label="Open navigation">☰</button></div></header>
+<header><a class="brand" href="#top"><img src="/nodus-mark.svg" alt="NODUS network mark"><b>NODUS</b><small>BUSINESS OPERATING SYSTEMS</small></a><nav id="nav"><a href="/assessment.html">Free assessment</a><a href="#agent-preview">Agent preview</a><a href="/agent.html">Sales agent</a><a href="/architecture.html">System architecture</a><a href="/trust.html">Trust</a><a href="#architecture">Architecture</a><a href="#systems">Systems</a><a href="#applications">Applications</a><a href="#trust">Governance</a><a href="#company">Company</a></nav><div class="nav-right"><a class="nav-cta" href="#contact">Start a conversation ↗</a><button class="menu" id="menu" aria-label="Open navigation">☰</button></div></header>
 <main id="top">
 <div class="hero"><div class="hero-copy"><div class="eyebrow"><span>01 /</span> SALES OPERATIONS</div><h1>Keep every<br>opportunity<br><em>moving.</em></h1><p>NODUS gives growing businesses a disciplined sales desk: one pipeline, clear priorities, follow-up dates and AI-assisted reviews. Your team stays in control of every customer communication.</p><div class="hero-actions"><a class="button-light" href="#contact">Request a sales pilot <span>↘</span></a><a class="text-link" href="/assessment.html">Free pipeline assessment <span>↗</span></a></div><div class="hero-meta"><span>PIPELINE · FOLLOW-UPS · SALES INTELLIGENCE</span><span>SUPERVISED WORKFLOWS · HUMAN-APPROVED ACTIONS</span></div></div>
 <div class="hero-visual"><div class="visual-grid"></div><div class="visual-label top"><span>NODUS / SALES OPERATIONS</span><span>01—04 / PIPELINE CONTROL</span></div><div class="orbit a"></div><div class="orbit b"></div><div class="orbit c"></div><div class="core"><img src="/nodus-mark.svg" alt=""><span>SALES<br>OPERATIONS</span></div><div class="satellite s1"><b>01 / INTAKE</b><span>CAPTURE</span><small>Leads · Business context</small></div><div class="satellite s2"><b>02 / QUALIFICATION</b><span>PRIORITISE</span><small>Need · Fit · Evidence</small></div><div class="satellite s3"><b>03 / FOLLOW-UP</b><span>COORDINATE</span><small>Tasks · Next actions</small></div><div class="satellite s4"><b>04 / INTELLIGENCE</b><span>REVIEW</span><small>Pipeline · Risks · Progress</small></div><div class="visual-label bottom"><span>ONE PIPELINE</span><span>HUMAN-APPROVED ACTIONS</span></div></div></div>
@@ -40,6 +77,46 @@ footer{border-top:1px solid #303128;padding:30px 6vw 20px;background:#11120f}.fo
 <div class="system-row"><small>06</small><div><span class="type">INTEGRATION</span><h3>Data and system connectivity</h3></div><p>Structured imports, API connections, event ingestion and controlled access to the systems already used by a business.</p><em>SOURCES → CONTEXT</em></div>
 <div class="system-row"><small>07</small><div><span class="type">GOVERNANCE</span><h3>Security, permissions and audit</h3></div><p>Identity, least-privilege access, tenant separation, action policies, approval trails and operational evidence.</p><em>AUTHORITY → TRUST</em></div>
 <div class="system-row"><small>08</small><div><span class="type">OBSERVABILITY</span><h3>Reliability and system health</h3></div><p>Execution logs, failure visibility, service health, data freshness, queue state and measurable service performance.</p><em>ACTIVITY → ASSURANCE</em></div></div></section></div></div>
+
+<section class="agent-preview" id="agent-preview">
+  <div class="section-index"><span>03 / THE AGENT AT WORK</span><span>FROM PIPELINE EVIDENCE TO PRIORITISED WORK</span></div>
+  <div class="preview-head">
+    <div><p class="kicker">INSIDE THE NODUS SALES DESK</p><h2>Not another dashboard.<br><em>A working sales review.</em></h2></div>
+    <p>NODUS reviews recorded sales activity, identifies neglected opportunities and prepares the next work for your team. Every recommendation is tied to evidence. Customer-facing actions remain under human approval.</p>
+  </div>
+  <div class="agent-workbench">
+    <aside class="agent-rail" aria-label="Agent preview sections">
+      <small>WORKSPACE / SAMPLE</small>
+      <button class="agent-tab" type="button" data-agent-tab="review" aria-selected="true">01 &nbsp; Pipeline review</button>
+      <button class="agent-tab" type="button" data-agent-tab="priorities" aria-selected="false">02 &nbsp; Priority queue</button>
+      <button class="agent-tab" type="button" data-agent-tab="drafts" aria-selected="false">03 &nbsp; Follow-up drafts</button>
+      <button class="agent-tab" type="button" data-agent-tab="audit" aria-selected="false">04 &nbsp; Execution record</button>
+    </aside>
+    <div class="agent-work">
+      <div class="agent-work-top"><h3 id="agent-panel-title">Sales intelligence / Weekly review</h3><span class="agent-sample-label">ILLUSTRATIVE SAMPLE DATA</span></div>
+      <div class="agent-panel active" data-agent-panel="review">
+        <div class="agent-kpis"><div class="agent-kpi"><small>OPEN OPPORTUNITIES</small><strong>18</strong><em>Across active stages</em></div><div class="agent-kpi"><small>FOLLOW-UPS OVERDUE</small><strong>04</strong><em>Based on recorded dates</em></div><div class="agent-kpi"><small>NEXT STEP MISSING</small><strong>06</strong><em>Requires owner input</em></div></div>
+        <div class="agent-output"><div class="agent-output-row head"><span>FINDING</span><span>SEVERITY</span><span>EVIDENCE</span></div><div class="agent-output-row"><span>Overdue follow-up</span><span class="agent-priority">High</span><span>Due date passed<small>Last recorded activity: 12 days ago</small></span></div><div class="agent-output-row"><span>Stalled opportunity</span><span class="agent-priority">Review</span><span>No stage movement<small>Last contact: 21 days ago</small></span></div><div class="agent-output-row"><span>Missing next step</span><span class="agent-priority">Attention</span><span>No follow-up date<small>Owner confirmation required</small></span></div></div>
+        <div class="agent-note">The agent distinguishes recorded facts from missing information. It does not invent deal value, buyer intent or a successful outcome.</div>
+      </div>
+      <div class="agent-panel" data-agent-panel="priorities">
+        <div class="agent-kpis"><div class="agent-kpi"><small>URGENT</small><strong>02</strong><em>Past due + active</em></div><div class="agent-kpi"><small>HIGH</small><strong>03</strong><em>Stale opportunities</em></div><div class="agent-kpi"><small>NEEDS INPUT</small><strong>06</strong><em>Missing evidence</em></div></div>
+        <div class="agent-output"><div class="agent-output-row head"><span>OPPORTUNITY</span><span>PRIORITY</span><span>NEXT STEP</span></div><div class="agent-output-row"><span>Northstar Systems<small>Sample account</small></span><span class="agent-priority">Urgent</span><span>Confirm decision owner</span></div><div class="agent-output-row"><span>Meridian Retail<small>Sample account</small></span><span class="agent-priority">High</span><span>Review outstanding proposal</span></div><div class="agent-output-row"><span>Fieldstone Group<small>Sample account</small></span><span class="agent-priority">Review</span><span>Set a dated next action</span></div></div>
+        <div class="agent-note">Priority is a work-order recommendation, not a prediction of whether a deal will close.</div>
+      </div>
+      <div class="agent-panel" data-agent-panel="drafts">
+        <div class="agent-output"><div class="agent-output-row head"><span>RECIPIENT</span><span>CHANNEL</span><span>STATUS</span></div><div class="agent-output-row"><span>Northstar Systems<small>Sample account</small></span><span>Email draft</span><span class="agent-priority">Awaiting approval</span></div><div class="agent-output-row"><span>Meridian Retail<small>Sample account</small></span><span>Email draft</span><span class="agent-priority">Awaiting approval</span></div></div>
+        <div class="agent-note">Drafts are proposals. NODUS does not send email, WhatsApp or other external communications in the current release.</div>
+      </div>
+      <div class="agent-panel" data-agent-panel="audit">
+        <div class="agent-output"><div class="agent-output-row head"><span>EVENT</span><span>STATE</span><span>RECORD</span></div><div class="agent-output-row"><span>Pipeline analysis</span><span class="agent-priority">Completed</span><span>Evidence-linked review<small>Sample run</small></span></div><div class="agent-output-row"><span>Internal task proposals</span><span class="agent-priority">Queued</span><span>Approval required<small>Not externally executed</small></span></div><div class="agent-output-row"><span>Customer communications</span><span>Not sent</span><span>Human authority retained</span></div></div>
+        <div class="agent-note">This preview is illustrative, not a live customer workspace or a claim that these sample records exist.</div>
+      </div>
+    </div>
+  </div>
+  <div class="preview-actions"><a href="/assessment.html">Run the free pipeline assessment ↗</a><a class="secondary" href="/agent.html">Explore agent capabilities ↗</a><a class="secondary" href="/architecture.html">Read the system architecture ↗</a></div>
+</section>
+
 <section id="method"><div class="section-index"><span>04 / OPERATING METHOD</span><span>FROM BUSINESS PROBLEM TO VERIFIED OUTCOME</span></div><div class="section-intro"><div><p class="kicker">A CONTROLLED FEEDBACK LOOP</p><h2>Understand.<br>Decide. <em>Deliver.</em></h2></div><p>Technology only earns its place when it improves a real operating result. NODUS uses a measurable cycle: establish the baseline, define the decision, coordinate the work, then verify the result against evidence.</p></div><div class="lifecycle"><article class="life-step"><small>01 / OBSERVE</small><div class="symbol">⌕</div><h3>Establish context</h3><p>Collect authorised business data, operating constraints and the current process. Make the baseline explicit.</p></article><article class="life-step"><small>02 / REASON</small><div class="symbol">✳</div><h3>Form a decision</h3><p>Analyse the evidence, identify the constraint and explain the recommended next action and its trade-offs.</p></article><article class="life-step"><small>03 / COORDINATE</small><div class="symbol">⌁</div><h3>Execute the work</h3><p>Assign responsibility, run permitted workflows and request approval before consequential external actions.</p></article><article class="life-step"><small>04 / VERIFY</small><div class="symbol">◉</div><h3>Prove the outcome</h3><p>Check the result, preserve evidence, update operating context and measure whether the intervention worked.</p></article></div></section>
 <section id="applications"><div class="section-index"><span>05 / BUSINESS APPLICATIONS</span><span>BUILT FOR COMPLEX OPERATING REALITY</span></div><div class="section-intro"><div><p class="kicker">CROSS-FUNCTIONAL BY DESIGN</p><h2>Across the<br><em>business spectrum.</em></h2></div><p>NODUS is not tied to a single department. The architecture is intended to support connected work across commercial, operational and customer-facing functions, beginning with tightly scoped workflows and expanding where evidence supports it.</p></div><div class="application-grid">
 <article class="application"><span class="app-no">A / COMMERCE</span><div><h3>Commerce and retail operations</h3><p>Order and fulfilment visibility, margin and cost analysis, inventory signals, customer service coordination and recurring operational reviews.</p><div class="app-tags">ORDERS · MARGINS · FULFILMENT · RETENTION</div></div></article>
@@ -55,5 +132,10 @@ footer{border-top:1px solid #303128;padding:30px 6vw 20px;background:#11120f}.fo
 document.getElementById('menu').addEventListener('click',()=>document.getElementById('nav').classList.toggle('open'));
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
 const form=document.getElementById('lead-form');form.addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('lead-submit'),s=document.getElementById('lead-status'),data=Object.fromEntries(new FormData(form).entries());b.disabled=true;s.textContent='Submitting enquiry…';try{const r=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}),d=await r.json();if(!r.ok)throw Error(d.error||'Submission failed');form.reset();s.textContent='Enquiry received. The NODUS team will review the operating brief.';}catch(e){s.textContent=e.message==='Failed to fetch'?'The enquiry service is temporarily unavailable. Please try again shortly.':e.message;}finally{b.disabled=false;}});
+
+const agentTabs=[...document.querySelectorAll('[data-agent-tab]')];
+const agentPanels=[...document.querySelectorAll('[data-agent-panel]')];
+const agentTitles={review:'Sales intelligence / Weekly review',priorities:'Sales intelligence / Priority queue',drafts:'Execution preparation / Drafts',audit:'Governance / Execution record'};
+agentTabs.forEach(tab=>tab.addEventListener('click',()=>{const key=tab.dataset.agentTab;agentTabs.forEach(x=>x.setAttribute('aria-selected',String(x===tab)));agentPanels.forEach(x=>x.classList.toggle('active',x.dataset.agentPanel===key));document.getElementById('agent-panel-title').textContent=agentTitles[key];}));
 </script>
 </body></html>
