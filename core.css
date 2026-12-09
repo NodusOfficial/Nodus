@@ -1,7 +1,7 @@
 /* coffee break — SpydeY: one coherent NODUS surface system. */
 :root{
  --core-bg:#11120f;--core-ink:#eeeade;--core-muted:#aaa796;--core-line:rgba(197,168,115,.16);
- --core-panel:rgba(25,26,22,.82);--core-blue:#c5a873;--core-violet:#b7a98d;--core-cyan:#d7c6a1;
+ --core-panel:rgba(25,26,22,.82);--core-gold:#c5a873;--core-taupe:#b7a98d;--core-ivory:#d7c6a1;
  --core-display:"Manrope",ui-sans-serif,system-ui,sans-serif;--core-body:"DM Sans",ui-sans-serif,system-ui,sans-serif;
  --core-ease:cubic-bezier(.2,.75,.2,1)
 }
@@ -10,7 +10,7 @@ body{isolation:isolate;background:var(--core-bg)!important;color:var(--core-ink)
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#8b765024,transparent 44%),radial-gradient(ellipse at 5% 70%,#c5a8730c,transparent 35%),radial-gradient(ellipse at 95% 45%,#8f92750c,transparent 34%)}
 ::selection{background:#c5a87355;color:white}
 a,button{ -webkit-tap-highlight-color:transparent}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--core-cyan)!important;outline-offset:4px!important}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--core-ivory)!important;outline-offset:4px!important}
 header,.site-header,.nav{background:rgba(13,17,33,.82)!important;border:1px solid var(--core-line)!important;border-radius:999px!important;backdrop-filter:blur(26px) saturate(155%)!important;-webkit-backdrop-filter:blur(26px) saturate(155%)!important;box-shadow:0 14px 55px #03050d70,inset 0 1px #ffffff0a!important}
 .site-header{margin:14px auto 0!important;width:min(1240px,calc(100% - 30px));padding-inline:22px!important}
 .nav{border-radius:999px!important}
