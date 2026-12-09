@@ -137,13 +137,15 @@ async function handleApi(request, env) {
       customerRecoveryReady,
       customerLifecycleReady,
       customerSalesReady,
-      billingSchemaReady
+      billingSchemaReady,
+      manualPaymentSchemaReady
     ] = await Promise.all([
       hasTables(["customer_accounts", "customer_workspaces", "customer_invitations", "customer_sessions", "customer_requests", "customer_updates"]),
       hasTables(["customer_password_resets"]),
       hasTables(["customer_account_events"]),
       hasTables(["customer_sales_leads", "customer_sales_activities", "customer_sales_agent_settings", "customer_sales_agent_runs", "customer_sales_tasks"]),
-      hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"])
+      hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"]),
+      hasTables(["manual_payment_submissions", "customer_entitlements"])
     ]);
     const capabilities = {
       leadIntake: Boolean(db && env.NODUS_ADMIN_TOKEN),
@@ -158,6 +160,7 @@ async function handleApi(request, env) {
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN && env.AI),
       billing: Boolean(db && env.NODUS_ADMIN_TOKEN && billingSchemaReady && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)),
+      manualPaymentIntake: Boolean(db && manualPaymentSchemaReady),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
       commerceIntegrations: false,
@@ -826,8 +829,7 @@ async function handleApi(request, env) {
     if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();schemaReady=true}catch{}}
     try{paypalConfig(env);providerReady=true}catch{}
     const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
-    const manualPaymentUrl=getPayPalMeUrl(env);
-    const manualPaymentAvailable=Boolean(schemaReady&&manualPaymentUrl);
+    const manualPaymentAvailable=Boolean(schemaReady);
     const tiers=[
       {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
       {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
@@ -1437,7 +1439,6 @@ async function handleApi(request, env) {
     if(rate.unavailable)return json({error:"Payment submission protection is not configured"},503);
     if(!rate.allowed)return json({error:"Too many payment submissions. Try again later."},429,{"retry-after":String(rate.retryAfter)});
     if(!db)return json({error:"Billing database is not configured"},503);
-    if(!getPayPalMeUrl(env))return json({error:"Manual payment intake is not configured"},503);
     let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
     const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
     const tier=String(body.tier||"").toLowerCase();
