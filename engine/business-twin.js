@@ -68,7 +68,7 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
       invalidMoney++;
       anomalies.push({ code: "invalid_deal_value", severity: "medium", lead_id: id });
     }
-    if (validAmount && stage !== "lost") add(stage === "won" ? wonByCurrency : pipelineByCurrency, currency, amount);
+    if (validAmount && stage !== "lost" && stage !== "unknown") add(stage === "won" ? wonByCurrency : pipelineByCurrency, currency, amount);
 
     const followUp = timestamp(lead.next_follow_up_at);
     const created = timestamp(lead.created_at);
