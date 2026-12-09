@@ -49,6 +49,9 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
   for (const activity of activities) {
     const leadId = String(activity?.lead_id || "").trim();
     if (!leadId || NON_CUSTOMER_ACTIVITY.has(String(activity?.activity_type || "").toLowerCase())) continue;
+    const list = activityByLead.get(leadId) || [];
+    list.push(activity);
+    activityByLead.set(leadId, list);
   }
 
   for (const lead of leads) {
@@ -108,9 +111,6 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
       anomalies.push({ code: "orphan_activity", severity: "medium", activity_id: String(activity?.id || "").slice(0, 100) || null });
       continue;
     }
-    const list = activityByLead.get(leadId) || [];
-    list.push(activity);
-    activityByLead.set(leadId, list);
     const activityId = String(activity.id || "");
     if (activityId) {
       nodes.push({ id: "activity:" + activityId, type: "activity", activity_type: String(activity.activity_type || "unknown").slice(0, 80) });
