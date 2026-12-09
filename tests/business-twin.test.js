@@ -71,3 +71,12 @@ test("live customer review includes commercial diagnosis and evidence limits", (
   assert.equal(review.commercial_intelligence.priority_opportunities[0].lead_id,"lead-1");
   assert.ok(review.commercial_intelligence.interpretation_limits.some(x=>x.includes("not close probabilities")));
 });
+
+test("recent customer activity prevents a stale-opportunity finding", () => {
+  const twin=buildBusinessTwin({workspaceId:"tenant-a",now,staleAfterDays:2,leads:[
+    {id:"lead-recent",stage:"qualified",created_at:"2026-12-01T00:00:00.000Z"}
+  ],activities:[
+    {id:"touch-1",lead_id:"lead-recent",activity_type:"email",created_at:"2026-12-08T10:00:00.000Z"}
+  ]});
+  assert.equal(twin.metrics.stale_opportunities,0);
+});
