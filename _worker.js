@@ -164,7 +164,7 @@ async function handleApi(request, env) {
       mode: "founder-controlled-preview",
       capabilities,
       message: customerSchemaReady
-        ? "Customer identity and workspace tables are detected. The scheduled sales-analysis Worker and 15-minute trigger are deployed. Operator-verified PayPal.Me intake is available when migration 0015 is present; live payment verification, automated subscriptions, external integrations and full production acceptance remain gated."
+        ? "Customer identity and workspace tables are detected. The scheduled sales-analysis Worker and 15-minute trigger are deployed. Operator-verified manual payment intake is available only when migration 0015 and founder operations access are ready; live payment verification, automated subscriptions, external integrations and full production acceptance remain gated."
         : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; database readiness, payment verification, deployment verification and full production acceptance are separate launch gates."
     });
   }
