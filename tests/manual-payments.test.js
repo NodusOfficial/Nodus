@@ -92,3 +92,57 @@ test("manual payment verification grants a 30-day entitlement before marking pay
   assert.ok(statements[0].startsWith("INSERT OR IGNORE INTO customer_entitlements"));
   assert.ok(statements[1].startsWith("UPDATE manual_payment_submissions"));
 });
+
+
+function schemaReadyDatabase() {
+  return {
+    prepare(sql) {
+      return {
+        async all() {
+          if (!sql.includes("FROM billing_orders") && !sql.includes("FROM customer_entitlements") &&
+            !sql.includes("FROM billing_subscriptions") && !sql.includes("FROM manual_payment_submissions")) {
+            throw new Error("Unexpected schema probe: " + sql);
+          }
+          return { results: [] };
+        }
+      };
+    }
+  };
+}
+
+test("manual billing stays disabled until a valid operator-owned PayPal.Me destination is configured", async () => {
+  const db = schemaReadyDatabase();
+  const unavailable = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+    LEADS_DB: db
+  });
+  const unavailableBody = await unavailable.json();
+  assert.equal(unavailableBody.manual_payment_available, false);
+  assert.ok(unavailableBody.tiers.every(tier => !tier.manual_payment_url));
+
+  const configured = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+    LEADS_DB: db,
+    NODUS_PAYPAL_ME_URL: "https://paypal.me/AuthorisedOperator"
+  });
+  const configuredBody = await configured.json();
+  assert.equal(configuredBody.manual_payment_available, true);
+  assert.ok(configuredBody.tiers.every(tier => tier.manual_payment_url === "https://paypal.me/AuthorisedOperator"));
+});
+
+test("manual billing rejects non-PayPal.Me, insecure, credential-bearing and decorated URLs", async () => {
+  const db = schemaReadyDatabase();
+  for (const invalidUrl of [
+    "http://paypal.me/AuthorisedOperator",
+    "https://evil.example/AuthorisedOperator",
+    "https://paypal.me/AuthorisedOperator?redirect=evil.example",
+    "https://user:pass@paypal.me/AuthorisedOperator",
+    "https://paypal.me/AuthorisedOperator/299"
+  ]) {
+    const response = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {
+      LEADS_DB: db,
+      NODUS_PAYPAL_ME_URL: invalidUrl
+    });
+    const body = await response.json();
+    assert.equal(body.manual_payment_available, false, invalidUrl);
+    assert.ok(body.tiers.every(tier => !tier.manual_payment_url), invalidUrl);
+  }
+});
