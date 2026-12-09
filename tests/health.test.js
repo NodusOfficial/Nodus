@@ -34,6 +34,8 @@ test("customer invitation and admin workspace endpoints reject unauthenticated a
   assert.equal(invite.status, 401);
   const workspaces = await worker.fetch(new Request("https://nodus.example/api/admin/customer-workspaces"), {});
   assert.equal(workspaces.status, 401);
+  const payments = await worker.fetch(new Request('https://nodus.example/api/admin/manual-payments'), {});
+  assert.equal(payments.status, 401);
 });
 
 test("customer password recovery requires a configured database and admin recovery issuance is protected", async () => {
@@ -58,6 +60,7 @@ test("billing, customer and return routes are embedded in the Worker", async () 
   const body = await config.json();
   assert.equal(body.one_time_available,false);
   assert.equal(body.subscription_available,false);
+  assert.equal(body.manual_payment_available,false);
 });
 
 test("customer data deletion is founder-token protected", async () => {
