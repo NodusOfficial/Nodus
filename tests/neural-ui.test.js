@@ -13,9 +13,11 @@ test("NODUS core visual system provides responsive expressive surfaces", async (
   }
 });
 
-test("homepage owns its visual core without legacy style injection", async () => {
+test("homepage owns its product interface and interactive demonstration", async () => {
   const html = await readFile(resolve(root, "index.html"), "utf8");
   assert.match(html, /class="console"/);
+  assert.match(html, /id="demo-form"/);
   assert.match(html, /class="primary"/);
+  assert.match(html, /SAMPLE DATA|sample data/i);
   assert.doesNotMatch(html, /neural\.css|neural-ui\.js/);
 });
