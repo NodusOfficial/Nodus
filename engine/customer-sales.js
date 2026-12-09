@@ -1,13 +1,13 @@
 // Workspace-scoped sales intelligence. Deterministic scoring is authoritative; model output is advisory.
 import { analyzeSalesPipeline } from "./sales-agent.js";
-import { buildBusinessTwin } from "./business-twin.js";
 import { analyzeCommercialSystem } from "./commercial-intelligence.js";
+import { buildBusinessTwin } from "./business-twin.js";
 
 export function buildCustomerSalesReview({workspaceId,leads,activities=[],now=new Date(),staleAfterDays=7}={}) {
  if(!workspaceId) throw new Error("workspaceId is required");
- const twin=buildBusinessTwin({workspaceId,leads,activities,now});
- const result=analyzeSalesPipeline({tenantId:workspaceId,leads,activities,now,policy:{stale_after_days:staleAfterDays}});
+ const twin=buildBusinessTwin({workspaceId,leads,activities,now,staleAfterDays});
  const commercial=analyzeCommercialSystem({workspaceId,leads,activities,now,staleAfterDays});
+ const result=analyzeSalesPipeline({tenantId:workspaceId,leads,activities,now,policy:{stale_after_days:staleAfterDays}});
  return {
   generated_at:result.generated_at,
   summary:result.summary,
