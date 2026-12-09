@@ -811,15 +811,17 @@ async function handleApi(request, env) {
   if(path==="/api/billing/config"&&method==="GET"){
     const amount=String(env.NODUS_PRICE_USD||"");
     let schemaReady=false,providerReady=false;
-    if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();schemaReady=true}catch{}}
+    if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();schemaReady=true}catch{}}
     try{paypalConfig(env);providerReady=true}catch{}
+    let paypalMeBase="";
+    try{const candidate=new URL(String(env.NODUS_PAYPAL_ME_URL||""));if(candidate.protocol==="https:"&&candidate.hostname==="paypal.me"&&/^\\/[A-Za-z0-9]{1,20}\\/?$/.test(candidate.pathname))paypalMeBase=candidate.origin+candidate.pathname.replace(/\\/$/,"")}catch{}
     const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\\d{1,7}\\.\\d{2}$/.test(amount) && Number(amount)>0);
     const tiers=[
       {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
       {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
       {id:"scale",name:"Scale",amount:"499.00",plan_id:String(env.PAYPAL_PLAN_SCALE_ID||"")}
-    ].map(tier=>({id:tier.id,name:tier.name,amount:tier.amount,available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))}));
-    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
+    ].map(tier=>({id:tier.id,name:tier.name,amount:tier.amount,available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id)),manual_payment_url:paypalMeBase?paypalMeBase+"/"+tier.amount+"USD":null}));
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:Boolean(schemaReady&&paypalMeBase),tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
 
@@ -1413,6 +1415,61 @@ async function handleApi(request, env) {
       return json({updates:result.results||[]});
     }
     return json({error:"Not found"},404);
+  }
+
+  if(path==="/api/billing/manual/submit"&&method==="POST"){
+    const rate=await enforceRateLimit(request,db,env,"manual-payment-submit",8,60*60*1000);
+    if(rate.unavailable)return json({error:"Payment submission protection is not configured"},503);
+    if(!rate.allowed)return json({error:"Too many payment submissions. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+    if(!db)return json({error:"Billing database is not configured"},503);
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+    const tier=String(body.tier||"").toLowerCase();
+    const reference=typeof body.reference==="string"?body.reference.trim():"";
+    const plans={starter:"299.00",growth:"399.00",scale:"499.00"};
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return json({error:"A valid business billing email is required"},400);
+    if(!plans[tier]||! /^[A-Za-z0-9-]{6,120}$/.test(reference))return json({error:"A valid tier and PayPal transaction reference are required"},400);
+    try{
+      const paymentUrl=new URL(String(env.NODUS_PAYPAL_ME_URL||""));
+      if(paymentUrl.protocol!=="https:"||paymentUrl.hostname!=="paypal.me"||!/^\\/[A-Za-z0-9]{1,20}\\/?$/.test(paymentUrl.pathname))return json({error:"PayPal.Me payment intake is not configured"},503);
+      const id=crypto.randomUUID(),now=new Date().toISOString();
+      await db.prepare("INSERT INTO manual_payment_submissions (id,customer_email,tier,amount,currency,payment_reference,status,submitted_at) VALUES (?,?,?,?,'USD',?,'pending',?)")
+        .bind(id,email,tier,plans[tier],reference,now).run();
+      return json({ok:true,id,status:"pending_verification"},201);
+    }catch(error){const message=String(error.message||"");if(/UNIQUE|constraint/i.test(message))return json({error:"This PayPal transaction reference has already been submitted"},409);return json({error:"Payment reference could not be recorded. Confirm migration 0015 is applied."},503)}
+  }
+
+  if(path==="/api/admin/manual-payments"&&(method==="GET"||method==="POST")){
+    if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
+    if(!db)return json({error:"Billing database is not configured"},503);
+    if(method==="GET"){
+      try{const result=await db.prepare("SELECT id,customer_email,tier,amount,currency,payment_reference,status,submitted_at,reviewed_at,reviewed_by,rejection_reason FROM manual_payment_submissions ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'verified' THEN 1 ELSE 2 END,submitted_at DESC LIMIT 150").all();return json({payments:result.results||[]})}
+      catch{return json({error:"Manual payment migration 0015 is not ready"},503)}
+    }
+    let body;try{body=await readJson(request,3000)}catch(error){return json({error:error.message},400)}
+    const id=typeof body.id==="string"?body.id.trim():"",action=String(body.action||"");
+    if(!id||id.length>80||!["verify","reject"].includes(action))return json({error:"Payment id and valid review action are required"},400);
+    try{
+      const payment=await db.prepare("SELECT id,customer_email,tier,amount,status FROM manual_payment_submissions WHERE id=?").bind(id).first();
+      if(!payment)return json({error:"Payment submission not found"},404);
+      if(payment.status!=="pending")return json({ok:true,status:payment.status,idempotent:true});
+      const now=new Date(),timestamp=now.toISOString(),end=new Date(now.getTime()+30*24*60*60*1000).toISOString();
+      if(action==="verify"){
+        await db.batch([
+          db.prepare("UPDATE manual_payment_submissions SET status='verified',reviewed_at=?,reviewed_by='founder' WHERE id=? AND status='pending'").bind(timestamp,id),
+          db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) SELECT ?,customer_email,'manual',?,'nodus_workspace','active',?,?,? FROM manual_payment_submissions WHERE id=? AND status='pending'")
+            .bind(crypto.randomUUID(),id,timestamp,end,timestamp,id)
+        ]);
+        const verified=await db.prepare("SELECT status FROM manual_payment_submissions WHERE id=?").bind(id).first();
+        if(verified?.status!=="verified")return json({error:"Payment review changed concurrently; refresh and inspect the record"},409);
+        return json({ok:true,status:"verified",entitlement_days:30,ends_at:end});
+      }
+      const reason=typeof body.reason==="string"?body.reason.trim().slice(0,500):"";
+      if(!reason)return json({error:"A rejection reason is required"},400);
+      await db.prepare("UPDATE manual_payment_submissions SET status='rejected',reviewed_at=?,reviewed_by='founder',rejection_reason=? WHERE id=? AND status='pending'").bind(timestamp,reason,id).run();
+      const final=await db.prepare("SELECT status FROM manual_payment_submissions WHERE id=?").bind(id).first();
+      return json({ok:true,status:final?.status||"unknown"});
+    }catch{return json({error:"Manual payment review failed. Verify migration 0015 and inspect the billing ledger."},503)}
   }
 
   if(path==="/api/admin/customer-workspaces"&&method==="GET"){
