@@ -44,11 +44,14 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - [x] Webhook event deduplication and D1 order/subscription/entitlement ledgers.
 - [x] Recurring subscription creation and lifecycle event handling.
 - [x] Founder-token protected refund and subscription-cancellation endpoints.
-- [ ] Confirm the receiving PayPal account's legal identity, business and regional eligibility.
-- [ ] Create three active monthly PayPal plans: USD 299, USD 399 and USD 499; optionally configure a one-day trial cycle in each plan.
-- [ ] Set PAYPAL_PLAN_STARTER_ID, PAYPAL_PLAN_GROWTH_ID and PAYPAL_PLAN_SCALE_ID.
-- [ ] Configure sandbox credentials, fixed price, webhook ID and event subscriptions.
-- [ ] Complete a real sandbox order, capture, webhook, refund, subscription and cancellation test.
+- [ ] Confirm the receiving PayPal account's adult account holder, legal identity, commercial classification and regional eligibility.
+- [x] Implement PayPal.Me payment links, pending transaction submissions, founder-only verification and 30-day manual entitlements in code.
+- [ ] Configure the authorised commercial PayPal.Me base URL in NODUS_PAYPAL_ME_URL.
+- [ ] Apply migration 0015 and verify the live Pages Worker exposes all three fixed-price links.
+- [ ] Test an international commercial payment, transaction-reference verification, duplicate rejection, entitlement expiry and renewal.
+- [ ] For a later automated subscription phase, set PAYPAL_PLAN_STARTER_ID, PAYPAL_PLAN_GROWTH_ID and PAYPAL_PLAN_SCALE_ID.
+- [ ] For a later automated subscription phase, configure sandbox credentials, webhook ID and event subscriptions.
+- [ ] For a later automated subscription phase, complete real sandbox order, capture, webhook, refund, subscription and cancellation tests.
 - [ ] Reconcile provider transactions against D1 records.
 - [ ] Configure production credentials only after sandbox acceptance.
 - [ ] Enforce paid entitlements through customer authentication before taking live customer payments.
@@ -64,8 +67,8 @@ A launch is complete only when a real customer can safely onboard, receive a use
 - _worker.js is the Pages advanced-mode runtime; it imports the engine and PayPal modules from engine/.
 - GitHub Actions runs syntax/interface checks, unit tests and the production Worker build. Check the latest run before release.
 - GitHub source checks and unit tests pass. The automated Pages workflow currently cannot deploy because the repository Actions secret `CLOUDFLARE_API_TOKEN` is absent. The current production release was deployed through the authenticated Pages Direct Upload API.
-- Active D1 migrations 0001 and 0003–0013 are applied to the target database and recorded in the Wrangler migration ledger. Pages production has D1 and AI bindings plus the founder admin secret.
-- Apply customer migrations 0010–0013 in order only after a production backup. Migration 0014 is an unused future schema and must not be applied until its API layer is shipped.
+- Active D1 migrations 0001 and 0003–0013 were previously applied. Migration 0015 is new and must be backed up, applied and verified before enabling PayPal.Me intake. Pages production has D1 and AI bindings plus the founder admin secret.
+- Apply customer migrations 0010–0013 and the new 0015 only after a production backup. Migration 0014 is an unused future schema and must not be applied until its API layer is shipped.
 - Customer identity and workspace APIs are implemented. The customer sales scheduler has a separate deployment configuration, but deployment and successful Cron execution still require verification. Tenant-isolation adversarial testing, external communications/connectors, production security review and commercial acceptance remain incomplete.
 
 Do not mark a gate complete without production evidence. Shopify and any other vendor connector are optional integrations, not launch gates.
