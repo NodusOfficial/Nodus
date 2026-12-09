@@ -813,18 +813,29 @@ async function handleApi(request, env) {
 
   if(path==="/api/billing/config"&&method==="GET"){
     const amount=String(env.NODUS_PRICE_USD||"");
-    let schemaReady=false,providerReady=false;
-    if(db){try{await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();schemaReady=true}catch{}}
+    let manualSchemaReady=false,billingSchemaReady=false,providerReady=false;
+    if(db){
+      try{
+        await db.prepare("SELECT id FROM customer_entitlements LIMIT 0").all();
+        await db.prepare("SELECT id FROM manual_payment_submissions LIMIT 0").all();
+        manualSchemaReady=true;
+      }catch{}
+      try{
+        await db.prepare("SELECT id FROM billing_orders LIMIT 0").all();
+        await db.prepare("SELECT id FROM billing_subscriptions LIMIT 0").all();
+        billingSchemaReady=true;
+      }catch{}
+    }
     try{paypalConfig(env);providerReady=true}catch{}
-    const oneTimeAvailable=Boolean(schemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
-    const manualPaymentAvailable=Boolean(schemaReady);
+    const oneTimeAvailable=Boolean(billingSchemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
+    const manualPaymentAvailable=Boolean(manualSchemaReady);
     const tiers=[
       {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
       {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
       {id:"scale",name:"Scale",amount:"499.00",plan_id:String(env.PAYPAL_PLAN_SCALE_ID||"")}
     ].map(tier=>({
       id:tier.id,name:tier.name,amount:tier.amount,
-      available:Boolean(schemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))
+      available:Boolean(billingSchemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))
     }));
     return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:manualPaymentAvailable,manual_payment_mode:"operator_verified",tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
