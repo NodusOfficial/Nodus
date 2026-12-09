@@ -148,7 +148,7 @@ async function handleApi(request, env) {
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN && env.AI),
       billing: Boolean(db && env.NODUS_ADMIN_TOKEN && (manualPaymentSchemaReady || (billingSchemaReady && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)))),
-      manualPaymentIntake: Boolean(db && manualPaymentSchemaReady),
+      manualPaymentIntake: Boolean(db && env.NODUS_ADMIN_TOKEN && manualPaymentSchemaReady),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
       commerceIntegrations: false,
@@ -828,7 +828,7 @@ async function handleApi(request, env) {
     }
     try{paypalConfig(env);providerReady=true}catch{}
     const oneTimeAvailable=Boolean(billingSchemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
-    const manualPaymentAvailable=Boolean(manualSchemaReady);
+    const manualPaymentAvailable=Boolean(manualSchemaReady&&env.NODUS_ADMIN_TOKEN);
     const tiers=[
       {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
       {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
