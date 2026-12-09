@@ -15,7 +15,7 @@ test("NODUS core visual system provides responsive expressive surfaces", async (
 
 test("homepage owns its visual core without legacy style injection", async () => {
   const html = await readFile(resolve(root, "index.html"), "utf8");
-  assert.match(html, /class="core-stage"/);
-  assert.match(html, /class="pill-link"/);
+  assert.match(html, /class="hero-visual"/);
+  assert.match(html, /class="button-light"/);
   assert.doesNotMatch(html, /neural\.css|neural-ui\.js/);
 });
