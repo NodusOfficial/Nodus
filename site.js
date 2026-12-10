@@ -1,7 +1,11 @@
 const byId=id=>document.getElementById(id);
 const header=byId("site-header"),menu=byId("menu-toggle"),nav=byId("nav-links");
-menu?.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close navigation":"Open navigation");});
-nav?.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{nav.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));
+// Some pages own navigation inline. Bind this controller only when its matching
+// container exists; the homepage uses .primary-nav and its own accessible menu handler.
+if(menu&&nav){
+ menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close navigation":"Open navigation");});
+ nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}));
+}
 const fields=["open-deals","overdue-deals","stale-deals","missing-deals"];
 const run=byId("run-diagnostic");
 function analysePipeline(){
