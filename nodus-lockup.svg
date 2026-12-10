@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 112" role="img" aria-labelledby="title desc"><title id="title">NODUS</title><desc id="desc">Six-node geometric network mark and NODUS wordmark.</desc><g transform="translate(5 5)" fill="none" stroke="#c7aa76" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M48 5 87 29 87 73 48 97 9 73 9 29Z"/><path d="M48 5 48 97M9 29 87 73M87 29 9 73M9 29 48 49 87 29M9 73 48 53 87 73"/></g><g transform="translate(5 5)" fill="#c7aa76"><circle cx="48" cy="5" r="4.5"/><circle cx="87" cy="29" r="4.5"/><circle cx="87" cy="73" r="4.5"/><circle cx="48" cy="97" r="4.5"/><circle cx="9" cy="73" r="4.5"/><circle cx="9" cy="29" r="4.5"/></g><path d="M116 18V94" stroke="#555846" stroke-width="1"/><text x="139" y="66" fill="#eee9dc" font-family="Manrope,Arial,sans-serif" font-size="43" font-weight="600" letter-spacing="7">NODUS</text><text x="142" y="87" fill="#a7a994" font-family="monospace" font-size="8" letter-spacing="3.3">INTELLIGENCE / EXECUTION</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 150" role="img" aria-labelledby="title desc">
+<title id="title">NODUS</title>
+<desc id="desc">NODUS six-node network identity and wordmark.</desc>
+<g transform="translate(4 2) scale(.66)">
+<g fill="none" stroke="#e9bd78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M100 12 30 55 30 145 100 205 170 145 170 55 100 12"/>
+<path d="M30 55 100 205M170 55 100 205M100 12 170 145M100 12 30 145"/>
+</g>
+<g fill="#e9bd78"><circle cx="100" cy="12" r="11"/><circle cx="30" cy="55" r="11"/><circle cx="170" cy="55" r="11"/><circle cx="30" cy="145" r="11"/><circle cx="170" cy="145" r="11"/><circle cx="100" cy="205" r="11"/></g>
+</g>
+<path d="M143 24V126" stroke="#555846" stroke-width="1.2"/>
+<text x="174" y="89" fill="#eee9dc" font-family="Manrope,Arial,sans-serif" font-size="55" font-weight="600" letter-spacing="8">NODUS</text>
+<text x="178" y="116" fill="#a7a994" font-family="monospace" font-size="9" letter-spacing="3.4">INTELLIGENCE / EXECUTION</text>
+</svg>
