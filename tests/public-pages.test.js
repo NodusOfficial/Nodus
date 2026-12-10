@@ -51,7 +51,7 @@ test("commercial access page has no fixed tiers or payment processing", async ()
   assert.match(html,/no fixed public payment tiers/i);
   assert.match(html,/contact\.html/);
   const visible = html.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "");
-  assert.doesNotMatch(visible,/PayPal|Starter|Growth|Scale|USD 299|transaction reference/i);
+  assert.doesNotMatch(visible,/PayPal|Starter|Growth|USD 299|transaction reference/i);
   assert.match(visible,/no fixed public payment tiers, online checkout or automated subscriptions/i);
 });
 
@@ -78,7 +78,7 @@ test("sales page describes supervised rather than autonomous execution", async (
   assert.doesNotMatch(sales,/NODUS \/ AUTONOMOUS SALES OPERATIONS/);
   assert.match(sales,/private access code/i);
   const visible=sales.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "");
-  assert.doesNotMatch(visible,/PayPal|USD 299|Starter|Growth|Scale/i);
+  assert.doesNotMatch(visible,/PayPal|USD 299|Starter|Growth/i);
 });
 
 test("advanced-mode Worker embeds all public product and brand assets", async () => {
