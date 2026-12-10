@@ -43,7 +43,14 @@ test("public page assets resolve to files in the deployment root", async () => {
   }
 });
 
-test("contact page submits a scoped enquiry to the public lead intake", async () => {\n  const html=await readFile(resolve(root,"contact.html"),"utf8");\n  assert.match(html,/id="contact-form"/);\n  assert.match(html,/fetch\("\/api\/leads"/);\n  assert.match(html,/Do not include customer names/);\n});\n\ntest("architecture and trust pages disclose current product boundaries", async () => {
+test("contact page submits a scoped enquiry to the public lead intake", async () => {
+  const html=await readFile(resolve(root,"contact.html"),"utf8");
+  assert.match(html,/id="contact-form"/);
+  assert.match(html,/fetch\("\/api\/leads"/);
+  assert.match(html,/Do not include customer names/);
+});
+
+test("architecture and trust pages disclose current product boundaries", async () => {
   const architecture=await readFile(resolve(root,"architecture.html"),"utf8");
   const trust=await readFile(resolve(root,"trust.html"),"utf8");
   assert.match(architecture,/separate Worker/i);
@@ -61,7 +68,7 @@ test("sales page describes supervised rather than autonomous execution", async (
 
 test("advanced-mode Worker embeds the desktop download page and public product assets", async () => {
   const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
-  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","desktop-download.html","customer-workspace.css"])
+  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","site.css","site.js","desktop-download.html","customer-workspace.css"])
     assert.ok(build.includes('"'+asset+'"'),"Worker asset manifest must include "+asset);
 });
 
