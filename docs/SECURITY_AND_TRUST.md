@@ -21,11 +21,11 @@ This document is an engineering disclosure. It is not a security certification, 
 | Password storage | PBKDF2-HMAC-SHA-256 password hashing | Does not replace a full independent authentication review |
 | Session storage | SHA-256 hashes of session tokens; seven-day expiry | Session lifecycle and revocation still require production E2E validation |
 | Tenant identity | Server-side authenticated session determines workspace | Must be adversarially tested against deployed D1 data |
-| Entitlements | Active status and start/end windows checked | Live billing and entitlement reconciliation require provider testing |
-| Rate limiting | D1-backed limits on selected public and billing creation routes | Not a complete platform-wide abuse-prevention programme |
+| Entitlements | Active status and start/end windows checked | Operator payment confirmation occurs outside the application; production code activation requires acceptance testing |
+| Rate limiting | D1-backed limits on public enquiries and access-code redemption | Not a complete platform-wide abuse-prevention programme |
 | Action permissions | L1/L2/L3 policy; unknown actions default to L3 | Current external actions remain disabled |
 | AI boundary | Bounded advisory use; model output is untrusted | Prompt-injection and model evaluation programme remains incomplete |
-| Billing | Server-side PayPal adapter and webhook verification code | Sandbox and production account acceptance remain external gates |
+| Commercial access | Server-side code redemption; payment arranged directly with operator | Shared-code distribution, rotation and production acceptance remain operator responsibilities |
 | Data export | Customer JSON export endpoint | Formal retention and verified deletion programme remain incomplete |
 
 ## 3. Data categories and handling
@@ -36,8 +36,9 @@ The public enquiry flow accepts contact and business-context information volunta
 ### Customer workspace information
 The customer workspace may contain account details, sales leads, activities, tasks, customer requests, delivery updates and imported business records. Access must remain scoped to the authenticated workspace.
 
-### Billing information
-The application stores order, subscription, entitlement and provider-event references required for verification and reconciliation. Payment credentials are handled by the payment provider.
+### Commercial access information
+The application stores customer account, workspace and entitlement state. Payment is arranged and verified directly between the client and the NODUS operator outside the application. The activation code is held as a Cloudflare secret and is never returned to the browser.
+
 
 ### Technical and security information
 The application and infrastructure may process request metadata, rate-limit state, authentication events and operational logs needed to protect and operate the service. Logs should not contain raw credentials, tokens or unnecessary personal data.
@@ -60,11 +61,11 @@ Any future external connector requires least-privilege scopes, secure credential
 
 ## 6. Service providers
 
-The current public experience uses Cloudflare Pages, Workers and D1, with optional Cloudflare Workers AI. Google Fonts is loaded by the public pages. PayPal is used when a configured checkout flow is selected. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
+The current public experience uses Cloudflare Pages, Workers and D1, with optional Cloudflare Workers AI. Google Fonts is loaded by the public pages. NODUS does not connect a payment provider or process payments. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
 
 ## 7. Customer requests and lifecycle
 
-The customer portal supports JSON export for supported workspace information. Invitations and password resets are currently operator-generated and manually shared after identity checks. Account suspension, closure and deletion are operator-managed. Billing and provider-event records may remain for reconciliation and legal/accounting purposes.
+The customer portal supports JSON export for supported workspace information. Invitations and password resets are currently operator-generated and manually shared after identity checks. Account suspension, closure and deletion are operator-managed. Historical billing schema records remain for migration compatibility; current payment arrangements are handled outside the application.
 
 A formal retention schedule, complete deletion verification across backups and a self-service deletion interface are not yet complete.
 
@@ -77,7 +78,7 @@ A formal retention schedule, complete deletion verification across backups and a
 5. Abuse prevention and operational rate-limit review.
 6. Formal data retention, deletion, export and data-processing procedures.
 7. Legal review of privacy notice, terms, customer agreement and processor arrangements.
-8. PayPal sandbox lifecycle, refund, cancellation and webhook replay tests.
+8. Client code activation, access revocation and cross-workspace isolation tests.
 9. Production deployment and scheduled Worker verification.
 10. Customer support process and clear escalation route.
 
