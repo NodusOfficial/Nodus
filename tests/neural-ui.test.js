@@ -13,11 +13,16 @@ test("NODUS core visual system provides responsive expressive surfaces", async (
   }
 });
 
-test("homepage owns its product interface and interactive demonstration", async () => {
+test("homepage owns its animated operating-system interface and interactive diagnostic", async () => {
   const html = await readFile(resolve(root, "index.html"), "utf8");
-  assert.match(html, /class="console"/);
-  assert.match(html, /id="demo-form"/);
-  assert.match(html, /class="primary"/);
-  assert.match(html, /SAMPLE DATA|sample data/i);
+  const css = await readFile(resolve(root, "site.css"), "utf8");
+  const js = await readFile(resolve(root, "site.js"), "utf8");
+  assert.match(html, /class="stage"/);
+  assert.match(html, /id="diagnostic-form"/);
+  assert.match(html, /class="button-light"/);
+  assert.match(html, /SAMPLE INPUT|SAMPLE DIAGNOSTIC/i);
+  assert.match(css, /@keyframes rotate/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(js, /addEventListener\('submit'/);
   assert.doesNotMatch(html, /neural\.css|neural-ui\.js/);
 });
