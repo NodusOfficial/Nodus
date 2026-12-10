@@ -52,6 +52,40 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
   }
   const tasksCreated = taskResults.reduce((count, result) => count + Number(result.meta?.changes || 0), 0);
 
+  // Independent post-write verification: never trust batch success or model narration.
+  // Read the persisted task rows back and compare each expected field against the
+  // deterministic proposal before recording the run as completed.
+  const expected = review.proposals;
+  let verifiedRows = [];
+  if (expected.length) {
+    const placeholders = expected.map(() => "?").join(",");
+    const persisted = await db.prepare(
+      "SELECT idempotency_key,lead_id,title,description,priority,requires_approval,status FROM customer_sales_tasks WHERE workspace_id=? AND idempotency_key IN (" + placeholders + ")"
+    ).bind(workspaceId, ...expected.map(item => item.idempotency_key)).all();
+    verifiedRows = persisted.results || [];
+  }
+  const persistedByKey = new Map(verifiedRows.map(row => [row.idempotency_key, row]));
+  const missingKeys = [];
+  const mismatchedKeys = [];
+  for (const item of expected) {
+    const row = persistedByKey.get(item.idempotency_key);
+    if (!row) { missingKeys.push(item.idempotency_key); continue; }
+    const validStatus = ["open","in_progress","done","dismissed"].includes(row.status);
+    if (row.lead_id !== item.lead_id || row.title !== item.title ||
+        row.description !== item.description || row.priority !== taskPriority(item.priority_score) ||
+        Number(row.requires_approval) !== 1 || !validStatus) {
+      mismatchedKeys.push(item.idempotency_key);
+    }
+  }
+  const verification = {
+    passed: missingKeys.length === 0 && mismatchedKeys.length === 0 && verifiedRows.length === expected.length,
+    expected_tasks: expected.length,
+    persisted_tasks: verifiedRows.length,
+    missing_keys: missingKeys,
+    mismatched_keys: mismatchedKeys,
+    method: "D1 read-after-write comparison"
+  };
+
   let model = "deterministic";
   let report = { deterministic_review: review, strategic_analysis: null };
   if (ai && typeof ai.run === "function" && leads.length) {
@@ -83,12 +117,16 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     report.ai_status = "workers_ai_unavailable_or_no_leads";
   }
 
+  report.verification = verification;
   const runId = crypto.randomUUID();
-  await db.prepare("INSERT INTO customer_sales_agent_runs (id,workspace_id,status,model,input_count,output_json,created_at) VALUES (?,?, 'completed',?,?,?,?)")
-    .bind(runId, workspaceId, model, leads.length, JSON.stringify(report), createdAt).run();
+  const runStatus = verification.passed ? "completed" : "failed";
+  if (!verification.passed) report.verification_error = "Persisted task state did not match the deterministic proposal set.";
+  await db.prepare("INSERT INTO customer_sales_agent_runs (id,workspace_id,status,model,input_count,output_json,created_at) VALUES (?,?,?,?,?,?,?)")
+    .bind(runId, workspaceId, runStatus, model, leads.length, JSON.stringify(report), createdAt).run();
   return {
-    workspace_id: workspaceId, status: "completed", run_id: runId,
-    leads_reviewed: leads.length, proposals: review.proposals.length, tasks_created: tasksCreated, model,
+    workspace_id: workspaceId, status: runStatus, run_id: runId,
+    leads_reviewed: leads.length, proposals: review.proposals.length, tasks_created: tasksCreated,
+    verified_tasks: verification.persisted_tasks, verification_passed: verification.passed, model,
     ai_status: report.ai_status
   };
 }
