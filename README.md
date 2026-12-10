@@ -79,18 +79,9 @@ Required secrets and variables:
 
 | Name | Type | Purpose |
 |---|---|---|
-| `NODUS_ADMIN_TOKEN` | Secret | Founder API access |
+| `NODUS_ADMIN_TOKEN` | Secret | Founder API access and rate-limit keying |
+| `NODUS_ACCESS_CODE` | Secret | Private client activation code; distribute only after independent payment confirmation |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
-
-
-- `PAYMENT.CAPTURE.COMPLETED`
-- `PAYMENT.CAPTURE.REFUNDED`
-- `PAYMENT.CAPTURE.REVERSED`
-- `BILLING.SUBSCRIPTION.ACTIVATED`
-- `BILLING.SUBSCRIPTION.SUSPENDED`
-- `BILLING.SUBSCRIPTION.CANCELLED`
-- `BILLING.SUBSCRIPTION.EXPIRED`
-
 
 
 ## Engine API
