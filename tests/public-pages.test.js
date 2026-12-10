@@ -52,6 +52,7 @@ test("commercial access page has no fixed tiers or payment processing", async ()
   assert.match(html,/contact\.html/);
   const visible = html.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "");
   assert.doesNotMatch(visible,/PayPal|Starter|Growth|Scale|USD 299|transaction reference/i);
+  assert.match(visible,/no fixed public payment tiers, online checkout or automated subscriptions/i);
 });
 
 test("contact page submits a scoped enquiry to the public lead intake", async () => {
@@ -76,7 +77,8 @@ test("sales page describes supervised rather than autonomous execution", async (
   assert.match(sales,/External CRM and communication execution are not enabled/);
   assert.doesNotMatch(sales,/NODUS \/ AUTONOMOUS SALES OPERATIONS/);
   assert.match(sales,/private access code/i);
-  assert.doesNotMatch(sales,/PayPal|USD 299|checkout/i);
+  const visible=sales.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "");
+  assert.doesNotMatch(visible,/PayPal|USD 299|Starter|Growth|Scale/i);
 });
 
 test("advanced-mode Worker embeds all public product and brand assets", async () => {
