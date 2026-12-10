@@ -40,21 +40,9 @@ The commercial access model is direct and operator-managed. A prospective client
 - Customer sales analysis is available on demand in the Pages app and as a scheduled background Worker. The scheduled Worker is a separate deployment and is not active merely because the Pages site is deployed. Email, WhatsApp, calendar and external CRM write integrations are not connected; external communication and commitments remain disabled.
 - Execution results are not reported as complete unless the runtime verifies the stored result.
 
-### PayPal
+### Commercial access
 
-The Worker contains real server-side PayPal endpoints. It does not accept client-supplied prices and does not trust browser success messages.
-
-- `GET /api/billing/config` — report whether server-side one-time and recurring checkout are configured; never exposes credentials.
-- `POST /api/billing/paypal/order` — create a fixed-price one-time checkout order using server configuration.
-- `POST /api/billing/paypal/capture` — capture the PayPal order and compare provider status, internal order reference, amount, currency and payer email before recording the entitlement.
-- `POST /api/billing/paypal/subscription` — create a recurring subscription using a PayPal plan ID.
-- `GET /api/billing/paypal/subscription/verify` — retrieve and compare the provider subscription record before reporting active entitlement status.
-- `POST /api/billing/paypal/webhook` — verify signatures with PayPal's verification API, deduplicate event IDs and process capture, refund and subscription lifecycle events.
-- `POST /api/billing/paypal/refund` — founder-token protected full refund of a completed capture.
-- `POST /api/billing/paypal/subscription/cancel` — founder-token protected subscription cancellation.
-- D1 records orders, subscriptions, webhook events and entitlements. An entitlement is the prerequisite for invitation and every authenticated customer session. The customer workspace tables are separate from founder sales, tasks and imported datasets; customer APIs scope reads and writes to the authenticated workspace. Customers can review their billing history and cancel their own PayPal subscription; cancellation is verified through PayPal before the local entitlement is revoked.
-
-The PayPal REST application credentials must belong to the eligible adult account that is authorised to receive the business's payments. Complete PayPal identity, business and regional eligibility checks in PayPal itself. Do not use another person's credentials without their authorisation.
+Clients contact NODUS directly to agree scope and payment. The operator shares a private code only after payment is independently confirmed. The customer portal validates that code server-side using the Cloudflare secret `NODUS_ACCESS_CODE`, then creates a separate workspace and active entitlement. No payment processing, checkout, fixed public tiers or recurring subscription endpoints are active. Legacy billing tables and adapter source remain in the repository for historical schema compatibility only; they are not part of the active customer journey.
 
 ## Database migrations
 
