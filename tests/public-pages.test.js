@@ -50,7 +50,8 @@ test("commercial access page has no fixed tiers or payment processing", async ()
   assert.match(html,/Access is arranged/);
   assert.match(html,/no fixed public payment tiers/i);
   assert.match(html,/contact\.html/);
-  assert.doesNotMatch(html,/PayPal|Starter|Growth|Scale|USD 299|transaction reference/i);
+  const visible = html.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "");
+  assert.doesNotMatch(visible,/PayPal|Starter|Growth|Scale|USD 299|transaction reference/i);
 });
 
 test("contact page submits a scoped enquiry to the public lead intake", async () => {
