@@ -23,8 +23,8 @@ test("NODUS homepage uses the backup identity and product-led operating structur
  assert.match(css,/\.studio-frame/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/@media\(max-width:600px\)/);
- assert.match(js,/read back state/i);
- assert.match(js,/Run sample workflow/);
+ assert.match(js,/reads the resulting state/i);
+ assert.match(js,/Sample complete/);
  assert.match(mark,/M50 7 20 73/);
  assert.match(mark,/#D9C49A/);
  assert.match(lockup,/NODUS/);
