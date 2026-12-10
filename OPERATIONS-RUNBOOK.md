@@ -1,16 +1,16 @@
 # NODUS launch and operations runbook
 
-This runbook describes the active direct-engagement access model. NODUS does not process payments, publish fixed payment tiers, provide online checkout or run automated subscriptions.
+The active commercial model is direct engagement. NODUS does not process payments, publish fixed tiers, provide online checkout or run automated subscriptions.
 
-## Cloudflare Pages configuration
+## Cloudflare Pages
 
 - Repository: `NodusOfficial/Nodus`
 - Production branch: `main`
 - Build command: `npm run build`
-- Build output directory: `.`
-- Advanced-mode Worker entry: `_worker.js`
+- Output directory: `.`
+- Advanced-mode Worker: `_worker.js`
 
-The build embeds the static pages into the Worker. Deploy the built Worker, not only the HTML files.
+The build embeds static pages into the Worker. Deploy the built Worker, not only the HTML files.
 
 ## Runtime bindings and secrets
 
@@ -23,7 +23,7 @@ The build embeds the static pages into the Worker. Deploy the built Worker, not 
 
 Set `NODUS_ACCESS_CODE` in the Cloudflare Pages production environment before enabling customer activation. The source repository deliberately does not contain the value.
 
-The shared code is a bearer credential. The operator must independently confirm payment before sharing it, limit distribution, and rotate it if exposed. A code entry is not proof of payment. The operator can suspend customer access through the customer operations console.
+The shared code is a bearer credential. The operator must independently confirm payment before sharing it, limit distribution and rotate it if exposed. A code entry is not proof of payment. The operator can suspend customer access through the customer operations console.
 
 ## Customer activation
 
@@ -38,7 +38,7 @@ The code is validated only on the server. Do not add it to HTML, JavaScript, a q
 
 ## Database compatibility
 
-Historical billing migrations remain in the migration history for schema compatibility. They do not enable a payment processor. Do not drop or rewrite production tables as part of this access-model change. New environments should apply the active migrations in order using `wrangler.migrations.toml`, after a database backup.
+Historical billing migrations remain in the migration history for schema compatibility. They do not enable a payment processor. Do not drop or rewrite production tables as part of this access-model change. New environments should apply active migrations in order using `wrangler.migrations.toml`, after a database backup.
 
 ## Sales agent boundary and self-verification
 
