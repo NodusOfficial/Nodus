@@ -2,7 +2,7 @@
 
 This runbook describes the active direct-engagement access model. NODUS does not process payments, publish fixed payment tiers, provide online checkout or run automated subscriptions.
 
-## 1. Cloudflare Pages project
+## Cloudflare Pages configuration
 
 - Repository: `NodusOfficial/Nodus`
 - Production branch: `main`
@@ -10,9 +10,9 @@ This runbook describes the active direct-engagement access model. NODUS does not
 - Build output directory: `.`
 - Advanced-mode Worker entry: `_worker.js`
 
-The build embeds static pages into the Worker. Deploy the built Worker, not only the HTML files.
+The build embeds the static pages into the Worker. Deploy the built Worker, not only the HTML files.
 
-## 2. Runtime bindings and secrets
+## Runtime bindings and secrets
 
 | Name | Type | Purpose |
 |---|---|---|
@@ -21,11 +21,11 @@ The build embeds static pages into the Worker. Deploy the built Worker, not only
 | `NODUS_ADMIN_TOKEN` | Secret | Founder operations and rate-limit keying |
 | `NODUS_ACCESS_CODE` | Secret | Shared client activation code; never expose it in source or client-side code |
 
-Set `NODUS_ACCESS_CODE` in the Cloudflare Pages production environment before enabling customer activation. Set the same value in preview only if preview activation is intended. The source repository deliberately does not contain the value.
+Set `NODUS_ACCESS_CODE` in the Cloudflare Pages production environment before enabling customer activation. The source repository deliberately does not contain the value.
 
 The shared code is a bearer credential. The operator must independently confirm payment before sharing it, limit distribution, and rotate it if exposed. A code entry is not proof of payment. The operator can suspend customer access through the customer operations console.
 
-## 3. Customer activation
+## Customer activation
 
 1. The client contacts NODUS and agrees scope and payment directly with the operator.
 2. The operator independently verifies payment outside the NODUS application.
@@ -36,21 +36,17 @@ The shared code is a bearer credential. The operator must independently confirm 
 
 The code is validated only on the server. Do not add it to HTML, JavaScript, a query string, a public form default or a committed configuration file.
 
-## 4. Database migrations
+## Database compatibility
 
-The current customer runtime uses the existing D1 customer/workspace and entitlement tables. Historical billing migrations remain in the migration history for schema compatibility; they do not enable a payment processor. Do not drop or rewrite production tables as part of this access-model change.
+Historical billing migrations remain in the migration history for schema compatibility. They do not enable a payment processor. Do not drop or rewrite production tables as part of this access-model change. New environments should apply the active migrations in order using `wrangler.migrations.toml`, after a database backup.
 
-For new environments, apply the repository's active migrations in order using `wrangler.migrations.toml`. Back up the database first and verify the migration ledger before applying changes.
-
-## 5. Sales agent boundary and self-verification
+## Sales agent boundary and self-verification
 
 The customer agent uses tenant-scoped records and deterministic evidence scoring. AI interpretation is advisory. A run must preserve its inputs, evidence references, proposed actions, permission decision and persisted result. The runtime reads back internal task writes and compares them with the intended proposal. Mismatches must be recorded as failed or partial runs.
 
 The current autonomous boundary is internal analysis and internal follow-up task creation. Customer messages, external CRM writes, pricing changes, discounts and commercial commitments are not autonomously executed. Do not describe a proposed follow-up as sent or a pipeline improvement as achieved without external evidence.
 
-## 6. Release checks
-
-Run:
+## Release checks
 
 ```sh
 npm ci
