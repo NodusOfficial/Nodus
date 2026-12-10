@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = ["assessment.html","agent.html","architecture.html","trust.html","privacy.html","terms.html"];
-const publicPages = ["index.html","platform.html",...pages,"desktop-download.html","customer.html","customer-sales.html","billing.html","insights/pipeline-hygiene.html"];
+const publicPages = ["index.html","platform.html",...pages,"desktop-download.html","customer.html","customer-sales.html","billing.html","insights/pipeline-hygiene.html","contact.html"];
 
 test("legacy platform route redirects to the new product homepage", async () => {
   const html=await readFile(resolve(root,"platform.html"),"utf8");
@@ -43,7 +43,7 @@ test("public page assets resolve to files in the deployment root", async () => {
   }
 });
 
-test("architecture and trust pages disclose current product boundaries", async () => {
+test("contact page submits a scoped enquiry to the public lead intake", async () => {\n  const html=await readFile(resolve(root,"contact.html"),"utf8");\n  assert.match(html,/id="contact-form"/);\n  assert.match(html,/fetch\("\/api\/leads"/);\n  assert.match(html,/Do not include customer names/);\n});\n\ntest("architecture and trust pages disclose current product boundaries", async () => {
   const architecture=await readFile(resolve(root,"architecture.html"),"utf8");
   const trust=await readFile(resolve(root,"trust.html"),"utf8");
   assert.match(architecture,/separate Worker/i);
