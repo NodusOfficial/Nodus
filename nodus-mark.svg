@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="NODUS six-node network mark"><g fill="none" stroke="#c5a873" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M60 10 104 38 104 82 60 110 16 82 16 38Z"/><path d="M60 10 60 110M16 38 104 82M104 38 16 82M16 38 60 60 104 38M16 82 60 60 104 82"/></g><g fill="#c5a873"><circle cx="60" cy="10" r="5.5"/><circle cx="104" cy="38" r="5.5"/><circle cx="104" cy="82" r="5.5"/><circle cx="60" cy="110" r="5.5"/><circle cx="16" cy="82" r="5.5"/><circle cx="16" cy="38" r="5.5"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-labelledby="title desc">
+<title id="title">NODUS network mark</title>
+<desc id="desc">Six gold nodes connected in a symmetrical crown-like network.</desc>
+<g fill="none" stroke="#e9bd78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M100 12 30 55 30 145 100 205 170 145 170 55 100 12"/>
+<path d="M30 55 100 205M170 55 100 205M100 12 170 145M100 12 30 145"/>
+</g>
+<g fill="#e9bd78">
+<circle cx="100" cy="12" r="11"/>
+<circle cx="30" cy="55" r="11"/>
+<circle cx="170" cy="55" r="11"/>
+<circle cx="30" cy="145" r="11"/>
+<circle cx="170" cy="145" r="11"/>
+<circle cx="100" cy="205" r="11"/>
+</g>
+</svg>
