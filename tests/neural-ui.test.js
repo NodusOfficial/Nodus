@@ -4,23 +4,26 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-test("NODUS homepage presents a structured operating-system experience",async()=>{
+
+test("NODUS homepage presents the current commercial operating system",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
  const css=await readFile(resolve(root,"site.css"),"utf8");
- for(const id of ["system","agent","console-content","prompt-answer","method","trust","company","plans"])assert.ok(html.includes('id="'+id+'"'),"Missing operating section "+id);
- for(const view of ["overview","pipeline","actions","memory"])assert.ok(html.includes('data-view="'+view+'"'),"Missing agent console view "+view);
- for(const prompt of ["risk","stale","next"])assert.ok(html.includes('data-prompt="'+prompt+'"'),"Missing agent decision prompt "+prompt);
- assert.match(html,/ILLUSTRATIVE WORKSPACE/);
- assert.match(html,/DEMONSTRATION DATA/);
- assert.match(html,/no live CRM data is connected/i);
+ for(const id of ["thesis","system","agent","principles"])assert.ok(html.includes('id="'+id+'"'),"Missing operating section "+id);
+ for(const token of ["opening-art","signal-field","cycle-steps","agent-lab","architecture-flow","principle-list"])assert.ok(html.includes(token),"Missing product experience "+token);
+ assert.match(html,/SAMPLE ENVIRONMENT/);
+ assert.match(html,/DEMONSTRATION ONLY/);
+ assert.match(html,/fictional sample records/i);
  assert.match(html,/human approval/i);
- assert.match(css,/\.agent-console/);
- assert.match(css,/\.system-map-grid/);
+ assert.match(css,/\.cycle-step/);
+ assert.match(css,/\.signal-svg/);
  assert.match(css,/prefers-reduced-motion/);
 });
-test("homepage commercial copy does not promise automatic subscription checkout",async()=>{
+
+test("homepage keeps commercial claims within the documented payment model",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- assert.match(html,/no checkout on this website/i);
- assert.match(html,/payment instructions directly/i);
- assert.match(html,/monthly scope/i);
+ assert.match(html,/Discuss an engagement|Discuss your operation|Commercial enquiries/i);
+ assert.doesNotMatch(html,/automatic subscription checkout|instant paid activation|guaranteed revenue/i);
+ assert.match(html,/\$299/);
+ assert.match(html,/\$399/);
+ assert.match(html,/\$499/);
 });
