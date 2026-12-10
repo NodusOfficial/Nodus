@@ -13,9 +13,9 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Public product page, agent explanation, architecture, trust, privacy, terms and browser-local assessment are present.
 - [x] Redesigned homepage, responsive animated design system, inbound pilot enquiry page and first SEO field guide deployed on 10 December 2026.
 - [x] Public lead form routes enquiries to the founder pipeline API.
-- [x] Homepage and assessment pilot CTAs route to the working inbound enquiry form.
+- [x] Homepage and assessment pilot CTAs route to the working inbound enquiry form.\n- [x] Public pricing page routes Starter/Growth/Scale requests to a private payment-instructions enquiry; no checkout, payment credential or transaction-reference collection is exposed on the website.\n- [x] Public desktop beta promotion removed from the homepage; the existing entitled customer workspace remains available to provisioned customers.
 - [x] robots.txt, sitemap.xml and llms.txt are included in the Pages Worker build.
-- [ ] Confirm public lead form submission and founder pipeline receipt in production.
+- [ ] Confirm public lead and payment-instruction request submissions are persisted in production and visible to the authorised operator.
 - [ ] Complete mobile, keyboard-accessibility and performance acceptance.
 - [ ] Review privacy notice, terms and customer agreement for the actual contracting entity.
 - [ ] Configure a custom domain when the authorised operator approves the purchase; the Pages hostname remains usable for initial validation.
@@ -53,7 +53,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] D1 migration 0015 applied; manual payment submissions and time-limited entitlement records are present. Founder-only intake is disabled unless `NODUS_ADMIN_TOKEN` is configured.
 - [x] Founder-only payment review requires explicit operator verification before access is granted; regression coverage verifies entitlement creation order.
 - [x] Manual payment intake does not require the PayPal.Me URL to be stored in NODUS. The authorised operator shares the link directly with each approved customer; the public site stores no payment destination.
-- [ ] End-to-end manual payment submission, independent receiving-account verification and invitation must be tested by the authorised operator.
+- [x] Public website does not accept payment or transaction references; payment instructions are shared privately after a scoped request.\n- [ ] End-to-end private payment instruction, independent receiving-account verification and invitation must be tested by the authorised operator.
 - [ ] Automated one-time checkout and recurring PayPal subscriptions remain unavailable; the manual path requires a new payment every 30 days.
 - [ ] Complete sandbox order, capture, subscription activation, webhook, cancellation, refund and D1 reconciliation tests.
 - [ ] Verify the authorised recipient account's legal identity, business status and regional eligibility.
