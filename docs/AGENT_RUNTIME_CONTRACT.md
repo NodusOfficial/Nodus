@@ -77,3 +77,10 @@ All tables must include tenant scope and appropriate composite indexes/foreign k
 11. Load, cost, abuse, backup/restore, data export/deletion and independent security acceptance tests pass.
 
 A green unit test suite is necessary, not sufficient. A successful deployment is necessary, not sufficient. Production readiness requires all gates plus a verified live environment and operational owner.
+
+
+## Post-write verification (10 December 2026)
+
+After inserting proposed internal tasks, the scheduled runtime performs an independent D1 read-after-write check in the same workspace. It retrieves the exact idempotency keys and compares every persisted row against the deterministic proposal: workspace-scoped lookup, lead ID, title, description, priority, approval flag and a valid task status. Missing, duplicate-count or mismatched rows cause the run to be persisted as `failed`; the model cannot override this result. A successful D1 batch alone is not treated as proof that the requested tasks exist.
+
+This check verifies the internal task record, not customer communication, CRM state outside NODUS, revenue impact or buyer response. Those outcomes remain unclaimed until an authoritative integration and post-condition check exist.
