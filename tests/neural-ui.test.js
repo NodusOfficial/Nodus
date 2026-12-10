@@ -25,8 +25,9 @@ test("NODUS homepage uses the backup identity and product-led operating structur
  assert.match(css,/@media\(max-width:600px\)/);
  assert.match(js,/reads the resulting state/i);
  assert.match(js,/Sample complete/);
- assert.match(mark,/M50 7 20 73/);
- assert.match(mark,/#D9C49A/);
+ assert.match(mark,/viewBox="0 0 160 160"/);
+ assert.match(mark,/data:image\\/webp;base64,/);
+ assert.match(mark,/Original supplied artwork cropped to a transparent square canvas without distortion/);
  assert.match(lockup,/NODUS/);
 });
 

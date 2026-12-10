@@ -90,12 +90,12 @@ test("advanced-mode Worker embeds all public product and brand assets", async ()
 test("NODUS supplied six-node logo is used in the mark and wordmark", async () => {
   const mark=await readFile(resolve(root,"nodus-mark.svg"),"utf8");
   const lockup=await readFile(resolve(root,"nodus-lockup.svg"),"utf8");
-  for(const svg of [mark,lockup]){
-    assert.match(svg,/six connected gold nodes|six-node network/i);
-    assert.match(svg,/cx="50" cy="7"/);
-    assert.match(svg,/cx="50" cy="93"/);
-    assert.match(svg,/stroke="#D9C49A"/);
-  }
+  assert.match(mark,/six connected gold nodes/i);
+  assert.match(mark,/viewBox="0 0 160 160"/);
+  assert.match(mark,/data:image\/webp;base64,/);
+  assert.match(lockup,/six-node NODUS emblem/i);
+  assert.match(lockup,/href="\/nodus-mark\.svg"/);
+  assert.match(lockup,/>NODUS<\/text>/);
 });
 
 test("desktop client is a restricted native shell, not an invented offline CRM", async () => {
