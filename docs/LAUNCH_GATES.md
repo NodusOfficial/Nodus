@@ -97,3 +97,13 @@ Recheck live endpoints, the latest Pages deployment and Worker version after eve
 ## Release rule
 
 Do not label NODUS fully launched, paid or autonomous until the corresponding gates have passed. The initial commercial offer may be a founder-operated Sales Operations Pilot, provided the customer receives the stated deliverables and all software-generated versus human-assisted work is disclosed.
+
+
+## 10 December verification update
+
+- GitHub Actions NODUS checks: run 560, commit `f8a49a7e5f65397f86eb8b7c3645d6c9c97134ea`, all jobs successful after adding the read-after-write verification tests.
+- Scheduled Worker: `nodus-sales-agent` deployed as version 14 on 10 December 2026. The D1 and Workers AI bindings remain present and the 15-minute Cron schedule remains configured.
+- Every scheduled customer run now reads its proposed task rows back from D1 and compares the persisted fields with the deterministic proposal set. Any mismatch is recorded as a failed run rather than a completed run.
+- Live D1 count check at the time of this update: customer accounts 0; workspaces 0; active entitlements 0; customer sales leads 0; tasks 0; customer agent runs 0; manual payment submissions 0; subscriptions 0. No real customer delivery or renewal has yet been demonstrated.
+- Live `/api/billing/config`: sandbox environment; manual operator-verified payment intake available; one-time PayPal checkout unavailable; recurring subscription checkout unavailable. The public offer must not be described as an automatic recurring subscription until the live provider plans, credentials, webhook and end-to-end renewal lifecycle pass acceptance.
+- The exact uploaded NODUS logo remains a separate binary asset-integration task. The repository's current SVG is not the uploaded WebP and must not be described as the official supplied artwork.
