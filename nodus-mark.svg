@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-labelledby="title desc">
-<title id="title">NODUS</title>
-<desc id="desc">Six gold nodes arranged as a six-node network mark for NODUS.</desc>
-<g fill="none" stroke="#e9bd78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M100 12 30 55 30 145 100 205 170 145 170 55 100 12Z"/>
-<path d="M100 12 100 205M30 55 170 145M170 55 30 145M30 55 100 100 170 55M30 145 100 100 170 145"/>
-</g>
-<g fill="#e9bd78"><circle cx="100" cy="12" r="11"/><circle cx="30" cy="55" r="11"/><circle cx="170" cy="55" r="11"/><circle cx="30" cy="145" r="11"/><circle cx="170" cy="145" r="11"/><circle cx="100" cy="205" r="11"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">NODUS mark</title><desc id="desc">Six connected gold nodes forming the NODUS network symbol.</desc>
+<g stroke="#D9C49A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">
+<path d="M50 7 20 73M50 7 80 73M20 27 50 93M80 27 50 93M20 27V73M80 27V73M20 73 50 93M80 73 50 93"/>
+</g><g fill="#D9C49A"><circle cx="50" cy="7" r="6.2"/><circle cx="20" cy="27" r="6.2"/><circle cx="80" cy="27" r="6.2"/><circle cx="20" cy="73" r="6.2"/><circle cx="80" cy="73" r="6.2"/><circle cx="50" cy="93" r="6.2"/></g>
 </svg>
