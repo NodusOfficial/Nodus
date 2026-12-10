@@ -5,6 +5,7 @@ import { runScheduledSalesAgent } from "../workers/sales-agent.js";
 function databaseFixture() {
   const calls = [];
   const batchSizes = [];
+  const insertedTasks = [];
   const db = {
     prepare(sql) {
       const statement = {
@@ -13,6 +14,10 @@ function databaseFixture() {
         async all() {
           calls.push({ sql: this.sql, args: this.args });
           if (this.sql.includes("SELECT DISTINCT w.id AS workspace_id")) return { results: [{ workspace_id: "workspace-a" }] };
+          if (this.sql.includes("FROM customer_sales_tasks")) return { results: insertedTasks.map(args => ({
+            idempotency_key: args[3], lead_id: args[2], title: args[4], description: args[5],
+            priority: args[6], requires_approval: 1, status: "open"
+          })) };
           if (this.sql.includes("FROM customer_sales_leads")) return { results: [{
             id: "lead-a", name: "Buyer", company: "Acme", need: "Reduce fulfilment cost",
             stage: "qualified", next_follow_up_at: "2026-12-01T00:00:00.000Z",
@@ -28,7 +33,7 @@ function databaseFixture() {
     },
     async batch(statements) {
       batchSizes.push(statements.length);
-      for (const statement of statements) calls.push({ sql: statement.sql, args: statement.args });
+      for (const statement of statements) { calls.push({ sql: statement.sql, args: statement.args }); insertedTasks.push(statement.args); }
       return statements.map(() => ({ meta: { changes: 1 } }));
     }
   };
@@ -43,6 +48,8 @@ test("scheduled agent reviews only active paid workspaces and creates idempotent
   assert.equal(result.completed, 1);
   assert.equal(result.results[0].workspace_id, "workspace-a");
   assert.equal(result.results[0].tasks_created, 1);
+  assert.equal(result.results[0].verification_passed, true);
+  assert.equal(result.results[0].verified_tasks, 1);
 
   const leadQuery = calls.find(call => call.sql.includes("FROM customer_sales_leads"));
   assert.deepEqual(leadQuery.args, ["workspace-a", now.toISOString(), 150]);
@@ -139,4 +146,24 @@ test("malformed model output falls back to deterministic analysis without failin
 });
 test("scheduled agent fails closed when the D1 binding is absent", async () => {
   await assert.rejects(() => runScheduledSalesAgent({}), /LEADS_DB binding is required/);
+});
+
+test("scheduled agent fails closed when persisted task state does not match its proposal", async () => {
+  const { db, calls } = databaseFixture();
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    const statement = originalPrepare(sql);
+    if (sql.includes("FROM customer_sales_tasks")) {
+      statement.all = async () => ({ results: [{ idempotency_key: "wrong-key", lead_id: "lead-a", title: "Wrong", description: "", priority: "low", requires_approval: 0, status: "open" }] });
+    }
+    return statement;
+  };
+  const result = await runScheduledSalesAgent({ LEADS_DB: db }, new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.failed, 1);
+  assert.equal(result.results[0].status, "failed");
+  assert.equal(result.results[0].verification_passed, false);
+  const runRecord = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.sql.includes("VALUES (?,?,?,?,?,?,?)"));
+  assert.ok(runRecord);
+  assert.equal(runRecord.args[2], "failed");
+  assert.match(runRecord.args[5], /verification_error/);
 });
