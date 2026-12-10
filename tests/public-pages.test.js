@@ -44,7 +44,15 @@ test("public page assets resolve to files in the deployment root", async () => {
   }
 });
 
-test("billing page requests private payment instructions without public checkout", async () => {\n  const html=await readFile(resolve(root,"billing.html"),"utf8");\n  assert.match(html,/payment-request-form/);\n  assert.match(html,/Request private payment instructions/);\n  assert.match(html,/fetch("\/api\/leads"/);\n  assert.doesNotMatch(html,/paypal|transaction reference|card number/i);\n});\n\ntest("contact page submits a scoped enquiry to the public lead intake", async () => {
+test("billing page requests private payment instructions without public checkout", async () => {
+  const html=await readFile(resolve(root,"billing.html"),"utf8");
+  assert.match(html,/payment-request-form/);
+  assert.match(html,/Request private payment instructions/);
+  assert.match(html,/fetch("\/api\/leads"/);
+  assert.doesNotMatch(html,/paypal|transaction reference|card number/i);
+});
+
+test("contact page submits a scoped enquiry to the public lead intake", async () => {
   const html=await readFile(resolve(root,"contact.html"),"utf8");
   assert.match(html,/id="contact-form"/);
   assert.match(html,/fetch\("\/api\/leads"/);
