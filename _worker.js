@@ -106,6 +106,7 @@ async function handleApi(request, env) {
   const path = url.pathname;
   const method = request.method;
   const db = database(env);
+  if(path.startsWith("/api/billing/")||path.startsWith("/api/admin/manual-payments")||path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"NODUS does not process payments. Contact the operator directly."},410);
 
   if (path === "/api/health" && method === "GET") {
     const hasTables = async (tables) => {
@@ -147,8 +148,8 @@ async function handleApi(request, env) {
       customerDataDeletion: Boolean(customerSchemaReady && customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN && env.AI),
-      billing: Boolean(db && env.NODUS_ADMIN_TOKEN && (manualPaymentSchemaReady || (billingSchemaReady && env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_WEBHOOK_ID && (env.NODUS_PRICE_USD || env.PAYPAL_PLAN_STARTER_ID || env.PAYPAL_PLAN_GROWTH_ID || env.PAYPAL_PLAN_SCALE_ID)))),
-      manualPaymentIntake: Boolean(db && env.NODUS_ADMIN_TOKEN && manualPaymentSchemaReady),
+      billing: false,
+      manualPaymentIntake: false,
       livePaymentVerified: false,
       productionDeploymentVerified: false,
       commerceIntegrations: false,
@@ -164,8 +165,8 @@ async function handleApi(request, env) {
       mode: "founder-controlled-preview",
       capabilities,
       message: customerSchemaReady
-        ? "Customer identity and workspace tables are detected. The scheduled sales-analysis Worker and 15-minute trigger are deployed. Operator-verified manual payment intake is available only when migration 0015 and founder operations access are ready; live payment verification, automated subscriptions, external integrations and full production acceptance remain gated."
-        : "Founder preview. Apply customer workspace migration 0010 before enabling customer access; database readiness, payment verification, deployment verification and full production acceptance are separate launch gates."
+        ? "Customer identity and workspace tables are detected. Client activation uses the server-side NODUS_ACCESS_CODE secret. Payment processing is disabled; external integrations and autonomous external execution remain gated."
+        : "Founder preview. Customer workspace schema, access-code secret, deployment verification and production acceptance are separate launch gates."
     });
   }
 
