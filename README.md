@@ -6,16 +6,16 @@
 ## Runtime architecture
 
 - **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
-- **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions, billing records and entitlements.
+- **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions and customer entitlements.
 - **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
 - **Scheduled sales agent:** `workers/sales-agent.js` is a separate Cloudflare Worker configured by `wrangler.sales-agent.toml`. Its 15-minute Cron Trigger reviews active paid workspaces, applies deterministic follow-up rules, and creates idempotent internal tasks. It uses optional Workers AI for advisory strategy; external communication remains disabled.
 - **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).\n- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
-- **Customer portal:** `/customer.html` supports invited account activation, login, one-time password reset, workspace updates, customer requests, billing history, self-service subscription cancellation and JSON data export.
+- **Customer portal:** `/customer.html` supports paid-client code activation, login, password reset, workspace updates, customer requests and JSON data export.
 - **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated CRM, opportunity stages, follow-up scheduling, deterministic sales scoring, AI-assisted pipeline analysis and internal task management.
 - **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
-- **Customer operations desk:** `/customers.html` lets the founder issue invitations for active entitlements, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
+- **Customer operations desk:** `/customers.html` lets the founder manage client workspaces, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
 - **Commercial access:** direct operator-managed engagement; the customer portal validates the private activation code server-side.
 
 ## Implemented capabilities
@@ -137,14 +137,15 @@ GitHub Actions runs syntax/interface checks, unit tests and the production Worke
 
 The following are implemented in code but are not yet production-accepted:
 
-1. Verify that `npx wrangler d1 migrations list LEADS_DB --remote --config wrangler.migrations.toml` reports no pending active migrations and that `/api/health` reports the expected schema capabilities.
-2. Run end-to-end D1 acceptance tests for invitation, activation, login, logout, password reset, entitlement revocation, workspace suspension, export, deletion and cross-workspace isolation.
-3. Configure a verified email-delivery channel. Invitations and password-reset links currently require manual, identity-verified sharing by the operator.
+1. Verify active D1 migrations and that `/api/health` reports expected schema capabilities.
+2. Run end-to-end D1 acceptance tests for code activation, login, logout, password reset, workspace suspension, export, deletion and cross-workspace isolation.
+3. Configure and verify the production `NODUS_ACCESS_CODE` secret. The operator must confirm payment independently before sharing the code.
+4. Verify identity-checked password-reset delivery; links currently require manual sharing by the operator.
 5. Complete customer support ownership, response targets, a documented retention schedule and reviewed customer contracts/privacy terms.
 6. Verify backup restoration, monitoring, abuse controls, alerting and disaster-recovery procedures.
 7. Complete independent security review and production acceptance testing.
 8. Verify the actual Cloudflare Pages deployment, D1 binding, Workers AI binding and production secrets.
-9. Validate real buyer demand, deliver paid pilots, measure customer outcomes and record actual revenue.
+9. Validate real buyer demand, deliver paid engagements, measure customer outcomes and record actual revenue.
 
 The founder's internal records remain separate from customer workspaces. Do not invite external customers or upload confidential business datasets until end-to-end isolation and security tests pass.
 
