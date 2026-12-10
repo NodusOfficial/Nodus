@@ -33,7 +33,7 @@ test("public page assets resolve to files in the deployment root", async () => {
       assert.ok(!html.includes("neural.css")&&!html.includes("neural-ui.js"),page+" must not load the retired UI experiment");
     }
     if (page==="index.html") {
-      assert.match(html,/<title>NODUS — The operating system for sales execution<\/title>/,"homepage must establish the NODUS product position");
+      assert.match(html,/<title>NODUS — Sales intelligence\. Accountable execution\.<\/title>/,"homepage must establish the NODUS product position");
       assert.match(html,/id="run-analysis"/,"homepage must include an interactive agent demonstration");
       assert.match(html,/id="panel-evidence"/,"homepage must expose evidence inspection");
       assert.match(html,/id="panel-actions"/,"homepage must expose the action queue");
@@ -44,7 +44,7 @@ test("public page assets resolve to files in the deployment root", async () => {
   }
 });
 
-test("contact page submits a scoped enquiry to the public lead intake", async () => {
+test("billing page requests private payment instructions without public checkout", async () => {\n  const html=await readFile(resolve(root,"billing.html"),"utf8");\n  assert.match(html,/payment-request-form/);\n  assert.match(html,/Request private payment instructions/);\n  assert.match(html,/fetch("\/api\/leads"/);\n  assert.doesNotMatch(html,/paypal|transaction reference|card number/i);\n});\n\ntest("contact page submits a scoped enquiry to the public lead intake", async () => {
   const html=await readFile(resolve(root,"contact.html"),"utf8");
   assert.match(html,/id="contact-form"/);
   assert.match(html,/fetch\("\/api\/leads"/);
