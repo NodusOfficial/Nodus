@@ -124,13 +124,11 @@ test("manual payment submissions fail closed without founder operations access",
   assert.equal(response.status, 503);
 });
 
-test("billing page disables payment submission until the ledger and founder access are ready", async () => {
+test("public billing page only collects a private payment-instructions request", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const html = await readFile(resolve(root, "billing.html"), "utf8");
-  assert.match(html, /id="submit" type="button" disabled/);
-  assert.match(html, /submit\.disabled=!ready/);
-  assert.match(html, /Payment intake is unavailable/);
-  assert.match(html, /Do not send funds or submit a transaction reference/);
-  assert.match(html, /Payment instructions are shared privately/);
-  assert.doesNotMatch(html, /NODUS_PAYPAL_ME_URL/);
+  assert.match(html, /payment-request-form/);
+  assert.match(html, /Request private payment instructions/);
+  assert.match(html, /NO ONLINE CHECKOUT/);
+  assert.doesNotMatch(html, /paypal|transaction reference|card number/i);
 });
