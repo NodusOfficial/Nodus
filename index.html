@@ -2,100 +2,166 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111411">
-<title>NODUS — Sales operations, made accountable</title>
-<meta name="description" content="NODUS helps B2B teams identify pipeline risk, prioritise sales work and maintain accountable follow-through. Start with a practical pipeline diagnostic.">
+<meta name="theme-color" content="#11110f">
+<title>NODUS — An operating intelligence for revenue teams</title>
+<meta name="description" content="NODUS is an AI sales-operations system that reads the pipeline, identifies commercial priorities, organises execution and verifies the work.">
 <link rel="canonical" href="https://nodus-official.pages.dev/">
-<link rel="icon" href="/nodus-mark.svg" type="image/svg+xml">
-<meta property="og:type" content="website"><meta property="og:title" content="NODUS — Sales operations, made accountable"><meta property="og:description" content="Find the gaps in your pipeline. Decide what deserves attention. Keep the work accountable."><meta property="og:url" content="https://nodus-official.pages.dev/">
+<meta property="og:type" content="website"><meta property="og:title" content="NODUS — An operating intelligence for revenue teams"><meta property="og:description" content="From commercial signal to accountable execution. One operating system for sales work."><meta property="og:url" content="https://nodus-official.pages.dev/">
+<link rel="icon" href="/assets/nodus-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NODUS","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"A supervised sales operations system for pipeline intelligence, prioritised internal work and verified follow-through."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NODUS","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"A supervised AI sales-operations system for pipeline intelligence, prioritised execution and verified follow-through."}</script>
 </head>
 <body>
+<div class="announcement"><span class="pulse"></span> NODUS / COMMERCIAL OPERATIONS, UNDER ONE ROOF <a href="/contact.html">Discuss an operating pilot <span>↗</span></a></div>
 <header class="site-header" id="site-header">
-<a class="brand" href="/" aria-label="NODUS home"><img src="/nodus-mark.svg" alt=""><span>NODUS</span><small>SALES OPERATIONS</small></a>
-<nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#method">Method</a><a href="#trust">Trust</a><a href="#plans">Plans</a></nav>
-<div class="header-actions"><a class="text-link" href="/customer.html">Sign in</a><a class="header-cta" href="/assessment.html">Talk to NODUS <span>↗</span></a></div>
+<a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-mark.svg" alt=""><span>NODUS</span><small>INTELLIGENCE / EXECUTION</small></a>
+<nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="#system">System</a><a href="#agent">The agent</a><a href="#method">Method</a><a href="#company">Company</a></nav>
+<div class="header-actions"><a class="text-link" href="/customer.html">Client access</a><a class="header-cta" href="/contact.html">Start a conversation <span>↗</span></a></div>
 <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
 </header>
 <main>
 <section class="hero">
-<div class="hero-copy">
-<div class="eyebrow"><span class="eyebrow-line"></span> SALES INTELLIGENCE / EXECUTION / CONTROL</div>
-<h1>Know what<br>moves revenue.<br><em>Move it forward.</em></h1>
-<p class="hero-lede">NODUS gives B2B sales teams a disciplined operating layer: it finds pipeline gaps, explains what needs attention and turns the next move into accountable work.</p>
-<div class="hero-actions"><a class="button button-light" href="#diagnostic">Run a pipeline diagnostic <span>↓</span></a><a class="quiet-link" href="#platform">Explore the system <span>↗</span></a></div>
-<div class="hero-proof"><span>01 <b>Evidence before recommendation</b></span><span>02 <b>Human authority retained</b></span><span>03 <b>Every run accounted for</b></span></div>
+<div class="hero-gridline"></div>
+<div class="hero-copy reveal">
+<div class="eyebrow"><span class="eyebrow-line"></span> AN INTELLIGENCE LAYER FOR COMMERCIAL OPERATIONS</div>
+<h1>Revenue has a lot<br>of moving parts.<br><em>Give them a system.</em></h1>
+<p class="hero-lede">NODUS is an AI sales-operations system for businesses that need more than another place to store leads. It interprets commercial activity, identifies what deserves attention and organises the work that moves opportunities forward.</p>
+<div class="hero-actions"><a class="button button-light" href="/contact.html">Discuss your operation <span>↗</span></a><a class="quiet-link" href="#agent">See the system in motion <span>↓</span></a></div>
+<div class="hero-meta"><span>BUILT FOR B2B SALES TEAMS</span><span>SUPERVISED AUTONOMY</span><span>DECISIONS WITH A RECORD</span></div>
 </div>
-<div class="diagnostic-shell" id="diagnostic">
-<div class="diagnostic-head"><div><span class="eyebrow-small">NODUS / OPEN DIAGNOSTIC</span><h2>Where is your pipeline<br><em>losing momentum?</em></h2></div><span class="free-tag">NO SIGN-UP</span></div>
-<p class="diagnostic-intro">Enter four aggregate figures. No customer names, deal values or confidential records. Get an immediate, rules-based operating review.</p>
-<div class="diagnostic-fields">
-<label><span>Open opportunities</span><input id="open-deals" type="number" min="0" max="100000" value="40" inputmode="numeric"><small>Total active deals in your pipeline</small></label>
-<label><span>Overdue follow-ups</span><input id="overdue-deals" type="number" min="0" max="100000" value="7" inputmode="numeric"><small>Follow-up date has passed</small></label>
-<label><span>Inactive 14+ days</span><input id="stale-deals" type="number" min="0" max="100000" value="5" inputmode="numeric"><small>No recent recorded activity</small></label>
-<label><span>Missing next step</span><input id="missing-deals" type="number" min="0" max="100000" value="4" inputmode="numeric"><small>No clear next action or due date</small></label>
+<div class="hero-visual reveal" aria-label="Illustrative NODUS operating system interface">
+<div class="visual-top"><span><i></i> NODUS / OPERATING ENVIRONMENT</span><span>ILLUSTRATIVE WORKSPACE</span></div>
+<div class="visual-main">
+<div class="visual-rail"><div class="rail-mark">N.</div><span class="rail-active">◫</span><span>⌁</span><span>◎</span><span>↗</span><span>≡</span><div class="rail-bottom">DT</div></div>
+<div class="visual-work">
+<div class="work-head"><div><small>MONDAY, 09:42 · SALES OPERATIONS</small><h3>Good morning, team.</h3><p>Here is what requires attention across the pipeline.</p></div><span class="work-live"><i></i> SYSTEM READY</span></div>
+<div class="work-metrics"><div><small>OPEN OPPORTUNITIES</small><b>48</b><em>Across 3 stages</em></div><div><small>NEEDS ATTENTION</small><b class="amber">07</b><em>Evidence-backed flags</em></div><div><small>NEXT ACTIONS</small><b>12</b><em>In the work queue</em></div></div>
+<div class="work-lower"><div class="work-panel"><div class="panel-title"><span>PRIORITY REGISTER</span><span>VIEW ALL ↗</span></div><div class="signal-row"><i class="signal-dot urgent"></i><div><b>Northstar Distribution</b><small>Follow-up overdue · Owner: A. Chen</small></div><label>HIGH</label></div><div class="signal-row"><i class="signal-dot"></i><div><b>Meridian Industrial</b><small>No recorded activity · 18 days</small></div><label>REVIEW</label></div><div class="signal-row"><i class="signal-dot"></i><div><b>Atlas Components</b><small>Next step not recorded</small></div><label>REVIEW</label></div></div>
+<div class="work-panel agent-panel"><div class="panel-title"><span>BUSINESS TWIN</span><span class="twin-status">● ACTIVE</span></div><div class="twin-orbit"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-core">N.</div><span class="orbit-node node-a">CRM</span><span class="orbit-node node-b">TEAM</span><span class="orbit-node node-c">HISTORY</span></div><p>Context assembled. Decisions remain traceable to the records that support them.</p></div></div>
+<div class="work-foot"><span>LAST OPERATING REVIEW <b>09:41:32</b></span><span>DEMO DATA · NOT A CUSTOMER ACCOUNT</span></div>
+</div></div>
+<div class="visual-caption"><span>01 / A CONNECTED OPERATING PICTURE</span><span>NOT A STATIC DASHBOARD</span></div>
 </div>
-<div class="diagnostic-error" id="diagnostic-error" role="alert" aria-live="polite"></div>
-<div class="diagnostic-bottom"><span>PRIVATE BY DESIGN<br><b>Processed in this browser only</b></span><button class="button button-gold" id="run-diagnostic">Analyse my pipeline <span>↗</span></button></div>
-<div class="diagnostic-result" id="diagnostic-result" aria-live="polite" hidden>
-<div class="result-top"><span class="eyebrow-small">YOUR OPERATING SNAPSHOT</span><span class="result-status" id="result-status">REVIEW COMPLETE</span></div>
-<div class="result-metrics"><div><small>FLAGGED RECORDS*</small><b id="flagged-total">16</b></div><div><small>SHARE OF PIPELINE*</small><b id="flagged-share">40%</b></div><div><small>FIRST PRIORITY</small><b id="first-priority">Follow-up</b></div></div>
-<div class="result-bar"><span id="bar-overdue"></span><span id="bar-stale"></span><span id="bar-missing"></span></div>
-<div class="result-actions" id="result-actions"></div>
-<p class="result-foot">*Flags may overlap. This is a self-reported diagnostic, not a revenue forecast or an audit of your CRM. Your figures are not transmitted or stored.</p>
-<a class="result-next" href="/assessment.html">Discuss a real operating review <span>↗</span></a>
-</div>
-</div>
-<div class="hero-caption"><span>01 / A PRACTICAL STARTING POINT</span><span>NO DEMO THEATRE. JUST A USEFUL FIRST RESULT.</span></div>
+<div class="hero-bottom"><span>THE COMMERCIAL PROBLEM</span><p>Sales data is not the same as sales management. The gap is everything that happens <em>between knowing and doing.</em></p><a href="#system">Explore the operating model ↓</a></div>
 </section>
-<div class="ticker" aria-label="NODUS operating principles"><div class="ticker-track"><span>OBSERVE THE PIPELINE</span><i>✳</i><span>ESTABLISH THE EVIDENCE</span><i>✳</i><span>PRIORITISE THE WORK</span><i>✳</i><span>EXECUTE WITH CONTROL</span><i>✳</i><span>VERIFY THE OUTCOME</span><i>✳</i><span>OBSERVE THE PIPELINE</span><i>✳</i><span>ESTABLISH THE EVIDENCE</span><i>✳</i><span>PRIORITISE THE WORK</span><i>✳</i><span>EXECUTE WITH CONTROL</span><i>✳</i><span>VERIFY THE OUTCOME</span><i>✳</i></div></div>
-<section class="section platform-section" id="platform">
-<div class="section-label"><span>01 / THE PLATFORM</span><span>ONE OPERATING LOOP</span></div>
-<div class="section-heading"><h2>Sales activity is everywhere.<br><em>Operational clarity should not be.</em></h2><p>Important work gets lost between CRM fields, inboxes, meetings and memory. NODUS connects the signal to a next step — with a record of why it matters and what happened.</p></div>
-<div class="platform-grid">
-<article class="platform-card"><span class="card-number">01 / UNDERSTAND</span><div class="card-icon">⌕</div><h3>Read the pipeline</h3><p>Bring leads, opportunities, activity, ownership and next steps into one operating context.</p><small>CONTEXT / RECORDS / HISTORY</small></article>
-<article class="platform-card"><span class="card-number">02 / DIAGNOSE</span><div class="card-icon">⌘</div><h3>Find what matters</h3><p>Identify overdue follow-ups, stale deals, missing next steps and qualification gaps using explicit rules.</p><small>RULES / EVIDENCE / PRIORITY</small></article>
-<article class="platform-card"><span class="card-number">03 / ORGANISE</span><div class="card-icon">↗</div><h3>Prepare the next move</h3><p>Build an ordered internal action queue with context, suggested steps and approval boundaries.</p><small>TASKS / DRAFTS / OWNERSHIP</small></article>
-<article class="platform-card"><span class="card-number">04 / VERIFY</span><div class="card-icon">✓</div><h3>Keep the record</h3><p>Persist run reports, outcomes and exceptions. Distinguish completed work from an attempted action.</p><small>RUN HISTORY / AUDIT / MEMORY</small></article>
+<div class="ticker" aria-label="NODUS operating cycle"><div class="ticker-track"><span>OBSERVE</span><i>✳</i><span>INTERPRET</span><i>✳</i><span>PRIORITISE</span><i>✳</i><span>ORGANISE</span><i>✳</i><span>VERIFY</span><i>✳</i><span>LEARN</span><i>✳</i><span>OBSERVE</span><i>✳</i><span>INTERPRET</span><i>✳</i><span>PRIORITISE</span><i>✳</i><span>ORGANISE</span><i>✳</i><span>VERIFY</span><i>✳</i><span>LEARN</span><i>✳</i></div></div>
+
+<section class="section system-section" id="system">
+<div class="section-label"><span>01 / THE NODUS SYSTEM</span><span>INTELLIGENCE → EXECUTION → CONTROL</span></div>
+<div class="section-heading"><div><span class="section-kicker">A BUSINESS OPERATING LAYER</span><h2>One system for the work<br>that <em>creates revenue.</em></h2></div><p>Leads, conversations, decisions and follow-through should not live in disconnected fragments. NODUS connects them through a persistent operating context and a disciplined execution loop.</p></div>
+<div class="system-map">
+<div class="system-map-head"><span>THE OPERATING MODEL</span><span>FOUR CONNECTED CAPABILITIES</span></div>
+<div class="system-map-grid">
+<article class="system-module module-intel"><div class="module-top"><span>01 / UNDERSTAND</span><span class="module-symbol">⌕</span></div><h3>Commercial<br>intelligence</h3><p>Build a working picture of the pipeline, accounts, activity, ownership and commercial context.</p><div class="module-tags"><span>Pipeline signals</span><span>Account context</span><span>Opportunity health</span></div><div class="module-index">I</div></article>
+<article class="system-module module-decision"><div class="module-top"><span>02 / DECIDE</span><span class="module-symbol">⌘</span></div><h3>Decision<br>engine</h3><p>Separate evidence from inference. Apply explicit rules to identify risk, urgency and the next useful action.</p><div class="module-tags"><span>Evidence checks</span><span>Prioritisation</span><span>Decision record</span></div><div class="module-index">II</div></article>
+<article class="system-module module-execution"><div class="module-top"><span>03 / ORGANISE</span><span class="module-symbol">↗</span></div><h3>Execution<br>management</h3><p>Turn decisions into owned tasks, review queues, follow-up drafts and an ordered operating rhythm.</p><div class="module-tags"><span>Action queue</span><span>Ownership</span><span>Workflows</span></div><div class="module-index">III</div></article>
+<article class="system-module module-memory"><div class="module-top"><span>04 / REMEMBER</span><span class="module-symbol">◎</span></div><h3>Business<br>memory</h3><p>Preserve the history of decisions, tasks, outcomes and exceptions so each cycle has context.</p><div class="module-tags"><span>Persistent context</span><span>Run history</span><span>Audit trail</span></div><div class="module-index">IV</div></article>
 </div>
-<div class="platform-note"><span class="note-mark">N.</span><p><b>Not another chatbot beside your CRM.</b><br>A supervised operating system built around the sales work that must happen next.</p><a href="/architecture.html">Read the architecture ↗</a></div>
+<div class="system-loop"><span class="loop-line"></span><span>CONTINUOUS OPERATING LOOP</span><span class="loop-arrow">↻</span><span>New evidence informs the next cycle.</span></div>
+</div>
+<div class="system-statement"><span class="statement-mark">N.</span><p><strong>NODUS is not a chatbot placed beside a CRM.</strong> It is a specialised operating system built to connect commercial understanding with accountable sales work.</p><a href="/architecture.html">Explore the architecture ↗</a></div>
 </section>
+
+<section class="agent-section" id="agent">
+<div class="agent-inner">
+<div class="section-label"><span>02 / THE OPERATING AGENT</span><span>NODUS BUSINESS TWIN</span></div>
+<div class="agent-heading"><div><span class="section-kicker">NOT A GENERAL-PURPOSE ASSISTANT</span><h2>An agent with a job<br>to <em>do, and prove.</em></h2></div><p>The NODUS agent is designed around a defined commercial responsibility: maintain an accurate picture of sales activity, determine what needs attention and coordinate the next internal action.</p></div>
+<div class="agent-console">
+<div class="console-head"><div class="console-brand"><img src="/assets/nodus-mark.svg" alt=""><span>NODUS <small>BUSINESS TWIN / CONCEPT VIEW</small></span></div><div class="console-state"><i></i> SUPERVISED MODE <span>·</span> DEMONSTRATION DATA</div></div>
+<div class="console-body">
+<aside class="console-nav"><span class="console-nav-label">OPERATING AREAS</span><button class="console-tab active" data-view="overview"><i>◫</i> Overview <b>01</b></button><button class="console-tab" data-view="pipeline"><i>⌁</i> Pipeline intelligence <b>02</b></button><button class="console-tab" data-view="actions"><i>↗</i> Execution queue <b>03</b></button><button class="console-tab" data-view="memory"><i>◎</i> Business memory <b>04</b></button><div class="console-nav-note">WORKSPACE CONTEXT<br><strong>Northstar / Sample Co.</strong><small>Illustrative records only</small></div></aside>
+<div class="console-view">
+<div class="console-view-head"><div><small id="view-eyebrow">OPERATING OVERVIEW / 10 DECEMBER</small><h3 id="view-title">The next moves, in context.</h3><p id="view-description">A connected view of commercial signals, priorities and assigned work.</p></div><span class="view-chip">SAMPLE ENVIRONMENT</span></div>
+<div class="console-content" id="console-content">
+<div class="console-kpis"><div><small>ACTIVE PIPELINE</small><b>$284k</b><span>Illustrative value</span></div><div><small>PRIORITY SIGNALS</small><b class="amber">07</b><span>Require review</span></div><div><small>OPEN ACTIONS</small><b>12</b><span>Across 4 owners</span></div></div>
+<div class="console-columns"><div class="console-card"><div class="console-card-head"><span>ATTENTION REQUIRED</span><small>ORDERED BY PRIORITY</small></div><div class="console-item"><i class="priority high"></i><div><b>Northstar Distribution</b><p>Follow-up overdue by 3 days. Confirm owner and last interaction.</p></div><span>HIGH</span></div><div class="console-item"><i class="priority medium"></i><div><b>Meridian Industrial</b><p>Opportunity inactive for 18 days. Requalify before forecast update.</p></div><span>REVIEW</span></div><div class="console-item"><i class="priority medium"></i><div><b>Atlas Components</b><p>No next step recorded. Request an owner and due date.</p></div><span>REVIEW</span></div></div>
+<div class="console-card agent-message"><div class="console-card-head"><span>AGENT OPERATING NOTE</span><small>01 / 03</small></div><div class="agent-avatar">N.</div><h4>Three records need a decision.</h4><p>The overdue follow-up is the clearest immediate priority. The inactive opportunity should be requalified before any forecast change. No customer communication has been sent.</p><div class="evidence-line"><span>✓</span> Each flag is tied to a recorded field or activity.</div></div></div>
+<div class="console-foot"><span>◉ SAMPLE DATA / NO LIVE CUSTOMER CONNECTION</span><span>DECISIONS REQUIRE REVIEW WHERE APPROPRIATE</span></div>
+</div>
+</div></div>
+<div class="console-interaction"><div><span class="section-kicker">ASK THE OPERATING MODEL</span><h4>Explore a typical sales question.</h4><p>Choose a prompt to see how the system structures a response. This is an illustrative rules-based walkthrough, not a live customer agent session.</p></div><div class="prompt-area"><div class="prompt-buttons"><button data-prompt="risk">What needs attention first?</button><button data-prompt="stale">Which deals need review?</button><button data-prompt="next">What should the team do next?</button></div><div class="prompt-answer" id="prompt-answer"><span>READY / EXAMPLE QUERY</span><p>Select a question. The walkthrough will show the evidence, decision and proposed internal action separately.</p></div></div></div>
+<div class="agent-cta-row"><a href="/agent.html" class="underlined-link">Examine the agent's responsibilities and boundaries ↗</a><a href="/customer.html" class="underlined-link">Client workspace access ↗</a></div>
+</div></section>
+
 <section class="method-section" id="method">
 <div class="section method-inner">
-<div class="section-label"><span>02 / HOW IT WORKS</span><span>DETERMINISTIC CORE · BOUNDED AI · HUMAN AUTHORITY</span></div>
-<div class="method-layout"><div><h2>Autonomy needs<br><em>an accountable design.</em></h2><p class="method-lede">The system separates evidence, recommendation and permission. A model does not get to invent a fact or grant itself authority.</p><a class="underlined-link" href="/agent.html">Explore the sales agent <span>↗</span></a></div>
+<div class="section-label"><span>03 / THE METHOD</span><span>DETERMINISTIC CORE · BOUNDED AI · HUMAN AUTHORITY</span></div>
+<div class="method-layout"><div><span class="section-kicker">AUTONOMY, WITH A CONTROL SYSTEM</span><h2>Intelligence is useful.<br><em>Reliability is essential.</em></h2><p class="method-lede">NODUS separates what is known, what is inferred, what is recommended and what is authorised. A model does not get to invent a fact or grant itself permission.</p><a class="underlined-link" href="/architecture.html">Read the technical architecture ↗</a></div>
 <div class="method-steps">
-<article><span>01</span><div><h3>Establish the facts</h3><p>Retrieve authorised workspace records. Mark missing or stale information as uncertainty.</p></div><b>OBSERVE</b></article>
-<article><span>02</span><div><h3>Apply explicit logic</h3><p>Use deterministic rules for diagnosis, priority, scope and idempotency. AI is bounded to interpretation.</p></div><b>DECIDE</b></article>
-<article><span>03</span><div><h3>Respect the boundary</h3><p>Prepare internal work. Customer-facing communication and consequential commitments remain subject to human approval.</p></div><b>AUTHORISE</b></article>
-<article><span>04</span><div><h3>Verify what happened</h3><p>Record outcomes and exceptions. An attempted action is never reported as completed without verification.</p></div><b>PROVE</b></article>
+<article><span>01</span><div><h3>Establish the facts</h3><p>Retrieve authorised records and business memory. Missing, conflicting or stale information remains visible as uncertainty.</p></div><b>OBSERVE</b></article>
+<article><span>02</span><div><h3>Apply explicit logic</h3><p>Use deterministic rules for scope, prioritisation, permissions and verification. Use AI only within defined interpretive boundaries.</p></div><b>REASON</b></article>
+<article><span>03</span><div><h3>Coordinate the work</h3><p>Prepare tasks, review queues and suggested follow-ups. Human approval remains required for consequential external actions.</p></div><b>EXECUTE</b></article>
+<article><span>04</span><div><h3>Verify the outcome</h3><p>Read back persisted changes, record exceptions and distinguish a completed action from an attempted one.</p></div><b>VERIFY</b></article>
+</div></div>
+<div class="method-foot"><span>THE PRINCIPLE</span><p>Never confuse a plausible answer with a verified business outcome.</p><span>01 — 04 / OPERATING STANDARD</span></div>
+</div></section>
+
+<section class="capability-section">
+<div class="section">
+<div class="section-label"><span>04 / CAPABILITY SURFACE</span><span>THE COMMERCIAL WORKFLOW</span></div>
+<div class="section-heading"><div><span class="section-kicker">FROM SIGNAL TO FOLLOW-THROUGH</span><h2>Built around the<br><em>whole sales operation.</em></h2></div><p>The platform brings together the recurring disciplines that sales leaders otherwise coordinate across spreadsheets, CRM views, inboxes and meetings.</p></div>
+<div class="capability-grid">
+<article><span>01</span><h3>Lead & account intelligence</h3><p>Consolidate authorised lead and account context. Identify missing information, ownership gaps and qualification questions.</p><a href="/architecture.html">Explore capability ↗</a></article>
+<article><span>02</span><h3>Opportunity management</h3><p>Surface stalled deals, overdue actions, stage inconsistencies and opportunities that need a fresh commercial decision.</p><a href="/insights/pipeline-hygiene.html">Read the field note ↗</a></article>
+<article><span>03</span><h3>Sales execution</h3><p>Translate priorities into accountable tasks, internal follow-up plans and reviewable work queues.</p><a href="/agent.html">Explore the agent ↗</a></article>
+<article><span>04</span><h3>Customer intelligence</h3><p>Maintain a structured history of relevant account activity, decisions and open commitments.</p><a href="/architecture.html">Explore capability ↗</a></article>
+<article><span>05</span><h3>Operating reports</h3><p>Give managers a consistent view of pipeline condition, work completed, exceptions and decisions still outstanding.</p><a href="/assessment.html">Run an assessment ↗</a></article>
+<article><span>06</span><h3>Governance & supervision</h3><p>Keep permissions, approvals, execution records and workspace boundaries visible to the people responsible.</p><a href="/trust.html">Read trust principles ↗</a></article>
+</div></div></section>
+
+<section class="trust-section" id="trust">
+<div class="section trust-inner">
+<div class="section-label"><span>05 / TRUST & CONTROL</span><span>CLAIMS MUST MATCH THE RELEASE</span></div>
+<div class="trust-grid"><div><span class="section-kicker">A CLEARER STANDARD FOR AI OPERATIONS</span><h2>Make the work<br>inspectable.</h2><p>Businesses should know what an AI system can access, what it can change, what it has actually done and where a person must decide.</p><a class="underlined-link" href="/trust.html">Trust, security and operating boundaries ↗</a></div>
+<div class="trust-list">
+<article><span>01 / EVIDENCE</span><div><h3>Recommendations have reasons.</h3><p>Flags should point to recorded fields and activity. Missing information stays missing; it is not replaced with invented context.</p></div></article>
+<article><span>02 / AUTHORITY</span><div><h3>Permissions stay explicit.</h3><p>Workspace scope and entitlements govern access. Customer-facing communications and material commitments require human approval.</p></div></article>
+<article><span>03 / VERIFICATION</span><div><h3>Execution is not assumed.</h3><p>Changes are checked after writing. Failed, blocked and incomplete actions remain visible in the operating record.</p></div></article>
+<article><span>04 / HONESTY</span><div><h3>No borrowed proof.</h3><p>Demonstration data is labelled. We do not present fictional customer outcomes, fabricated benchmarks or unverified certifications as evidence.</p></div></article>
 </div></div>
 </div></section>
-<section class="proof-section" id="trust">
-<div class="section proof-inner"><div class="section-label"><span>03 / TRUST & CONTROL</span><span>CLAIMS MUST MATCH THE RELEASE</span></div>
-<div class="proof-heading"><h2>Trust is built into<br><em>the operating model.</em></h2><p>We prefer precise boundaries to grand claims. NODUS is designed to make sales work more inspectable, not to hide uncertainty behind an AI interface.</p></div>
-<div class="proof-grid">
-<div><span>01 / EVIDENCE</span><h3>Recommendations have reasons.</h3><p>Flags point to recorded fields and activity. Missing information stays missing; the system does not fill gaps with invented context.</p></div>
-<div><span>02 / PERMISSIONS</span><h3>Authority stays explicit.</h3><p>Workspace scope and entitlements govern access. External communications and material commercial actions are not autonomously executed in the current release.</p></div>
-<div><span>03 / HONESTY</span><h3>No borrowed proof.</h3><p>Sample data is labelled. We do not present fictional customer outcomes, fabricated benchmarks or unverified security certifications as evidence.</p></div>
-</div>
-<a class="underlined-link" href="/trust.html">Read the trust and security position <span>↗</span></a>
+
+<section class="company-section" id="company"><div class="section company-inner">
+<div class="section-label"><span>06 / THE COMPANY</span><span>WHY NODUS EXISTS</span></div>
+<div class="company-grid"><div><span class="section-kicker">A POINT OF VIEW</span><h2>Business activity<br>needs <em>continuity.</em></h2></div><div><p class="company-lead">Most businesses do not lack data. They lack a dependable way to turn what they know into the next piece of work — and to know whether that work happened.</p><p>NODUS is being built around that operational gap. Not to replace the judgement of a sales team, but to give its judgement better context, its priorities a structure and its execution a record.</p><p>Our standard is practical: the system must be useful in a real operating week, clear about its limits and accountable for the work it claims to complete.</p><a class="underlined-link" href="/architecture.html">How the system is designed ↗</a></div></div>
 </div></section>
-<section class="plans-section" id="plans"><div class="section plans-inner">
-<div class="section-label"><span>04 / COMMERCIAL ACCESS</span><span>DEFINED SCOPE · DIRECT SERVICE</span></div>
-<div class="plans-heading"><h2>Serious sales work.<br><em>Clear terms.</em></h2><p>Start with a conversation about your sales operation. Confirm the workspace, delivery scope and acceptance criteria before payment. No automatic subscription is implied.</p></div>
+
+<section class="commercial-section" id="plans"><div class="section commercial-inner">
+<div class="section-label"><span>07 / COMMERCIAL ENGAGEMENT</span><span>DIRECT CONVERSATION · MONTHLY SERVICE</span></div>
+<div class="commercial-heading"><div><span class="section-kicker">A DEFINED OPERATING ENGAGEMENT</span><h2>Start with the problem.<br><em>Agree on the work.</em></h2></div><p>NODUS works with businesses on a defined monthly scope. Discuss the sales operation, agree on the right service level and confirm delivery before activation.</p></div>
 <div class="plans-grid">
-<article class="plan-card"><span>01 / STARTER</span><h3>Core operations</h3><div class="plan-price">$299</div><small>USD / 30-day service period</small><ul><li>One sales workspace</li><li>Pipeline hygiene and priority review</li><li>Scheduled internal action queue</li><li>Weekly operating brief</li></ul><a href="/billing.html?tier=starter">Discuss this plan ↗</a></article>
-<article class="plan-card plan-featured"><span>02 / GROWTH</span><h3>Expanded operations</h3><div class="plan-price">$399</div><small>USD / 30-day service period</small><ul><li>Everything in Starter</li><li>Deeper qualification and activity review</li><li>Two human review cycles each week</li><li>Expanded operating report</li></ul><a href="/billing.html?tier=growth">Discuss this plan ↗</a></article>
-<article class="plan-card"><span>03 / SCALE</span><h3>Advanced operations</h3><div class="plan-price">$499</div><small>USD / 30-day service period</small><ul><li>Everything in Growth</li><li>Priority human review</li><li>Weekly executive operating brief</li><li>Monthly outcome review</li></ul><a href="/billing.html?tier=scale">Discuss this plan ↗</a></article>
+<article class="plan-card"><span>01 / ESSENTIAL</span><h3>Core operations</h3><div class="plan-price">$299<small> / month</small></div><p>For a focused sales operation that needs a clearer pipeline and consistent follow-through.</p><ul><li>One operating workspace</li><li>Pipeline health and priority review</li><li>Internal action queue</li><li>Weekly operating brief</li></ul><a href="/contact.html?plan=essential">Discuss Essential ↗</a></article>
+<article class="plan-card plan-featured"><span>02 / GROWTH</span><h3>Expanded operations</h3><div class="plan-price">$399<small> / month</small></div><p>For teams that need deeper opportunity review and a more frequent operating rhythm.</p><ul><li>Everything in Essential</li><li>Deeper qualification and activity review</li><li>Two human review cycles each week</li><li>Expanded operating report</li></ul><a href="/contact.html?plan=growth">Discuss Growth ↗</a></article>
+<article class="plan-card"><span>03 / SCALE</span><h3>Advanced operations</h3><div class="plan-price">$499<small> / month</small></div><p>For a broader sales operation that needs priority oversight and management visibility.</p><ul><li>Everything in Growth</li><li>Priority human review</li><li>Weekly executive operating brief</li><li>Monthly outcome review</li></ul><a href="/contact.html?plan=scale">Discuss Scale ↗</a></article>
 </div>
-<p class="plans-footnote">Prices are per 30-day service period, not automatic subscriptions. Scope, deliverables, start date and renewal are agreed in writing. Access is activated only after payment is independently verified.</p>
+<div class="commercial-note"><span>HOW ENGAGEMENT BEGINS</span><p>There is no checkout on this website. Submit an enquiry, discuss fit and scope with the NODUS team, then receive the agreed payment instructions directly. Access begins only after the commercial terms and payment are confirmed.</p></div>
 </div></section>
-<section class="closing-section"><div class="closing-inner"><span class="eyebrow-small">NODUS / SALES OPERATIONS</span><h2>Make the next<br>move <em>count.</em></h2><p>Start with the diagnostic. If the operating problem is real and NODUS is a fit, define a paid scope with clear deliverables.</p><div class="closing-actions"><a class="button button-light" href="#diagnostic">Run the diagnostic <span>↑</span></a><a class="quiet-link" href="/assessment.html">Talk to NODUS <span>↗</span></a></div></div><div class="closing-index">NODUS<br>2026</div></section>
+
+<section class="closing-section"><div class="closing-inner"><span class="eyebrow-small">NODUS / INTELLIGENCE · EXECUTION · CONTROL</span><h2>Give revenue work<br>a system <em>to move.</em></h2><p>Describe the recurring sales problem. NODUS will review the operating context and determine whether a defined engagement is appropriate.</p><div class="closing-actions"><a class="button button-light" href="/contact.html">Start a commercial enquiry <span>↗</span></a><a class="quiet-link" href="/assessment.html">Run the pipeline assessment <span>↗</span></a></div></div><div class="closing-index">NODUS<br>2026</div></section>
 </main>
-<footer class="site-footer"><a class="brand" href="/"><img src="/nodus-mark.svg" alt=""><span>NODUS</span><small>SALES OPERATIONS</small></a><span>INTELLIGENCE MADE ACCOUNTABLE.</span><div class="footer-links"><a href="/agent.html">Agent</a><a href="/architecture.html">Architecture</a><a href="/trust.html">Trust</a><a href="/customer.html">Customer access</a><a href="/billing.html">Plans</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><small>© 2026 NODUS. ALL RIGHTS RESERVED.</small></footer>
-<script src="/site.js" defer></script>
+<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="/assets/nodus-mark.svg" alt=""><span>NODUS</span><small>INTELLIGENCE / EXECUTION</small></a><p>Make the work accountable.</p><a href="/contact.html">Commercial enquiries ↗</a></div><div class="footer-links"><a href="/agent.html">The agent</a><a href="/architecture.html">Architecture</a><a href="/trust.html">Trust & security</a><a href="/assessment.html">Assessment</a><a href="/contact.html">Contact</a><a href="/customer.html">Client access</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><div class="footer-bottom"><span>© 2026 NODUS. ALL RIGHTS RESERVED.</span><span>BUILT FOR ACCOUNTABLE COMMERCIAL OPERATIONS.</span></div></footer>
+<script>
+(() => {
+ const menu=document.getElementById("menu-toggle"),nav=document.getElementById("nav-links");
+ menu?.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
+ nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(!reduce&&"IntersectionObserver"in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");io.unobserve(e.target);}}),{threshold:.12});document.querySelectorAll(".reveal,.system-module,.capability-grid article,.method-steps article").forEach(el=>{el.classList.add("will-reveal");io.observe(el);});}else document.querySelectorAll(".will-reveal").forEach(el=>el.classList.add("is-visible"));
+ const views={
+ overview:{eyebrow:"OPERATING OVERVIEW / 10 DECEMBER",title:"The next moves, in context.",description:"A connected view of commercial signals, priorities and assigned work.",html:document.getElementById("console-content").innerHTML},
+ pipeline:{eyebrow:"INTELLIGENCE / OPPORTUNITY HEALTH",title:"Read the signal before the forecast.",description:"A sample review of opportunity condition, data quality and commercial risk.",html:'<div class="console-kpis"><div><small>ACTIVE PIPELINE</small><b>$284k</b><span>Illustrative value</span></div><div><small>STALE OPPORTUNITIES</small><b class="amber">04</b><span>14+ days inactive</span></div><div><small>MISSING NEXT STEP</small><b>03</b><span>Ownership gap</span></div></div><div class="console-card full-card"><div class="console-card-head"><span>OPPORTUNITY REVIEW</span><small>EXAMPLE RECORDS</small></div><div class="console-item"><i class="priority high"></i><div><b>Northstar Distribution · $42,000</b><p>Last activity 3 days ago. Follow-up overdue. Verify whether the buying conversation is still active.</p></div><span>HIGH</span></div><div class="console-item"><i class="priority medium"></i><div><b>Meridian Industrial · $31,500</b><p>No recorded activity for 18 days. Requalify before changing stage or forecast treatment.</p></div><span>REVIEW</span></div><div class="console-item"><i class="priority medium"></i><div><b>Atlas Components · $18,200</b><p>Next action and due date are absent. Ask the owner to establish the next step.</p></div><span>REVIEW</span></div><div class="evidence-line"><span>✓</span> Illustrative rules-based flags. No live CRM data is connected.</div></div>'},
+ actions:{eyebrow:"EXECUTION / INTERNAL WORK QUEUE",title:"A priority becomes owned work.",description:"The agent organises recommended actions. A person remains responsible for approval and external communication.",html:'<div class="console-kpis"><div><small>OPEN ACTIONS</small><b>12</b><span>Illustrative queue</span></div><div><small>DUE TODAY</small><b class="amber">04</b><span>Needs owner review</span></div><div><small>AWAITING APPROVAL</small><b>02</b><span>Human decision</span></div></div><div class="console-card full-card"><div class="console-card-head"><span>ASSIGNED WORK</span><small>PROPOSED ACTIONS</small></div><div class="console-item"><i class="priority high"></i><div><b>Confirm Northstar follow-up</b><p>Owner: A. Chen · Today · Check last interaction before drafting a response.</p></div><span>OPEN</span></div><div class="console-item"><i class="priority medium"></i><div><b>Requalify Meridian opportunity</b><p>Owner: J. Patel · Tomorrow · Validate timing, need and decision process.</p></div><span>OPEN</span></div><div class="console-item"><i class="priority medium"></i><div><b>Record Atlas next step</b><p>Owner: M. Lee · Tomorrow · Set one action and a due date.</p></div><span>OPEN</span></div><div class="evidence-line"><span>✓</span> Tasks are proposals in this demonstration, not live assignments.</div></div>'},
+ memory:{eyebrow:"BUSINESS MEMORY / DECISION HISTORY",title:"Context should carry forward.",description:"A persistent record connects account activity, prior decisions, operating tasks and verified outcomes.",html:'<div class="console-kpis"><div><small>ACCOUNT NOTES</small><b>26</b><span>Illustrative records</span></div><div><small>DECISIONS LOGGED</small><b>09</b><span>With evidence references</span></div><div><small>OPEN EXCEPTIONS</small><b class="amber">02</b><span>Awaiting review</span></div></div><div class="console-card full-card"><div class="console-card-head"><span>OPERATING HISTORY</span><small>EXAMPLE TIMELINE</small></div><div class="memory-event"><span>09:41</span><div><b>Pipeline review completed</b><p>Three records flagged for review. Evidence references retained.</p></div><em>RECORDED</em></div><div class="memory-event"><span>09:12</span><div><b>Follow-up task proposed</b><p>Northstar Distribution · Awaiting owner confirmation.</p></div><em>PROPOSED</em></div><div class="memory-event"><span>YESTERDAY</span><div><b>Forecast exception retained</b><p>Meridian stage change withheld pending requalification.</p></div><em>OPEN</em></div><div class="evidence-line"><span>✓</span> Example history only. No real customer records are shown.</div></div>'}
+ };
+ document.querySelectorAll(".console-tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".console-tab").forEach(b=>b.classList.remove("active"));btn.classList.add("active");const v=views[btn.dataset.view];document.getElementById("view-eyebrow").textContent=v.eyebrow;document.getElementById("view-title").textContent=v.title;document.getElementById("view-description").textContent=v.description;document.getElementById("console-content").innerHTML=v.html;}));
+ const answers={
+ risk:{label:"PRIORITY REVIEW / EVIDENCE FIRST",title:"Start with the overdue follow-up.",body:"Northstar Distribution has a follow-up date in the past and a named owner. Confirm the last recorded interaction and whether the opportunity is still active. The system should prepare an internal task; it should not send a customer message without approval.",steps:["Evidence: follow-up date is overdue.","Decision: highest immediate review priority.","Next action: owner confirms context, then approves a follow-up."]},
+ stale:{label:"OPPORTUNITY HEALTH / REQUALIFICATION",title:"Requalify before changing the forecast.",body:"Meridian Industrial has no recorded activity for 18 days. Inactivity is a signal, not proof that the deal is lost. The owner should verify buying intent, timing and next step before the stage or forecast is changed.",steps:["Evidence: no activity recorded for 18 days.","Decision: requalification required.","Next action: ask the owner to confirm status and timing."]},
+ next:{label:"EXECUTION / OWNERSHIP",title:"Give each priority an owner and a due date.",body:"The queue should contain a clear action, a responsible person and a due date. Start with Northstar, then requalify Meridian, then resolve the missing next step at Atlas. Keep each action open until its outcome is verified.",steps:["1. Confirm Northstar follow-up.","2. Requalify Meridian opportunity.","3. Record Atlas next step and owner."]}
+ };
+ document.querySelectorAll("[data-prompt]").forEach(btn=>btn.addEventListener("click",()=>{const a=answers[btn.dataset.prompt];document.querySelectorAll("[data-prompt]").forEach(b=>b.classList.toggle("selected",b===btn));document.getElementById("prompt-answer").innerHTML='<span>'+a.label+'</span><h5>'+a.title+'</h5><p>'+a.body+'</p><ul>'+a.steps.map(s=>'<li>'+s+'</li>').join("")+'</ul>';}));
+})();
+</script>
 </body></html>
