@@ -45,12 +45,12 @@ test("public page assets resolve to files in the deployment root", async () => {
   }
 });
 
-test("billing page requests private payment instructions without public checkout", async () => {
+test("commercial access page has no fixed tiers or payment processing", async () => {
   const html=await readFile(resolve(root,"billing.html"),"utf8");
-  assert.match(html,/payment-request-form/);
-  assert.match(html,/Request private payment instructions/);
-  assert.ok(html.includes('fetch("/api/leads"'));
-  assert.doesNotMatch(html,/paypal|transaction reference|card number/i);
+  assert.match(html,/Access is arranged/);
+  assert.match(html,/no fixed public payment tiers/i);
+  assert.match(html,/contact\.html/);
+  assert.doesNotMatch(html,/PayPal|Starter|Growth|Scale|USD 299|transaction reference/i);
 });
 
 test("contact page submits a scoped enquiry to the public lead intake", async () => {
@@ -73,7 +73,7 @@ test("sales page describes supervised rather than autonomous execution", async (
   const sales=await readFile(resolve(root,"agent.html"),"utf8");
   assert.match(sales,/SUPERVISED SALES OPERATIONS/);
   assert.match(sales,/External CRM and communication execution are not enabled/);
-  assert.doesNotMatch(sales,/NODUS \/ AUTONOMOUS SALES OPERATIONS/);
+  assert.doesNotMatch(sales,/NODUS \/ AUTONOMOUS SALES OPERATIONS/);\n  assert.match(sales,/private access code/i);\n  assert.doesNotMatch(sales,/PayPal|USD 299|checkout/i);
 });
 
 test("advanced-mode Worker embeds all public product and brand assets", async () => {
