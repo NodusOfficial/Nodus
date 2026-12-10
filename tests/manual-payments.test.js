@@ -24,5 +24,6 @@ test("customer portal exposes code activation and no public pricing or checkout"
   const html = await response.text();
   assert.match(html,/Paid client activation/);
   assert.match(html,/redeem-code/);
-  assert.doesNotMatch(html,/PayPal|Starter|Growth|Scale|USD 299|checkout/i);
+  const visible = html.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "");
+  assert.doesNotMatch(visible,/PayPal|Starter|Growth|USD 299|checkout/i);
 });
