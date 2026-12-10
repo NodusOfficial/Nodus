@@ -27,6 +27,7 @@ test("NODUS homepage uses the backup identity and product-led operating structur
  assert.match(js,/Sample complete/);
  assert.match(mark,/viewBox="0 0 160 160"/);
  assert.ok(mark.includes("data:image/webp;base64,"));
+ // The embedded image is the supplied emblem, not a vector redraw.
  assert.match(mark,/Original supplied artwork cropped to a transparent square canvas without distortion/);
  assert.match(lockup,/NODUS/);
 });
