@@ -30,7 +30,7 @@ The current product slice is sales and business operations. The wider product di
 | Memory | engine/memory.js | Typed business memory and unsupported-fact controls |
 | Sales analysis | engine/sales-agent.js | Deterministic pipeline findings and task proposals |
 | Customer sales | engine/customer-sales.js | Workspace-scoped sales logic |
-| Billing | engine/paypal.js | Server-side PayPal integration and provider verification |
+| Client access | Worker access-code redemption | Server-side shared-code validation and workspace entitlement creation; payment is arranged outside the product |
 | Scheduled processing | workers/sales-agent.js | Bounded workspace selection and internal follow-up generation |
 | Schema | schema/*.sql | Versioned D1 data model |
 | Verification | tests/*.test.js | Unit, contract, migration and regression checks |
@@ -54,7 +54,7 @@ The current product slice is sales and business operations. The wider product di
 
 - Founder-owned operational records remain separate from customer workspace records.
 - Customer records are scoped by the server-derived workspace identity.
-- Billing records and provider webhook events are separate from workspace content.
+- Customer entitlements are separate from workspace content. Historical payment schemas remain for migration compatibility; payment-provider events are not processed.
 - Imported data must retain source context and be subject to explicit size and row limits.
 - The reserved docs/future/0014_workspace_sales_operations.sql schema is not part of the current active customer-sales API contract.
 
@@ -106,7 +106,7 @@ Then separately verify:
 - required secrets and variables;
 - scheduled Worker deployment, Cron and logs;
 - customer isolation and lifecycle flows;
-- PayPal sandbox/provider verification;
+- access-code activation and customer entitlement verification;
 - backups, monitoring, incident response and support readiness.
 
 A source-level test pass is not a deployment proof. A deployed application is not automatically a customer-ready service.
