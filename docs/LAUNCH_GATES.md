@@ -28,12 +28,12 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Customer identity, password recovery, workspace lifecycle, export and deletion foundations.
 - [x] Tenant-scoped customer sales APIs and workspace-isolated CRM.
 - [x] Code-based activation endpoint; code is validated server-side from `NODUS_ACCESS_CODE`.
-- [x] Customer access portal supports code activation and existing-account sign-in.
+- [x] Customer portal supports code activation and existing-account sign-in.
 - [x] Scheduled sales Worker implementation with D1 and Workers AI bindings.
 - [x] Deterministic evidence scoring and persisted internal follow-up tasks.
 - [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
 - [ ] Configure `NODUS_ACCESS_CODE` as a production Cloudflare secret.
-- [ ] Test a valid code, invalid code, rate limiting, duplicate account and account suspension in production.
+- [ ] Test valid code, invalid code, rate limiting, duplicate account and account suspension in production.
 - [ ] Run adversarial two-tenant isolation and independent security review.
 - [ ] Verify scheduled invocations and persisted run reports against a real entitled workspace.
 - [ ] Establish support ownership, backups, recovery and incident response.
