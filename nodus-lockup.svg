@@ -1,13 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 150" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="title desc">
 <title id="title">NODUS</title>
-<desc id="desc">NODUS six-node network identity and wordmark.</desc>
-<g transform="translate(4 2) scale(.66)">
+<desc id="desc">The NODUS six-node network symbol beside its wordmark.</desc>
+<g transform="translate(0 0)">
 <g fill="none" stroke="#e9bd78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M100 12 30 145M100 12 170 145M30 55 30 145M170 55 170 145M30 55 100 205M170 55 100 205M30 145 100 205M170 145 100 205"/>
 </g>
-<g fill="#e9bd78"><circle cx="100" cy="12" r="11"/><circle cx="30" cy="55" r="11"/><circle cx="170" cy="55" r="11"/><circle cx="30" cy="145" r="11"/><circle cx="170" cy="145" r="11"/><circle cx="100" cy="205" r="11"/></g>
+<g fill="#e9bd78">
+<circle cx="100" cy="12" r="11"/><circle cx="30" cy="55" r="11"/><circle cx="170" cy="55" r="11"/>
+<circle cx="30" cy="145" r="11"/><circle cx="170" cy="145" r="11"/><circle cx="100" cy="205" r="11"/>
 </g>
-<path d="M143 24V126" stroke="#555846" stroke-width="1.2"/>
-<text x="174" y="89" fill="#eee9dc" font-family="Manrope,Arial,sans-serif" font-size="55" font-weight="600" letter-spacing="8">NODUS</text>
-<text x="178" y="116" fill="#a7a994" font-family="monospace" font-size="9" letter-spacing="3.4">INTELLIGENCE / EXECUTION</text>
+</g>
+<path d="M228 35V185" stroke="#555846" stroke-width="1.4"/>
+<text x="270" y="124" fill="#eee9dc" font-family="Manrope,Arial,sans-serif" font-size="78" font-weight="600" letter-spacing="10">NODUS</text>
+<text x="275" y="158" fill="#a7a994" font-family="monospace" font-size="13" letter-spacing="4">INTELLIGENCE / EXECUTION</text>
 </svg>
