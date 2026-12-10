@@ -12,7 +12,7 @@
 2. Do not create a superficial redesign, static mockup, disconnected dashboard, generic chatbot or marketing-only site. Every public promise must map to a real, tested capability.
 3. Do not claim that NODUS is autonomous, integrated, deployed, secure, compliant, revenue-generating or better than a competitor unless you can demonstrate the exact behaviour and evidence.
 4. Preserve Cloudflare as the production platform. Do not migrate the commercial runtime to Vercel. Keep the Pages Worker, D1, Workers AI and scheduled sales Worker coherent.
-5. Preserve the existing deterministic sales-analysis core, tenant boundaries, PayPal server-side verification and fail-closed permission model. Refactor only with tests and migration compatibility.
+5. Preserve the existing deterministic sales-analysis core, tenant boundaries, server-side client access-code validation and fail-closed permission model. Refactor only with tests and migration compatibility.
 6. Do not commit credentials, tokens, webhook secrets, customer data, private keys or environment values. Never request that the founder paste secrets into prompts, source files or GitHub issues.
 7. Do not change live database schemas or deploy to production without a migration plan, backup, explicit environment confirmation and rollback path.
 8. Build for a small team with near-zero operating budget. Prefer existing Cloudflare bindings and low-cost components. Do not introduce paid services as hard dependencies without a cost and fallback analysis.
@@ -115,10 +115,10 @@ Inspect current code and docs before proposing changes:
 - `engine/pipeline.js` — traced decision/execution pipeline.
 - `engine/permissions.js` — L1/L2/L3 permission boundary.
 - `engine/memory.js` — typed memory validation.
-- `engine/paypal.js` — PayPal API adapter.
+- `engine/paypal.js` — retired legacy adapter; do not wire it into active routes.
 - `workers/sales-agent.js` — separate scheduled customer sales worker.
 - `schema/*.sql` — active D1 migrations; `docs/future/0014_workspace_sales_operations.sql` is explicitly reserved and must not be applied without migrating the application.
-- `customer.html`, `customer-sales.html`, `customers.html`, `billing.html` — customer portal, sales workspace, founder operations and billing UI.
+- `customer.html`, `customer-sales.html`, `customers.html`, `billing.html` — direct commercial engagement information only; no checkout or payment UI.
 
 Keep Cloudflare Pages + D1 + Workers AI. The scheduled Worker is a separate deployment; Pages deployment does not deploy it. Make this explicit in operator UX and docs.
 
@@ -141,11 +141,11 @@ Required public information architecture:
 3. Product: intelligence, sales operations, task execution, approvals, memory, observability and integrations.
 4. Live demo / sample workspace: interactive, seeded synthetic data, clearly labelled as demo; allow a visitor to import a small sample CSV or inspect a realistic report without exposing real customer data.
 5. Outcomes/use cases: narrow initial buyer, actual workflows and measurable outputs; no invented case studies.
-6. Pricing: clearly state current tiers only when billing plans are configured and verified. Current intended monthly tiers are Starter $299, Growth $399, Scale $499; do not claim checkout is available unless provider configuration and sandbox tests pass. Explain what is included and fair-use limits.
+6. Commercial access: no fixed public tiers, checkout, PayPal integration or automated subscription. Clients contact the operator, agree scope and payment directly, then receive the private activation code after payment is independently confirmed. Explain what is included and fair-use limits.
 7. Trust: architecture, tenant isolation, permissions, human approval, data handling, retention, export/deletion, incident/support contact. Do not claim certifications or independent audits that do not exist.
 8. About/company and contact: credible operating entity information, real contact path and response expectations. No fabricated address, team, logos, customer names or testimonials.
 9. Legal: privacy and terms must be reviewed for the actual legal operator and jurisdictions; mark drafts as drafts until reviewed.
-10. Sign in / customer workspace / billing entry points.
+10. Sign in / customer workspace / direct commercial enquiry entry points.
 
 Every CTA must work. Enquiry forms must validate, rate-limit, give a real confirmation and persist to the correct backend. Do not use fake buttons, fake counters, fake testimonials, fake customer logos, fake integration badges or fabricated product metrics. All interactive elements need keyboard access, focus states, accessible labels, reduced-motion support and mobile behaviour.
 
