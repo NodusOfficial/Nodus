@@ -1,36 +1,41 @@
 # NODUS
 
-> NODUS is a business intelligence and supervised sales-operations system. Its initial commercial product helps growing B2B businesses maintain pipeline context, identify neglected opportunities, prioritise follow-up work and review execution with evidence.
+NODUS is a business intelligence and supervised sales-operations system. It connects business context, deterministic sales analysis, bounded AI interpretation, internal execution and verification.
 
-## Current product
+## Product
+- Commercial sales management for businesses.
+- Workspace-scoped pipeline and activity records.
+- Evidence-linked follow-up priorities and operational diagnostics.
+- Persistent business context and structured memory.
+- Internal follow-up task creation with permission boundaries.
+- Read-after-write verification for internal task execution.
+- Customer workspace with CRM, tasks, requests, updates and data export.
 
-- Sales pipeline visibility and structured opportunity records.
-- Evidence-linked identification of overdue follow-ups, stale opportunities and missing next steps.
-- Deterministic priority scoring and internal task proposals.
-- AI-assisted sales analysis with bounded, validated output.
-- Persistent customer workspace records and scheduled analysis for active, entitled workspaces.
-- Human-controlled approval for consequential customer-facing actions.
-- A founder-operated Sales Operations Pilot with a baseline review, prioritised action brief and weekly operating review.
+## Operating principles
+- Deterministic rules remain authoritative for scoring and persisted outcomes.
+- AI interpretation is advisory and cannot invent records, outcomes or customer activity.
+- Missing or stale evidence is surfaced, not concealed.
+- Customer workspaces are isolated by authenticated workspace identity.
+- External messages, third-party CRM writes, discounts and commercial commitments are not autonomously executed.
+- A proposed action is not a completed outcome. The agent reports what it verified and what remains pending.
 
-## Current release boundaries
+## Client access
+- Prospective clients contact NODUS directly to agree scope and payment with the operator.
+- After payment is independently confirmed, the operator shares the private access code.
+- Clients enter the code at `/customer.html` to create a separate workspace.
+- The code is validated server-side using the Cloudflare secret `NODUS_ACCESS_CODE`.
+- There are no fixed public payment tiers, online checkout, PayPal endpoints or automated subscriptions.
+- The shared code is a bearer credential. It must be distributed only to confirmed clients and rotated if exposed.
 
+## Runtime
+- Cloudflare Pages advanced-mode Worker: `_worker.js`.
+- D1 binding: `LEADS_DB`.
+- Optional Workers AI binding: `AI`.
+- Scheduled customer sales agent: `workers/sales-agent.js`, configured separately with `wrangler.sales-agent.toml`.
 - The scheduled agent creates internal follow-up tasks; it does not send email, WhatsApp or other external communications.
 - Third-party CRM, calendar and messaging write integrations are not enabled.
-- The customer workspace is invitation-only and requires an active entitlement.
-- Manual PayPal.Me payment intake is implemented for operator verification and 30-day entitlements, but is currently disabled until the authorised adult account operator configures the verified receiving destination as a Cloudflare secret. The public API exposes only an availability flag and never returns the payment URL. Renewal is manual. Automated one-time and recurring PayPal checkout are not enabled.
-- Sample data in product demonstrations is illustrative, not customer evidence.
-- NODUS does not guarantee revenue, conversion or sales outcomes.
 
-## Public resources
-
-- Product and company: https://nodus-official.pages.dev/
-- Sales agent: https://nodus-official.pages.dev/agent.html
-- Free pipeline assessment: https://nodus-official.pages.dev/assessment.html
-- Architecture: https://nodus-official.pages.dev/architecture.html
-- Trust and security: https://nodus-official.pages.dev/trust.html
-- Privacy: https://nodus-official.pages.dev/privacy.html
-- Terms: https://nodus-official.pages.dev/terms.html
-
-## Accuracy
-
-Describe current capabilities separately from planned capabilities. Do not infer that an integration, payment method, autonomous action or customer outcome is available unless it has been independently verified in the live product.
+## Current limitations
+- A live customer delivery, renewal and revenue outcome must be demonstrated before claiming commercial proof.
+- Independent security review, tenant-isolation testing, support operations and recovery acceptance remain required.
+- AI-assisted analysis depends on the configured Workers AI binding; deterministic analysis remains available independently.
