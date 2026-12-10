@@ -1,6 +1,6 @@
 # NODUS launch gates
 
-**Status date:** 9 December 2026  
+**Status date:** 10 December 2026  
 **Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
 **Public origin:** https://nodus-official.pages.dev
 
@@ -11,7 +11,9 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Cloudflare Pages production project connected to NodusOfficial/Nodus, branch main.
 - [x] Pages build command configured as npm run build; output directory is the repository root.
 - [x] Public product page, agent explanation, architecture, trust, privacy, terms and browser-local assessment are present.
+- [x] Redesigned homepage, responsive animated design system, inbound pilot enquiry page and first SEO field guide deployed on 10 December 2026.
 - [x] Public lead form routes enquiries to the founder pipeline API.
+- [x] Homepage and assessment pilot CTAs route to the working inbound enquiry form.
 - [x] robots.txt, sitemap.xml and llms.txt are included in the Pages Worker build.
 - [ ] Confirm public lead form submission and founder pipeline receipt in production.
 - [ ] Complete mobile, keyboard-accessibility and performance acceptance.
@@ -70,12 +72,18 @@ The PayPal.Me destination is intentionally not stored in NODUS or exposed by the
 - [ ] Renewal decision recorded.
 - [ ] Repeatable acquisition, service capacity and gross margin established.
 
+## Inbound acquisition strategy
+
+The operating plan is documented in [INBOUND-REVENUE-ENGINE.md](INBOUND-REVENUE-ENGINE.md). The first funnel is search and shared resources → free aggregate assessment → scoped pilot enquiry → human-reviewed paid pilot → verified delivery → renewal. This is an acquisition system, not proof of demand or revenue. No cold outreach is assumed.
+
 ## Production evidence snapshot
 
-Verified on 9 December 2026:
+Verified on 10 December 2026, with historical D1 counts below retained from the 9 December snapshot:
 
 - Latest successful production Pages deployment before this documentation refresh: main commit 45db9a53f7000b5e19e9e60ab041eb7e263af2cf, deployment ff5f3d25-0be2-4ea1-b793-76563558735d (completed 2026-12-09 13:28:11Z). Canonical origin: https://nodus-official.pages.dev.
-- /api/health reports controlled-preview. Billing, live payment acceptance, external integrations and autonomous external execution remain gated.
+- The redesigned homepage, contact form, assessment and pipeline-hygiene guide are live on the canonical Pages origin. The 10 December GitHub Actions checks passed and the corresponding Pages deployment completed successfully.
+- /api/health reports controlled-preview. `livePaymentVerified` and `productionDeploymentVerified` remain false; external integrations and autonomous external execution remain gated.
+- /api/billing/config reports `environment=sandbox`, `subscription_available=false`, `one_time_available=false`, and the Starter/Growth/Scale automated checkout tiers are unavailable. Manual payment intake is operator-verified and does not provide automatic renewal.
 - /api/billing/config must report manual intake available when migration 0015 is present; the payment destination remains operator-held and is not returned by the API. Automated one-time checkout and recurring subscription checkout remain unavailable.
 - D1 migrations 0001 and 0003–0013, plus manual-payment migration 0015, are recorded as applied.
 - Production counts: inbound leads 0; customer accounts 0; customer workspaces 0; entitlements 0; manual payment submissions 0; subscriptions 0; customer sales leads 0; customer sales tasks 0; customer sales agent runs 0; engine agent runs 0.
