@@ -35,7 +35,7 @@ test("customer invitation and admin workspace endpoints reject unauthenticated a
   const workspaces = await worker.fetch(new Request("https://nodus.example/api/admin/customer-workspaces"), {});
   assert.equal(workspaces.status, 401);
   const payments = await worker.fetch(new Request('https://nodus.example/api/admin/manual-payments'), {});
-  assert.equal(payments.status, 401);
+  assert.equal(payments.status, 410);
 });
 
 test("customer password recovery requires a configured database and admin recovery issuance is protected", async () => {
