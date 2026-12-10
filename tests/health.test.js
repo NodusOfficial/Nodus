@@ -49,18 +49,14 @@ test("customer password recovery requires a configured database and admin recove
   assert.equal(issue.status,401);
 });
 
-test("billing, customer and return routes are embedded in the Worker", async () => {
+test("retired payment pages are informational and payment APIs are disabled", async () => {
   for (const path of ["/billing.html","/billing/return","/billing/cancel"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status,200,path);
-    assert.match(response.headers.get("content-type"),/text\/html/);
+    assert.match(await response.text(),/Access is arranged/);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
-  assert.equal(config.status,200);
-  const body = await config.json();
-  assert.equal(body.one_time_available,false);
-  assert.equal(body.subscription_available,false);
-  assert.equal(body.manual_payment_available,false);
+  assert.equal(config.status,410);
 });
 
 test("customer data deletion is founder-token protected", async () => {
