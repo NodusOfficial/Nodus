@@ -12,7 +12,7 @@ test("NODUS homepage leads with a usable pipeline diagnostic, not a simulated ag
  assert.match(html,/NO SIGN-UP/);
  assert.match(html,/Processed in this browser only/);
  assert.match(html,/not a revenue forecast/i);
- assert.match(html,/Deterministic/);
+ assert.match(html,/rules-based/);
  assert.match(html,/Human authority retained/i);
  assert.match(css,/\.diagnostic-shell/);
  assert.match(css,/prefers-reduced-motion/);
