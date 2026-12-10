@@ -23,7 +23,7 @@ test("homepage keeps commercial claims within the documented payment model",asyn
  const html=await readFile(resolve(root,"index.html"),"utf8");
  assert.match(html,/Discuss an engagement|Discuss your operation|Commercial enquiries/i);
  assert.doesNotMatch(html,/automatic subscription checkout|instant paid activation|guaranteed revenue/i);
- assert.match(html,/\$299/);
- assert.match(html,/\$399/);
- assert.match(html,/\$499/);
+ assert.doesNotMatch(html,/\$299|\$399|\$499/);
+ assert.match(html,/DEFINED SCOPE/);
+ assert.match(html,/MONTHLY OPERATIONS/);
 });
