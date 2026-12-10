@@ -20,7 +20,7 @@ Do not target every small business. NODUS is not a general-purpose chatbot, mark
 
 **Entry:** free pipeline hygiene assessment. It uses aggregate counts in the browser; no CRM credentials or customer records are required.
 
-**Conversion:** request a scoped Sales Operations Pilot. The enquiry form records the business, role, problem and desired outcome in the founder lead pipeline.
+**Conversion:** request a scoped Sales Operations Pilot or private payment instructions. Both enquiry routes write to the founder lead pipeline. The payment request records the selected tier in the lead classification and enquiry text.
 
 **Pilot delivery:** define one workflow and baseline before access is granted. The initial service can include:
 1. A baseline review of authorised pipeline data.
@@ -38,9 +38,9 @@ The current public tiers are:
 - Growth: USD 399 per 30-day access period.
 - Scale: USD 499 per 30-day access period.
 
-The live billing configuration currently reports sandbox mode, no automated one-time checkout and no automated recurring subscriptions. The operator-verified manual payment path is separate from automated checkout. The public billing page must never imply that a customer can self-serve a recurring subscription until live PayPal credentials, active plan IDs, webhook verification, renewal handling and end-to-end reconciliation have passed acceptance.
+The public website does not accept payment or transaction references. Customers request private payment instructions through the public lead form. The authorised operator shares payment details separately, independently verifies receipt, and only then arranges customer entitlement. Automated checkout and recurring subscriptions are deferred; the public website must not imply self-serve payment.
 
-Manual payment instructions and verification are handled by the authorised adult account operator. Never request card numbers, passwords, security codes or payment credentials in the NODUS enquiry form.
+Private payment instructions and verification are handled by the authorised account operator. Never request card numbers, passwords, security codes or payment credentials in the NODUS enquiry form.
 
 ## 4. Inbound acquisition system
 
