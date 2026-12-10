@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = ["assessment.html","agent.html","architecture.html","trust.html","privacy.html","terms.html"];
-const publicPages = ["index.html","platform.html",...pages,"desktop-download.html","customer.html","customer-sales.html","billing.html"];
+const publicPages = ["index.html","platform.html",...pages,"desktop-download.html","customer.html","customer-sales.html","billing.html","insights/pipeline-hygiene.html"];
 
 test("legacy platform route redirects to the new product homepage", async () => {
   const html=await readFile(resolve(root,"platform.html"),"utf8");
@@ -33,9 +33,9 @@ test("public page assets resolve to files in the deployment root", async () => {
       assert.ok(!html.includes("neural.css")&&!html.includes("neural-ui.js"),page+" must not load the retired UI experiment");
     }
     if (page==="index.html") {
-      assert.match(html,/Revenue work\./,"homepage must establish the NODUS product position");
-      assert.match(html,/id="demo-form"/,"homepage must include a working local demonstration");
-      assert.match(html,/SAMPLE DATA|sample data/i,"homepage must label illustrative data");
+      assert.match(html,/Make every<br>opportunity/,"homepage must establish the NODUS product position");
+      assert.match(html,/id="diagnostic-form"/,"homepage must include a working local diagnostic");
+      assert.match(html,/SAMPLE INPUT|SAMPLE DIAGNOSTIC/i,"homepage must label illustrative data");
       assert.match(html,/href="\/customer.html"/,"homepage must link to the customer workspace");
     }
     const refs=[...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(match=>match[1]);
