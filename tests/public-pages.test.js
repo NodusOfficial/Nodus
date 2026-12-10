@@ -33,11 +33,12 @@ test("public page assets resolve to files in the deployment root", async () => {
       assert.ok(!html.includes("neural.css")&&!html.includes("neural-ui.js"),page+" must not load the retired UI experiment");
     }
     if (page==="index.html") {
-      assert.ok(html.includes("<title>NODUS — An operating intelligence for revenue teams</title>"),"homepage must establish the NODUS product position");
-      assert.match(html,/data-view="overview"/,"homepage must include an interactive agent console");
-      assert.match(html,/id="console-content"/,"homepage must expose the operating console");
-      assert.match(html,/data-view="actions"/,"homepage must expose the execution queue");
-      assert.match(html,/href="\/customer.html"/,"homepage must link to the customer workspace");
+      assert.ok(html.includes("<title>NODUS — The intelligence behind commercial momentum</title>"),"homepage must establish the current NODUS product position");
+      assert.match(html,/id="system"/,"homepage must explain the operating system");
+      assert.match(html,/id="agent"/,"homepage must explain the specialised agent");
+      assert.match(html,/id="principles"/,"homepage must disclose operating principles");
+      assert.match(html,/href="\/customer\.html"/,"homepage must link to the customer workspace");
+      assert.match(html,/href="\/contact\.html"/,"homepage must provide an inbound commercial enquiry path");
     }
     const refs=[...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(match=>match[1]);
     for(const ref of refs){const path=ref.split(/[?#]/)[0];if(!/\.(?:html|css|js|svg|png|webp|woff2?)$/i.test(path))continue;await access(resolve(root,"."+path));}
@@ -75,10 +76,21 @@ test("sales page describes supervised rather than autonomous execution", async (
   assert.doesNotMatch(sales,/NODUS \/ AUTONOMOUS SALES OPERATIONS/);
 });
 
-test("advanced-mode Worker embeds the desktop download page and public product assets", async () => {
+test("advanced-mode Worker embeds all public product and brand assets", async () => {
   const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
-  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","site.css","site.js","desktop-download.html","customer-workspace.css"])
+  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","site.css","site.js","desktop-download.html","customer-workspace.css","nodus-mark.svg","nodus-lockup.svg"])
     assert.ok(build.includes('"'+asset+'"'),"Worker asset manifest must include "+asset);
+});
+
+test("NODUS supplied six-node logo is used in the mark and wordmark", async () => {
+  const mark=await readFile(resolve(root,"nodus-mark.svg"),"utf8");
+  const lockup=await readFile(resolve(root,"nodus-lockup.svg"),"utf8");
+  for(const svg of [mark,lockup]){
+    assert.match(svg,/Six gold nodes|six-node network/i);
+    assert.match(svg,/cx="100" cy="12"/);
+    assert.match(svg,/cx="100" cy="205"/);
+    assert.match(svg,/stroke="#e9bd78"/);
+  }
 });
 
 test("desktop client is a restricted native shell, not an invented offline CRM", async () => {
