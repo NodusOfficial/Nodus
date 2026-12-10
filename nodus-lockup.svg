@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" role="img" aria-labelledby="title desc">
-<title id="title">NODUS</title><desc id="desc">The original six-node NODUS network mark and wordmark.</desc>
+<title id="title">NODUS</title><desc id="desc">Six connected gold nodes forming the NODUS network mark beside its wordmark.</desc>
 <g transform="translate(0 0)"><g fill="none" stroke="#D9C49A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M50 7 20 73M50 7 80 73M20 27 50 93M80 27 50 93M20 27V73M80 27V73M20 73 50 93M80 73 50 93"/></g><g fill="#D9C49A"><circle cx="50" cy="7" r="6.2"/><circle cx="20" cy="27" r="6.2"/><circle cx="80" cy="27" r="6.2"/><circle cx="20" cy="73" r="6.2"/><circle cx="80" cy="73" r="6.2"/><circle cx="50" cy="93" r="6.2"/></g></g>
 <path d="M112 20V80" stroke="#55564c" stroke-width="1"/>
 <text x="137" y="65" fill="#EEECE4" font-family="Manrope,Arial,sans-serif" font-size="43" font-weight="700" letter-spacing="5">NODUS</text>
