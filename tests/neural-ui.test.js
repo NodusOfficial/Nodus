@@ -13,16 +13,20 @@ test("NODUS core visual system provides responsive expressive surfaces", async (
   }
 });
 
-test("homepage owns its animated operating-system interface and interactive diagnostic", async () => {
+test("homepage presents the NODUS operating environment and interactive agent lab", async () => {
   const html = await readFile(resolve(root, "index.html"), "utf8");
   const css = await readFile(resolve(root, "site.css"), "utf8");
   const js = await readFile(resolve(root, "site.js"), "utf8");
-  assert.match(html, /class="stage"/);
-  assert.match(html, /id="diagnostic-form"/);
-  assert.match(html, /class="button-light"/);
-  assert.match(html, /SAMPLE INPUT|SAMPLE DIAGNOSTIC/i);
-  assert.match(css, /@keyframes rotate/);
+  assert.match(html, /Revenue work,/);
+  assert.match(html, /class="hero-product"/);
+  assert.match(html, /id="run-analysis"/);
+  assert.match(html, /id="panel-evidence"/);
+  assert.match(html, /id="panel-actions"/);
+  assert.match(html, /href="\/customer.html"/);
+  assert.match(css, /\.agent-lab/);
+  assert.match(css, /\.environment-section/);
   assert.match(css, /prefers-reduced-motion/);
-  assert.match(js, /addEventListener\('submit'/);
+  assert.match(js, /addEventListener\('click'/);
+  assert.match(js, /Review complete/);
   assert.doesNotMatch(html, /neural\.css|neural-ui\.js/);
 });
