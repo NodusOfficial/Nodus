@@ -68,11 +68,12 @@ A request is qualified when the business can explain:
 
 Defer engagements that require unsupported integrations, unapproved access to customer records, guaranteed revenue outcomes or autonomous external messaging.
 
-## Pricing and billing
+## Commercial engagement and access
 
-The proposed USD 299 / 399 / 499 monthly tiers remain pricing hypotheses. The initial payment path is manual PayPal.Me payment with operator verification and a 30-day entitlement. The authorised adult account operator shares the payment link privately after scope confirmation; the public site does not expose the link. Renewal requires a new payment and a new verification. Automated recurring subscriptions remain unavailable until active provider plans, webhook lifecycle, entitlement reconciliation and customer acceptance are complete. A one-day trial must not be advertised until configured and verified.
+NODUS has no fixed public pricing tiers, online checkout, PayPal integration or automated subscription. A prospect contacts the operator to discuss the sales process, scope, expected outputs and service terms. Payment is arranged directly outside the product. The operator independently confirms payment, then shares the private access code. The client enters that code at the customer portal and creates a separate workspace.
 
-The initial pilot may be scoped manually. State the service period, data boundaries, deliverables, customer responsibilities and payment terms before accepting payment. Any live payment account and business eligibility must be approved by the authorised adult account operator.
+The code is a shared bearer credential, not a payment receipt. It must be distributed only to confirmed clients and rotated if exposed. The operator can suspend an individual workspace. The initial offer should be scoped as a paid pilot with explicit deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
+
 
 ## Measurement
 
