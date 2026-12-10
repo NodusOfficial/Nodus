@@ -17,14 +17,14 @@ test("homepage presents the NODUS operating environment and interactive agent la
   const html = await readFile(resolve(root, "index.html"), "utf8");
   const css = await readFile(resolve(root, "site.css"), "utf8");
   const js = await readFile(resolve(root, "site.js"), "utf8");
-  assert.match(html, /Revenue work,/);
-  assert.match(html, /class="hero-product"/);
+  assert.match(html, /Sales, under/);
+  assert.match(html, /class="hero-visual"/);
   assert.match(html, /id="run-analysis"/);
   assert.match(html, /id="panel-evidence"/);
   assert.match(html, /id="panel-actions"/);
   assert.match(html, /href="\/customer.html"/);
   assert.match(css, /\.agent-lab/);
-  assert.match(css, /\.environment-section/);
+  assert.match(css, /\.capability-section/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(js, /addEventListener\('click'/);
   assert.match(js, /Review complete/);
