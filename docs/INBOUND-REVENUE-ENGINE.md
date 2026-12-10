@@ -31,16 +31,12 @@ Do not target every small business. NODUS is not a general-purpose chatbot, mark
 
 The current agent can analyse entitled workspaces, create internal follow-up tasks and persist run reports. It does not send customer communications, write to external CRMs, close deals or guarantee revenue. Human-assisted work must be identified as such in the pilot scope.
 
-## 3. Pricing and payment truth
+## 3. Commercial engagement and access
 
-The current public tiers are:
-- Starter: USD 299 per 30-day access period.
-- Growth: USD 399 per 30-day access period.
-- Scale: USD 499 per 30-day access period.
+There are no fixed public payment tiers or in-product payment flows. A prospective buyer contacts NODUS, discusses the sales operation and agrees scope and payment directly with the operator. The operator verifies payment independently and then shares the private client access code. The client enters it in the customer portal to create an isolated workspace.
 
-The public website does not accept payment or transaction references. Customers request private payment instructions through the public lead form. The authorised operator shares payment details separately, independently verifies receipt, and only then arranges customer entitlement. Automated checkout and recurring subscriptions are deferred; the public website must not imply self-serve payment.
+The code is a bearer credential, not proof of payment. Distribution must remain limited to confirmed clients. Rotate the Cloudflare secret if it is exposed. The founder can suspend or close a customer's workspace. Service period, deliverables, renewal and support terms are agreed in writing outside the application.
 
-Private payment instructions and verification are handled by the authorised account operator. Never request card numbers, passwords, security codes or payment credentials in the NODUS enquiry form.
 
 ## 4. Inbound acquisition system
 
