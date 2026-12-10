@@ -27,11 +27,11 @@ test("customer and founder customer-operations portals are embedded in the Worke
   }
 });
 
-test("customer invitation and admin workspace endpoints reject unauthenticated access", async () => {
+test("legacy invitation route is retired and admin workspace endpoints reject unauthenticated access", async () => {
   const invite = await worker.fetch(new Request("https://nodus.example/api/customer/invitations", {
     method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({email:"customer@example.com"})
   }), {});
-  assert.equal(invite.status, 401);
+  assert.equal(invite.status, 410);
   const workspaces = await worker.fetch(new Request("https://nodus.example/api/admin/customer-workspaces"), {});
   assert.equal(workspaces.status, 401);
   const payments = await worker.fetch(new Request('https://nodus.example/api/admin/manual-payments'), {});
