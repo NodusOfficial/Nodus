@@ -126,8 +126,8 @@ test("valid model advice is schema-normalised and deterministic metrics remain a
   const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => ({ response: JSON.stringify(advice) }) } }, new Date("2026-12-06T00:00:00.000Z"));
   assert.equal(result.completed, 1);
   assert.equal(result.results[0].ai_status, "completed");
-  const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.sql.includes("'completed'"));
-  const report = JSON.parse(saved.args[4]);
+  const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.args?.[2] === "completed");
+  const report = JSON.parse(saved.args[5]);
   assert.equal(report.strategic_analysis.advisory_only, true);
   assert.equal(report.strategic_analysis.priority_actions[0].requires_approval, true);
   assert.deepEqual(report.strategic_analysis.metrics, report.deterministic_review.summary);
@@ -139,8 +139,8 @@ test("malformed model output falls back to deterministic analysis without failin
   const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => ({ response: "not valid JSON" }) } }, new Date("2026-12-06T00:00:00.000Z"));
   assert.equal(result.completed, 1);
   assert.equal(result.results[0].model, "deterministic");
-  const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.sql.includes("'completed'"));
-  const report = JSON.parse(saved.args[4]);
+  const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.args?.[2] === "completed");
+  const report = JSON.parse(saved.args[5]);
   assert.match(report.ai_status, /invalid_output/);
   assert.equal(report.deterministic_review.proposals.length, 1);
 });
