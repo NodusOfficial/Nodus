@@ -1,8 +1,8 @@
 # NODUS
 
-**NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, AI-assisted analysis, an auditable execution boundary and human-controlled authority.
+**NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, bounded AI interpretation, auditable execution and human-controlled authority.
 
-This repository contains a founder-controlled preview plus an invitation-only customer workspace implementation. Customer accounts are provisioned only against an active billing entitlement; each account receives a separate workspace. Manual payment intake also requires founder-only operations access. Passwords use PBKDF2-HMAC-SHA-256, session tokens are stored as SHA-256 hashes, and sessions expire after seven days. The initial payment path is operator-verified manual intake with 30-day entitlements; migration 0015 is applied in production. The authorised adult account operator shares payment instructions privately with approved customers after confirming scope and terms. NODUS does not store or expose the payment destination; the public billing API reports only whether the submission ledger is ready. Automated PayPal checkout remains optional. This is not yet a production-accepted service: customer flows, security, backup, support and legal controls still require final acceptance.
+The commercial access model is direct and operator-managed. A prospective client discusses scope and payment with the NODUS operator. After payment is independently confirmed, the operator shares the private access code. The customer enters that code at the customer portal and creates a workspace. There are no fixed public payment tiers, online checkout, PayPal endpoints or automated subscriptions. The access code is held only in the Cloudflare secret `NODUS_ACCESS_CODE`; never commit it to source code. Code-based access is a bearer credential, so share it only with confirmed clients and rotate it if exposed. Accounts can be suspended by the operator.
 
 ## Runtime architecture
 
