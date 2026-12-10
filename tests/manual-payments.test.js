@@ -13,7 +13,7 @@ test("client code activation fails closed when the server secret is absent", asy
 });
 
 test("online billing and PayPal API routes are disabled", async () => {
-  for (const path of ["/api/billing/config","/api/billing/paypal/order","/api/billing/paypal/subscription","/api/billing/manual/submit"]) {
+  for (const path of ["/api/billing/config","/api/billing/paypal/order","/api/billing/paypal/subscription","/api/billing/manual/submit","/api/admin/manual-payments","/api/customer/billing","/api/customer/billing/cancel"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status,410,path);
   }
