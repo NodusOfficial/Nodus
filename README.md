@@ -1,6 +1,6 @@
 # NODUS
 
-**NODUS is a business intelligence and supervised sales-operations system.** It combines structured business context, deterministic decision logic, bounded AI interpretation, auditable execution and human-controlled authority.
+**NODUS is a commercial intelligence and supervised execution platform.** Its current product focus is sales operations; its broader platform direction spans business context, revenue intelligence, customer operations, marketing operations and governed workflows. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
 
 
 ## Runtime architecture
