@@ -1,6 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 
-const paths = ["index.html", "system.html", "pipeline-check.html", "pipeline-check.js", "site.css", "site.js", "insights/pipeline-hygiene.html", "contact.html", "robots.txt", "sitemap.xml", "llms.txt", "platform.html", "assessment.html", "pilot.html", "agent.html", "founder.html", "sales.html", "architecture.html", "trust.html", "enterprise.css", "core.css", "experience.css", "experience.js", "brand.css", "styles.css", "app.js", "assets/nodus-mark.svg", "nodus-mark.svg", "nodus-lockup.svg", "privacy.html", "terms.html", "customer.html", "customer-sales.html", "customer-sales-import.js", "customer-sales-template.csv", "customers.html", "billing.html", "billing-return.html", "billing-cancel.html", "desktop-download.html", "customer-workspace.css"];
+const paths = [
+  "index.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
+  "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
+  "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
+  "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg","customer.html","customer-sales.html",
+  "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css"
+];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
 
