@@ -1,11 +1,10 @@
 (()=>{'use strict';
 const root=document.documentElement,btn=document.querySelector('[data-theme-toggle]');
-let saved=null;try{saved=localStorage.getItem('nodus-theme')}catch{}
-/* Dark is the deliberate NODUS default. Light mode is opt-in, never inferred from OS settings. */
-root.dataset.theme=saved==='light'?'light':'dark';
+/* Always start in NODUS dark. A stale browser preference must never force the first visit into light mode. */
+root.dataset.theme='dark';
 function syncTheme(){if(!btn)return;const light=root.dataset.theme==='light';btn.textContent=light?'☾':'☼';btn.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');btn.title=btn.getAttribute('aria-label');}
 syncTheme();
-btn?.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('nodus-theme',root.dataset.theme)}catch{}syncTheme();});
+btn?.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';syncTheme();});
 const nav=document.querySelector('.nav'),menu=document.querySelector('.menu-toggle'),links=document.querySelector('.navlinks');
 const onScroll=()=>{nav?.classList.toggle('scrolled',scrollY>30);const progress=document.querySelector('[data-reading-progress]');if(progress){const max=document.documentElement.scrollHeight-innerHeight;progress.style.transform='scaleX('+(max>0?scrollY/max:0)+')';}};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
