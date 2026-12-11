@@ -8,7 +8,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const publicPages=["index.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
 
 test("new public experience uses one coherent dark design system",async()=>{
- for(const file of ["index.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","contact.html","pilot.html","billing.html","insights/pipeline-hygiene.html"]){
+ for(const file of ["agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","contact.html","pilot.html","billing.html","insights/pipeline-hygiene.html"]){
   const html=await readFile(resolve(root,file),"utf8");
   assert.match(html,/<title>[^<]+<\/title>/,file+" title");
   assert.match(html,/href="\/site\.css"/,file+" shared design system");
@@ -22,12 +22,14 @@ test("new public experience uses one coherent dark design system",async()=>{
  assert.doesNotMatch(css,/color-scheme:light/);
 });
 
-test("homepage has a coherent product story and working routes",async()=>{
+test("homepage presents the six-part NODUS platform with explicit product boundaries",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["Sales should","pipeline","prioritises","internal follow-through","SAMPLE DATA","SYNTHETIC EXAMPLE DATA","External email, WhatsApp and CRM writes are not connected","Discuss a paid pilot","Run a free pipeline check"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
- for(const id of ["product","demo","method","trust"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
- assert.match(html,/data-demo-tab/);
- assert.match(html,/data-demo-panel/);
+ for(const phrase of ["Autonomous business operations intelligence","NODUS Intelligence","Revenue Intelligence","Execution Engine","Customer Intelligence","Business Intelligence","Continuous Operations","SYNTHETIC DATA","CONTROLLED PREVIEW","External communications, CRM writes and autonomous external execution are not currently enabled","Scope a recurring engagement","Assess your pipeline"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const id of ["platform","operating-loop","product","trust"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
+ assert.match(html,/data-view=/);
+ assert.match(html,/data-panel=/);
+ assert.match(html,/href="\/nodus-home\.css"/);
+ assert.match(html,/src="\/nodus-home\.js"/);
 });
 
 test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
@@ -43,7 +45,7 @@ test("contact form posts to the real lead intake and does not ask for confidenti
 
 test("public pages and referenced local assets exist",async()=>{
  for(const file of publicPages)await access(resolve(root,file));
- for(const file of ["site.css","site.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css"])await access(resolve(root,file));
+ for(const file of ["site.css","site.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css"])await access(resolve(root,file));
 });
 
 test("product pages disclose the implemented operating boundary",async()=>{
