@@ -7,7 +7,7 @@
       "claim": "The pipeline CSV is analysed in the visitor's browser and is not uploaded by the check.",
       "source": "pipeline-check.js",
       "test_file": "tests/public-pages.test.js",
-      "test_name": "pipeline check performs a private browser-only CSV review"
+      "test_name": "pipeline check remains browser-only and uses dark styling"
     },
     {
       "id": "agent-supervised",
@@ -21,14 +21,14 @@
       "claim": "Commercial enquiries are validated and persisted through the lead intake endpoint.",
       "source": "functions/api/leads.js",
       "test_file": "tests/public-pages.test.js",
-      "test_name": "contact page submits a scoped enquiry to the public lead intake"
+      "test_name": "contact form posts to the real lead intake and does not ask for confidential data"
     },
     {
       "id": "sample-labelled",
       "claim": "Illustrative pipeline data is labelled as sample data and not represented as customer evidence.",
       "source": "pipeline-check.html",
       "test_file": "tests/public-pages.test.js",
-      "test_name": "pipeline check performs a private browser-only CSV review"
+      "test_name": "pipeline check remains browser-only and uses dark styling"
     }
   ]
 }
