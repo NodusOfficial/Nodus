@@ -26,25 +26,63 @@ function parseDate(v,format){
  else{const x=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);if(!x)return null;if(format==="dmy")[d,m,y]=x.slice(1);else [m,d,y]=x.slice(1);}
  const date=new Date(Date.UTC(+y,+m-1,+d));if(date.getUTCFullYear()!==+y||date.getUTCMonth()!==+m-1||date.getUTCDate()!==+d)return null;return date;
 }
-export function analyse(rows,format,staleDays,mappingOverride={}){
- if(rows.length<2)throw new Error("The CSV needs a header row and at least one data row.");const headers=rows[0].map(x=>String(x).trim());const map={...headerMap(headers),...mappingOverride};
+export function analyse(rows,format,staleDays,mappingOverride={},now=new Date()){
+ if(!Array.isArray(rows)||rows.length<2)throw new Error("The CSV needs a header row and at least one data row.");
+ if(!Number.isInteger(staleDays)||staleDays<1||staleDays>90)throw new Error("Choose a quiet-period threshold between 1 and 90 days.");
+ const headers=rows[0].map(x=>String(x).trim()),map={...headerMap(headers),...mappingOverride};
  if(map.company===undefined||map.stage===undefined||map.last===undefined)throw new Error("Required columns not found. Include company or deal, stage, and last contact date.");
- const today=new Date();today.setUTCHours(0,0,0,0);const out=[];let invalidDates=0;
- for(const cells of rows.slice(1)){const get=k=>map[k]===undefined?"":String(cells[map[k]]||"").trim();const lastRaw=get("last"),last=parseDate(lastRaw,format),nextRaw=get("follow"),next=nextRaw?parseDate(nextRaw,format):null;if(lastRaw&&!last)invalidDates++;if(nextRaw&&!next)invalidDates++;
- const stage=get("stage")||"Unspecified";const closed=/^(won|lost|closed|closed_won|closed_lost)$/i.test(stage);if(closed)continue;
- const age=last?Math.max(0,Math.floor((today-last)/86400000)):null;const overdue=next?Math.floor((today-next)/86400000):null;const missingOwner=map.owner!==undefined&&!get("owner");const missingNext=map.next!==undefined&&!get("next")&&!nextRaw;const quiet=age!==null&&age>=staleDays;const due=overdue!==null&&overdue>=0;
- const reasons=[];if(due)reasons.push("Follow-up date overdue by "+overdue+" days");if(quiet)reasons.push("No contact recorded for "+age+" days");if(missingOwner)reasons.push("No owner assigned");if(missingNext)reasons.push("No next step recorded");if(!last)reasons.push("Last contact date missing");
- const value=map.value!==undefined?Number(get("value").replace(/[^0-9.-]/g,"")):NaN;
- if(reasons.length)out.push({company:get("company")||"Unnamed opportunity",stage,value:Number.isFinite(value)?value:null,currency:get("currency"),owner:get("owner")||"Unassigned",age,overdue,reasons,priority:(due?40+Math.min(overdue,30):0)+(quiet?20+Math.min(age-staleDays,30):0)+(missingOwner?12:0)+(missingNext?10:0)+(!last?8:0),next:get("next")});
+ const at=now instanceof Date?new Date(now):new Date(now);
+ if(!Number.isFinite(at.getTime()))throw new Error("A valid assessment date is required.");
+ at.setUTCHours(0,0,0,0);
+ const all=[],invalidDateRows=[],stageCounts={},valueByCurrency={},flaggedValueByCurrency={};
+ let invalidDates=0,missingCompany=0,invalidValues=0,closed=0,active=0,overdueCount=0,quietCount=0,missingOwnerCount=0,missingNextCount=0;
+ const closedStages=new Set(["won","lost","closed","closed_won","closed_lost"]);
+ for(let index=1;index<rows.length;index++){
+  const cells=rows[index],get=k=>map[k]===undefined?"":String(cells[map[k]]??"").trim();
+  const company=get("company")||"Unnamed opportunity",stage=get("stage")||"unspecified",stageKey=stage.toLowerCase().replace(/[ -]+/g,"_");
+  stageCounts[stageKey]=(stageCounts[stageKey]||0)+1;
+  if(!get("company"))missingCompany++;
+  if(closedStages.has(stageKey)){closed++;continue;}
+  active++;
+  const lastRaw=get("last"),last=parseDate(lastRaw,format),nextRaw=get("follow"),next=nextRaw?parseDate(nextRaw,format):null;
+  if(lastRaw&&!last){invalidDates++;invalidDateRows.push(index+1);}
+  if(nextRaw&&!next){invalidDates++;invalidDateRows.push(index+1);}
+  const age=last?Math.max(0,Math.floor((at-last)/86400000)):null;
+  const overdue=next?Math.floor((at-next)/86400000):null;
+  const owner=get("owner"),nextStep=get("next"),missingOwner=map.owner!==undefined&&!owner,missingNext=map.next!==undefined&&!nextStep&&!nextRaw;
+  const quiet=age!==null&&age>=staleDays,due=overdue!==null&&overdue>=0;
+  if(due)overdueCount++;if(quiet)quietCount++;if(missingOwner)missingOwnerCount++;if(missingNext)missingNextCount++;
+  const reasons=[];
+  if(due)reasons.push("Follow-up date overdue by "+overdue+" days");
+  if(quiet)reasons.push("No contact recorded for "+age+" days");
+  if(missingOwner)reasons.push("No owner assigned");
+  if(missingNext)reasons.push("No next step recorded");
+  if(!last)reasons.push("Last contact date missing");
+  const rawValue=map.value!==undefined?get("value").replace(/[,\\s]/g,""): "",value=rawValue!==""?Number(rawValue):NaN;
+  const currency=get("currency").toUpperCase();
+  const validMoney=Number.isFinite(value)&&value>0&&/^[A-Z]{3}$/.test(currency);
+  if(rawValue!==""&&!validMoney)invalidValues++;
+  if(validMoney){valueByCurrency[currency]=Number(((valueByCurrency[currency]||0)+value).toFixed(2));if(reasons.length)flaggedValueByCurrency[currency]=Number(((flaggedValueByCurrency[currency]||0)+value).toFixed(2));}
+  const priority=(due?40+Math.min(overdue,30):0)+(quiet?20+Math.min(age-staleDays,30):0)+(missingOwner?12:0)+(missingNext?10:0)+(!last?8:0);
+  all.push({source_row:index+1,company,stage,value:validMoney?value:null,currency:validMoney?currency:"",owner:owner||"Unassigned",age,overdue,reasons,priority,next:nextStep,active:true});
  }
- out.sort((a,b)=>b.priority-a.priority);return {rows:out,invalidDates,checked:rows.length-1,active:rows.length-1,staleDays,format};
+ const flagged=all.filter(x=>x.reasons.length);
+ flagged.sort((a,b)=>b.priority-a.priority||a.company.localeCompare(b.company));
+ const uniqueInvalidRows=[...new Set(invalidDateRows)];
+ const dataQuality={invalid_date_cells:invalidDates,rows_with_invalid_dates:uniqueInvalidRows.length,missing_company:missingCompany,invalid_deal_values:invalidValues,owner_column_available:map.owner!==undefined,next_step_column_available:map.next!==undefined,value_column_available:map.value!==undefined};
+ return {rows:flagged,invalidDates,checked:rows.length-1,active,closed,staleDays,format,generatedAt:at.toISOString(),summary:{active_opportunities:active,closed_opportunities:closed,flagged_opportunities:flagged.length,flagged_rate_pct:active?Number((flagged.length/active*100).toFixed(1)):0,overdue_follow_ups:overdueCount,quiet_opportunities:quietCount,unassigned_opportunities:missingOwnerCount,missing_next_steps:missingNextCount,open_pipeline_value_by_currency:valueByCurrency,flagged_open_value_by_currency:flaggedValueByCurrency,stage_counts:stageCounts,evidence_quality:invalidDates||missingCompany||invalidValues?"review_required":"no_detected_defects"},data_quality:dataQuality,interpretation_limits:["This is a snapshot of the supplied file, not a forecast or a prediction of deal outcomes.","Flagged opportunity value is recorded value associated with flagged records, not revenue proven to be lost.","Missing or invalid fields are not inferred; incomplete columns can hide issues.","Administrative updates cannot be distinguished from genuine customer contact unless the source data identifies activity types."]};
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function render(report,label){
- lastReport=report;$("results").classList.add("show");$("result-caption").textContent=label+" · "+report.checked+" rows reviewed · "+report.invalidDates+" unrecognised date values.";
- const r=report.rows;const metrics=[["OPPORTUNITIES FLAGGED",r.length],["OVERDUE FOLLOW-UPS",r.filter(x=>x.overdue!==null&&x.overdue>=0).length],["QUIET DEALS",r.filter(x=>x.age!==null&&x.age>=report.staleDays).length],["UNASSIGNED",r.filter(x=>x.owner==="Unassigned").length]];
+ lastReport=report;$("results").classList.add("show");$("result-caption").textContent=label+" · "+report.checked+" source rows · "+report.active+" active · "+report.closed+" closed · generated "+report.generatedAt.slice(0,10)+".";
+ const s=report.summary,r=report.rows;
+ const metrics=[["ACTIVE OPPORTUNITIES",s.active_opportunities],["FLAGGED FOR REVIEW",s.flagged_opportunities],["OVERDUE FOLLOW-UPS",s.overdue_follow_ups],["QUIET OPPORTUNITIES",s.quiet_opportunities],["UNASSIGNED",s.unassigned_opportunities],["MISSING NEXT STEPS",s.missing_next_steps]];
  $("metrics").innerHTML=metrics.map(([a,b])=>'<div class="metric"><b>'+b+'</b><span>'+a+'</span></div>').join("");
- $("rows").innerHTML=r.slice(0,100).map((x,i)=>'<tr><td><span class="flag '+(i<5?"high":"")+'">'+(i<5?"Priority "+(i+1):"Review")+'</span></td><td><strong>'+escapeHTML(x.company)+'</strong></td><td>'+escapeHTML(x.stage)+'</td><td>'+(x.value===null?"Not provided":escapeHTML((x.currency?x.currency+" ":"")+x.value.toLocaleString()))+'</td><td>'+x.reasons.map(escapeHTML).join("; ")+'</td><td>'+escapeHTML(x.owner)+'</td></tr>').join("")||'<tr><td colspan="6">No flags were found in the recognised fields. Check the data coverage before drawing conclusions.</td></tr>';
+ const money=Object.keys(s.open_pipeline_value_by_currency).length?Object.entries(s.open_pipeline_value_by_currency).map(([c,v])=>c+" "+v.toLocaleString()).join(" · "):"No valid deal values supplied";
+ const flaggedMoney=Object.keys(s.flagged_open_value_by_currency).length?Object.entries(s.flagged_open_value_by_currency).map(([c,v])=>c+" "+v.toLocaleString()).join(" · "):"No valid flagged value supplied";
+ const q=report.data_quality;
+ $("report-insights").innerHTML='<div class="insight-grid"><article><span>FLAGGED SHARE</span><strong>'+s.flagged_rate_pct+'%</strong><p>'+s.flagged_opportunities+' of '+s.active_opportunities+' active opportunities have at least one recorded review signal.</p></article><article><span>RECORDED OPEN PIPELINE</span><strong>'+escapeHTML(money)+'</strong><p>Currency totals are kept separate. No exchange rates are assumed.</p></article><article><span>FLAGGED RECORDED VALUE</span><strong>'+escapeHTML(flaggedMoney)+'</strong><p>Value attached to flagged opportunities; not a measure of lost or recoverable revenue.</p></article><article><span>DATA QUALITY</span><strong>'+escapeHTML(s.evidence_quality.replace(/_/g," "))+'</strong><p>'+q.invalid_date_cells+' invalid date cells · '+q.missing_company+' missing company/deal names · '+q.invalid_deal_values+' unusable deal values.</p></article></div><p class="method-note">'+report.interpretation_limits.map(escapeHTML).join(" ")+'</p>';
+ $("rows").innerHTML=r.slice(0,100).map((x,i)=>'<tr><td><span class="flag '+(i<5?"high":"")+'">'+(i<5?"Priority "+(i+1):"Review")+'</span></td><td><strong>'+escapeHTML(x.company)+'</strong><small>Source row '+x.source_row+'</small></td><td>'+escapeHTML(x.stage)+'</td><td>'+(x.value===null?"Not provided":escapeHTML(x.currency+" "+x.value.toLocaleString()))+'</td><td>'+x.reasons.map(escapeHTML).join("; ")+'</td><td>'+escapeHTML(x.owner)+'</td></tr>').join("")||'<tr><td colspan="6">No review signals were found in the mapped fields. This does not establish that every opportunity is healthy.</td></tr>';
  const samples=[["Overdue follow-up","Hello, I wanted to return to our previous discussion. Is this still an active priority, and would a short update be useful?","For a recorded follow-up date that has passed."],["Quiet opportunity","Hello, I am checking whether your requirements have changed since our last conversation. Would it be useful to revisit the next step?","For an opportunity with no recent contact recorded."],["Confirm next step","Hello, could we agree on the next action and a suitable date? I want to make sure the discussion moves forward at the right pace.","For an opportunity with no next action recorded."]];
  $("templates").innerHTML=samples.map(([t,m,d])=>'<article class="template"><h3>'+t+'</h3><p>'+d+'</p><button type="button" data-copy="'+encodeURIComponent(m)+'">Copy starting point</button></article>').join("");
  $("templates").querySelectorAll("button").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy));b.textContent="Copied";}catch{b.textContent="Copy unavailable";}}));
