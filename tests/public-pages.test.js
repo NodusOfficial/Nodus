@@ -33,9 +33,12 @@ test("public page assets resolve to files in the deployment root", async () => {
       assert.ok(!html.includes("neural.css")&&!html.includes("neural-ui.js"),page+" must not load the retired UI experiment");
     }
     if (page==="index.html") {
-      assert.ok(html.includes("<title>NODUS — Intelligence for the work of running a business</title>"),"homepage must establish the NODUS product position");
+      assert.ok(html.includes("<title>NODUS — Intelligence into execution</title>"),"homepage must establish the NODUS product position");
       assert.match(html,/id="platform"/,"homepage must explain the operating platform");
       assert.match(html,/id="agent"/,"homepage must explain the specialised agent");
+      assert.match(html,/PRODUCT CONSOLE/,"homepage must distinguish the real agent product from a static dashboard");
+      assert.match(html,/Run the free assessment/,"homepage must offer a free, useful first task");
+      assert.match(html,/continuous sales operations/i,"homepage must explain the paid recurring product");
       assert.match(html,/id="trust"/,"homepage must disclose operating principles");
       assert.ok(html.includes('href="/system.html"'),"homepage must link to the complete system overview");
       assert.match(html,/href="\/customer\.html"/,"homepage must link to the customer workspace");
