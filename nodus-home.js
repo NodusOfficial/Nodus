@@ -11,6 +11,13 @@
   };
   icons();
 
+  document.querySelectorAll(".brand-logo").forEach(card => {
+    const image = card.querySelector("img");
+    const label = card.querySelector("b");
+    if (label) card.dataset.brand = label.textContent.trim();
+    if (image) image.addEventListener("error", () => card.classList.add("logo-fallback"), {once:true});
+  });
+
   const header = document.querySelector("[data-header]");
   const menu = document.querySelector("[data-menu]");
   if (header && menu) {
@@ -169,6 +176,8 @@
       gsap.to("[data-workflow-progress]",{width:"100%",ease:"none",scrollTrigger:{trigger:".workflow-track",start:"top 68%",end:"bottom 62%",scrub:1}});
       gsap.to(".closing-orbit",{rotate:180,ease:"none",scrollTrigger:{trigger:".closing-section",start:"top bottom",end:"bottom top",scrub:1}});
       gsap.to(".capability-constellation",{y:-18,ease:"none",scrollTrigger:{trigger:".capability-constellation",start:"top bottom",end:"bottom top",scrub:1}});
+      gsap.fromTo(".ecosystem-heading",{y:35,opacity:0},{y:0,opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:".ecosystem-section",start:"top 82%"}});
+      gsap.fromTo(".brand-logo",{y:18,opacity:0},{y:0,opacity:1,duration:.7,stagger:.045,ease:"power3.out",scrollTrigger:{trigger:".ecosystem-rails",start:"top 88%"}});
     }
   };
 
