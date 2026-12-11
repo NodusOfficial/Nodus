@@ -24,9 +24,12 @@ jobs:
           set -euo pipefail
           base="https://nodus-official.pages.dev"
           sleep 30
+          : > /tmp/nodus-monitor-report.txt
           for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/pipeline-check.html" "/pipeline-check.js"; do
             code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
+            echo "$path HTTP $code" | tee -a /tmp/nodus-monitor-report.txt
             if [ "$code" != "200" ]; then
+              head -c 1200 /tmp/nodus-page | tee -a /tmp/nodus-monitor-report.txt
               echo "::error::NODUS route $path returned HTTP $code"
               exit 1
             fi
@@ -36,6 +39,12 @@ jobs:
           curl --silent --show-error --fail "$base/" | grep -q "Every quote"
           curl --silent --show-error --fail "$base/pipeline-check.html" | grep -q "Review a sales pipeline"
           echo "PASS key product copy"
+      - name: Preserve monitor report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodus-monitor-report
+          path: /tmp/nodus-monitor-report.txt
       - name: Check live service readiness
         shell: bash
         run: |
