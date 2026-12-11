@@ -151,6 +151,7 @@ async function handleApi(request, env) {
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN && env.AI),
       billing: false,
       manualPaymentIntake: false,
+      clientActivationConfigured: Boolean(env.NODUS_ACCESS_CODE),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
       commerceIntegrations: false,
