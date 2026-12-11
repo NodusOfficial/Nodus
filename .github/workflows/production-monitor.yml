@@ -36,8 +36,10 @@ jobs:
             test -s /tmp/nodus-page
             echo "PASS $path"
           done
-          curl --silent --show-error --fail "$base/" | grep -q "Every quote"
-          curl --silent --show-error --fail "$base/pipeline-check.html" | grep -q "Review a sales pipeline"
+          curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
+          grep -q "Every quote" /tmp/nodus-homepage
+          curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
+          grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
           echo "PASS key product copy"
       - name: Preserve monitor report
         if: always()
