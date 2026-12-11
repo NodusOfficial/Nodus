@@ -32,6 +32,7 @@ test("homepage has a coherent product story and working routes",async()=>{
 
 test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
  const html=await readFile(resolve(root,"contact.html"),"utf8");
+ const js=await readFile(resolve(root,"site.js"),"utf8");
  assert.match(html,/data-enquiry-form/);
  assert.match(html,/name="name"/);
  assert.match(html,/name="email"/);
