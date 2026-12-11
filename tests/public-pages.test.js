@@ -45,7 +45,7 @@ test("contact form posts to the real lead intake and does not ask for confidenti
 
 test("public pages and referenced local assets exist",async()=>{
  for(const file of publicPages)await access(resolve(root,file));
- for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css"])await access(resolve(root,file));
+ for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","engine/sales-agent.js"])await access(resolve(root,file));
 });
 
 test("product pages disclose the implemented operating boundary",async()=>{
@@ -76,4 +76,14 @@ test("pipeline check remains browser-only and uses dark styling",async()=>{
 test("Cloudflare Worker build embeds the new site and customer workspace assets",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  for(const asset of ["index.html","agent.html","contact.html","operating-cycle.html","operating-cycle.js","engine/sales-agent.js","site.css","site.js","pipeline-check.html","pipeline-check.js","operating-cycle.html","operating-cycle.js","engine/sales-agent.js","customer.html","customer-sales.html","customer-workspace.css","nodus-mark.svg"])assert.ok(build.includes('"'+asset+'"'),"Worker manifest missing "+asset);
+});
+
+test("operating-cycle proof invokes the same deterministic engine as the customer product",async()=>{
+ const html=await readFile(resolve(root,"operating-cycle.html"),"utf8");
+ const js=await readFile(resolve(root,"operating-cycle.js"),"utf8");
+ assert.match(html,/Run the operating cycle/);
+ assert.match(html,/VALUE UNDER REVIEW/);
+ assert.match(html,/does not prove that revenue was recovered/i);
+ assert.match(js,/from "\.\/engine\/sales-agent\.js"/);
+ assert.match(js,/analyzeSalesPipeline/);
 });
