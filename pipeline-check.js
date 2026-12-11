@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let sourceRows=[],lastReport=null;
+let sourceRows=[],lastReport=null,columnMapping={};
 export function parseCSV(text){
  const rows=[];let row=[],cell="",quoted=false;
  for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(quoted){if(c==='"'&&n==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===","){row.push(cell);cell="";}else if(c==="\n"){row.push(cell.replace(/\r$/,""));rows.push(row);row=[];cell="";}else cell+=c;}
@@ -10,6 +10,16 @@ function headerMap(headers){
  const aliases={company:["company","account","organisation","organization","customer","deal","opportunity"],stage:["stage","status","pipeline_stage"],value:["value","deal_value","amount","potential_value"],owner:["owner","assigned_to","salesperson","assignee"],last:["last_contact_date","last_contact","last_activity","last_activity_date","last_contacted_at"],next:["next_step","next_action","action"],follow:["next_follow_up_date","next_followup_date","follow_up_date","next_follow_up_at"],name:["contact_name","name"],currency:["currency"]};
  const out={};for(const [key,names] of Object.entries(aliases)){const i=headers.findIndex(h=>names.includes(norm(h)));if(i>=0)out[key]=i;}return out;
 }
+const MAP_FIELDS=[["company","Company / deal",true],["stage","Sales stage",true],["last","Last contact date",true],["value","Deal value",false],["owner","Opportunity owner",false],["next","Next step",false],["follow","Next follow-up date",false],["currency","Currency",false]];
+function renderMapping(headers){
+ const host=$("mapping-fields");if(!host)return;const auto=headerMap(headers);let saved={};const storageKey="nodus.pipelineMapping:"+headers.map(norm).join("|");
+ try{saved=JSON.parse(localStorage.getItem(storageKey)||"{}");}catch{}
+ columnMapping={...auto};
+ host.innerHTML=MAP_FIELDS.map(([key,label,required])=>{const selected=Object.prototype.hasOwnProperty.call(saved,key)?saved[key]:(auto[key]??"");const options='<option value="">Not mapped</option>'+headers.map((name,i)=>'<option value="'+i+'" '+(String(selected)===String(i)?"selected":"")+'>'+String(i+1)+'. '+escapeHTML(name)+'</option>').join("");return '<label>'+label+(required?' *':'')+'<select data-map-key="'+key+'">'+options+'</select></label>';}).join("");
+ host.querySelectorAll("select").forEach(el=>{const key=el.dataset.mapKey;const v=el.value;columnMapping[key]=v===""?undefined:Number(v);el.addEventListener("change",()=>{columnMapping[key]=el.value===""?undefined:Number(el.value);try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.entries(columnMapping).map(([k,val])=>[k,val===undefined?"":val]))));}catch{}});});
+ $("mapping").hidden=false;
+ try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.entries(columnMapping).map(([k,val])=>[k,val===undefined?"":val]))));}catch{}
+}
 function parseDate(v,format){
  const s=String(v||"").trim();if(!s)return null;let y,m,d;
  if(format==="iso"){const x=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!x)return null;[,y,m,d]=x;}
@@ -17,7 +27,7 @@ function parseDate(v,format){
  const date=new Date(Date.UTC(+y,+m-1,+d));if(date.getUTCFullYear()!==+y||date.getUTCMonth()!==+m-1||date.getUTCDate()!==+d)return null;return date;
 }
 export function analyse(rows,format,staleDays){
- if(rows.length<2)throw new Error("The CSV needs a header row and at least one data row.");const headers=rows[0].map(x=>String(x).trim());const map=headerMap(headers);
+ if(rows.length<2)throw new Error("The CSV needs a header row and at least one data row.");const headers=rows[0].map(x=>String(x).trim());const map={...headerMap(headers),...mappingOverride};
  if(map.company===undefined||map.stage===undefined||map.last===undefined)throw new Error("Required columns not found. Include company or deal, stage, and last contact date.");
  const today=new Date();today.setUTCHours(0,0,0,0);const out=[];let invalidDates=0;
  for(const cells of rows.slice(1)){const get=k=>map[k]===undefined?"":String(cells[map[k]]||"").trim();const lastRaw=get("last"),last=parseDate(lastRaw,format),nextRaw=get("follow"),next=nextRaw?parseDate(nextRaw,format):null;if(lastRaw&&!last)invalidDates++;if(nextRaw&&!next)invalidDates++;
@@ -42,9 +52,9 @@ function render(report,label){
  $("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
 if(typeof document!=="undefined"){
-$("csv-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){$("status").textContent="File exceeds the 5 MB limit.";$("status").setAttribute("role","alert");return;}if(!/\.csv$/i.test(f.name)){ $("status").textContent="Choose a CSV file.";$("status").setAttribute("role","alert");return;}try{sourceRows=parseCSV(await f.text());$("analyse").disabled=false;$("status").textContent=f.name+" loaded locally. No upload has occurred.";$("status").setAttribute("role","status");}catch(err){$("status").textContent=err.message;$("status").setAttribute("role","alert");}});
-$("analyse").addEventListener("click",()=>{try{const report=analyse(sourceRows,$("date-format").value,+$("stale-days").value);render(report,"Your uploaded file");}catch(e){$("status").textContent=e.message;$("status").setAttribute("role","alert");}});
-$("sample").addEventListener("click",()=>{sourceRows=parseCSV("company,stage,value,currency,owner,last_contact_date,next_step,next_follow_up_date\nNorthstar Components,proposal,48000,INR,Asha,2026-11-10,Send revised scope,2026-12-01\nMeridian Supply,qualified,22000,INR,,2026-11-15,,\nCedar Works,negotiation,125000,INR,Ravi,2026-12-08,Confirm delivery terms,2026-12-18\nAster Industrial,new,8000,INR,,2026-10-20,,");$("analyse").disabled=false;$("status").textContent="Illustrative sample data loaded. No real business data is present.";$("status").setAttribute("role","status");render(analyse(sourceRows,"iso",+$("stale-days").value),"Illustrative sample data — not a customer result");});
+$("csv-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){$("status").textContent="File exceeds the 5 MB limit.";$("status").setAttribute("role","alert");return;}if(!/\.csv$/i.test(f.name)){ $("status").textContent="Choose a CSV file.";$("status").setAttribute("role","alert");return;}try{sourceRows=parseCSV(await f.text());renderMapping(sourceRows[0]);$("analyse").disabled=false;$("status").textContent=f.name+" loaded locally. No upload has occurred.";$("status").setAttribute("role","status");}catch(err){$("status").textContent=err.message;$("status").setAttribute("role","alert");}});
+$("analyse").addEventListener("click",()=>{try{const report=analyse(sourceRows,$("date-format").value,+$("stale-days").value,columnMapping);render(report,"Your uploaded file");}catch(e){$("status").textContent=e.message;$("status").setAttribute("role","alert");}});
+$("sample").addEventListener("click",()=>{sourceRows=parseCSV("company,stage,value,currency,owner,last_contact_date,next_step,next_follow_up_date\nNorthstar Components,proposal,48000,INR,Asha,2026-11-10,Send revised scope,2026-12-01\nMeridian Supply,qualified,22000,INR,,2026-11-15,,\nCedar Works,negotiation,125000,INR,Ravi,2026-12-08,Confirm delivery terms,2026-12-18\nAster Industrial,new,8000,INR,,2026-10-20,,");renderMapping(sourceRows[0]);$("analyse").disabled=false;$("status").textContent="Illustrative sample data loaded. No real business data is present.";$("status").setAttribute("role","status");render(analyse(sourceRows,"iso",+$("stale-days").value,columnMapping),"Illustrative sample data — not a customer result");});
 $("download").addEventListener("click",()=>{if(!lastReport)return;const lines=[["Opportunity","Stage","Value","Currency","Owner","Days since contact","Overdue days","Reasons"],...lastReport.rows.map(x=>[x.company,x.stage,x.value??"",x.currency,x.owner,x.age??"",x.overdue??"",x.reasons.join("; ")])];const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="nodus-pipeline-check.csv";a.click();URL.revokeObjectURL(url);});
-$("reset").addEventListener("click",()=>{sourceRows=[];lastReport=null;$("csv-file").value="";$("analyse").disabled=true;$("results").classList.remove("show");$("status").textContent="Local results cleared.";$("status").setAttribute("role","status");});
+$("reset").addEventListener("click",()=>{sourceRows=[];lastReport=null;$("csv-file").value="";$("mapping").hidden=true;columnMapping={};$("analyse").disabled=true;$("results").classList.remove("show");$("status").textContent="Local results cleared.";$("status").setAttribute("role","status");});
 }
