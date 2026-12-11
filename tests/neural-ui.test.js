@@ -5,48 +5,35 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("NODUS homepage presents a complete, evidence-led operating platform",async()=>{
+test("NODUS homepage presents the complete commercial intelligence platform",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- const css=await readFile(resolve(root,"experience.css"),"utf8");
- const js=await readFile(resolve(root,"experience.js"),"utf8");
- for(const id of ["platform","method","applications","trust","main"])assert.ok(html.includes('id="'+id+'"'),"Missing NODUS section "+id);
- for(const token of ["hero-visual","visual-frame","capability-grid","system-rail","method-layout","agent-visual","application-grid","client-steps","trust-grid","closing"])assert.ok(html.includes(token),"Missing designed experience "+token);
+ for(const id of ["main","platform","agent","applications","method","trust","readiness","engagement"])assert.ok(html.includes('id="'+id+'"'),"Missing NODUS section "+id);
+ for(const token of ["Business memory","Commercial understanding","Work with an owner","Completion with evidence","Revenue intelligence","Marketing operations","Commercial operations","Fail-closed controls","Customer workspaces and memory","Discuss a paid engagement"])assert.ok(html.includes(token),"Missing platform dimension "+token);
  assert.match(html,/Business context\./);
  assert.match(html,/Carried into action/);
- assert.match(html,/ILLUSTRATIVE/);
- assert.match(html,/NOT LIVE CUSTOMER DATA/);
  assert.match(html,/Sales operations is the current product focus/i);
- assert.match(html,/Customer operations and broader management workflows describe the platform direction/i);
- assert.match(html,/payment terms/i);
- assert.match(html,/private access is issued/i);
- assert.match(html,/External customer communication/i);
+ assert.match(html,/scope, service period, responsibilities, data boundaries and payment terms/i);
+ assert.match(html,/After payment is independently confirmed, private access is issued/i);
+ assert.match(html,/href="\/system.html"/);
  assert.match(html,/href="\/customer\.html"/);
  assert.match(html,/href="\/assessment\.html"/);
- assert.match(css,/\.hero-visual/);
- assert.match(css,/\.capability-grid/);
- assert.match(css,/\.method-layout/);
- assert.match(css,/\.application-grid/);
- assert.match(css,/prefers-reduced-motion/);
- assert.match(css,/@media\(max-width:560px\)/);
- assert.match(js,/renderView/);
- assert.match(js,/renderMethod/);
- assert.match(js,/aria-selected/);
- assert.match(js,/renderMethod/);
 });
 
-test("interactive preview uses only labelled illustrative data",async()=>{
+test("interactive sample workspace is explicitly illustrative and performs no customer action",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- const js=await readFile(resolve(root,"experience.js"),"utf8");
- for(const label of ["Overview","Pipeline","Follow-through"])assert.ok(html.includes(label));
- assert.match(html,/SAMPLE WORKSPACE/);
- assert.match(html,/PREVIEW ONLY/);
- assert.match(html,/NO CUSTOMER ACTION PERFORMED/);
- assert.match(js,/overview/);
+ for(const label of ["Overview","Pipeline","Follow-through","SAMPLE WORKSPACE","PREVIEW ONLY","NO CUSTOMER DATA","No customer action is performed"])assert.ok(html.includes(label),"Missing sample preview disclosure "+label);
+ assert.match(html,/role="tablist"/);
+ assert.match(html,/aria-selected="true"/);
+ assert.match(html,/data-panel="overview"/);
+ assert.match(html,/data-panel="pipeline"/);
+ assert.match(html,/data-panel="follow"/);
+ assert.match(html,/panel\.hidden=panel\.dataset\.panel!==tab\.dataset\.view/);
 });
 
 test("commercial path preserves direct engagement and private activation",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- assert.match(html,/Discuss an engagement/);
- assert.match(html,/scope, service period, responsibilities, data boundaries and payment terms/i);
+ assert.match(html,/Discuss a paid engagement/);
+ assert.match(html,/payment terms/i);
+ assert.match(html,/private access is issued/i);
  assert.doesNotMatch(html,/\$299|\$399|\$499|PayPal|automatic subscription checkout|NODUSAICDT/i);
 });
