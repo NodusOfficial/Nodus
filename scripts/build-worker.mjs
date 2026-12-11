@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","nodus-home.css","nodus-home.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","nodus-home.css","nodus-home.js","operating-cycle.html","operating-cycle.js","engine/sales-agent.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
