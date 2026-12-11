@@ -5,45 +5,48 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("NODUS homepage presents the integrated operating company and product structure",async()=>{
+test("NODUS homepage presents a complete, evidence-led operating platform",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
  const css=await readFile(resolve(root,"experience.css"),"utf8");
  const js=await readFile(resolve(root,"experience.js"),"utf8");
- const mark=await readFile(resolve(root,"nodus-mark.svg"),"utf8");
- const lockup=await readFile(resolve(root,"nodus-lockup.svg"),"utf8");
- for(const id of ["premise","platform","method","agent","walkthrough","clients","markets","trust"])assert.ok(html.includes('id="'+id+'"'),"Missing NODUS dimension "+id);
- for(const token of ["hero-product","product-window","signal-ribbon","platform-grid","method-explorer","agent-architecture","walkthrough-shell","client-journey","market-grid","trust-grid"])assert.ok(html.includes(token),"Missing product experience "+token);
- assert.match(html,/Sales work,/);
- assert.match(html,/SALES OPERATIONS, CONNECTED/);
- assert.match(html,/ILLUSTRATIVE DATA/);
- assert.match(html,/not a live agent run/i);
- assert.match(html,/\/customer\.html/);
- assert.match(css,/\.hero-product/);
- assert.match(css,/\.method-explorer/);
- assert.match(css,/\.walkthrough-shell/);
+ for(const id of ["platform","method","applications","trust","main"])assert.ok(html.includes('id="'+id+'"'),"Missing NODUS section "+id);
+ for(const token of ["hero-visual","visual-frame","capability-grid","system-rail","method-layout","agent-visual","application-grid","client-steps","trust-grid","closing"])assert.ok(html.includes(token),"Missing designed experience "+token);
+ assert.match(html,/Business context\./);
+ assert.match(html,/Carried into action/);
+ assert.match(html,/ILLUSTRATIVE/);
+ assert.match(html,/NOT LIVE CUSTOMER DATA/);
+ assert.match(html,/Sales operations is the current product focus/i);
+ assert.match(html,/Customer operations and broader management workflows describe the platform direction/i);
+ assert.match(html,/payment terms/i);
+ assert.match(html,/private access is issued/i);
+ assert.match(html,/External customer communication/i);
+ assert.match(html,/href="\/customer\.html"/);
+ assert.match(html,/href="\/assessment\.html"/);
+ assert.match(css,/\.hero-visual/);
+ assert.match(css,/\.capability-grid/);
+ assert.match(css,/\.method-layout/);
+ assert.match(css,/\.application-grid/);
  assert.match(css,/prefers-reduced-motion/);
- assert.match(css,/@media\(max-width:600px\)/);
- assert.match(js,/Sample complete/);
- assert.match(js,/no external action was performed/i);
- assert.match(mark,/viewBox="0 0 160 160"/);
- assert.ok(mark.includes("data:image/webp;base64,"));
- assert.match(mark,/Original supplied artwork cropped to a transparent square canvas without distortion/);
- assert.match(lockup,/NODUS/);
+ assert.match(css,/@media\(max-width:560px\)/);
+ assert.match(js,/renderView/);
+ assert.match(js,/renderMethod/);
+ assert.match(js,/aria-selected/);
+ assert.match(js,/persisted result is verified/i);
 });
 
-test("NODUS sample workflow is labelled and does not claim external execution",async()=>{
+test("interactive preview uses only labelled illustrative data",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
  const js=await readFile(resolve(root,"experience.js"),"utf8");
- assert.match(html,/SAMPLE DATA · SIMULATED/);
- assert.match(html,/NO EXTERNAL ACTIONS ARE PERFORMED/);
- assert.match(html,/Client workspace/);
- assert.match(js,/no external action was performed/i);
- assert.match(js,/aria-selected/);
+ for(const label of ["Overview","Pipeline","Follow-through"])assert.ok(html.includes(label));
+ assert.match(html,/SAMPLE WORKSPACE/);
+ assert.match(html,/PREVIEW ONLY/);
+ assert.match(html,/NO CUSTOMER ACTION PERFORMED/);
+ assert.match(js,/ILLUSTRATIVE/);
 });
 
-test("homepage preserves the direct-engagement commercial model",async()=>{
+test("commercial path preserves direct engagement and private activation",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
  assert.match(html,/Discuss an engagement/);
- assert.match(html,/scope and payment/i);
- assert.doesNotMatch(html,/\$299|\$399|\$499|PayPal|automatic subscription checkout/i);
+ assert.match(html,/scope, service period, responsibilities, data boundaries and payment terms/i);
+ assert.doesNotMatch(html,/\$299|\$399|\$499|PayPal|automatic subscription checkout|NODUSAICDT/i);
 });
