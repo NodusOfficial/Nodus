@@ -1,4 +1,4 @@
-import { analyzeSalesPipeline } from "./engine/sales-agent.js";
+import { analyzeSalesPipeline } from "./sales-engine.js";
 
 const DAY = 86400000;
 const ago = (now, days) => new Date(now.getTime() - days * DAY).toISOString();
