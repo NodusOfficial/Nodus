@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { Script } from "node:vm";
 
-for (const path of ["app.js"]) {
+for (const path of ["app.js", "nodus-home.js"]) {
   new Script(await readFile(path, "utf8"), { filename: path });
   console.log("Checked " + path);
 }
