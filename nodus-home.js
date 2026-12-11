@@ -105,7 +105,7 @@
         const dx = node.x-pointer.x;
         const dy = node.y-pointer.y;
         const distance = Math.sqrt(dx*dx+dy*dy);
-        if (distance < 150) {
+        if (distance > 0 && distance < 150) {
           node.x += dx/distance * .18;
           node.y += dy/distance * .18;
         }
@@ -172,9 +172,10 @@
     }
   };
 
+  let motionWaits = 0;
   const waitForMotionLibraries = () => {
-    if (window.gsap) initMotion();
-    else setTimeout(waitForMotionLibraries,80);
+    if (window.gsap || motionWaits > 40) initMotion();
+    else { motionWaits++; setTimeout(waitForMotionLibraries,80); }
   };
   waitForMotionLibraries();
 
@@ -184,8 +185,6 @@
     requestAnimationFrame(raf);
     if (window.gsap && window.ScrollTrigger) {
       lenis.on("scroll",window.ScrollTrigger.update);
-      window.gsap.ticker.add(time=>lenis.raf(time*1000));
-      window.gsap.ticker.lagSmoothing(0);
     }
   }
 })();
