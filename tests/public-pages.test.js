@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = ["assessment.html","agent.html","architecture.html","trust.html","privacy.html","terms.html"];
-const publicPages = ["index.html","system.html","platform.html",...pages,"desktop-download.html","customer.html","customer-sales.html","billing.html","insights/pipeline-hygiene.html","contact.html","pilot.html"];
+const publicPages = ["index.html","system.html","pipeline-check.html","platform.html",...pages,"desktop-download.html","customer.html","customer-sales.html","billing.html","insights/pipeline-hygiene.html","contact.html","pilot.html"];
 
 test("legacy platform route redirects to the new product homepage", async () => {
   const html=await readFile(resolve(root,"platform.html"),"utf8");
@@ -84,7 +84,7 @@ test("sales page describes supervised rather than autonomous execution", async (
 
 test("advanced-mode Worker embeds all public product and brand assets", async () => {
   const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
-  for(const asset of [...publicPages,...pages,"enterprise.css","core.css","site.css","site.js","experience.css","experience.js","desktop-download.html","customer-workspace.css","nodus-mark.svg","nodus-lockup.svg"])
+  for(const asset of [...publicPages,...pages,"pipeline-check.js","enterprise.css","core.css","site.css","site.js","experience.css","experience.js","desktop-download.html","customer-workspace.css","nodus-mark.svg","nodus-lockup.svg"])
     assert.ok(build.includes('"'+asset+'"'),"Worker asset manifest must include "+asset);
 });
 
@@ -111,7 +111,7 @@ test("desktop client is a restricted native shell, not an invented offline CRM",
   assert.match(workflow,/ubuntu-(?:latest|22\.04|24\.04)/);
 });
 
-test("pipeline assessment is an honest aggregate self-assessment with an opt-in lead path", async () => {
+test("pipeline check performs a private browser-only CSV review", async () => {\n  const html=await readFile(resolve(root,"pipeline-check.html"),"utf8");\n  const js=await readFile(resolve(root,"pipeline-check.js"),"utf8");\n  assert.match(html,/file stays in this browser/i);\n  assert.match(html,/accept=".csv,text\\/csv"/);\n  assert.match(js,/URL\.createObjectURL/);\n  assert.match(js,/does not upload/i) === false;\n  assert.match(js,/function parseCSV/);\n  assert.match(js,/function analyse/);\n});\n\ntest("pipeline assessment is an honest aggregate self-assessment with an opt-in lead path", async () => {
   const html=await readFile(resolve(root,"assessment.html"),"utf8");
   assert.match(html,/self-reported/i);
   assert.match(html,/sales forecast or prediction of revenue/i);
