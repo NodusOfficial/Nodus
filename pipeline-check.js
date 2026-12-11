@@ -58,7 +58,7 @@ export function analyse(rows,format,staleDays,mappingOverride={},now=new Date())
   if(missingOwner)reasons.push("No owner assigned");
   if(missingNext)reasons.push("No next step recorded");
   if(!last)reasons.push("Last contact date missing");
-  const rawValue=map.value!==undefined?get("value").replace(/[,\\s]/g,""): "",value=rawValue!==""?Number(rawValue):NaN;
+  const rawValue=map.value!==undefined?get("value").replace(/[,\s]/g,""): "",value=rawValue!==""?Number(rawValue):NaN;
   const currency=get("currency").toUpperCase();
   const validMoney=Number.isFinite(value)&&value>0&&/^[A-Z]{3}$/.test(currency);
   if(rawValue!==""&&!validMoney)invalidValues++;
