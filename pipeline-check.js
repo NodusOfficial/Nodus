@@ -26,7 +26,7 @@ function parseDate(v,format){
  else{const x=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);if(!x)return null;if(format==="dmy")[d,m,y]=x.slice(1);else [m,d,y]=x.slice(1);}
  const date=new Date(Date.UTC(+y,+m-1,+d));if(date.getUTCFullYear()!==+y||date.getUTCMonth()!==+m-1||date.getUTCDate()!==+d)return null;return date;
 }
-export function analyse(rows,format,staleDays){
+export function analyse(rows,format,staleDays,mappingOverride={}){
  if(rows.length<2)throw new Error("The CSV needs a header row and at least one data row.");const headers=rows[0].map(x=>String(x).trim());const map={...headerMap(headers),...mappingOverride};
  if(map.company===undefined||map.stage===undefined||map.last===undefined)throw new Error("Required columns not found. Include company or deal, stage, and last contact date.");
  const today=new Date();today.setUTCHours(0,0,0,0);const out=[];let invalidDates=0;
