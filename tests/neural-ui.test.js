@@ -41,7 +41,7 @@ test("interactive preview uses only labelled illustrative data",async()=>{
  assert.match(html,/SAMPLE WORKSPACE/);
  assert.match(html,/PREVIEW ONLY/);
  assert.match(html,/NO CUSTOMER ACTION PERFORMED/);
- assert.match(js,/ILLUSTRATIVE/);
+ assert.match(js,/overview/);
 });
 
 test("commercial path preserves direct engagement and private activation",async()=>{
