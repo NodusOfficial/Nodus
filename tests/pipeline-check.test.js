@@ -25,3 +25,10 @@ test("unknown date formats are not silently interpreted",()=>{
  assert.equal(result.invalidDates,1);
  assert.ok(result.rows[0].reasons.includes("Last contact date missing"));
 });
+
+test("column mapping can be supplied when source headers are unfamiliar",()=>{
+ const rows=parseCSV('Account Name,Deal Phase,Last Touch\nOrion Tools,proposal,2000-01-01');
+ const result=analyse(rows,"iso",14,{company:0,stage:1,last:2});
+ assert.equal(result.rows.length,1);
+ assert.equal(result.rows[0].company,"Orion Tools");
+});
