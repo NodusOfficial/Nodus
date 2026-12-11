@@ -32,7 +32,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Tenant-scoped customer sales APIs and workspace-isolated CRM.
 - [x] Code-based activation endpoint; code is validated server-side from `NODUS_ACCESS_CODE`.
 - [x] Customer portal supports code activation and existing-account sign-in.
-- [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; 15-minute Cron Trigger verified.
+- [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; Cloudflare reports an active `*/15 * * * *` Cron Trigger.
 - [x] Deterministic evidence scoring and persisted internal follow-up tasks.
 - [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
 - [x] Production health confirms the server-side client activation secret is configured; only a boolean is exposed.
@@ -56,7 +56,7 @@ The shared access code is a bearer credential. It must not be published or place
 
 ## Gate 5 — Commercial proof
 
-**Current production evidence:** the latest health response reports a controlled preview, not production acceptance. The production database has zero inbound leads, zero customer workspaces, zero customer accounts and zero customer agent runs. The scheduled Worker is deployed with its 15-minute Cron and D1/AI bindings, but has no entitled customer workspace to process. No revenue or customer outcome is established.
+**Current production evidence (11 December 2026):** the live health response reports a controlled preview, not production acceptance. Cloudflare confirms the Pages deployment succeeded and the `nodus-sales-agent` Worker has D1/AI bindings plus an active 15-minute Cron. The production database currently has zero inbound leads, zero customer workspaces, zero customer accounts and zero customer agent runs. Therefore the scheduled Worker has no entitled customer workspace to process. No revenue or customer outcome is established.
 
 - [ ] First qualified business buyer and validated problem.
 - [ ] First paid engagement accepted under clear written terms.
