@@ -36,6 +36,7 @@ function render(report) {
   ).join("") : '<p class="foot">No internal tasks proposed.</p>';
   document.querySelector("#status").textContent = "Analysis complete · "+report.generated_at+" · deterministic engine · external actions: none";
 }
+if (typeof document !== "undefined") {
 document.querySelector("#run").addEventListener("click", () => {
   const button = document.querySelector("#run");
   button.disabled = true;
@@ -43,4 +44,5 @@ document.querySelector("#run").addEventListener("click", () => {
   catch (error) { document.querySelector("#status").textContent = "Analysis failed: "+error.message; }
   finally { button.disabled = false; }
 });
-render(buildDemoReport());
+  render(buildDemoReport());
+}
