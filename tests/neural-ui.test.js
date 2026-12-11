@@ -11,7 +11,7 @@ test("NODUS homepage presents the complete commercial intelligence platform",asy
  for(const token of ["Business memory","Commercial understanding","Work with an owner","Completion with evidence","Revenue intelligence","Marketing operations","Commercial operations","Fail-closed controls","Customer workspaces and memory","Discuss a paid engagement"])assert.ok(html.includes(token),"Missing platform dimension "+token);
  assert.match(html,/Business context\./);
  assert.match(html,/Carried into action/);
- assert.match(html,/Sales operations is the current product focus/i);
+ assert.match(html,/CURRENT PRODUCT FOCUS · SUPERVISED SALES OPERATIONS/i);
  assert.match(html,/scope, service period, responsibilities, data boundaries and payment terms/i);
  assert.match(html,/After payment is independently confirmed, private access is issued/i);
  assert.match(html,/href="\/system.html"/);
