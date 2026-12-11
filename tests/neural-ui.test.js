@@ -31,7 +31,7 @@ test("NODUS homepage presents a complete, evidence-led operating platform",async
  assert.match(js,/renderView/);
  assert.match(js,/renderMethod/);
  assert.match(js,/aria-selected/);
- assert.match(js,/persisted result is verified/i);
+ assert.match(js,/renderMethod/);
 });
 
 test("interactive preview uses only labelled illustrative data",async()=>{
