@@ -1,0 +1,52 @@
+name: NODUS production monitor
+
+on:
+  schedule:
+    - cron: '13 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nodus-production-monitor
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public product routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://nodus-official.pages.dev"
+          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html"; do
+            code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
+            if [ "$code" != "200" ]; then
+              echo "::error::NODUS route $path returned HTTP $code"
+              exit 1
+            fi
+            test -s /tmp/nodus-page
+            echo "PASS $path"
+          done
+      - name: Check live service readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail "https://nodus-official.pages.dev/api/health" -o /tmp/nodus-health.json
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const health = JSON.parse(readFileSync("/tmp/nodus-health.json", "utf8"));
+          const required = ["leadIntake", "salesOperations", "agentPlanning", "customerAuth", "customerWorkspace", "customerSalesAgent", "clientActivationConfigured"];
+          const missing = required.filter((key) => health.capabilities?.[key] !== true);
+          if (health.status !== "controlled-preview" || missing.length) {
+            console.error(JSON.stringify({ status: health.status, missing, capabilities: health.capabilities }, null, 2));
+            process.exit(1);
+          }
+          if (health.capabilities.billing !== false || health.capabilities.autonomousExecution !== false || health.capabilities.externalActions !== false) {
+            console.error("Unexpectedly enabled a gated capability.");
+            process.exit(1);
+          }
+          console.log("PASS health: core preview and client activation configured; billing and external execution remain gated.");
+          NODE
