@@ -111,7 +111,7 @@ test("desktop client is a restricted native shell, not an invented offline CRM",
   assert.match(workflow,/ubuntu-(?:latest|22\.04|24\.04)/);
 });
 
-test("pipeline check performs a private browser-only CSV review", async () => {\n  const html=await readFile(resolve(root,"pipeline-check.html"),"utf8");\n  const js=await readFile(resolve(root,"pipeline-check.js"),"utf8");\n  assert.match(html,/file stays in this browser/i);\n  assert.match(html,/accept=".csv,text\\/csv"/);\n  assert.match(js,/URL\.createObjectURL/);\n  assert.match(js,/does not upload/i) === false;\n  assert.match(js,/function parseCSV/);\n  assert.match(js,/function analyse/);\n});\n\ntest("pipeline assessment is an honest aggregate self-assessment with an opt-in lead path", async () => {
+test("pipeline check performs a private browser-only CSV review", async () => {\n  const html=await readFile(resolve(root,"pipeline-check.html"),"utf8");\n  const js=await readFile(resolve(root,"pipeline-check.js"),"utf8");\n  assert.match(html,/file stays in this browser/i);\n  assert.match(html,/accept=".csv,text\\/csv"/);\n  assert.match(js,/URL\.createObjectURL/);\n  assert.doesNotMatch(js,/\\bfetch\\s*\\(/,"the CSV module must not send file contents to a server");\n  assert.match(js,/function parseCSV/);\n  assert.match(js,/function analyse/);\n});\n\ntest("pipeline assessment is an honest aggregate self-assessment with an opt-in lead path", async () => {
   const html=await readFile(resolve(root,"assessment.html"),"utf8");
   assert.match(html,/self-reported/i);
   assert.match(html,/sales forecast or prediction of revenue/i);
