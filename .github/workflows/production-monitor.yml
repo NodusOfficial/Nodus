@@ -41,7 +41,7 @@ jobs:
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
           grep -q "Assess your pipeline" /tmp/nodus-homepage
-          grep -q "Discuss a pilot" /tmp/nodus-homepage
+          grep -q "Discuss an engagement" /tmp/nodus-homepage
           echo "PASS current NODUS homepage, free assessment and paid pilot entry points"
       - name: Preserve monitor report
         if: always()
