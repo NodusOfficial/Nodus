@@ -36,7 +36,8 @@ test("public page assets resolve to files in the deployment root", async () => {
       assert.ok(html.includes("<title>NODUS — Intelligence for the work of running a business</title>"),"homepage must establish the NODUS product position");
       assert.match(html,/id="platform"/,"homepage must explain the operating platform");
       assert.match(html,/id="agent"/,"homepage must explain the specialised agent");
-      assert.match(html,/id="trust"/,"homepage must disclose operating principles");\n      assert.ok(html.includes('href="/system.html"'),"homepage must link to the complete system overview");
+      assert.match(html,/id="trust"/,"homepage must disclose operating principles");
+      assert.ok(html.includes('href="/system.html"'),"homepage must link to the complete system overview");
       assert.match(html,/href="\/customer\.html"/,"homepage must link to the customer workspace");
       assert.match(html,/href="\/contact\.html"/,"homepage must provide an inbound commercial enquiry path");
     }
