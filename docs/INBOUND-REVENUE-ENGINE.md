@@ -20,7 +20,7 @@ Do not target every small business. NODUS is not a general-purpose chatbot, mark
 
 **Entry:** free pipeline hygiene assessment. It uses aggregate counts in the browser; no CRM credentials or customer records are required.
 
-**Conversion:** request a scoped Sales Operations Pilot or private payment instructions. Both enquiry routes write to the founder lead pipeline. The payment request records the selected tier in the lead classification and enquiry text.
+**Conversion:** submit a commercial enquiry for a scoped Sales Operations Pilot. The contact form writes to the founder lead pipeline. There are no public tiers, online checkout, payment-reference intake or automated subscription endpoints in the active customer journey.
 
 **Pilot delivery:** define one workflow and baseline before access is granted. The initial service can include:
 1. A baseline review of authorised pipeline data.
@@ -33,7 +33,7 @@ The current agent can analyse entitled workspaces, create internal follow-up tas
 
 ## 3. Commercial engagement and access
 
-There are no fixed public payment tiers or in-product payment flows. A prospective buyer contacts NODUS, discusses the sales operation and agrees scope and payment directly with the operator. The operator verifies payment independently and then shares the private client access code. The client enters it in the customer portal to create an isolated workspace.
+There are no fixed public payment tiers or in-product payment flows. A prospective buyer contacts NODUS, discusses the sales operation and agrees scope and payment directly with the authorised operator. Payment is independently verified outside the product. Only then is the private client access code shared. The client enters it in the customer portal to create an isolated workspace.
 
 The code is a bearer credential, not proof of payment. Distribution must remain limited to confirmed clients. Rotate the Cloudflare secret if it is exposed. The founder can suspend or close a customer's workspace. Service period, deliverables, renewal and support terms are agreed in writing outside the application.
 
