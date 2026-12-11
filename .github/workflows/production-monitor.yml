@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
-          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html"; do
+          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/pipeline-check.html" "/pipeline-check.js"; do
             code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
             if [ "$code" != "200" ]; then
               echo "::error::NODUS route $path returned HTTP $code"
@@ -30,6 +30,9 @@ jobs:
             test -s /tmp/nodus-page
             echo "PASS $path"
           done
+          curl --silent --show-error --fail "$base/" | grep -q "Every quote"
+          curl --silent --show-error --fail "$base/pipeline-check.html" | grep -q "Review a sales pipeline"
+          echo "PASS key product copy"
       - name: Check live service readiness
         shell: bash
         run: |
