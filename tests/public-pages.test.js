@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-const publicPages=["index.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
+const publicPages=["index.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
 
 test("new public experience uses one coherent dark design system",async()=>{
  for(const file of ["agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","contact.html","pilot.html","billing.html","insights/pipeline-hygiene.html"]){
@@ -45,7 +45,7 @@ test("contact form posts to the real lead intake and does not ask for confidenti
 
 test("public pages and referenced local assets exist",async()=>{
  for(const file of publicPages)await access(resolve(root,file));
- for(const file of ["site.css","site.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css"])await access(resolve(root,file));
+ for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css"])await access(resolve(root,file));
 });
 
 test("product pages disclose the implemented operating boundary",async()=>{
@@ -75,5 +75,5 @@ test("pipeline check remains browser-only and uses dark styling",async()=>{
 
 test("Cloudflare Worker build embeds the new site and customer workspace assets",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- for(const asset of ["index.html","agent.html","contact.html","site.css","site.js","pipeline-check.html","pipeline-check.js","customer.html","customer-sales.html","customer-workspace.css","nodus-mark.svg"])assert.ok(build.includes('"'+asset+'"'),"Worker manifest missing "+asset);
+ for(const asset of ["index.html","agent.html","contact.html","operating-cycle.html","operating-cycle.js","engine/sales-agent.js","site.css","site.js","pipeline-check.html","pipeline-check.js","operating-cycle.html","operating-cycle.js","engine/sales-agent.js","customer.html","customer-sales.html","customer-workspace.css","nodus-mark.svg"])assert.ok(build.includes('"'+asset+'"'),"Worker manifest missing "+asset);
 });
