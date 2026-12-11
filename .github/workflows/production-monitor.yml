@@ -25,7 +25,7 @@ jobs:
           base="https://nodus-official.pages.dev"
           sleep 30
           : > /tmp/nodus-monitor-report.txt
-          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customer-sales.html" "/pipeline-check.html" "/pipeline-check.js"; do
+          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customer-sales.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js"; do
             code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
             echo "$path HTTP $code" | tee -a /tmp/nodus-monitor-report.txt
             if [ "$code" != "200" ]; then
@@ -37,12 +37,12 @@ jobs:
             echo "PASS $path"
           done
           curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
-          grep -q "The work behind revenue deserves" /tmp/nodus-homepage
+          grep -q "The intelligence behind" /tmp/nodus-homepage
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
           grep -q "Assess your pipeline" /tmp/nodus-homepage
-          grep -q "Discuss an engagement" /tmp/nodus-homepage
-          echo "PASS current NODUS homepage, free assessment and paid pilot entry points"
+          grep -q "Scope a recurring engagement" /tmp/nodus-homepage
+          echo "PASS current NODUS platform homepage, browser-local assessment and recurring engagement entry points"
       - name: Preserve monitor report
         if: always()
         uses: actions/upload-artifact@v4
