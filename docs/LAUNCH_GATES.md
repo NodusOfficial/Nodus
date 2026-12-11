@@ -1,6 +1,6 @@
 # NODUS launch gates
 
-**Status date:** 10 December 2026  
+**Status date:** 11 December 2026  
 **Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
 **Public origin:** https://nodus-official.pages.dev
 
@@ -9,10 +9,11 @@ A launch is complete only when a real customer can safely onboard, receive the p
 ## Gate 1 — Public presence
 
 - [x] Cloudflare Pages project connected to `NodusOfficial/Nodus`, production branch `main`.
-- [x] Editorial company homepage, operating-system explanation, agent description, architecture and trust pages.
+- [x] Rebuilt company homepage covering platform disciplines, agent, governance, commercial engagement and implementation status.
+- [x] Complete public system overview at `/system.html`, linked from homepage and sitemap.
 - [x] Responsive brand system, inbound commercial enquiry and free aggregate pipeline assessment.
 - [x] Public pricing tiers and online payment journey removed.
-- [ ] Confirm lead enquiries persist in production and reach the authorised operator.
+- [ ] Confirm lead enquiries persist in production and reach the authorised operator; production database currently contains zero enquiries.
 - [ ] Complete mobile, keyboard accessibility, performance and legal review.
 - [ ] Configure a custom domain when approved.
 
@@ -32,7 +33,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Scheduled sales Worker implementation with D1 and Workers AI bindings.
 - [x] Deterministic evidence scoring and persisted internal follow-up tasks.
 - [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
-- [ ] Configure `NODUS_ACCESS_CODE` as a production Cloudflare secret.
+- [ ] Confirm `NODUS_ACCESS_CODE` is configured in production; health reports only a boolean configuration flag.
 - [ ] Test valid code, invalid code, rate limiting, duplicate account and account suspension in production.
 - [ ] Run adversarial two-tenant isolation and independent security review.
 - [ ] Verify scheduled invocations and persisted run reports against a real entitled workspace.
@@ -53,6 +54,8 @@ The shared access code is a bearer credential. It must not be published or place
 
 ## Gate 5 — Commercial proof
 
+**Current production evidence:** the latest health response reports a controlled preview, not production acceptance. The production database has zero inbound leads, zero customer workspaces, zero customer accounts and zero customer agent runs. No revenue or customer outcome is established.
+
 - [ ] First qualified business buyer and validated problem.
 - [ ] First paid engagement accepted under clear written terms.
 - [ ] First customer workspace activated.
@@ -63,4 +66,4 @@ The shared access code is a bearer credential. It must not be published or place
 
 ## Release rule
 
-Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. A working code gate is not proof of payment, and a successful analysis run is not proof of revenue improvement.
+Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. The website is a company and product overview, not proof that every described platform module is deployed. A working code gate is not proof of payment, and a successful analysis run is not proof of revenue improvement.
