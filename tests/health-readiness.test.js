@@ -28,4 +28,5 @@ test("health does not advertise rate-limited features without the admin secret",
   assert.equal(body.capabilities.leadIntake, false);
   assert.equal(body.capabilities.customerSalesAi, false);
   assert.equal(body.capabilities.billing, false);
+  assert.equal(body.capabilities.clientActivationConfigured, false);
 });
