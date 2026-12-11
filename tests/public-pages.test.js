@@ -37,7 +37,7 @@ test("public page assets resolve to files in the deployment root", async () => {
       assert.match(html,/id="platform"/,"homepage must explain the operating platform");
       assert.match(html,/id="agent"/,"homepage must explain the specialised agent");
       assert.match(html,/id="trust"/,"homepage must disclose operating principles");
-      assert.match(html,/href="\\/system.html"/,"homepage must link to the complete system overview");
+      assert.ok(html.includes('href="/system.html"'),"homepage must link to the complete system overview");
       assert.match(html,/href="\/customer\.html"/,"homepage must link to the customer workspace");
       assert.match(html,/href="\/contact\.html"/,"homepage must provide an inbound commercial enquiry path");
     }
@@ -120,7 +120,7 @@ test("pipeline assessment is an honest aggregate self-assessment with an opt-in 
 });
 
 
-test("complete system overview discloses architecture, disciplines, controls and readiness", async () => {
+      assert.ok(html.includes('href="/system.html"'),"homepage must link to the complete system overview");
   const html=await readFile(resolve(root,"system.html"),"utf8");
   for(const term of ["Data & business context","Deterministic intelligence","Bounded reasoning","Execution control plane","Verification & learning","Sales operations","Revenue intelligence","Marketing operations","Independent security assurance","Customer proof and recurring revenue"])
     assert.ok(html.toLowerCase().includes(term.toLowerCase()),"system overview must include "+term);
