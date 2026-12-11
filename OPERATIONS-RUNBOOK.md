@@ -2,6 +2,12 @@
 
 The active commercial model is direct engagement. NODUS does not process payments, publish fixed tiers, provide online checkout or run automated subscriptions.
 
+## Automated repository and production monitoring
+
+- `.github/workflows/checks.yml` runs syntax checks, unit tests and the Worker build on pushes, pull requests and daily schedule.
+- `.github/workflows/production-monitor.yml` checks the public homepage, system overview, paid pilot, assessment, contact, trust and architecture routes every six hours. It also verifies the live health endpoint reports the core preview and client activation configuration while billing and external actions remain disabled.
+- A green monitor is not a customer acceptance test, a revenue result or a security certification.
+
 ## Cloudflare Pages
 
 - Repository: `NodusOfficial/Nodus`
