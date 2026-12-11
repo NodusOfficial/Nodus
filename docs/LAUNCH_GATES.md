@@ -11,6 +11,8 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Cloudflare Pages project connected to `NodusOfficial/Nodus`, production branch `main`.
 - [x] Rebuilt company homepage covering platform disciplines, agent, governance, commercial engagement and implementation status.
 - [x] Complete public system overview at `/system.html`, linked from homepage and sitemap.
+- [x] Interactive sample workspace preview, clearly labelled illustrative and non-operational.
+- [x] Daily CI schedule and six-hour production route/readiness monitor.
 - [x] Responsive brand system, inbound commercial enquiry and free aggregate pipeline assessment.
 - [x] Public pricing tiers and online payment journey removed.
 - [ ] Confirm lead enquiries persist in production and reach the authorised operator; production database currently contains zero enquiries.
@@ -30,13 +32,13 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Tenant-scoped customer sales APIs and workspace-isolated CRM.
 - [x] Code-based activation endpoint; code is validated server-side from `NODUS_ACCESS_CODE`.
 - [x] Customer portal supports code activation and existing-account sign-in.
-- [x] Scheduled sales Worker implementation with D1 and Workers AI bindings.
+- [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; 15-minute Cron Trigger verified.
 - [x] Deterministic evidence scoring and persisted internal follow-up tasks.
 - [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
-- [ ] Confirm `NODUS_ACCESS_CODE` is configured in production; health reports only a boolean configuration flag.
+- [x] Production health confirms the server-side client activation secret is configured; only a boolean is exposed.
 - [ ] Test valid code, invalid code, rate limiting, duplicate account and account suspension in production.
 - [ ] Run adversarial two-tenant isolation and independent security review.
-- [ ] Verify scheduled invocations and persisted run reports against a real entitled workspace.
+- [ ] Verify a scheduled invocation and persisted run report against a real entitled paid workspace; none exists yet.
 - [ ] Establish support ownership, backups, recovery and incident response.
 
 **Current agent boundary:** The agent reviews authorised customer sales records, produces evidence-linked priorities and can create internal follow-up tasks. It verifies persisted internal writes. AI output is advisory. It does not send external communications, write to third-party CRMs, close deals or guarantee revenue. Those capabilities require separate integrations, permissions, acceptance tests and customer approval.
@@ -54,7 +56,7 @@ The shared access code is a bearer credential. It must not be published or place
 
 ## Gate 5 — Commercial proof
 
-**Current production evidence:** the latest health response reports a controlled preview, not production acceptance. The production database has zero inbound leads, zero customer workspaces, zero customer accounts and zero customer agent runs. No revenue or customer outcome is established.
+**Current production evidence:** the latest health response reports a controlled preview, not production acceptance. The production database has zero inbound leads, zero customer workspaces, zero customer accounts and zero customer agent runs. The scheduled Worker is deployed with its 15-minute Cron and D1/AI bindings, but has no entitled customer workspace to process. No revenue or customer outcome is established.
 
 - [ ] First qualified business buyer and validated problem.
 - [ ] First paid engagement accepted under clear written terms.
