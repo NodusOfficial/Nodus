@@ -1,6 +1,8 @@
 name: NODUS production monitor
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '13 */6 * * *'
   workflow_dispatch:
@@ -21,6 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
+          sleep 30
           for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/pipeline-check.html" "/pipeline-check.js"; do
             code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
             if [ "$code" != "200" ]; then
