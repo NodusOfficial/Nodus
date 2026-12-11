@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 let sourceRows=[],lastReport=null;
-function parseCSV(text){
+export function parseCSV(text){
  const rows=[];let row=[],cell="",quoted=false;
  for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(quoted){if(c==='"'&&n==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===","){row.push(cell);cell="";}else if(c==="\n"){row.push(cell.replace(/\r$/,""));rows.push(row);row=[];cell="";}else cell+=c;}
  if(quoted)throw new Error("The CSV contains an unclosed quoted field.");if(cell.length||row.length){row.push(cell.replace(/\r$/,""));rows.push(row);}return rows.filter(r=>r.some(v=>String(v).trim()!==""));
@@ -16,7 +16,7 @@ function parseDate(v,format){
  else{const x=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);if(!x)return null;if(format==="dmy")[d,m,y]=x.slice(1);else [m,d,y]=x.slice(1);}
  const date=new Date(Date.UTC(+y,+m-1,+d));if(date.getUTCFullYear()!==+y||date.getUTCMonth()!==+m-1||date.getUTCDate()!==+d)return null;return date;
 }
-function analyse(rows,format,staleDays){
+export function analyse(rows,format,staleDays){
  if(rows.length<2)throw new Error("The CSV needs a header row and at least one data row.");const headers=rows[0].map(x=>String(x).trim());const map=headerMap(headers);
  if(map.company===undefined||map.stage===undefined||map.last===undefined)throw new Error("Required columns not found. Include company or deal, stage, and last contact date.");
  const today=new Date();today.setUTCHours(0,0,0,0);const out=[];let invalidDates=0;
@@ -41,8 +41,9 @@ function render(report,label){
  if(report.invalidDates)$("status").textContent="Some dates did not match the selected format. They were not guessed; correct the format and analyse again.";
  $("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
-$("csv-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){$("status").textContent="File exceeds the 5 MB limit.";$("status").setAttribute("role","alert");return;}if(!/\.csv$/i.test(f.name)){ $("status").textContent="Choose a CSV file.";$("status").setAttribute("role","alert");return;}try{sourceRows=parseCSV(await f.text());$("analyse").disabled=false;$("status").textContent=f.name+" loaded locally. No upload has occurred.";$("status").setAttribute("role","status");}catch(err){$("status").textContent=err.message;$("status").setAttribute("role","alert");}});
+if(typeof document!=="undefined"){\n$("csv-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){$("status").textContent="File exceeds the 5 MB limit.";$("status").setAttribute("role","alert");return;}if(!/\.csv$/i.test(f.name)){ $("status").textContent="Choose a CSV file.";$("status").setAttribute("role","alert");return;}try{sourceRows=parseCSV(await f.text());$("analyse").disabled=false;$("status").textContent=f.name+" loaded locally. No upload has occurred.";$("status").setAttribute("role","status");}catch(err){$("status").textContent=err.message;$("status").setAttribute("role","alert");}});
 $("analyse").addEventListener("click",()=>{try{const report=analyse(sourceRows,$("date-format").value,+$("stale-days").value);render(report,"Your uploaded file");}catch(e){$("status").textContent=e.message;$("status").setAttribute("role","alert");}});
 $("sample").addEventListener("click",()=>{sourceRows=parseCSV("company,stage,value,currency,owner,last_contact_date,next_step,next_follow_up_date\nNorthstar Components,proposal,48000,INR,Asha,2026-11-10,Send revised scope,2026-12-01\nMeridian Supply,qualified,22000,INR,,2026-11-15,,\nCedar Works,negotiation,125000,INR,Ravi,2026-12-08,Confirm delivery terms,2026-12-18\nAster Industrial,new,8000,INR,,2026-10-20,,");$("analyse").disabled=false;$("status").textContent="Illustrative sample data loaded. No real business data is present.";$("status").setAttribute("role","status");render(analyse(sourceRows,"iso",+$("stale-days").value),"Illustrative sample data — not a customer result");});
 $("download").addEventListener("click",()=>{if(!lastReport)return;const lines=[["Opportunity","Stage","Value","Currency","Owner","Days since contact","Overdue days","Reasons"],...lastReport.rows.map(x=>[x.company,x.stage,x.value??"",x.currency,x.owner,x.age??"",x.overdue??"",x.reasons.join("; ")])];const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="nodus-pipeline-check.csv";a.click();URL.revokeObjectURL(url);});
 $("reset").addEventListener("click",()=>{sourceRows=[];lastReport=null;$("csv-file").value="";$("analyse").disabled=true;$("results").classList.remove("show");$("status").textContent="Local results cleared.";$("status").setAttribute("role","status");});
+\n}\n
