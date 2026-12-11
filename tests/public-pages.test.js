@@ -45,7 +45,7 @@ test("contact form posts to the real lead intake and does not ask for confidenti
 
 test("public pages and referenced local assets exist",async()=>{
  for(const file of publicPages)await access(resolve(root,file));
- for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","engine/sales-agent.js"])await access(resolve(root,file));
+ for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","sales-engine.js"])await access(resolve(root,file));
 });
 
 test("product pages disclose the implemented operating boundary",async()=>{
@@ -84,6 +84,6 @@ test("operating-cycle proof invokes the same deterministic engine as the custome
  assert.match(html,/Run the operating cycle/);
  assert.match(html,/VALUE UNDER REVIEW/);
  assert.match(html,/does not prove that revenue was recovered/i);
- assert.match(js,/from "\.\/engine\/sales-agent\.js"/);
+ assert.match(js,/from "\.\/sales-engine\.js"/);
  assert.match(js,/analyzeSalesPipeline/);
 });
