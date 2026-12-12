@@ -107,7 +107,8 @@ async function handleApi(request, env) {
   const method = request.method;
   const db = database(env);
   if(path==="/api/customer/invitations"||path==="/api/customer/accept-invite") return json({error:"Invitation activation has been retired. Use the client access-code flow."},410);
-  if(path.startsWith("/api/billing/")||path.startsWith("/api/admin/manual-payments")||path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"NODUS does not process payments. Contact the operator directly."},410);
+  if(path.startsWith("/api/billing/")&&!["/api/billing/config","/api/billing/manual/submit"].includes(path)) return json({error:"Use the NODUS PayPal.Me payment and operator-verification flow."},410);
+  if(path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"Customer billing management is not enabled for manual PayPal.Me access."},410);
 
   if (path === "/api/health" && method === "GET") {
     const hasTables = async (tables) => {
@@ -150,7 +151,7 @@ async function handleApi(request, env) {
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN && env.AI),
       billing: false,
-      manualPaymentIntake: false,
+      manualPaymentIntake: Boolean(manualPaymentSchemaReady && env.NODUS_ADMIN_TOKEN),
       clientActivationConfigured: Boolean(env.NODUS_ACCESS_CODE),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
@@ -167,7 +168,7 @@ async function handleApi(request, env) {
       mode: "founder-controlled-preview",
       capabilities,
       message: customerSchemaReady
-        ? "Customer identity and workspace tables are detected. Client activation uses the server-side NODUS_ACCESS_CODE secret. Payment processing is disabled; external integrations and autonomous external execution remain gated."
+        ? "Customer identity and workspace tables are detected. Client activation uses the server-side NODUS_ACCESS_CODE secret. PayPal.Me payment references are submitted for operator verification before workspace entitlement is granted. External integrations and autonomous external execution remain gated."
         : "Founder preview. Customer workspace schema, access-code secret, deployment verification and production acceptance are separate launch gates."
     });
   }
@@ -813,8 +814,6 @@ async function handleApi(request, env) {
       return json({ ok:result.status !== "failed",decision_id:decisionId,...result });
     } catch { return json({ error:"Unified engine failed. Check migrations 0001, 0004 and 0008, then inspect the engine execution ledger." },503); }
   }
-
-  if(path.startsWith("/api/billing/")) return json({error:"NODUS does not process payments or subscriptions. Contact the operator directly."},410);
 
   if(path==="/api/billing/config"&&method==="GET"){
     const amount=String(env.NODUS_PRICE_USD||"");
