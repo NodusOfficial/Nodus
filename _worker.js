@@ -1486,6 +1486,9 @@ async function handleApi(request, env) {
 
   if(path==="/api/billing/manual/submit"&&method==="POST"){
     if(!paypalMeUrl(env))return json({error:"PayPal.Me payment destination is not configured"},503);
+    const origin=request.headers.get("Origin");
+    if(origin){try{if(new URL(origin).host!==url.host)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
+    if(!(request.headers.get("content-type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
     const rate=await enforceRateLimit(request,db,env,"manual-payment-submit",8,60*60*1000);
     if(rate.unavailable)return json({error:"Payment submission protection is not configured"},503);
     if(!rate.allowed)return json({error:"Too many payment submissions. Try again later."},429,{"retry-after":String(rate.retryAfter)});
