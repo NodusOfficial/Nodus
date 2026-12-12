@@ -36,7 +36,7 @@ Clearly label software-generated analysis and human-assisted work. External mess
 
 The intended inbound path is:
 
-**Search or referral → product page → free pipeline assessment → plan selection → PayPal.Me payment → operator verification → workspace activation → authorised data import → first pipeline review → 30-day value review → manual renewal decision.**
+**Search or referral → product page → business operating profile → private scope discussion → manual payment → operator verification → founder-issued invitation → workspace activation → business onboarding → first verified revenue review → outcome review → renewal decision.**
 
 Current acquisition assets:
 - /platform.html and /: product, architecture, governance and pilot proposition.
