@@ -25,13 +25,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify required deployment credential
+      - name: Check optional deployment credential
+        id: credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::error::Add CLOUDFLARE_API_TOKEN as a GitHub Actions repository secret to deploy the scheduled NODUS agent."
-            exit 1
+            echo "::warning::CLOUDFLARE_API_TOKEN is not configured. Source validation will run, but scheduled Worker deployment is skipped. The deployed Worker must be updated through an authorised Cloudflare deployment path."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Validate agent source
         run: |
@@ -40,6 +43,7 @@ jobs:
           node --check engine/sales-agent.js
           node --test tests/scheduled-agent.test.js tests/customer-sales.test.js tests/sales-agent.test.js
       - name: Deploy scheduled sales agent
+        if: steps.credentials.outputs.available == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx --yes wrangler@4 deploy --config wrangler.sales-agent.toml
