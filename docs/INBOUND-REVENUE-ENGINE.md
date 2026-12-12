@@ -20,7 +20,7 @@ Do not target every small business. NODUS is not a general-purpose chatbot, mark
 
 **Entry:** free pipeline hygiene assessment. It uses aggregate counts in the browser; no CRM credentials or customer records are required.
 
-**Conversion:** submit a commercial enquiry for a scoped Sales Operations Pilot. The contact form writes to the founder lead pipeline. There are no public tiers, online checkout, payment-reference intake or automated subscription endpoints in the active customer journey.
+**Conversion:** visitors can submit a commercial enquiry or choose a 30-day workspace plan at `/billing.html`. The contact form writes to the founder lead pipeline. Payment uses a configured PayPal.Me URL and a submitted transaction reference; the operator manually verifies payer and amount before granting a 30-day entitlement. PayPal API checkout and automatic subscriptions are not enabled.
 
 **Pilot delivery:** define one workflow and baseline before access is granted. The initial service can include:
 1. A baseline review of authorised pipeline data.
@@ -33,7 +33,7 @@ The current agent can analyse entitled workspaces, create internal follow-up tas
 
 ## 3. Commercial engagement and access
 
-There are no fixed public payment tiers or in-product payment flows. A prospective buyer contacts NODUS, discusses the sales operation and agrees scope and payment directly with the authorised operator. Payment is independently verified outside the product. Only then is the private client access code shared. The client enters it in the customer portal to create an isolated workspace.
+NODUS publishes Starter ($299), Growth ($399) and Scale ($499) 30-day plans. The customer pays through the configured PayPal.Me link and submits the payer email, plan and transaction reference. The operator matches the transaction in PayPal activity and verifies it in `/customers.html`, creating a 30-day entitlement. Only then is the private `NODUS_ACCESS_CODE` shared; the customer activates with the same email at `/customer.html`. Renewal is manual.
 
 The code is a bearer credential, not proof of payment. Distribution must remain limited to confirmed clients. Rotate the Cloudflare secret if it is exposed. The founder can suspend or close a customer's workspace. Service period, deliverables, renewal and support terms are agreed in writing outside the application.
 
