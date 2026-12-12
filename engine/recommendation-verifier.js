@@ -31,23 +31,23 @@ export function verifySalesProposals({proposals=[],leads=[],activities=[],now=ne
     const stage=String(lead?.stage||lead?.status||"new").toLowerCase();
     const active=!!lead&&!CLOSED.has(stage);
     const evidence=Array.isArray(proposal.evidence)?proposal.evidence:[];
-    let condition=false,challenge="",observed={},confidence=0,sourceRefs=[];
+    let condition=false,challenge="",expectedOutcome="",observed={},confidence=0,sourceRefs=[];
     if(active&&proposal.reason==="overdue_follow_up"){
       const due=parseTime(lead.next_follow_up_at);
       condition=due!==null&&due<=at.getTime();
-      challenge="Could a future follow-up date contradict this alert?";
+      challenge="Could a future follow-up date contradict this alert?";expectedOutcome="Reconfirm the buyer timeline and record the next committed follow-up.";
       observed={next_follow_up_at:lead.next_follow_up_at||null,overdue_days:due===null?null:Math.max(0,Math.floor((at.getTime()-due)/86400000))};
       confidence=condition?99:0;sourceRefs=["customer_sales_leads.next_follow_up_at"];
     }else if(active&&proposal.reason==="stalled_deal"){
       const touch=latestTouch(lead,activities),age=touch?Math.max(0,Math.floor((at.getTime()-touch.at)/86400000)):null;
       condition=age!==null&&age>=Math.max(1,Math.min(90,Number(staleAfterDays)||7));
-      challenge="Is a more recent customer interaction recorded?";
+      challenge="Is a more recent customer interaction recorded?";expectedOutcome="Reconfirm whether the opportunity is active, then record the buyer response and next step.";
       observed={last_customer_touch:touch?new Date(touch.at).toISOString():null,days_since_touch:age};
       confidence=condition?(touch.source.endsWith("_fallback")?80:95):0;sourceRefs=touch?[touch.source]:[];
       if(touch?.activity_id)sourceRefs.push("customer_sales_activities.id:"+touch.activity_id);
     }else if(active&&proposal.reason==="missing_next_step"){
       condition=!clean(lead.next_action)&&!clean(lead.next_follow_up_at);
-      challenge="Is either a next action or a follow-up date already recorded?";
+      challenge="Is either a next action or a follow-up date already recorded?";expectedOutcome="Assign an accountable owner and a dated next action.";
       observed={next_action:clean(lead.next_action)||null,next_follow_up_at:clean(lead.next_follow_up_at)||null};
       confidence=condition?99:0;sourceRefs=["customer_sales_leads.next_action","customer_sales_leads.next_follow_up_at"];
     }
@@ -61,6 +61,7 @@ export function verifySalesProposals({proposals=[],leads=[],activities=[],now=ne
         challenge_result:accepted?"No contradictory record was found in the supplied workspace snapshot.":"The recommendation did not survive independent rule validation.",
         evidence:accepted?sourceRefs:[],
         observed:accepted?observed:{},
+        expected_outcome:accepted?expectedOutcome:"",
         confidence_score:accepted?confidence:0,
         confidence_basis:"Confidence that the operational condition is supported by the stored records; not a probability of winning the opportunity.",
         verified_at:at.toISOString()
