@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../_worker.js";
 function database(){
  const writes=[];
- return{writes,prepare(sql){let values=[];return{bind(...args){values=args;return this},async all(){return{results:[]}},async first(){return null},async run(){writes.push({sql,values});return{success:true,meta:{changes:1}}}}},async batch(statements){for(const s of statements)writes.push({sql:s.sql,values:s.values});return statements.map(()=>({success:true,meta:{changes:1}}))}};
+ return{writes,prepare(sql){let values=[];return{sql,get values(){return values},bind(...args){values=args;return this},async all(){return{results:[]}},async first(){return null},async run(){writes.push({sql,values});return{success:true,meta:{changes:1}}}}},async batch(statements){for(const statement of statements)writes.push({sql:statement.sql,values:statement.values});return statements.map(()=>({success:true,meta:{changes:1}}))}};
 }
 test("public commercial configuration exposes direct engagement only",async()=>{
  const r=await worker.fetch(new Request("https://nodus.example/api/billing/config"),{});assert.equal(r.status,200);assert.deepEqual(await r.json(),{access_model:"direct_engagement",public_pricing:false,payment_intake:false,checkout_enabled:false});
