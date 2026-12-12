@@ -37,11 +37,11 @@ jobs:
             echo "PASS $path"
           done
           curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
-          grep -q "Revenue has a story" /tmp/nodus-homepage
+          grep -q "Revenue, with its" /tmp/nodus-homepage
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
-          grep -q "Lead intelligence" /tmp/nodus-homepage
-          grep -q "Where should attention go right now?" /tmp/nodus-homepage
+          grep -q "Opportunity intelligence" /tmp/nodus-homepage
+          grep -q "What needs a move?" /tmp/nodus-homepage
           echo "PASS NODUS commerce operations homepage, synthetic product preview, browser-local assessment and commercial enquiry entry points"
       - name: Preserve monitor report
         if: always()
