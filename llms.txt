@@ -18,7 +18,7 @@ NODUS is an Autonomous Revenue Intelligence Platform. It continuously observes a
 - Every published operational recommendation must pass independent deterministic verification.
 - Confidence describes support for a stated condition in stored records; it is not a probability of winning a deal.
 - External email, WhatsApp, third-party CRM writes, price changes, discounts and commercial commitments are not autonomously executed.
-- Missing data remains unknown. Forecasts are not presented as fact when historical evidence is insufficient.
+- Missing data remains unknown. A historical win-rate weighted pipeline baseline is shown only after at least 20 closed outcomes (including at least 5 wins and 5 losses); otherwise it is withheld. It is not a time-phased or calibrated revenue prediction.
 
 ## Customer access
 - Prospective customers submit a business operating profile through /contact.html.
