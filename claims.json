@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "policy": "Every public product claim listed here must point to a source file and a regression test. This registry covers material product and privacy claims; it is not a substitute for legal review.",
+  "claims": [
+    {
+      "id": "pipeline-csv-local",
+      "claim": "The pipeline CSV is analysed in the visitor's browser and is not uploaded by the check.",
+      "source": "pipeline-check.js",
+      "test_file": "tests/public-pages.test.js",
+      "test_name": "pipeline check remains browser-only and uses dark styling"
+    },
+    {
+      "id": "agent-supervised",
+      "claim": "The sales agent proposes follow-up work and requires human approval; it does not send messages.",
+      "source": "engine/sales-agent.js",
+      "test_file": "tests/engine.test.js",
+      "test_name": "pipeline does not report a missing executor as completed"
+    },
+    {
+      "id": "lead-intake",
+      "claim": "Commercial enquiries are validated and persisted through the lead intake endpoint.",
+      "source": "functions/api/leads.js",
+      "test_file": "tests/public-pages.test.js",
+      "test_name": "contact form posts to the real lead intake and does not ask for confidential data"
+    },
+    {
+      "id": "sample-labelled",
+      "claim": "Illustrative pipeline data is labelled as sample data and not represented as customer evidence.",
+      "source": "pipeline-check.html",
+      "test_file": "tests/public-pages.test.js",
+      "test_name": "pipeline check remains browser-only and uses dark styling"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "nodus-official",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check scripts/build-worker.mjs && node --check pipeline-check.js && node scripts/check-ui.mjs && node scripts/check-source.mjs && node scripts/check-claims.mjs",
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build-worker.mjs && node --check _worker.js",
+    "smoke": "node --test tests/engine.test.js tests/paypal.test.js",
+    "build:vercel": "node scripts/build-vercel.mjs"
+  }
+}
