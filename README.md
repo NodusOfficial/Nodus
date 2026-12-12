@@ -82,7 +82,6 @@ Required secrets and variables:
 | Name | Type | Purpose |
 |---|---|---|
 | `NODUS_ADMIN_TOKEN` | Secret | Founder API access and rate-limit keying |
-| `NODUS_ACCESS_CODE` | Secret | Optional legacy shared-code route only; current invitation-based activation does not require it |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
 
 
