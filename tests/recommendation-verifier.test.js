@@ -7,7 +7,7 @@ test("verifier accepts an overdue follow-up with a dated source record",()=>{
  const lead={id:"l1",stage:"proposal",next_follow_up_at:"2026-12-01T10:00:00.000Z",created_at:"2026-11-01T10:00:00.000Z"};
  const proposal={lead_id:"l1",reason:"overdue_follow_up",evidence:[{finding:"follow_up_overdue",field:"next_follow_up_at"}]};
  const r=verifySalesProposals({proposals:[proposal],leads:[lead],now});
- assert.equal(r.summary.verified,1);assert.equal(r.verified[0].verification.confidence_score,99);
+ assert.equal(r.summary.verified,1);assert.equal(r.verified[0].verification.confidence_score,99);assert.ok(r.verified[0].verification.expected_outcome);
 });
 test("verifier rejects a stale-deal recommendation contradicted by recent customer activity",()=>{
  const lead={id:"l2",stage:"proposal",created_at:"2026-11-01T10:00:00.000Z"};
