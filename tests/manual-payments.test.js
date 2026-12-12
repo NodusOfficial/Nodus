@@ -81,6 +81,23 @@ test("payment references cannot be submitted before the PayPal.Me destination is
   assert.match((await response.json()).error, /PayPal.Me payment destination/i);
 });
 
+test("manual payment intake rejects cross-origin and non-JSON submissions", async () => {
+  const env = { LEADS_DB: paymentDatabase(), NODUS_ADMIN_TOKEN: "admin", NODUS_PAYPAL_ME_URL: validPayPalMe };
+  const crossOrigin = await worker.fetch(new Request("https://nodus.example/api/billing/manual/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://attacker.example" },
+    body: JSON.stringify({ tier: "starter", email: "client@example.com", reference: "ABC123456" })
+  }), env);
+  assert.equal(crossOrigin.status, 403);
+
+  const wrongType = await worker.fetch(new Request("https://nodus.example/api/billing/manual/submit", {
+    method: "POST",
+    headers: { "Content-Type": "text/plain", Origin: "https://nodus.example" },
+    body: JSON.stringify({ tier: "starter", email: "client@example.com", reference: "ABC123456" })
+  }), env);
+  assert.equal(wrongType.status, 415);
+});
+
 test("valid payment references are recorded as pending and cannot grant access themselves", async () => {
   const db = paymentDatabase();
   const response = await worker.fetch(new Request("https://nodus.example/api/billing/manual/submit", {
