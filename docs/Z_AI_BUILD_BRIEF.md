@@ -166,17 +166,9 @@ The paid workspace must be a usable product, not merely a login gate:
 
 ## 6. Billing and commercial onboarding
 
-PayPal.Me is the only required payment rail for the first launch. It is a manual payment flow, not PayPal API checkout:
-- The browser displays a server-configured HTTPS `NODUS_PAYPAL_ME_URL`; it never supplies the authoritative plan price or entitlement.
-- The server maps the selected plan to a fixed amount and records the submitted payer email, plan and unique transaction reference as pending.
-- The operator independently matches the exact transaction, payer and amount in PayPal activity before using the founder-only verification action.
-- Verification creates a 30-day entitlement. Activation requires the same email, an active entitlement and the private `NODUS_ACCESS_CODE`.
-- Renewal is manual. Expiry and suspension must prevent new authenticated customer requests.
-- The PayPal.Me destination must be validated as an HTTPS PayPal.Me URL before the form is enabled or submissions are accepted.
-- Do not expose secrets in HTML, JS, logs, README or browser network payloads.
-- The adult-authorised payment account owner must handle legal identity, business eligibility, contracts and payment credentials.
+PayPal.Me is the only required payment rail for the first launch. Commercial access is arranged privately. The public website does not display fixed prices, checkout, a payment form or transaction-reference intake. The customer and operator agree scope, deliverables and terms directly. Payment may be made manually through PayPal.Me and is independently verified by the operator outside NODUS. After confirmation, the founder grants a time-bounded entitlement through the customer operations console. NODUS creates a unique, single-use, 72-hour invitation tied to the approved business email. No shared activation code is used. Expiry and suspension must prevent new authenticated customer requests.
 
-Do not claim automatic payment verification, recurring subscriptions, refunds or provider webhooks. A real payment and activation test still requires the authorised account owner and a controlled transaction.
+Do not expose secrets in HTML, JS, logs, README or browser network payloads. Payment-account eligibility, legal identity, contracts and payment credentials remain with the authorised account owner. Do not claim automatic payment verification, recurring subscriptions, refunds or provider webhooks.
 
 ## 7. Security and reliability acceptance
 
