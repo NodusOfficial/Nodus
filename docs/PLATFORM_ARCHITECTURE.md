@@ -43,7 +43,7 @@ The architecture is platform-independent at the product level. The current produ
 - AI is an optional Workers AI binding.
 - NODUS_ADMIN_TOKEN is a server-side secret for founder-controlled operations and related request protection.
 - NODUS_APP_URL identifies the canonical application origin.
-- PayPal configuration is server-side only and is required before the corresponding checkout paths can operate.
+- `NODUS_PAYPAL_ME_URL` is a public HTTPS PayPal.Me destination configured as a Cloudflare Pages variable. The billing page and reference-submission API remain disabled until it is valid. PayPal API checkout is not enabled.
 
 ### 4.2 Scheduled sales Worker
 
@@ -124,7 +124,7 @@ A green source CI run proves neither deployment nor production acceptance.
 - Apply and verify the required D1 migrations in the target environment.
 - Deploy Pages and the scheduled Worker independently; verify bindings, Cron and logs.
 - Run adversarial multi-tenant tests against at least two isolated customer accounts.
-- Complete PayPal sandbox checkout, subscription, webhook, refund, cancellation and reconciliation tests.
+- Test PayPal.Me reference submission, founder-only verification, 30-day entitlement creation, same-email activation and expiry using a controlled transaction. Do not claim automatic provider verification or recurring subscriptions.
 - Verify invitation, activation, login, logout, reset, suspension, export and deletion flows.
 - Complete independent security review, backup restoration, monitoring, incident response and abuse controls.
 - Review customer agreements, privacy disclosures, data processing, retention, support and applicable legal obligations.
