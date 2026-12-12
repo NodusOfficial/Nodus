@@ -71,4 +71,4 @@ Payment is arranged directly between NODUS and the customer; the website does no
 
 ## Release rule
 
-Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. The website is a company and product overview, not proof that every described platform module is deployed. A working code gate is not proof of payment, PayPal.Me verification is manual rather than automatic, and a successful analysis run is not proof of revenue improvement.
+Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. The website is a company and product overview, not proof that every described platform module is deployed. A working code gate is not proof of payment or customer value; commercial terms are confirmed directly, and a successful analysis run is not proof of revenue improvement.
