@@ -22,14 +22,15 @@ test("new public experience uses one coherent dark design system",async()=>{
  assert.doesNotMatch(css,/color-scheme:light/);
 });
 
-test("homepage presents the six-part NODUS platform with explicit product boundaries",async()=>{
+test("homepage presents the Spicrawl-inspired NODUS agent experience",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["Autonomous business operations intelligence","NODUS Intelligence","Revenue Intelligence","Execution Engine","Customer Intelligence","Business Intelligence","Continuous Operations","SYNTHETIC DATA","CONTROLLED PREVIEW","External communications, CRM writes and autonomous external execution are not currently enabled","Scope a recurring engagement","Assess your pipeline"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
- for(const id of ["platform","operating-loop","product","trust"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
- assert.match(html,/data-view=/);
- assert.match(html,/data-panel=/);
+ for(const phrase of ["THE REVENUE OPERATIONS AGENT","Know what matters.","NODUS","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","Business memory","Signal detection","Decision support","Supervised execution","Human authority remains explicit","Connection categories shown as the target operating environment"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const id of ["agent","capabilities","how-it-works","access"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
+ assert.match(html,/data-console-tab=/);
+ assert.match(html,/data-feature=/);
  assert.match(html,/href="\/nodus-home\.css"/);
  assert.match(html,/src="\/nodus-home\.js"/);
+ assert.match(html,/assets\/nodus-logo\.png/);
 });
 
 test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{

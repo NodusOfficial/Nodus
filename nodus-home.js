@@ -1,27 +1,54 @@
-(()=>{"use strict";const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-// Desktop mega menus
-$$(".nav-trigger").forEach(btn=>btn.addEventListener("click",()=>{const group=btn.closest(".nav-group"),open=group.classList.toggle("open");$$(".nav-group").forEach(g=>{if(g!==group){g.classList.remove("open");g.querySelector(".nav-trigger").setAttribute("aria-expanded","false")}});btn.setAttribute("aria-expanded",String(open))}));
-document.addEventListener("click",e=>{if(!e.target.closest(".nav-group"))$$(".nav-group").forEach(g=>{g.classList.remove("open");g.querySelector(".nav-trigger").setAttribute("aria-expanded","false")})});
-const mobile=$(".mobile-toggle"),mobileNav=$(".mobile-nav");if(mobile&&mobileNav)mobile.addEventListener("click",()=>{const open=mobileNav.classList.toggle("open");mobile.setAttribute("aria-expanded",String(open))});$$(".mobile-nav a").forEach(a=>a.addEventListener("click",()=>{mobileNav?.classList.remove("open");mobile?.setAttribute("aria-expanded","false")}));
-const deals=[
- {title:"Re-open the conversation",copy:"High value and 9 days inactive. Confirm the decision timeline and agree on a specific next step."},
- {title:"Confirm the decision path",copy:"A meeting has been requested, but the buying group and decision sequence are not clear. Establish who needs to be involved."},
- {title:"Identify the decision-maker",copy:"The opportunity is still being qualified. Understand authority, need and timing before committing more sales effort."}
+(()=>{
+const $=(s,root=document)=>root.querySelector(s);
+const $$=(s,root=document)=>[...root.querySelectorAll(s)];
+const closeMenus=()=>$$(".nav-trigger").forEach(btn=>{btn.setAttribute("aria-expanded","false");const panel=$("#"+btn.getAttribute("aria-controls"));if(panel)panel.hidden=true;});
+$$(".nav-trigger").forEach(btn=>btn.addEventListener("click",()=>{
+ const panel=$("#"+btn.getAttribute("aria-controls"));
+ const opening=btn.getAttribute("aria-expanded")!=="true";
+ closeMenus();
+ btn.setAttribute("aria-expanded",String(opening));
+ if(panel)panel.hidden=!opening;
+}));
+document.addEventListener("click",e=>{if(!e.target.closest(".nav-disclosure"))closeMenus();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenus();});
+const mobile=$(".mobile-toggle"),mobileNav=$(".mobile-nav");
+if(mobile&&mobileNav){mobile.addEventListener("click",()=>{const open=mobile.getAttribute("aria-expanded")!=="true";mobile.setAttribute("aria-expanded",String(open));mobileNav.hidden=!open;});$$("a",mobileNav).forEach(a=>a.addEventListener("click",()=>{mobile.setAttribute("aria-expanded","false");mobileNav.hidden=true;}));}
+const signalData=[
+ ["Re-open the conversation","High value and 9 days inactive. Confirm the decision timeline and agree on a specific next step."],
+ ["Confirm the decision path","The next step is unconfirmed. Ask who is involved in the decision and agree on a dated review."],
+ ["Complete qualification","The decision-maker is unknown. Identify the buying role and verify fit before advancing the opportunity."]
 ];
-$$("[data-deal]").forEach((b,i)=>b.addEventListener("click",()=>{$$("[data-deal]").forEach(x=>x.classList.toggle("selected",x===b));$("#deal-action-title").textContent=deals[i].title;$("#deal-action-copy").textContent=deals[i].copy}));
-const views={
- pipeline:{title:"Where should the team move?",meta:"SORTED BY VALUE + MOMENTUM",rows:[["Northstar Distributors","Proposal sent · No response in 9 days","₹8.4L","At risk"],["Meridian Retail Group","Decision pending · Meeting requested","₹5.2L","Watch"],["Eastern Supply Co.","Qualification · Decision-maker unknown","₹3.7L","Qualify"]]},
- signals:{title:"What has changed?",meta:"7 SIGNALS REQUIRE REVIEW",rows:[["Northstar Distributors","Opportunity inactivity · 9 days","High","At risk"],["Meridian Retail Group","Decision meeting requested","Medium","Watch"],["Eastern Supply Co.","Decision-maker not identified","Medium","Qualify"]]},
- actions:{title:"What needs to happen next?",meta:"8 FOLLOW-UPS DUE",rows:[["Northstar Distributors","Confirm decision timeline","Today","Due"],["Meridian Retail Group","Confirm buying group","Tomorrow","Planned"],["Eastern Supply Co.","Complete qualification","Tomorrow","Planned"]]},
- accounts:{title:"Which relationships need context?",meta:"12 ACTIVE ACCOUNTS",rows:[["Northstar Distributors","Proposal · 4 contacts · 9 days idle","₹8.4L","At risk"],["Meridian Retail Group","Meeting requested · 3 contacts","₹5.2L","Watch"],["Eastern Supply Co.","Qualification · 2 contacts","₹3.7L","Qualify"]]}
+$$("[data-signal]").forEach(btn=>btn.addEventListener("click",()=>{
+ $$("[data-signal]").forEach(x=>x.classList.toggle("active",x===btn));
+ const item=signalData[Number(btn.dataset.signal)]||signalData[0];
+ $("#recommendation-title").textContent=item[0];$("#recommendation-copy").textContent=item[1];
+}));
+const consoleViews={
+ overview:{label:"PRIORITY QUEUE",title:"Where should the team move?",rows:[["Northstar Distributors","Proposal sent · No response in 9 days","₹8.4L","At risk"],["Meridian Retail Group","Decision pending · Next step unconfirmed","₹5.2L","Watch"],["Eastern Supply Co.","Qualification · Decision-maker unknown","₹3.7L","Qualify"]]},
+ signals:{label:"SIGNAL INSPECTOR",title:"Four signals need review.",rows:[["Northstar Distributors","High value · Inactive for 9 days","₹8.4L","At risk"],["Meridian Retail Group","Decision path not recorded","₹5.2L","Watch"],["Eastern Supply Co.","Buying role not identified","₹3.7L","Qualify"]]},
+ actions:{label:"ACTION REGISTER",title:"Work with an owner and a due date.",rows:[["Confirm Northstar decision date","Owner: Sales lead · Due today","HIGH","Due"],["Prepare Meridian review","Owner: Account team · Due tomorrow","MED","Open"],["Complete Eastern qualification","Owner: Sales lead · Due Friday","MED","Open"]]},
+ accounts:{label:"ACCOUNT CONTEXT",title:"Relationships need shared context.",rows:[["Northstar Distributors","Proposal · Last activity 9 days ago","₹8.4L","Active"],["Meridian Retail Group","Decision pending · 3 contacts","₹5.2L","Active"],["Eastern Supply Co.","Qualification · 1 contact","₹3.7L","New"]]}
 };
-$$("[data-view]").forEach(btn=>btn.addEventListener("click",()=>{const data=views[btn.dataset.view];$$("[data-view]").forEach(x=>{const active=x===btn;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active))});$("#product-view .view-heading h3").textContent=data.title;$("#product-view .view-meta").textContent=data.meta;$$(".deal-row").forEach((row,i)=>{row.querySelector(".deal-name b").textContent=data.rows[i][0];row.querySelector(".deal-name small").textContent=data.rows[i][1];row.querySelector(".deal-value").textContent=data.rows[i][2];row.querySelector(".deal-state").textContent=data.rows[i][3]});$("#deal-action-title").textContent=btn.dataset.view==="signals"?"Review the highest-risk signal":btn.dataset.view==="actions"?"Complete the overdue commitment":btn.dataset.view==="accounts"?"Restore the full account picture":"Re-open the conversation";$("#deal-action-copy").textContent=btn.dataset.view==="signals"?"Prioritise the signals by commercial impact, verify the underlying evidence and assign an owner.":btn.dataset.view==="actions"?"Confirm the responsible owner, due date and outcome for each open commitment.":btn.dataset.view==="accounts"?"Bring contact history, open opportunities and recent activity into one account view.":deals[0].copy}));
-const engine={
- stalled:["SIGNAL 01 / OPPORTUNITY MOMENTUM","This opportunity is losing momentum.","The proposal is still open, but the last recorded interaction is 9 days old. The opportunity has meaningful value and no confirmed next meeting.","₹8.4L opportunity · 9 days inactive · proposal sent","High attention","High value with declining engagement increases revenue leakage risk.","Confirm the decision timeline and request a specific next step.","signal: opportunity_inactivity\nevidence: { days_since_activity: 9, value: 840000 }\npriority: high\nnext_action: confirm_decision_timeline\napproval: required"],
- lead:["SIGNAL 02 / LEAD QUALIFICATION","This lead needs more context before it advances.","The lead matches the target profile, but decision authority and purchase timing have not been established. Advancing it now would overstate pipeline quality.","Inbound referral · strong fit · decision role unknown","Qualify","Fit is promising, but the buying process is not yet evidenced.","Identify the decision-maker and confirm the business need.","signal: qualification_incomplete\nevidence: { fit: strong, authority: unknown }\npriority: qualify\nnext_action: verify_buying_context\napproval: required"],
- followup:["SIGNAL 03 / COMMITMENT CONTROL","A promised follow-up is overdue.","A next step was recorded after the last meeting, but no completion or updated status is visible. The opportunity owner needs to resolve the commitment.","Follow-up overdue · owner assigned · no outcome","High attention","Unresolved commitments weaken buyer confidence and hide execution gaps.","Ask the owner to complete the follow-up or record why it changed.","signal: overdue_commitment\nevidence: { owner: assigned, status: overdue }\npriority: high\nnext_action: resolve_commitment\napproval: required"],
- forecast:["SIGNAL 04 / PIPELINE QUALITY","The current stage lacks supporting evidence.","The opportunity is marked as advanced, but recent buyer activity and decision milestones do not support that stage. Forecast confidence should be reviewed.","Advanced stage · no buyer confirmation · next step missing","Review","A stage without evidence can distort the revenue forecast and hide risk.","Validate the buying milestone before retaining the current stage.","signal: stage_evidence_mismatch\nevidence: { buyer_confirmation: absent }\npriority: review\nnext_action: validate_stage\napproval: required"]
+$$("[data-console-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+ $$("[data-console-tab]").forEach(x=>{x.classList.toggle("active",x===btn);x.setAttribute("aria-selected",String(x===btn));});
+ const view=consoleViews[btn.dataset.consoleTab];if(!view)return;
+ const body=$("#console-body");const list=body.querySelector(".signal-list");
+ body.querySelector(".micro-label").textContent=view.label;body.querySelector("h3").textContent=view.title;
+ list.innerHTML=view.rows.map((row,i)=>'<button class="signal-row'+(i===0?' active':'')+'" data-signal="'+i+'"><span class="signal-no">0'+(i+1)+'</span><span class="signal-name"><b>'+row[0]+'</b><small>'+row[1]+'</small></span><b class="signal-value">'+row[2]+'</b><span class="signal-tag '+(i===0?'risk':i===1?'watch':'new')+'">'+row[3]+'</span><span class="signal-arrow">↗</span></button>').join("");
+ const rec=btn.dataset.consoleTab==="actions"?["Review and confirm ownership","The action register is illustrative. Confirm the owner and due date in the customer workspace."]:btn.dataset.consoleTab==="accounts"?["Review account context","Use the customer workspace to inspect records and preserve the next commitment."]:btn.dataset.consoleTab==="signals"?["Inspect the highest-priority signal","Review the evidence before accepting a recommendation."]:signalData[0];
+ $("#recommendation-title").textContent=rec[0];$("#recommendation-copy").textContent=rec[1];
+ $$("[data-signal]",body).forEach(b=>b.addEventListener("click",()=>{$$("[data-signal]",body).forEach(x=>x.classList.toggle("active",x===b));$("#recommendation-title").textContent="Review this signal";$("#recommendation-copy").textContent="This is an illustrative record. Inspect source evidence and confirm the next step in the private workspace."; }));
+}));
+const featureData={
+ context:["BUSINESS MEMORY / CONTEXT GRAPH","A business context that persists.","NODUS brings together customer history, pipeline records, ownership, commitments and workspace rules. The agent reasons from available evidence instead of starting from zero each time.","context = records + history + rules + ownership"],
+ signals:["SIGNAL ENGINE / DETECTION","Find the exceptions that matter.","The system looks for inactivity, missing ownership, overdue follow-ups and inconsistent pipeline evidence. A signal is a reason to inspect—not a claim that an outcome has occurred.","signal = evidence + threshold + business context"],
+ decisions:["DECISION SUPPORT / PRIORITY","Explain why the next move matters.","Recommendations connect a commercial issue to its evidence, urgency and likely next step. The operator can inspect the basis before accepting the work.","priority = value × urgency × confidence"],
+ execution:["SUPERVISED EXECUTION / CONTROL","Keep authority with the business.","NODUS prepares and tracks internal work within configured permissions. External communications and consequential actions remain gated for human review.","action = recommendation + owner + approval + verification"]
 };
-$$("[data-engine]").forEach(btn=>btn.addEventListener("click",()=>{const d=engine[btn.dataset.engine];$$("[data-engine]").forEach(x=>x.classList.toggle("active",x===btn));$("#engine-label").textContent=d[0];$("#engine-title").textContent=d[1];$("#engine-description").textContent=d[2];$("#engine-evidence").textContent=d[3];$("#engine-priority").textContent=d[4];$("#engine-why").textContent=d[5];$("#engine-action").textContent=d[6];$("#engine-trace").textContent=d[7]}));
-const form=$("[data-enquiry-form]");if(form)form.addEventListener("submit",async e=>{e.preventDefault();const status=form.querySelector("[data-form-status]"),btn=form.querySelector("[type=submit]"),data=Object.fromEntries(new FormData(form).entries());btn.disabled=true;status.textContent="Submitting enquiry…";try{const r=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),j=await r.json();if(!r.ok)throw Error(j.error||"Enquiry could not be submitted.");form.reset();status.textContent="Enquiry received. The NODUS team can review your requirements."}catch(err){status.textContent=err.message||"Service temporarily unavailable. Please try again."}finally{btn.disabled=false}});
+$$("[data-feature]").forEach(btn=>btn.addEventListener("click",()=>{
+ $$("[data-feature]").forEach(x=>{x.classList.toggle("active",x===btn);x.setAttribute("aria-selected",String(x===btn));});
+ const d=featureData[btn.dataset.feature];if(!d)return;
+ $("#stage-label").textContent=d[0];$("#stage-title").textContent=d[1];$("#stage-copy").textContent=d[2];$("#stage-code").textContent=d[3];
+}));
+const year=$("#year");if(year)year.textContent=String(new Date().getFullYear());
 })();
