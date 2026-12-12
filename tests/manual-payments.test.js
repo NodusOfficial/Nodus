@@ -23,6 +23,6 @@ test("founder grants time-bounded access and receives a unique one-time activati
 test("founder access provisioning validates email and duration",async()=>{
  for(const body of [{email:"not-an-email",days:30},{email:"client@example.com",days:0},{email:"client@example.com",days:3651}]){const r=await worker.fetch(new Request("https://nodus.example/api/admin/customer-access",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer founder-secret"},body:JSON.stringify(body)}),{LEADS_DB:database(),NODUS_ADMIN_TOKEN:"founder-secret"});assert.equal(r.status,400)}
 });
-test("customer activation page supports single-use invitations and legacy codes",async()=>{
- const r=await worker.fetch(new Request("https://nodus.example/customer.html?invite=example"),{});const html=await r.text();assert.match(html,/Activate your private workspace/);assert.match(html,/accept-invite/);assert.match(html,/redeem-code/);
+test("customer activation page uses single-use invitations and no shared activation code",async()=>{
+ const r=await worker.fetch(new Request("https://nodus.example/customer.html?invite=example"),{});const html=await r.text();assert.match(html,/Activate your private workspace/);assert.match(html,/accept-invite/);assert.match(html,/accept-invite/);assert.doesNotMatch(html,/redeem-code|access code/i);
 });
