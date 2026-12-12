@@ -24,7 +24,7 @@ NODUS is a business intelligence and supervised sales-operations system. It conn
 - After payment is independently confirmed, the operator shares the private access code.
 - Clients enter the code at `/customer.html` to create a separate workspace.
 - The code is validated server-side using the Cloudflare secret `NODUS_ACCESS_CODE`.
-- There are no fixed public payment tiers, online checkout, PayPal endpoints or automated subscriptions.
+- Public workspace plans are available at `/billing.html`: Starter ($299), Growth ($399) and Scale ($499) for 30 days. Customers pay through the configured PayPal.Me URL and submit the transaction reference. The operator verifies the payer, amount and reference manually before granting a 30-day entitlement. PayPal API checkout and automatic subscriptions are not enabled.
 - The shared code is a bearer credential. It must be distributed only to confirmed clients and rotated if exposed.
 
 ## Runtime
