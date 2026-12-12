@@ -1,6 +1,6 @@
 # NODUS
 
-**NODUS is a commercial intelligence and supervised execution platform.** Its current product focus is sales operations; its broader platform direction spans business context, revenue intelligence, customer operations, marketing operations and governed workflows. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
+**NODUS is a Revenue Operations Intelligence System.** It connects leads, opportunities, activities and commercial outcomes to answer where attention should go next. It is a decision-making layer alongside systems of record, not a CRM, assistant or generic workflow tool. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
 
 
 ## Runtime architecture
@@ -13,7 +13,7 @@
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
 - **Customer portal:** `/customer.html` supports paid-client code activation, login, password reset, workspace updates, customer requests and JSON data export.
-- **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated CRM, opportunity stages, follow-up scheduling, deterministic sales scoring, AI-assisted pipeline analysis and internal task management.
+- **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated revenue operations workspace with lead and opportunity stages, activity tracking, deterministic prioritisation, evidence-backed recommendations, AI-assisted analysis and internal task management.
 - **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
 - **Customer operations desk:** `/customers.html` lets the founder manage client workspaces, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
 - **Commercial access:** `/billing.html` publishes Starter ($299), Growth ($399) and Scale ($499) 30-day plans. Customers pay through the configured `NODUS_PAYPAL_ME_URL` and submit the payer email, plan and PayPal transaction reference. The founder verifies the transaction in `/customers.html`; verification grants a 30-day entitlement. The customer then uses the same email and private `NODUS_ACCESS_CODE` at `/customer.html`. The code alone cannot create access. PayPal.Me verification is manual; PayPal API checkout and automatic subscriptions are disabled.
