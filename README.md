@@ -40,7 +40,7 @@
 
 ### Commercial access
 
-The customer selects a 30-day plan at `/billing.html`, pays via the configured PayPal.Me link and submits the payer email, tier and transaction reference. The founder matches the reference against PayPal activity in `/customers.html`; verification creates a 30-day entitlement. The customer then activates at `/customer.html` using the same email and the private `NODUS_ACCESS_CODE`. The activation endpoint checks the entitlement as well as the code. PayPal.Me verification is manual, not automatic PayPal API checkout or recurring subscription.
+Commercial terms and payment are agreed directly with each customer. The website has no fixed public prices, checkout or payment submission. After confirming the arrangement, the founder grants a time-bounded entitlement in `/customers.html`, then sends the customer `/customer.html` and the private `NODUS_ACCESS_CODE`. Activation requires the same enabled business email and the code.
 
 ## Database migrations
 
