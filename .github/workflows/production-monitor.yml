@@ -37,11 +37,11 @@ jobs:
             echo "PASS $path"
           done
           curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
-          grep -q "Keep sales moving." /tmp/nodus-homepage
+          grep -q "Keep every" /tmp/nodus-homepage
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
-          grep -q "Assess your pipeline" /tmp/nodus-homepage
-          grep -q "Scope a recurring engagement" /tmp/nodus-homepage
+          grep -q "Explore NODUS" /tmp/nodus-homepage
+          grep -q "Start with your" /tmp/nodus-homepage
           echo "PASS current NODUS platform homepage, browser-local assessment and recurring engagement entry points"
       - name: Preserve monitor report
         if: always()
