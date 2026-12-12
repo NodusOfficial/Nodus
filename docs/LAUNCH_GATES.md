@@ -30,7 +30,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 ## Gate 3 — Client access and sales agent
 
 - [x] Customer identity, password recovery, workspace lifecycle, export and deletion foundations.
-- [x] Tenant-scoped customer sales APIs and workspace-isolated CRM.
+- [x] Tenant-scoped customer sales APIs and workspace-isolated revenue operations workspace.
 - [x] Activation requires both the private `NODUS_ACCESS_CODE` and an active verified PayPal.Me entitlement for the same email.
 - [x] Customer portal supports verified-payment activation and existing-account sign-in.
 - [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; Cloudflare reports an active `*/15 * * * *` Cron Trigger.
