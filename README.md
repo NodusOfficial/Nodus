@@ -16,14 +16,14 @@
 - **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated revenue operations workspace with lead and opportunity stages, activity tracking, deterministic prioritisation, evidence-backed recommendations, AI-assisted analysis and internal task management.
 - **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
 - **Customer operations desk:** `/customers.html` lets the founder grant time-bounded customer entitlements after confirming the commercial arrangement, manage client workspaces, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
-- **Commercial access:** `/billing.html` explains direct client engagement. NODUS publishes no fixed prices, public checkout or payment form. Prospects contact NODUS to agree scope and commercial terms privately. After the arrangement is confirmed, the founder uses `/customers.html` to enable the customer's business email for the agreed access period, then shares `/customer.html` and the private `NODUS_ACCESS_CODE`. Activation requires both the enabled email entitlement and the code; the code alone cannot create access. Payment is arranged and confirmed outside the website.
+- **Commercial access:** `/billing.html` explains direct client engagement. NODUS publishes no fixed prices, public checkout or payment form. Prospects contact NODUS to agree scope and commercial terms privately. After the arrangement is confirmed, the founder uses `/customers.html` to grant a time-bounded entitlement to the customer's business email and create a unique, single-use invitation. The customer activates through the private invitation link at `/customer.html`; no shared activation code is required. Payment is arranged and confirmed outside the website.
 
 ## Implemented capabilities
 
 ### Sales operations and agent foundation
 
 - Public inbound enquiry intake and founder-only lead pipeline management.
-- D1-backed fixed-window rate limits on public enquiry and client access-code redemption; network identifiers are keyed with the server-side founder secret and SHA-256 hashed; raw IP addresses are not stored.
+- D1-backed fixed-window rate limits on public enquiry and customer activation attempts; network identifiers are keyed with the server-side founder secret and SHA-256 hashed; raw IP addresses are not stored.
 - Baseline security headers on API responses.
 - Persistent founder-entered business memory.
 - AI-assisted sales pipeline review and evidence-aware business planning.
@@ -40,7 +40,7 @@
 
 ### Commercial access
 
-Commercial terms and payment are agreed directly with each customer. The website has no fixed public prices, checkout or payment submission. After confirming the arrangement, the founder grants a time-bounded entitlement in `/customers.html`, then sends the customer `/customer.html` and the private `NODUS_ACCESS_CODE`. Activation requires the same enabled business email and the code.
+Commercial terms and payment are agreed directly with each customer. The website has no fixed public prices, checkout or payment submission. After confirming the arrangement, the founder grants a time-bounded entitlement and creates a unique, single-use invitation tied to the approved business email. The customer accepts the invitation at `/customer.html`.
 
 ## Database migrations
 
@@ -52,12 +52,14 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 4. `schema/0005_general_operations.sql`
 5. `schema/0006_lead_business_type.sql`
 7. `schema/0008_unified_engine.sql`
-8. `schema/0009_request_rate_limits.sql`
-9. `schema/0010_customer_workspaces.sql`
-10. `schema/0011_customer_password_recovery.sql`
-11. `schema/0012_customer_account_lifecycle.sql`
-12. `schema/0013_customer_sales_agent.sql`
-13. `schema/0015_manual_payments.sql`
+9. `schema/0009_request_rate_limits.sql`
+10. `schema/0010_customer_workspaces.sql`
+11. `schema/0011_customer_password_recovery.sql`
+12. `schema/0012_customer_account_lifecycle.sql`
+13. `schema/0013_customer_sales_agent.sql`
+14. `schema/0015_manual_payments.sql`
+15. `schema/0016_prospect_intelligence.sql`
+16. `schema/0017_customer_business_memory.sql`
 
 `docs/future/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
 
@@ -80,7 +82,7 @@ Required secrets and variables:
 | Name | Type | Purpose |
 |---|---|---|
 | `NODUS_ADMIN_TOKEN` | Secret | Founder API access and rate-limit keying |
-| `NODUS_ACCESS_CODE` | Secret | Private activation code; share directly only with an enabled customer |
+| `NODUS_ACCESS_CODE` | Secret | Optional legacy shared-code route only; current invitation-based activation does not require it |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
 
 
@@ -109,7 +111,7 @@ The deterministic engine and the Workers AI copilot are separate: model output i
 
 ## Operations
 
-See [OPERATIONS-RUNBOOK.md](./OPERATIONS-RUNBOOK.md) for Cloudflare Pages build settings, the exact D1 migration order, first-deployment checks and customer onboarding.
+See [OPERATIONS-RUNBOOK.md](./OPERATIONS-RUNBOOK.md) for Cloudflare Pages build settings, the exact D1 migration order, first-deployment checks and invitation-based customer onboarding. See [GTM-90-DAY.md](./GTM-90-DAY.md) for the evidence-led first-customer and recurring-revenue plan.
 
 ## Verification
 
@@ -129,8 +131,8 @@ GitHub Actions runs syntax/interface checks, unit tests and the production Worke
 The following are implemented in code but are not yet production-accepted:
 
 1. Verify active D1 migrations and that `/api/health` reports expected schema capabilities.
-2. Run end-to-end D1 acceptance tests for code activation, login, logout, password reset, workspace suspension, export, deletion and cross-workspace isolation.
-3. Configure `NODUS_ADMIN_TOKEN` and `NODUS_ACCESS_CODE` as non-empty production secrets. Confirm the founder console and customer activation work before enabling the first customer.
+2. Run end-to-end D1 acceptance tests for invitation creation/expiry/replay, login, logout, password reset, workspace suspension, export, deletion and cross-workspace isolation.
+3. Configure `NODUS_ADMIN_TOKEN` as a non-empty production secret. `NODUS_ACCESS_CODE` is optional and must remain unset unless the legacy shared-code flow is deliberately restored. Confirm the founder console and invitation-based customer activation work before enabling the first customer.
 4. Verify identity-checked password-reset delivery; links currently require manual sharing by the operator.
 5. Complete customer support ownership, response targets, a documented retention schedule and reviewed customer contracts/privacy terms.
 6. Verify backup restoration, monitoring, abuse controls, alerting and disaster-recovery procedures.
