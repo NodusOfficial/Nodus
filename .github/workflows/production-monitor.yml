@@ -22,7 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base="https://nodus-official.vercel.app"
+          base="https://nodus-official.pages.dev"
           sleep 30
           : > /tmp/nodus-monitor-report.txt
           for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customer-sales.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js" "/operating-cycle.html" "/operating-cycle.js"; do
@@ -37,7 +37,7 @@ jobs:
             echo "PASS $path"
           done
           curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
-          grep -q "Everything is" /tmp/nodus-homepage
+          grep -q "Keep sales moving." /tmp/nodus-homepage
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
           grep -q "Assess your pipeline" /tmp/nodus-homepage
