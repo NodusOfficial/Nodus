@@ -51,7 +51,13 @@ export function verifySalesProposals({proposals=[],leads=[],activities=[],now=ne
       observed={next_action:clean(lead.next_action)||null,next_follow_up_at:clean(lead.next_follow_up_at)||null};
       confidence=condition?99:0;sourceRefs=["customer_sales_leads.next_action","customer_sales_leads.next_follow_up_at"];
     }
-    const evidenceMatches=evidence.some(item=>item&&typeof item.finding==="string");
+    const evidenceMatches=proposal.reason==="overdue_follow_up"
+      ? evidence.some(item=>item?.finding==="follow_up_overdue"&&item.field==="next_follow_up_at"&&parseTime(item.value)===parseTime(lead?.next_follow_up_at))
+      : proposal.reason==="stalled_deal"
+        ? evidence.some(item=>item?.finding==="deal_stale"&&item.field==="last_customer_activity"&&parseTime(item.value)===(observed.last_customer_touch?parseTime(observed.last_customer_touch):null))
+        : proposal.reason==="missing_next_step"
+          ? evidence.some(item=>item?.finding==="next_step_missing"&&item.field==="next_action"&&item.value===null)
+          : false;
     const accepted=condition&&evidenceMatches&&sourceRefs.length>0;
     const result={
       ...proposal,
@@ -63,7 +69,7 @@ export function verifySalesProposals({proposals=[],leads=[],activities=[],now=ne
         observed:accepted?observed:{},
         expected_outcome:accepted?expectedOutcome:"",
         confidence_score:accepted?confidence:0,
-        confidence_basis:"Confidence that the operational condition is supported by the stored records; not a probability of winning the opportunity.",
+        confidence_basis:"Deterministic evidence-confidence heuristic: direct date/absence checks score 99; observed customer-touch timestamps score 95; creation-date fallback scores 80. Not statistically calibrated and not a probability of winning the opportunity.",
         verified_at:at.toISOString()
       }
     };
