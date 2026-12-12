@@ -118,7 +118,7 @@ Inspect current code and docs before proposing changes:
 - `engine/paypal.js` — retired legacy adapter; do not wire it into active routes.
 - `workers/sales-agent.js` — separate scheduled customer sales worker.
 - `schema/*.sql` — active D1 migrations; `docs/future/0014_workspace_sales_operations.sql` is explicitly reserved and must not be applied without migrating the application.
-- `customer.html`, `customer-sales.html`, `customers.html`, `billing.html` — direct commercial engagement information only; no checkout or payment UI.
+- `billing.html` — public 30-day plans and PayPal.Me payment-reference intake; `/customers.html` — founder-only manual payment verification and entitlement management; `/customer.html` — same-email, access-code and active-entitlement workspace activation.
 
 Keep Cloudflare Pages + D1 + Workers AI. The scheduled Worker is a separate deployment; Pages deployment does not deploy it. Make this explicit in operator UX and docs.
 
@@ -141,7 +141,7 @@ Required public information architecture:
 3. Product: intelligence, sales operations, task execution, approvals, memory, observability and integrations.
 4. Live demo / sample workspace: interactive, seeded synthetic data, clearly labelled as demo; allow a visitor to import a small sample CSV or inspect a realistic report without exposing real customer data.
 5. Outcomes/use cases: narrow initial buyer, actual workflows and measurable outputs; no invented case studies.
-6. Commercial access: no fixed public tiers, checkout, PayPal integration or automated subscription. Clients contact the operator, agree scope and payment directly, then receive the private activation code after payment is independently confirmed. Explain what is included and fair-use limits.
+6. Commercial access: publish the Starter ($299), Growth ($399) and Scale ($499) 30-day plans at `/billing.html`. Customers pay the exact amount through the configured `NODUS_PAYPAL_ME_URL`, then submit the payer email, plan and transaction reference. The operator independently matches the transaction in PayPal activity and verifies it in `/customers.html`; only then is a 30-day entitlement created. The customer activates at `/customer.html` with the same email and private `NODUS_ACCESS_CODE`. PayPal.Me verification and renewal are manual. Do not describe this as PayPal API checkout or an automatic subscription. Explain service scope, fair-use limits and support.
 7. Trust: architecture, tenant isolation, permissions, human approval, data handling, retention, export/deletion, incident/support contact. Do not claim certifications or independent audits that do not exist.
 8. About/company and contact: credible operating entity information, real contact path and response expectations. No fabricated address, team, logos, customer names or testimonials.
 9. Legal: privacy and terms must be reviewed for the actual legal operator and jurisdictions; mark drafts as drafts until reviewed.
@@ -166,16 +166,17 @@ The paid workspace must be a usable product, not merely a login gate:
 
 ## 6. Billing and commercial onboarding
 
-PayPal is the only required payment provider for the first launch. Existing server-side PayPal adapter and entitlements must remain authoritative:
-- Browser never supplies price or plan entitlement.
-- Verify provider order/subscription state server-side.
-- Verify amount, currency, plan, internal reference and payer identity before granting entitlement.
-- Verify webhook signatures and deduplicate event IDs.
-- Cancellation, refunds, failed payment, suspension and expiry must update entitlements safely.
+PayPal.Me is the only required payment rail for the first launch. It is a manual payment flow, not PayPal API checkout:
+- The browser displays a server-configured HTTPS `NODUS_PAYPAL_ME_URL`; it never supplies the authoritative plan price or entitlement.
+- The server maps the selected plan to a fixed amount and records the submitted payer email, plan and unique transaction reference as pending.
+- The operator independently matches the exact transaction, payer and amount in PayPal activity before using the founder-only verification action.
+- Verification creates a 30-day entitlement. Activation requires the same email, an active entitlement and the private `NODUS_ACCESS_CODE`.
+- Renewal is manual. Expiry and suspension must prevent new authenticated customer requests.
+- The PayPal.Me destination must be validated as an HTTPS PayPal.Me URL before the form is enabled or submissions are accepted.
 - Do not expose secrets in HTML, JS, logs, README or browser network payloads.
-- The actual adult-authorised payment account owner must handle legal identity, business eligibility, contracts and payment credentials.
+- The adult-authorised payment account owner must handle legal identity, business eligibility, contracts and payment credentials.
 
-Do not claim that subscriptions work until real sandbox checkout, activation, webhook, cancellation and refund tests pass. Do not configure or use live payment credentials without explicit operator approval.
+Do not claim automatic payment verification, recurring subscriptions, refunds or provider webhooks. A real payment and activation test still requires the authorised account owner and a controlled transaction.
 
 ## 7. Security and reliability acceptance
 
@@ -189,7 +190,7 @@ Add or complete tests for:
 - Malformed/oversized CSVs, formula injection on export, encoding, duplicate rows and timezone/currency edge cases.
 - Secrets redaction, XSS, CSRF where applicable, SSRF, request size limits, abuse/rate limiting and secure headers.
 - Backup/restore, export/deletion, monitoring, alerts and operational runbooks.
-- End-to-end customer journey from enquiry/demo through invitation or signup, workspace setup, CSV import, agent analysis, approval, verified task completion, payment sandbox, cancellation and support.
+- End-to-end customer journey from enquiry/demo through plan selection, PayPal.Me reference submission, founder verification, 30-day entitlement, same-email/code activation, workspace setup, CSV import, agent analysis, verified internal task completion and support.
 
 ## 8. Definition of done
 
@@ -204,7 +205,7 @@ Do not say “finished” until all applicable items are demonstrated:
 - [ ] Durable job semantics, retries and tenant fairness are implemented and tested.
 - [ ] Tenant isolation and permission boundary tests pass.
 - [ ] Every external action is approval-gated, idempotent and provider-verified; if not implemented, it is clearly labelled unavailable.
-- [ ] PayPal sandbox checkout/subscription/webhook/cancellation/refund passes with test evidence.
+- [ ] Valid PayPal.Me URL configured; manual reference submission, founder verification, entitlement creation, same-email activation and 30-day expiry pass with a controlled payment.
 - [ ] Privacy/terms and support ownership are reviewed by the authorised operator.
 - [ ] Backup/restore, monitoring and incident procedures are verified.
 - [ ] `npm run check`, `npm test`, `npm run build` pass; include test output and commit SHA.
