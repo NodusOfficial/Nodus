@@ -80,8 +80,7 @@ Required secrets and variables:
 | Name | Type | Purpose |
 |---|---|---|
 | `NODUS_ADMIN_TOKEN` | Secret | Founder API access and rate-limit keying |
-| `NODUS_ACCESS_CODE` | Secret | Private activation code; distribute only after the matching PayPal.Me payment is verified |
-| `NODUS_PAYPAL_ME_URL` | Variable | Public PayPal.Me payment link used by `/billing.html` |
+| `NODUS_ACCESS_CODE` | Secret | Private activation code; share directly only with an enabled customer |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
 
 
@@ -131,7 +130,7 @@ The following are implemented in code but are not yet production-accepted:
 
 1. Verify active D1 migrations and that `/api/health` reports expected schema capabilities.
 2. Run end-to-end D1 acceptance tests for code activation, login, logout, password reset, workspace suspension, export, deletion and cross-workspace isolation.
-3. Configure and verify `NODUS_PAYPAL_ME_URL` and `NODUS_ACCESS_CODE`. Confirm a real PayPal.Me payment, verify the submitted reference in `/customers.html`, then activate the same customer email.
+3. Configure `NODUS_ADMIN_TOKEN` and `NODUS_ACCESS_CODE` as non-empty production secrets. Confirm the founder console and customer activation work before enabling the first customer.
 4. Verify identity-checked password-reset delivery; links currently require manual sharing by the operator.
 5. Complete customer support ownership, response targets, a documented retention schedule and reviewed customer contracts/privacy terms.
 6. Verify backup restoration, monitoring, abuse controls, alerting and disaster-recovery procedures.
