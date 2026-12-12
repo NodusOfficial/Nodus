@@ -131,7 +131,7 @@ The following are implemented in code but are not yet production-accepted:
 
 1. Verify active D1 migrations and that `/api/health` reports expected schema capabilities.
 2. Run end-to-end D1 acceptance tests for invitation creation/expiry/replay, login, logout, password reset, workspace suspension, export, deletion and cross-workspace isolation.
-3. Configure `NODUS_ADMIN_TOKEN` as a non-empty production secret. `NODUS_ACCESS_CODE` is optional and must remain unset unless the legacy shared-code flow is deliberately restored. Confirm the founder console and invitation-based customer activation work before enabling the first customer.
+3. Configure `NODUS_ADMIN_TOKEN` as a non-empty production secret. No shared customer activation secret is used; customers activate through one-time invitations. Confirm the founder console and invitation-based customer activation work before enabling the first customer.
 4. Verify identity-checked password-reset delivery; links currently require manual sharing by the operator.
 5. Complete customer support ownership, response targets, a documented retention schedule and reviewed customer contracts/privacy terms.
 6. Verify backup restoration, monitoring, abuse controls, alerting and disaster-recovery procedures.
