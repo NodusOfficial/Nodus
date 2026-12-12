@@ -59,7 +59,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-health.json", "utf8"));
-          const required = ["leadIntake", "salesOperations", "agentPlanning", "customerAuth", "customerWorkspace", "customerSalesAgent", "clientActivationConfigured", "manualPaymentIntake", "paypalMeConfigured"];
+          const required = ["leadIntake", "salesOperations", "agentPlanning", "customerAuth", "customerWorkspace", "customerSalesAgent", "clientActivationConfigured", "directCustomerEngagement"];
           const missing = required.filter((key) => health.capabilities?.[key] !== true);
           if (health.status !== "controlled-preview" || missing.length) {
             console.error(JSON.stringify({ status: health.status, missing, capabilities: health.capabilities }, null, 2));
@@ -69,5 +69,5 @@ jobs:
             console.error("Unexpectedly enabled a gated capability.");
             process.exit(1);
           }
-          console.log("PASS health: core product, verified customer activation and PayPal.Me payment path configured; external execution remains gated.");
+          console.log("PASS health: core product and founder-controlled direct customer activation configured; external execution remains gated.");
           NODE
