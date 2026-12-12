@@ -80,7 +80,8 @@ Required secrets and variables:
 | Name | Type | Purpose |
 |---|---|---|
 | `NODUS_ADMIN_TOKEN` | Secret | Founder API access and rate-limit keying |
-| `NODUS_ACCESS_CODE` | Secret | Private activation code; distribute only after the matching PayPal.Me payment is verified |\n| `NODUS_PAYPAL_ME_URL` | Variable | Public PayPal.Me payment link used by `/billing.html` |
+| `NODUS_ACCESS_CODE` | Secret | Private activation code; distribute only after the matching PayPal.Me payment is verified |
+| `NODUS_PAYPAL_ME_URL` | Variable | Public PayPal.Me payment link used by `/billing.html` |
 | `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
 
 
