@@ -36,7 +36,7 @@ Clearly label software-generated analysis and human-assisted work. External mess
 
 The intended inbound path is:
 
-**Search or referral → product page → free pipeline assessment → qualified enquiry → scoped pilot review → authorised data sample → pilot delivery → recurring subscription discussion → renewal review.**
+**Search or referral → product page → free pipeline assessment → plan selection → PayPal.Me payment → operator verification → workspace activation → authorised data import → first pipeline review → 30-day value review → manual renewal decision.**
 
 Current acquisition assets:
 - /platform.html and /: product, architecture, governance and pilot proposition.
@@ -70,9 +70,9 @@ Defer engagements that require unsupported integrations, unapproved access to cu
 
 ## Commercial engagement and access
 
-NODUS has no fixed public pricing tiers, online checkout, PayPal integration or automated subscription. A prospect contacts the operator to discuss the sales process, scope, expected outputs and service terms. Payment is arranged directly outside the product. The operator independently confirms payment, then shares the private access code. The client enters that code at the customer portal and creates a separate workspace.
+NODUS publishes three 30-day workspace plans at `/billing.html`: Starter ($299), Growth ($399) and Scale ($499). The customer pays the exact amount through the configured PayPal.Me link and submits the payer email, plan and transaction reference. The operator matches the transaction in PayPal activity and verifies it in `/customers.html`; only then is a 30-day entitlement created. The customer activates at `/customer.html` with the same email and the private `NODUS_ACCESS_CODE`.
 
-The code is a shared bearer credential, not a payment receipt. It must be distributed only to confirmed clients and rotated if exposed. The operator can suspend an individual workspace. The initial offer should be scoped as a paid pilot with explicit deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
+The access code is a shared bearer credential, not a payment receipt. It must be distributed only to confirmed payers and rotated if exposed. The operator can suspend an individual workspace. PayPal.Me verification and renewal are manual; NODUS does not provide automatic checkout, recurring subscriptions or automatic provider verification. The offer still needs clear scope, deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
 
 
 ## Measurement
