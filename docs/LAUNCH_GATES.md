@@ -1,6 +1,6 @@
 # NODUS launch gates
 
-**Status date:** 11 December 2026  
+**Status date:** 12 December 2026  
 **Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
 **Public origin:** https://nodus-official.pages.dev
 
@@ -14,7 +14,8 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Interactive sample workspace preview, clearly labelled illustrative and non-operational.
 - [x] Daily CI schedule and six-hour production route/readiness monitor.
 - [x] Responsive brand system, inbound commercial enquiry and free aggregate pipeline assessment.
-- [x] Public pricing tiers and online payment journey removed.
+- [x] Public 30-day plans and PayPal.Me transaction-reference submission page implemented.
+- [ ] Configure the production `NODUS_PAYPAL_ME_URL` and verify a real payment end to end.
 - [ ] Confirm lead enquiries persist in production and reach the authorised operator; production database currently contains zero enquiries.
 - [ ] Complete mobile, keyboard accessibility, performance and legal review.
 - [ ] Configure a custom domain when approved.
@@ -30,8 +31,8 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] Customer identity, password recovery, workspace lifecycle, export and deletion foundations.
 - [x] Tenant-scoped customer sales APIs and workspace-isolated CRM.
-- [x] Code-based activation endpoint; code is validated server-side from `NODUS_ACCESS_CODE`.
-- [x] Customer portal supports code activation and existing-account sign-in.
+- [x] Activation requires both the private `NODUS_ACCESS_CODE` and an active verified PayPal.Me entitlement for the same email.
+- [x] Customer portal supports verified-payment activation and existing-account sign-in.
 - [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; Cloudflare reports an active `*/15 * * * *` Cron Trigger.
 - [x] Deterministic evidence scoring and persisted internal follow-up tasks.
 - [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
@@ -45,14 +46,15 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 ## Gate 4 — Commercial operations
 
-- [x] Direct engagement model: clients contact NODUS to agree scope and payment with the operator.
-- [x] Private access code supplied only after payment is independently confirmed.
-- [x] No fixed public payment tiers, checkout, PayPal API, transaction-reference collection or automated subscription.
-- [ ] Configure and test the production activation secret.
-- [ ] Confirm the operator's payment-verification and code-distribution procedure.
+- [x] Public plans, PayPal.Me payment instructions and transaction-reference submission.
+- [x] Founder-only payment queue with explicit verify/reject actions.
+- [x] Verified payment creates a 30-day entitlement; activation requires the same payer email and private code.
+- [ ] Configure `NODUS_PAYPAL_ME_URL` in Cloudflare Pages and verify the destination.
+- [ ] Run a real payment, verify its reference and test customer activation.
+- [ ] Confirm expiry and renewal handling against a real customer account.
 - [ ] Confirm written scope, service terms, privacy and support commitments before accepting a client.
 
-The shared access code is a bearer credential. It must not be published or placed in frontend source. It does not itself prove payment. Use controlled distribution and rotate it if exposed. Individual access can be suspended by the operator.
+PayPal.Me references are not proof of payment. The operator must match the transaction in the PayPal account before verification. The access code is a second factor for activation, not proof of payment. Never publish it or place it in frontend source. Individual access can be suspended by the operator.
 
 ## Gate 5 — Commercial proof
 
@@ -68,4 +70,4 @@ The shared access code is a bearer credential. It must not be published or place
 
 ## Release rule
 
-Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. The website is a company and product overview, not proof that every described platform module is deployed. A working code gate is not proof of payment, and a successful analysis run is not proof of revenue improvement.
+Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. The website is a company and product overview, not proof that every described platform module is deployed. A working code gate is not proof of payment, PayPal.Me verification is manual rather than automatic, and a successful analysis run is not proof of revenue improvement.
