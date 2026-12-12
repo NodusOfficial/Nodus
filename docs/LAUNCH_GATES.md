@@ -14,8 +14,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Interactive sample workspace preview, clearly labelled illustrative and non-operational.
 - [x] Daily CI schedule and six-hour production route/readiness monitor.
 - [x] Responsive brand system, inbound commercial enquiry and free aggregate pipeline assessment.
-- [x] Public 30-day plans and PayPal.Me transaction-reference submission page implemented.
-- [ ] Configure the production `NODUS_PAYPAL_ME_URL` and verify a real payment end to end.
+- [x] Public access page explains direct engagement; no fixed public prices or checkout.
 - [ ] Confirm the single stored inbound enquiry is genuine, handled by the authorised operator and followed up; keep testing enquiries distinguishable from qualified prospects.
 - [ ] Complete mobile, keyboard accessibility, performance and legal review.
 - [ ] Configure a custom domain when approved.
@@ -31,8 +30,9 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] Customer identity, password recovery, workspace lifecycle, export and deletion foundations.
 - [x] Tenant-scoped customer sales APIs and workspace-isolated revenue operations workspace.
-- [x] Activation requires both the private `NODUS_ACCESS_CODE` and an active verified PayPal.Me entitlement for the same email.
-- [x] Customer portal supports verified-payment activation and existing-account sign-in.
+- [x] Activation requires both the private `NODUS_ACCESS_CODE` and a founder-enabled entitlement for the same business email.
+- [x] Founder console can grant a time-bounded entitlement after confirming the commercial arrangement.
+- [x] Customer portal supports direct-engagement activation and existing-account sign-in.
 - [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; Cloudflare reports an active `*/15 * * * *` Cron Trigger.
 - [x] Deterministic evidence scoring, explainable priorities and persisted internal follow-up tasks.
 - [x] Customer onboarding explains CSV import, prioritisation, activity capture and outcome tracking.
@@ -48,15 +48,14 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 ## Gate 4 — Commercial operations
 
-- [x] Public plans, PayPal.Me payment instructions and transaction-reference submission.
-- [x] Founder-only payment queue with explicit verify/reject actions.
-- [x] Verified payment creates a 30-day entitlement; activation requires the same payer email and private code.
-- [ ] Configure `NODUS_PAYPAL_ME_URL` in Cloudflare Pages and verify the destination.
-- [ ] Run a real payment, verify its reference and test customer activation.
+- [x] Commercial terms are agreed directly with each customer; public fixed pricing and self-service checkout are disabled.
+- [x] Founder-only access provisioning creates a time-bounded entitlement for the agreed customer email.
+- [x] Activation requires the enabled email and private code; the founder shares the customer portal link and code after confirming the arrangement.
+- [ ] Verify the first real commercial engagement and activate its customer workspace.
 - [ ] Confirm expiry and renewal handling against a real customer account.
 - [ ] Confirm written scope, service terms, privacy and support commitments before accepting a client.
 
-PayPal.Me references are not proof of payment. The operator must match the transaction in the PayPal account before verification. The access code is a second factor for activation, not proof of payment. Never publish it or place it in frontend source. Individual access can be suspended by the operator.
+Payment is arranged directly between NODUS and the customer; the website does not collect or verify payment. The founder must confirm the commercial arrangement before granting an entitlement. The private access code is an activation control, not proof of payment. Never publish it or place it in frontend source. Individual access can be suspended by the operator.
 
 ## Gate 5 — Commercial proof
 
