@@ -79,6 +79,19 @@ async function customerSession(request,db) {
 
 function database(env) { return env.LEADS_DB || env.NODUS_DB; }
 
+function paypalMeUrl(env) {
+  try {
+    const value = String(env.NODUS_PAYPAL_ME_URL || "").trim();
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== "https:" || !["paypal.me", "www.paypal.me"].includes(host) ||
+        url.username || url.password || url.pathname.split("/").filter(Boolean).length === 0) return "";
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
 async function enforceRateLimit(request, db, env, scope, limit, windowMs) {
   if (!db || !env.NODUS_ADMIN_TOKEN) return { allowed: false, unavailable: true, retryAfter: 60 };
   try {
@@ -151,8 +164,8 @@ async function handleApi(request, env) {
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.NODUS_ADMIN_TOKEN && env.AI),
       billing: false,
-      manualPaymentIntake: Boolean(manualPaymentSchemaReady && env.NODUS_ADMIN_TOKEN && env.NODUS_PAYPAL_ME_URL),
-      paypalMeConfigured: Boolean(env.NODUS_PAYPAL_ME_URL),
+      manualPaymentIntake: Boolean(manualPaymentSchemaReady && env.NODUS_ADMIN_TOKEN && paypalMeUrl(env)),
+      paypalMeConfigured: Boolean(paypalMeUrl(env)),
       clientActivationConfigured: Boolean(env.NODUS_ACCESS_CODE),
       livePaymentVerified: false,
       productionDeploymentVerified: false,
@@ -833,7 +846,8 @@ async function handleApi(request, env) {
     }
     try{paypalConfig(env);providerReady=true}catch{}
     const oneTimeAvailable=Boolean(billingSchemaReady && providerReady && /^\d{1,7}\.\d{2}$/.test(amount) && Number(amount)>0);
-    const manualPaymentAvailable=Boolean(manualSchemaReady&&env.NODUS_ADMIN_TOKEN&&env.NODUS_PAYPAL_ME_URL);
+    const paymentUrl=paypalMeUrl(env);
+    const manualPaymentAvailable=Boolean(manualSchemaReady&&env.NODUS_ADMIN_TOKEN&&paymentUrl);
     const tiers=[
       {id:"starter",name:"Starter",amount:"299.00",plan_id:String(env.PAYPAL_PLAN_STARTER_ID||"")},
       {id:"growth",name:"Growth",amount:"399.00",plan_id:String(env.PAYPAL_PLAN_GROWTH_ID||"")},
@@ -842,7 +856,7 @@ async function handleApi(request, env) {
       id:tier.id,name:tier.name,amount:tier.amount,
       available:Boolean(billingSchemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))
     }));
-    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:manualPaymentAvailable,manual_payment_mode:"operator_verified",paypal_me_url:String(env.NODUS_PAYPAL_ME_URL||""),tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:manualPaymentAvailable,manual_payment_mode:"operator_verified",paypal_me_url:paymentUrl,tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
 
@@ -1471,6 +1485,7 @@ async function handleApi(request, env) {
   }
 
   if(path==="/api/billing/manual/submit"&&method==="POST"){
+    if(!paypalMeUrl(env))return json({error:"PayPal.Me payment destination is not configured"},503);
     const rate=await enforceRateLimit(request,db,env,"manual-payment-submit",8,60*60*1000);
     if(rate.unavailable)return json({error:"Payment submission protection is not configured"},503);
     if(!rate.allowed)return json({error:"Too many payment submissions. Try again later."},429,{"retry-after":String(rate.retryAfter)});
