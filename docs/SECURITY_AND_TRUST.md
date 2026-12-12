@@ -37,7 +37,7 @@ The public enquiry flow accepts contact and business-context information volunta
 The customer workspace may contain account details, sales leads, activities, tasks, customer requests, delivery updates and imported business records. Access must remain scoped to the authenticated workspace.
 
 ### Commercial access information
-The application stores customer account, workspace and entitlement state. Payment is arranged and verified directly between the client and the NODUS operator outside the application. The activation code is held as a Cloudflare secret and is never returned to the browser.
+The application stores customer account, workspace, payment-submission and entitlement state. Customers pay through the configured PayPal.Me URL and submit a transaction reference. The operator matches the payer and amount in PayPal activity before verifying the submission in the founder console; only then is a 30-day entitlement created. PayPal.Me verification is manual, not provider-API verification. The activation code is held as a Cloudflare secret and is never returned to the browser.
 
 
 ### Technical and security information
