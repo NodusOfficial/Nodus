@@ -1,6 +1,6 @@
 # NODUS
 
-**NODUS is a Revenue Operations Intelligence System.** It connects leads, opportunities, activities and commercial outcomes to answer where attention should go next. It is a decision-making layer alongside systems of record, not a CRM, assistant or generic workflow tool. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
+**NODUS is an Autonomous Revenue Intelligence Platform.** It continuously observes business records, connects revenue context, prioritises opportunities, verifies recommendations and helps operators make better revenue decisions. It is a decision-making layer alongside systems of record, not a CRM, assistant or generic workflow tool. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
 
 
 ## Runtime architecture
@@ -12,7 +12,7 @@
 - **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).\n- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
-- **Customer portal:** `/customer.html` supports paid-client code activation, login, password reset, workspace updates, customer requests and JSON data export.
+- **Customer portal:** `/customer.html` supports one-time invitation activation, login, password reset, workspace updates, customer requests and JSON data export.
 - **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated revenue operations workspace with lead and opportunity stages, activity tracking, deterministic prioritisation, evidence-backed recommendations, AI-assisted analysis and internal task management.
 - **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
 - **Customer operations desk:** `/customers.html` lets the founder grant time-bounded customer entitlements after confirming the commercial arrangement, manage client workspaces, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
