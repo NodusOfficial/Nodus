@@ -44,3 +44,18 @@ test("small samples do not produce broad portfolio diagnoses", () => {
   ]});
   assert.deepEqual(result.diagnostics,[]);
 });
+test("reports closed outcomes and currency-safe recorded values without inflating open pipeline", () => {
+  const result = analyzeCommercialSystem({ workspaceId:"tenant-a", now, leads:[
+    {id:"won-usd",stage:"won",deal_value:12000,currency:"USD"},
+    {id:"lost-usd",stage:"lost",deal_value:5000,currency:"USD"},
+    {id:"open-eur",stage:"proposal",deal_value:7000,currency:"EUR",next_follow_up_at:"2026-12-20T12:00:00Z"}
+  ]});
+  assert.equal(result.summary.closed_won_opportunities,1);
+  assert.equal(result.summary.closed_lost_opportunities,1);
+  assert.equal(result.summary.closed_outcomes_count,2);
+  assert.equal(result.summary.closed_won_share_pct,50);
+  assert.deepEqual(result.summary.recorded_won_value_by_currency,{USD:12000});
+  assert.deepEqual(result.summary.recorded_lost_value_by_currency,{USD:5000});
+  assert.deepEqual(result.summary.open_pipeline_value_by_currency,{EUR:7000});
+  assert.ok(result.interpretation_limits.some(x=>x.includes("not a cohort conversion rate")));
+});
