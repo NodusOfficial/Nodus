@@ -24,10 +24,10 @@ $$("[data-signal]").forEach(btn=>btn.addEventListener("click",()=>{
  $("#recommendation-title").textContent=item[0];$("#recommendation-copy").textContent=item[1];
 }));
 const consoleViews={
- overview:{label:"PRIORITY QUEUE",title:"Where should the team move?",rows:[["Northstar Distributors","Proposal sent · No response in 9 days","₹8.4L","At risk"],["Meridian Retail Group","Decision pending · Next step unconfirmed","₹5.2L","Watch"],["Eastern Supply Co.","Qualification · Decision-maker unknown","₹3.7L","Qualify"]]},
- signals:{label:"SIGNAL INSPECTOR",title:"Four signals need review.",rows:[["Northstar Distributors","High value · Inactive for 9 days","₹8.4L","At risk"],["Meridian Retail Group","Decision path not recorded","₹5.2L","Watch"],["Eastern Supply Co.","Buying role not identified","₹3.7L","Qualify"]]},
+ overview:{label:"PRIORITY QUEUE",title:"Where should the team move?",rows:[["Northstar Distributors","Proposal sent · No response in 9 days","$84K","At risk"],["Meridian Retail Group","Decision pending · Next step unconfirmed","$52K","Watch"],["Eastern Supply Co.","Qualification · Decision-maker unknown","$37K","Qualify"]]},
+ signals:{label:"SIGNAL INSPECTOR",title:"Four signals need review.",rows:[["Northstar Distributors","High value · Inactive for 9 days","$84K","At risk"],["Meridian Retail Group","Decision path not recorded","$52K","Watch"],["Eastern Supply Co.","Buying role not identified","$37K","Qualify"]]},
  actions:{label:"ACTION REGISTER",title:"Work with an owner and a due date.",rows:[["Confirm Northstar decision date","Owner: Sales lead · Due today","HIGH","Due"],["Prepare Meridian review","Owner: Account team · Due tomorrow","MED","Open"],["Complete Eastern qualification","Owner: Sales lead · Due Friday","MED","Open"]]},
- accounts:{label:"ACCOUNT CONTEXT",title:"Relationships need shared context.",rows:[["Northstar Distributors","Proposal · Last activity 9 days ago","₹8.4L","Active"],["Meridian Retail Group","Decision pending · 3 contacts","₹5.2L","Active"],["Eastern Supply Co.","Qualification · 1 contact","₹3.7L","New"]]}
+ accounts:{label:"ACCOUNT CONTEXT",title:"Relationships need shared context.",rows:[["Northstar Distributors","Proposal · Last activity 9 days ago","$84K","Active"],["Meridian Retail Group","Decision pending · 3 contacts","$52K","Active"],["Eastern Supply Co.","Qualification · 1 contact","$37K","New"]]}
 };
 $$("[data-console-tab]").forEach(btn=>btn.addEventListener("click",()=>{
  $$("[data-console-tab]").forEach(x=>{x.classList.toggle("active",x===btn);x.setAttribute("aria-selected",String(x===btn));});
