@@ -1,81 +1,128 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10110f"><title>NODUS — Your store runs itself.</title>
-<meta name="description" content="NODUS is autonomous business operations intelligence for commerce teams. Specialist agents monitor store signals, identify risks and opportunities, and coordinate policy-controlled operations.">
-<link rel="canonical" href="https://nodus-official.pages.dev/"><link rel="icon" href="/assets/nodus-logo.png" type="image/png">
-<meta property="og:title" content="NODUS — Your store runs itself."><meta property="og:description" content="Commerce operations, coordinated by specialised agents and governed by explicit permissions."><meta property="og:type" content="website">
+<meta name="theme-color" content="#11120f">
+<title>NODUS — Financial Control Infrastructure</title>
+<meta name="description" content="NODUS independently checks whether commercial operations match the agreements, terms and approvals a business relies on.">
+<link rel="canonical" href="https://nodus-official.pages.dev/">
+<link rel="icon" href="/assets/nodus-logo.png" type="image/png">
+<meta property="og:title" content="NODUS — Financial Control Infrastructure">
+<meta property="og:description" content="Know whether the business is operating according to the agreements it believes it is operating under.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/nodus-home.css"><script defer src="/nodus-home.js"></script>
-</head><body>
-<header class="site-header"><a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
-<nav class="main-nav" aria-label="Main navigation"><a href="#product">Product</a><a href="#agents">Agents</a><a href="#engine">Engine</a><a href="#integrations">Integrations</a><a href="#pricing">Pricing</a><a href="#docs">Docs</a></nav>
-<div class="header-actions"><a class="login-link" href="/pipeline-check.html">Start free</a><a class="login-link" href="/customer.html">Client sign in</a><a class="header-cta" href="#contact">Book demo ↗</a></div><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button></header>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
+  <nav class="nav" aria-label="Main navigation" data-nav>
+    <a href="#system">System</a><a href="#method">Method</a><a href="#applications">Applications</a><a href="#architecture">Architecture</a><a href="#trust">Trust</a>
+  </nav>
+  <div class="nav-actions"><a class="nav-login" href="/customer.html">Client access</a><a class="nav-cta" href="#contact">Request a review <span>↗</span></a></div>
+  <button class="menu" type="button" aria-label="Open navigation" aria-expanded="false" data-menu>☰</button>
+</header>
 <main>
-<section class="hero shell" id="top"><div class="hero-copy"><div class="eyebrow">COMMERCE OPERATIONS / AUTONOMOUS SYSTEMS</div>
-<h1>Your store<br><em>runs itself.</em></h1>
-<p>NODUS coordinates the work behind a commerce business. Specialist operators read store signals, identify what needs attention and prepare the next action. Policies govern what can run, what needs approval and what must stop.</p>
-<div class="hero-actions"><a class="button" href="#product">Explore the system <span>↗</span></a><a class="button secondary" href="#contact">Discuss a pilot <span>→</span></a></div>
-<div class="hero-note"><span class="mono">N / 01</span><span><b>One operating system.</b><br>Signals, decisions, execution and verified outcomes.</span></div></div>
-<div class="system-live" aria-label="Live animated demonstration of a simulated commerce operation"><div class="live-top"><span>NODUS / OPERATIONAL TRACE</span><span class="live-state">SIMULATION RUNNING</span></div>
-<div class="flow">
-<div class="flow-step" data-flow-step><small>01 / SIGNAL</small><b>Order created</b><span>New order enters the event stream</span><i class="step-state">QUEUED</i></div>
-<div class="flow-step" data-flow-step><small>02 / CONTEXT</small><b>Customer classified</b><span>Purchase history and cohort resolved</span><i class="step-state">QUEUED</i></div>
-<div class="flow-step" data-flow-step><small>03 / CONTROL</small><b>Inventory checked</b><span>Stock cover and allocation reviewed</span><i class="step-state">QUEUED</i></div>
-<div class="flow-step" data-flow-step><small>04 / DECISION</small><b>Opportunity found</b><span>Next-best action proposed with evidence</span><i class="step-state">QUEUED</i></div>
-<div class="flow-step" data-flow-step><small>05 / ACTION</small><b>Campaign prepared</b><span>Approval and channel policy evaluated</span><i class="step-state">QUEUED</i></div>
-<div class="flow-step" data-flow-step><small>06 / OUTCOME</small><b>Result recorded</b><span>Execution state and outcome reconciled</span><i class="step-state">QUEUED</i></div></div>
-<div class="flow-line"></div><div class="live-bottom"><span>EVENT → DECISION → POLICY → RESULT</span><strong>DEMO DATA · NO LIVE STORE CONNECTED</strong></div></div></section>
-<div class="trust-strip shell"><span><b>DETERMINISTIC CONTROLS</b> / PERMISSIONED EXECUTION</span><span><b>EVENT-DRIVEN</b> / CONTINUOUS MONITORING MODEL</span><span><b>VERIFIABLE</b> / AUDITABLE OUTCOMES</span><span><b>HONEST STATUS</b> / SIMULATED PREVIEW</span></div>
-<section class="section" id="problem"><div class="shell"><div class="section-head"><div><div class="eyebrow">THE OPERATING GAP</div><h2 class="section-heading">Commerce is continuous.<br><em>Operations are still fragmented.</em></h2></div><p>Orders move while teams switch between reports, inventory tools, campaign managers and spreadsheets. The delay between a signal and a decision is where margin, time and customer trust leak away.</p></div>
-<div class="problem-grid"><article class="problem"><span class="n">01 / TODAY</span><h3>Watch every system</h3><p>People check orders, customers, inventory, fulfilment and marketing in separate places.</p></article><article class="problem"><span class="n">02 / TODAY</span><h3>Join the context manually</h3><p>Someone must decide whether a stock alert matters, whether a customer is at risk and what should happen next.</p></article><article class="problem nodus"><span class="n">03 / NODUS</span><h3>One operating loop</h3><p>Signals are correlated, recommendations are evidence-linked and actions pass through explicit policy.</p></article><article class="problem nodus"><span class="n">04 / NODUS</span><h3>Close the loop</h3><p>Permitted work is executed or assigned, outcomes are checked and the operating record is updated.</p></article></div></div></section>
-<section class="section" id="product"><div class="shell"><span id="platform"></span><div class="section-head"><div><div class="eyebrow">THE NODUS OPERATING MODEL</div><h2 class="section-heading">Six capabilities.<br><em>One continuous cycle.</em></h2></div><p>NODUS Intelligence, the Execution Engine and Business Intelligence connect monitoring to accountable action. This is the product model: NODUS Intelligence, Revenue Intelligence, Customer Intelligence, Business Intelligence, the Execution Engine and Continuous Operations. Live Shopify and third-party writes remain gated by connector and production acceptance.</p></div>
-<div class="pillars">
-<article class="pillar"><span class="n">01 / MONITORING</span><h3>Monitoring</h3><dl><dt>Input</dt><dd>Orders, customers, stock and fulfilment events</dd><dt>Process</dt><dd>Normalise and validate incoming signals</dd><dt>Output</dt><dd>Current operational state</dd><dt>Impact</dt><dd>Less manual checking</dd></dl></article>
-<article class="pillar"><span class="n">02 / CONTEXT</span><h3>Understanding</h3><dl><dt>Input</dt><dd>Store history and customer context</dd><dt>Process</dt><dd>Join records and identify relationships</dd><dt>Output</dt><dd>Evidence-backed operating picture</dd><dt>Impact</dt><dd>Decisions with context</dd></dl></article>
-<article class="pillar"><span class="n">03 / FORECAST</span><h3>Prediction</h3><dl><dt>Input</dt><dd>Velocity, cohorts and past outcomes</dd><dt>Process</dt><dd>Deterministic trends and bounded estimates</dd><dt>Output</dt><dd>Risk and opportunity signals</dd><dt>Impact</dt><dd>Earlier intervention</dd></dl></article>
-<article class="pillar"><span class="n">04 / GOVERNANCE</span><h3>Decision</h3><dl><dt>Input</dt><dd>Signals, evidence and business rules</dd><dt>Process</dt><dd>Rank options against constraints</dd><dt>Output</dt><dd>Proposed action with rationale</dd><dt>Impact</dt><dd>Consistent decisions</dd></dl></article>
-<article class="pillar"><span class="n">05 / OPERATIONS</span><h3>Execution</h3><dl><dt>Input</dt><dd>Approved action and scoped authority</dd><dt>Process</dt><dd>Run allowlisted operation and verify</dd><dt>Output</dt><dd>Recorded task or connector result</dd><dt>Impact</dt><dd>Less work left hanging</dd></dl></article>
-<article class="pillar"><span class="n">06 / FEEDBACK</span><h3>Learning</h3><dl><dt>Input</dt><dd>Observed outcomes and corrections</dd><dt>Process</dt><dd>Compare expected and actual results</dd><dt>Output</dt><dd>Updated operating context</dd><dt>Impact</dt><dd>Better subsequent decisions</dd></dl></article>
-</div></div></section>
-<section class="section" id="engine"><span id="operating-loop"></span><div class="shell engine-layout"><div class="engine-copy"><div class="eyebrow">THE NODUS ENGINE</div><h2 class="section-heading">A controlled path<br><em>from signal to action.</em></h2><p>The engine separates data, reasoning and authority. Models can interpret. Deterministic services own calculations, entitlements, policy and state transitions. Unknown actions fail closed.</p><p class="mono">INTELLIGENCE MAY RECOMMEND. CODE DECIDES WHAT IS ALLOWED.</p></div>
-<div><div class="engine-stack">
-<div class="engine-layer" data-engine-layer><span class="n">01</span><div><b>Signals Layer</b><small>Events, imports, orders, inventory and customer activity</small></div><em>INGEST</em></div>
-<div class="engine-layer" data-engine-layer><span class="n">02</span><div><b>Knowledge Layer</b><small>Store context, customer history, product facts and provenance</small></div><em>RESOLVE</em></div>
-<div class="engine-layer" data-engine-layer><span class="n">03</span><div><b>Reasoning Layer</b><small>Rules, forecasting, prioritisation and bounded model interpretation</small></div><em>ANALYSE</em></div>
-<div class="engine-layer" data-engine-layer><span class="n">04</span><div><b>Agent Layer</b><small>Specialist operators propose typed, evidence-linked actions</small></div><em>PROPOSE</em></div>
-<div class="engine-layer" data-engine-layer><span class="n">05</span><div><b>Execution Layer</b><small>Identity, entitlement, policy, approval and idempotent operations</small></div><em>CONTROL</em></div>
-<div class="engine-layer" data-engine-layer><span class="n">06</span><div><b>Outcome Layer</b><small>Post-condition checks, audit records and outcome feedback</small></div><em>VERIFY</em></div></div><div class="engine-foot">CURRENT IMPLEMENTATION: DETERMINISTIC SALES OPERATIONS + INTERNAL TASK EXECUTION. COMMERCE CONNECTORS REQUIRE SEPARATE ACCEPTANCE.</div></div></div></section>
-<section class="section" id="agents"><div class="shell"><div class="section-head"><div><div class="eyebrow">SPECIALIST OPERATORS</div><h2 class="section-heading">A defined job for<br><em>every agent.</em></h2></div><p>Agents do not receive unrestricted access. Each operator has a domain, evidence contract, action schema and authority boundary.</p></div>
-<div class="agent-grid">
-<article class="agent"><small>AGENT / 01</small><h3>Sales Agent</h3><p>Monitors orders, conversion and sales opportunities. Prioritises recovery and growth actions.</p><span class="agent-result">Output: ranked opportunities and internal tasks.<details class="agent-contract"><summary>Operator contract</summary><p><b>Monitors:</b> orders, conversion, carts and sales velocity.</p><p><b>Decides:</b> which opportunities merit review and why.</p><p><b>Executes:</b> permitted internal tasks; external campaigns remain approval-gated.</p><p><b>Outcome:</b> prioritised sales work with recorded status.</p></details></span></article>
-<article class="agent"><small>AGENT / 02</small><h3>Inventory Agent</h3><p>Monitors stock cover, product velocity and inventory exposure. Proposes reorder reviews.</p><span class="agent-result">Output: stock-risk assessment.<details class="agent-contract"><summary>Operator contract</summary><p><b>Monitors:</b> stock levels, SKU velocity and cover.</p><p><b>Decides:</b> which items need replenishment review.</p><p><b>Executes:</b> creates an internal reorder task; supplier writes require approval.</p><p><b>Outcome:</b> earlier visibility into stock exposure.</p></details></span></article>
-<article class="agent"><small>AGENT / 03</small><h3>Retention Agent</h3><p>Monitors purchase intervals, cohorts and customer activity. Identifies retention opportunities.</p><span class="agent-result">Output: cohort signals and campaign proposals.<details class="agent-contract"><summary>Operator contract</summary><p><b>Monitors:</b> repeat intervals, order history and customer cohorts.</p><p><b>Decides:</b> which segments merit retention attention.</p><p><b>Executes:</b> prepares a campaign proposal; does not send messages in this release.</p><p><b>Outcome:</b> a reviewable retention work queue.</p></details></span></article>
-<article class="agent"><small>AGENT / 04</small><h3>Support Agent</h3><p>Organises support signals and order context. Surfaces cases that need a human response.</p><span class="agent-result">Output: case summary and suggested resolution.<details class="agent-contract"><summary>Operator contract</summary><p><b>Monitors:</b> support requests, order status and issue history.</p><p><b>Decides:</b> case priority and whether a human response is required.</p><p><b>Executes:</b> organises an internal case task.</p><p><b>Outcome:</b> clearer case ownership and context.</p></details></span></article>
-<article class="agent"><small>AGENT / 05</small><h3>Forecast Agent</h3><p>Reads historical demand and stock movement. Produces bounded demand estimates.</p><span class="agent-result">Output: forecast with assumptions.<details class="agent-contract"><summary>Operator contract</summary><p><b>Monitors:</b> historical demand, seasonality and inventory movement.</p><p><b>Decides:</b> which forecast assumptions need review.</p><p><b>Executes:</b> records a forecast and its assumptions.</p><p><b>Outcome:</b> an auditable planning estimate, not a guarantee.</p></details></span></article>
-<article class="agent"><small>AGENT / 06</small><h3>Pricing Agent</h3><p>Reviews margin, price history and product movement. Flags pricing decisions for review.</p><span class="agent-result">Output: price-change proposal, never an unapproved write.<details class="agent-contract"><summary>Operator contract</summary><p><b>Monitors:</b> price history, margin inputs and product movement.</p><p><b>Decides:</b> which pricing changes merit analysis.</p><p><b>Executes:</b> records a proposal for authorised review.</p><p><b>Outcome:</b> explicit trade-offs without unauthorised price changes.</p></details></span></article>
-</div></div></section>
-<section class="section" id="demo"><div class="shell"><div class="section-head"><div><div class="eyebrow">PRODUCT ENVIRONMENT</div><h2 class="section-heading">Inspect the operating<br><em>system in motion.</em></h2></div><p>A working front-end simulation with generated store state. Select a workspace view to inspect customer, inventory, agent and decision records. All values are synthetic.</p></div>
-<div class="product-shell"><div class="product-bar"><b>NODUS / COMMERCE CONTROL</b><span>● PREVIEW ENVIRONMENT</span></div><div class="product-grid"><nav class="product-nav" aria-label="Simulated product views"><button data-view="overview" aria-selected="true">Overview</button><button data-view="customers" aria-selected="false">Customers</button><button data-view="inventory" aria-selected="false">Inventory</button><button data-view="agents" aria-selected="false">Agent activity</button><button data-view="recommendations" aria-selected="false">Recommendations</button><button data-view="logs" aria-selected="false">Logs</button></nav><div class="product-view" id="product-view" data-product-view data-panel="overview" aria-live="polite"></div></div><div class="demo-disclaimer">SYNTHETIC DATA · NO LIVE SHOPIFY STORE CONNECTED · NO REAL ORDERS, EMAILS, CAMPAIGNS OR SUPPLIER ACTIONS EXECUTED.</div></div></div></section>
-<section class="section" id="activity"><div class="shell feed-layout"><div><div class="eyebrow">LIVE ACTIVITY FEED</div><h2 class="section-heading">A trace of<br><em>work in progress.</em></h2><p style="color:var(--muted);max-width:430px">This stream is generated by the local product simulation. Production activity will be drawn from verified system events, not fabricated counters.</p><div class="feed" data-live-feed aria-live="polite"></div></div>
-<div><div class="eyebrow">OUTCOME MODEL</div><h2 class="section-heading">Measure what<br><em>changes.</em></h2><p style="color:var(--muted);font-size:12px">Hours saved, revenue recovered, revenue protected, inventory waste and retention are customer outcome measures—not results claimed by this demo.</p>
-<div class="outcome-list"><div class="outcome"><small>TIME RETURNED</small><b>Hours saved</b><span>Measured against baseline work.</span></div><div class="outcome"><small>REVENUE RECOVERY</small><b>Revenue generated</b><span>Attributed only after reconciliation.</span></div><div class="outcome"><small>RISK REDUCTION</small><b>Revenue protected</b><span>Tracked against evidenced exposure.</span></div><div class="outcome"><small>STOCK EFFICIENCY</small><b>Waste reduced</b><span>Compared with prior inventory outcomes.</span></div></div></div></div></section>
-<section class="section" id="integrations"><div class="shell"><div class="section-head"><div><div class="eyebrow">INTEGRATION SURFACE</div><h2 class="section-heading">Connect the systems.<br><em>Keep authority in NODUS.</em></h2></div><p>Connectors are adapters, not permissions. Every source has a defined data scope; every write needs a separate action policy. Availability is stated plainly.</p></div>
-<div class="integration-grid"><div class="integration"><b>Shopify</b><span>COMMERCE CONNECTOR / NOT YET LIVE</span></div><div class="integration"><b>Stripe</b><span>PAYMENT DATA / PLANNED</span></div><div class="integration"><b>Klaviyo</b><span>CAMPAIGN DATA / PLANNED</span></div><div class="integration"><b>Meta</b><span>AD SIGNALS / PLANNED</span></div><div class="integration"><b>Google Analytics</b><span>ANALYTICS / PLANNED</span></div><div class="integration"><b>Slack</b><span>ALERT DELIVERY / PLANNED</span></div><div class="integration available"><b>CSV / structured import</b><span>AVAILABLE IN CURRENT PRODUCT SLICE</span></div><div class="integration available"><b>API / Webhooks</b><span>PLATFORM INTERFACE / SELECT ROUTES</span></div></div></div></section>
-<section class="section" id="docs"><div class="shell"><div class="section-head"><div><div class="eyebrow">DEVELOPER SURFACE</div><h2 class="section-heading">An operating platform,<br><em>not a sealed app.</em></h2></div><p>Runtime contracts, event semantics, action policy and data boundaries belong in the documentation. These references describe the current code, not a fictional SDK.</p></div>
-<div class="docs-grid"><a class="doc" href="https://github.com/NodusOfficial/Nodus/blob/main/docs/PLATFORM_ARCHITECTURE.md"><div><b>Platform architecture</b><p>Runtime, data flow, identity and execution boundaries.</p></div><span>DOC ↗</span></a><a class="doc" href="https://github.com/NodusOfficial/Nodus/blob/main/docs/AGENT_RUNTIME_CONTRACT.md"><div><b>Agent runtime contract</b><p>Agent inputs, outputs, scheduling and acceptance criteria.</p></div><span>DOC ↗</span></a><a class="doc" href="https://github.com/NodusOfficial/Nodus/blob/main/docs/SECURITY_AND_TRUST.md"><div><b>Security and trust</b><p>Permissions, tenant boundaries and production gaps.</p></div><span>DOC ↗</span></a><a class="doc" href="https://github.com/NodusOfficial/Nodus/blob/main/docs/GO_TO_MARKET.md"><div><b>Commercial operating model</b><p>Engagement scope, buyer outcomes and delivery process.</p></div><span>DOC ↗</span></a></div>
-<div class="docs-grid" style="margin-top:12px"><div class="doc"><div><b>API</b><p>Authenticated application routes and typed request contracts.</p></div><span>ROUTES</span></div><div class="doc"><div><b>SDK</b><p>No public SDK is currently released. Connector clients remain future work.</p></div><span>PLANNED</span></div><div class="doc"><div><b>Webhooks & events</b><p>Event ingestion and outbound delivery require explicit production integration.</p></div><span>ROADMAP</span></div><div class="doc"><div><b>Agents & automation rules</b><p>Deterministic engine, scheduled sales agent and policy gates.</p></div><span>IMPLEMENTED CORE</span></div></div></div></section>
-<section class="section" id="pricing"><div class="shell"><div class="section-head"><div><div class="eyebrow">COMMERCIAL MODEL</div><h2 class="section-heading">Scope the operation.<br><em>Then price the work.</em></h2></div><p>NODUS uses a direct, scoped engagement model at launch. Scope a recurring engagement around a verified operating outcome before expanding the work. No invented discounts, hidden usage limits or public prices that ignore the work and data boundary.</p></div>
-<div class="pricing-grid"><article class="plan"><small>01 / START</small><h3>Launch</h3><p>One operating workflow. A focused baseline and a defined first outcome.</p><ul><li>Single business unit</li><li>Data readiness review</li><li>Defined agent scope</li><li>Outcome review</li></ul><a href="#contact">Discuss Launch ↗</a></article><article class="plan"><small>02 / EXPAND</small><h3>Growth</h3><p>Multiple workflows with shared operating context and recurring reviews.</p><ul><li>Cross-functional signals</li><li>Multiple agent roles</li><li>Recurring operating brief</li><li>Permission controls</li></ul><a href="#contact">Discuss Growth ↗</a></article><article class="plan"><small>03 / OPERATE</small><h3>Scale</h3><p>Broader workflow coverage, stronger governance and integration planning.</p><ul><li>Expanded data scope</li><li>Workflow orchestration</li><li>Audit and verification</li><li>Service review cadence</li></ul><a href="#contact">Discuss Scale ↗</a></article><article class="plan"><small>04 / GOVERN</small><h3>Enterprise</h3><p>Security, deployment and operating requirements assessed case by case.</p><ul><li>Custom scope</li><li>Security review</li><li>Integration architecture</li><li>Acceptance criteria</li></ul><a href="#contact">Discuss Enterprise ↗</a></article></div></div></section>
-<section class="section" id="trust"><div class="shell"><div class="section-head"><div><div class="eyebrow">TRUST & GOVERNANCE</div><h2 class="section-heading">Authority is designed<br><em>into the system.</em></h2></div><p>NODUS distinguishes a signal, a recommendation, an approved action, an executed operation and a verified outcome. External communications, CRM writes and autonomous external execution are not currently enabled. This is a CONTROLLED PREVIEW, not a connected Shopify store.</p></div><div class="problem-grid"><article class="problem"><span class="n">01 / EVIDENCE</span><h3>Source-linked decisions</h3><p>Recommendations must identify the records and assumptions behind them.</p></article><article class="problem"><span class="n">02 / POLICY</span><h3>Least authority</h3><p>Unknown action types fail closed. Approval is separate from execution.</p></article><article class="problem"><span class="n">03 / TENANCY</span><h3>Workspace boundaries</h3><p>Customer records are scoped by authenticated server-side identity.</p></article><article class="problem"><span class="n">04 / VERIFICATION</span><h3>Read-back required</h3><p>Completion is reported only after the application verifies the stored result.</p></article></div></div></section>
-<section class="section" id="contact"><div class="shell contact"><div class="contact-copy"><div class="eyebrow">START WITH A REAL OPERATING PROBLEM</div><h2 class="section-heading">Put one workflow<br><em>under review.</em></h2><p>Tell NODUS what your team is trying to monitor, decide or execute. We will assess the fit and define a measurable pilot. Do not include customer names, credentials or confidential store data.</p><p class="mono">NO LIVE STORE ACCESS REQUIRED TO START THE CONVERSATION.</p><a href="/pipeline-check.html" class="button secondary">Assess your pipeline ↗</a></div>
-<form class="contact-form" id="lead-form"><div class="eyebrow" style="margin-bottom:20px">NODUS / COMMERCIAL ENQUIRY</div><div class="fields">
-<div class="field"><label for="lead-name">NAME *</label><input id="lead-name" name="name" required maxlength="100" autocomplete="name" placeholder="Your name"></div>
-<div class="field"><label for="lead-email">WORK EMAIL *</label><input id="lead-email" name="email" type="email" required maxlength="200" autocomplete="email" placeholder="you@company.com"></div>
-<div class="field"><label for="lead-company">COMPANY</label><input id="lead-company" name="company" maxlength="120" placeholder="Company name"></div>
-<div class="field"><label for="lead-role">ROLE</label><input id="lead-role" name="role" maxlength="100" placeholder="Your role"></div>
-<div class="field"><label for="lead-type">BUSINESS TYPE</label><select id="lead-type" name="business_type"><option value="">Select one</option><option>Shopify commerce</option><option>Direct-to-consumer</option><option>Retail and distribution</option><option>Other</option></select></div>
-<div class="field wide"><label for="lead-need">WHAT NEEDS TO WORK BETTER? *</label><textarea id="lead-need" name="need" required maxlength="2000" placeholder="Describe the workflow, the current friction and the outcome you need."></textarea></div>
-<div class="field" style="position:absolute;left:-10000px" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-</div><button class="button" type="submit" style="margin-top:18px">Send enquiry <span>↗</span></button><p class="form-status" data-form-status role="status" aria-live="polite"></p></form></div></section>
-</main><footer class="footer shell"><span>© 2026 NODUS SYSTEMS</span><span>COMMERCE OPERATIONS / CONTROLLED EXECUTION</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/trust.html">Trust</a> · <a href="/customer.html">Client sign in</a></span></footer>
+<section class="hero shell" id="top">
+ <div class="hero-copy">
+  <div class="eyebrow"><span class="signal"></span> INDEPENDENT FINANCIAL CONTROL INFRASTRUCTURE</div>
+  <h1>The business has<br>one version of the truth.<br><em>Does it match reality?</em></h1>
+  <p>Contracts define what should happen. Enterprise systems record what did happen. NODUS independently checks the space between them.</p>
+  <div class="hero-actions"><a class="button" href="#system">Explore NODUS <span>↗</span></a><a class="button ghost" href="#contact">Discuss a control review <span>→</span></a></div>
+  <div class="hero-proof"><span class="mono">N / 01</span><p><b>Agreements in.</b> Verified operating reality out.<br>Evidence before assumption. Control before action.</p></div>
+ </div>
+ <div class="hero-visual" aria-label="Illustrative commercial control interface">
+  <div class="visual-head"><span>NODUS / CONTROL DESK</span><span class="live"><i></i> ILLUSTRATIVE VIEW</span></div>
+  <div class="visual-title"><div><small>COMMERCIAL POSITION</small><h2>Commitment<br>reconciliation</h2></div><span class="period">SAMPLE<br>RECORDS / 04</span></div>
+  <div class="recon">
+   <div class="recon-row"><span class="recon-no">01</span><div class="recon-main"><b>Distributor agreement</b><small>Payment term · Net 30</small></div><span class="state matched">MATCHED</span></div>
+   <div class="recon-row flagged"><span class="recon-no">02</span><div class="recon-main"><b>Invoice INV-2048</b><small>Recorded payment · Day 47</small></div><span class="state variance">VARIANCE</span></div>
+   <div class="recon-row"><span class="recon-no">03</span><div class="recon-main"><b>Approved rebate</b><small>Rate · 4.0%</small></div><span class="state matched">MATCHED</span></div>
+   <div class="recon-row pending"><span class="recon-no">04</span><div class="recon-main"><b>Delivery obligation</b><small>Evidence · Awaiting source</small></div><span class="state pending-state">UNVERIFIED</span></div>
+  </div>
+  <div class="visual-insight"><span class="insight-mark">↗</span><div><small>CONTROL FINDING / SAMPLE</small><b>One recorded event requires review.</b><p>The observed payment date differs from the agreed term. Source evidence remains attached to the finding.</p></div></div>
+  <div class="visual-foot"><span>AGREEMENT → EVENT → RECONCILIATION</span><span>NO LIVE CUSTOMER DATA</span></div>
+ </div>
+</section>
+<div class="signal-band"><div class="shell band-inner"><span>THE CONTROL GAP</span><b>What was agreed</b><i>≠</i><b>What was recorded</b><i>≠</i><b>What actually happened</b><span class="band-end">NODUS CHECKS THE DIFFERENCE</span></div></div>
+
+<section class="section shell" id="system">
+ <div class="section-intro"><div><div class="eyebrow">01 / THE SYSTEM</div><h2 class="heading">Enterprise systems<br>record activity.<br><em>NODUS tests the agreement.</em></h2></div><p>ERP, CRM, accounting and procurement systems are essential records. But their records do not independently prove that every transaction followed the commercial terms, approvals and obligations that govern it.</p></div>
+ <div class="system-grid">
+  <article class="system-card"><span class="card-index">01 / RECORDS</span><div class="card-icon">▤</div><h3>Existing systems</h3><p>Invoices, purchase orders, contracts, credits, payments and operational events remain in their source systems.</p><span class="card-foot">SOURCE OF RECORD</span></article>
+  <article class="system-card"><span class="card-index">02 / EXPECTATIONS</span><div class="card-icon">⌘</div><h3>Commercial commitments</h3><p>Terms, rates, dates, approval limits, service levels and obligations define what should have happened.</p><span class="card-foot">SOURCE OF EXPECTATION</span></article>
+  <article class="system-card focus"><span class="card-index">03 / CONTROL</span><div class="card-icon">◇</div><h3>Independent verification</h3><p>NODUS links the evidence, tests the expected outcome and identifies exceptions that deserve attention.</p><span class="card-foot">NODUS CONTROL LAYER</span></article>
+  <article class="system-card"><span class="card-index">04 / RESOLUTION</span><div class="card-icon">↗</div><h3>Accountable action</h3><p>Exceptions become owned work with a rationale, approval boundary and recorded resolution.</p><span class="card-foot">CONTROLLED RESPONSE</span></article>
+ </div>
+</section>
+
+<section class="section section-dark" id="method">
+ <div class="shell">
+  <div class="section-intro"><div><div class="eyebrow">02 / THE METHOD</div><h2 class="heading">A continuous loop.<br><em>Not another dashboard.</em></h2></div><p>Each finding follows a defined path. The system separates source facts, commercial rules, analytical judgement and execution authority.</p></div>
+  <div class="method-line">
+   <article class="method-step"><span>01</span><div class="method-symbol">⌁</div><h3>Capture</h3><p>Ingest agreements, source records and operational events with provenance.</p><small>INPUT / EVIDENCE</small></article>
+   <article class="method-step"><span>02</span><div class="method-symbol">⊞</div><h3>Resolve</h3><p>Match entities, obligations, transactions and the applicable version of each term.</p><small>PROCESS / CONTEXT</small></article>
+   <article class="method-step"><span>03</span><div class="method-symbol">≋</div><h3>Verify</h3><p>Compare expected and observed states. Surface discrepancies with supporting evidence.</p><small>PROCESS / CONTROL</small></article>
+   <article class="method-step"><span>04</span><div class="method-symbol">↗</div><h3>Resolve</h3><p>Assign, approve, investigate and record the final disposition of each exception.</p><small>OUTPUT / ACCOUNTABILITY</small></article>
+  </div>
+  <div class="method-note"><span class="mono">CONTROL PRINCIPLE</span><b>Every finding should answer three questions.</b><span>What was expected?</span><span>What was observed?</span><span>What evidence supports the difference?</span></div>
+ </div>
+</section>
+
+<section class="section shell" id="applications">
+ <div class="section-intro"><div><div class="eyebrow">03 / APPLICATIONS</div><h2 class="heading">Where commercial<br>reality drifts from<br><em>the agreement.</em></h2></div><p>Start with a bounded control problem. Expand only when the evidence, data access and operating value justify it.</p></div>
+ <div class="application-grid">
+  <article class="application"><div class="app-top"><span>01</span><span>RECEIVABLES</span></div><h3>Receivables & collections</h3><p>Test payment behaviour against agreed terms, credit notes, deductions and customer-specific conditions.</p><a href="#contact">Discuss receivables control <span>↗</span></a></article>
+  <article class="application"><div class="app-top"><span>02</span><span>TRADE TERMS</span></div><h3>Distributor & retailer terms</h3><p>Compare rebates, discounts, claims and settlement records against the governing commercial agreement.</p><a href="#contact">Discuss trade-term control <span>↗</span></a></article>
+  <article class="application"><div class="app-top"><span>03</span><span>PROCUREMENT</span></div><h3>Purchase commitments</h3><p>Check purchase orders, approvals, delivery records and invoice amounts against authorised commitments.</p><a href="#contact">Discuss procurement control <span>↗</span></a></article>
+  <article class="application"><div class="app-top"><span>04</span><span>CONTRACT OPERATIONS</span></div><h3>Obligation monitoring</h3><p>Track dates, service obligations, renewal conditions and evidence of fulfilment across counterparties.</p><a href="#contact">Discuss obligation control <span>↗</span></a></article>
+ </div>
+</section>
+
+<section class="section architecture" id="architecture">
+ <div class="shell">
+  <div class="section-intro"><div><div class="eyebrow">04 / THE ARCHITECTURE</div><h2 class="heading">Intelligence with<br><em>an authority boundary.</em></h2></div><p>Models may interpret unstructured information and propose explanations. Deterministic services own calculations, policy, permissions, state transitions and audit records.</p></div>
+  <div class="architecture-board">
+   <div class="arch-source"><span class="mono">01 / SOURCE SYSTEMS</span><div class="arch-chips"><b>ERP</b><b>CRM</b><b>ACCOUNTING</b><b>CONTRACTS</b><b>DOCUMENTS</b><b>EVENTS</b></div></div>
+   <div class="arch-connector">↓ <span>INGESTION + PROVENANCE</span></div>
+   <div class="arch-core"><div class="core-label">NODUS / CONTROL ENGINE</div><div class="core-grid"><div><small>KNOWLEDGE</small><b>Entity & obligation graph</b></div><div><small>DETERMINISTIC</small><b>Rules & reconciliation</b></div><div><small>INTELLIGENCE</small><b>Bounded interpretation</b></div></div></div>
+   <div class="arch-connector">↓ <span>EXCEPTION + EVIDENCE</span></div>
+   <div class="arch-output"><div><small>03 / CONTROLLED OUTPUT</small><b>Finding · Owner · Approval · Resolution · Audit trail</b></div><span class="output-lock">AUTHORITY CHECKED</span></div>
+  </div>
+  <p class="architecture-caption">Conceptual architecture. Connector availability and production scope are confirmed during technical assessment.</p>
+ </div>
+</section>
+
+<section class="section shell" id="trust">
+ <div class="section-intro"><div><div class="eyebrow">05 / TRUST & CONTROL</div><h2 class="heading">A system that knows<br><em>what it cannot do.</em></h2></div><p>Financial control requires more than a confident answer. It requires traceable inputs, explicit authority and a defensible record of what the system did.</p></div>
+ <div class="trust-grid">
+  <article><span>01</span><h3>Evidence-linked findings</h3><p>Every exception should point back to the source records and terms used to produce it.</p></article>
+  <article><span>02</span><h3>Deterministic controls</h3><p>Calculations, permissions and state changes are governed by explicit code and policy.</p></article>
+  <article><span>03</span><h3>Human authority</h3><p>High-impact actions remain approval-gated. A recommendation is not permission to execute.</p></article>
+  <article><span>04</span><h3>Auditable resolution</h3><p>Decisions, overrides and outcomes should leave a reviewable operating record.</p></article>
+ </div>
+</section>
+
+<section class="closing">
+ <div class="shell closing-inner"><div class="eyebrow">NODUS / FINANCIAL CONTROL INFRASTRUCTURE</div><h2>Know what was agreed.<br>Know what happened.<br><em>Know where they differ.</em></h2><p>Begin with one process, one data boundary and one measurable control question.</p><a class="button" href="#contact">Request a control review <span>↗</span></a></div>
+</section>
+
+<section class="section shell contact" id="contact">
+ <div class="contact-copy"><div class="eyebrow">06 / START A CONVERSATION</div><h2 class="heading">Start with a<br><em>specific control gap.</em></h2><p>Tell us which commercial process needs independent verification. NODUS will assess the use case, evidence sources and a practical first scope.</p><div class="contact-aside"><span class="mono">A GOOD FIRST REVIEW</span><b>One agreement. One operating process. One measurable discrepancy class.</b></div></div>
+ <form class="contact-form" id="lead-form">
+  <div class="fields">
+   <label class="field">NAME<input name="name" autocomplete="name" required placeholder="Your name"></label>
+   <label class="field">WORK EMAIL<input name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label>
+   <label class="field">COMPANY<input name="company" autocomplete="organization" required placeholder="Company name"></label>
+   <label class="field">ROLE<input name="role" placeholder="Your role"></label>
+   <label class="field wide">WHAT NEEDS TO BE VERIFIED?<textarea name="message" required placeholder="Describe the agreement, process or discrepancy you want to control."></textarea></label>
+   <label class="hp" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <div class="form-bottom"><p>Submitting this form requests a conversation. It does not grant access to company systems.</p><button class="button" type="submit">Send enquiry <span>↗</span></button></div>
+  <div class="form-status" data-form-status role="status" aria-live="polite"></div>
+ </form>
+</section>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a><p>Independent financial control infrastructure.</p><div class="footer-links"><a href="/customer.html">Client access</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/NodusOfficial/Nodus">GitHub ↗</a></div><small>© 2026 NODUS. All rights reserved.</small></div></footer>
 </body></html>
