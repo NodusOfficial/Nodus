@@ -16,7 +16,7 @@
 - **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated CRM, opportunity stages, follow-up scheduling, deterministic sales scoring, AI-assisted pipeline analysis and internal task management.
 - **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
 - **Customer operations desk:** `/customers.html` lets the founder manage client workspaces, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
-- **Commercial access:** direct operator-managed engagement; the customer portal validates the private activation code server-side.
+- **Commercial access:** `/billing.html` publishes Starter ($299), Growth ($399) and Scale ($499) 30-day plans. Customers pay through the configured `NODUS_PAYPAL_ME_URL` and submit the payer email, plan and PayPal transaction reference. The founder verifies the transaction in `/customers.html`; verification grants a 30-day entitlement. The customer then uses the same email and private `NODUS_ACCESS_CODE` at `/customer.html`. The code alone cannot create access. PayPal.Me verification is manual; PayPal API checkout and automatic subscriptions are disabled.
 
 ## Implemented capabilities
 
@@ -40,7 +40,7 @@
 
 ### Commercial access
 
-Clients contact NODUS directly to agree scope and payment. The operator shares a private code only after payment is independently confirmed. The customer portal validates that code server-side using the Cloudflare secret `NODUS_ACCESS_CODE`, then creates a separate workspace and active entitlement. No payment processing, checkout, fixed public tiers or recurring subscription endpoints are active. Legacy billing tables and adapter source remain in the repository for historical schema compatibility only; they are not part of the active customer journey.
+The customer selects a 30-day plan at `/billing.html`, pays via the configured PayPal.Me link and submits the payer email, tier and transaction reference. The founder matches the reference against PayPal activity in `/customers.html`; verification creates a 30-day entitlement. The customer then activates at `/customer.html` using the same email and the private `NODUS_ACCESS_CODE`. The activation endpoint checks the entitlement as well as the code. PayPal.Me verification is manual, not automatic PayPal API checkout or recurring subscription.
 
 ## Database migrations
 
