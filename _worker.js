@@ -841,7 +841,7 @@ async function handleApi(request, env) {
       id:tier.id,name:tier.name,amount:tier.amount,
       available:Boolean(billingSchemaReady&&providerReady&&/^P-[A-Z0-9]+$/.test(tier.plan_id))
     }));
-    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:manualPaymentAvailable,manual_payment_mode:"operator_verified",tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
+    return json({currency:"USD",one_time_price:oneTimeAvailable?amount:null,one_time_available:oneTimeAvailable,subscription_available:tiers.some(tier=>tier.available),manual_payment_available:manualPaymentAvailable,manual_payment_mode:"operator_verified",paypal_me_url:String(env.NODUS_PAYPAL_ME_URL||""),tiers,environment:providerReady?paypalConfig(env).mode:"not_configured"});
   }
 
 
@@ -1123,12 +1123,14 @@ async function handleApi(request, env) {
     if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||password.length<12||password.length>128||!displayName||displayName.length>100||company.length>140)
       return json({error:"Enter a valid business email, name and password of 12–128 characters."},400);
     try{
+      const now=new Date().toISOString();
+      const paid=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND source_type='manual' AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) ORDER BY created_at DESC LIMIT 1").bind(email,now,now).first();
+      if(!paid)return json({error:"No verified PayPal.Me payment is active for this email. Submit your payment reference and wait for NODUS to confirm it."},409);
       const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=?").bind(email).first();
       if(existing)return json({error:"An account already exists for this email. Sign in instead."},409);
-      const now=new Date().toISOString(),accountId=crypto.randomUUID(),workspaceId=crypto.randomUUID(),salt=randomSecret(16);
-      const passwordHash=await derivePassword(password,salt),entitlementId=crypto.randomUUID();
+      const accountId=crypto.randomUUID(),workspaceId=crypto.randomUUID(),salt=randomSecret(16);
+      const passwordHash=await derivePassword(password,salt);
       await db.batch([
-        db.prepare("INSERT INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) VALUES (?,?, 'manual',?,'nodus_workspace','active',?,'',?)").bind(entitlementId,email,"access-code:"+accountId,now,now),
         db.prepare("INSERT INTO customer_accounts (id,email,password_hash,password_salt,workspace_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(accountId,email,passwordHash,salt,workspaceId,now,now),
         db.prepare("INSERT INTO customer_workspaces (id,account_id,display_name,company,status,created_at,updated_at) VALUES (?,?,?,?, 'active',?,?)").bind(workspaceId,accountId,displayName,company,now,now)
       ]);
