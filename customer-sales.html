@@ -107,11 +107,17 @@ function renderReport(report){
  for(const [label,value] of stats){const card=reportNode('div','report-stat');card.append(reportNode('small','',label),reportNode('strong','',value));grid.append(card)}
  root.append(grid);
  const section=(title)=>{const wrap=reportNode('section','report-section');wrap.append(reportNode('h3','',title));root.append(wrap);return wrap};
- const outcomes=Number(commercialSummary.closed_outcomes_count||0);
- const wonShare=commercialSummary.closed_won_share_pct;
- const forecastBox=section('FORECAST READINESS');
- forecastBox.append(reportNode('p','report-row','Recorded closed outcomes: '+outcomes+(wonShare===null||wonShare===undefined?'':' · current-stage won share: '+wonShare+'%.')));
- forecastBox.append(reportNode('p','report-row','A probability-weighted forecast is withheld until the workspace has sufficient, representative outcome history and a validated forecasting method. Recorded pipeline value is not forecast revenue.'));
+ const forecast=review.forecast||{status:'withheld',reason:'Forecast history is not available.'};
+ const forecastBox=section('REVENUE FORECAST');
+ if(forecast.status==='historical_baseline'){
+  forecastBox.append(reportNode('p','report-row','Historical closed-won share: '+forecast.historical_win_rate_pct+'% across '+forecast.sample_size+' closed outcomes · 95% Wilson interval '+forecast.confidence_interval.lower_pct+'%–'+forecast.confidence_interval.upper_pct+'%.'));
+  for(const item of forecast.pipeline_by_currency||[]){const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:0});forecastBox.append(reportNode('p','report-row',item.currency+' · Open pipeline '+fmt(item.open_pipeline_value)+' · Weighted baseline '+fmt(item.expected_won_value)+' · Range '+fmt(item.lower_bound)+'–'+fmt(item.upper_bound)));}
+  for(const assumption of forecast.assumptions||[])forecastBox.append(reportNode('p','report-meta',assumption));
+  forecastBox.append(reportNode('p','report-meta',forecast.limitation||''));
+ }else{
+  forecastBox.append(reportNode('p','report-row','Forecast withheld · '+forecast.reason));
+  forecastBox.append(reportNode('p','report-meta','At least 20 closed outcomes, including 5 wins and 5 losses, are required. NODUS does not invent conversion probabilities.'));
+ }
  const money=commercialSummary.open_pipeline_value_by_currency||{};
  const currencies=Object.entries(money);
  if(currencies.length){const box=section('RECORDED OPEN PIPELINE');for(const [currency,value] of currencies)box.append(reportNode('div','report-row',Number(value).toLocaleString(undefined,{maximumFractionDigits:2})+' '+currency))}
