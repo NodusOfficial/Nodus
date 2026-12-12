@@ -102,6 +102,12 @@ export function analyzeCommercialSystem({ workspaceId, leads = [], activities = 
 
   const diagnostics = [];
   const rate = (n,d) => d ? round(n / d * 100) : null;
+  const wonRows = records.filter(r => r.stage === "won" || r.stage === "closed_won");
+  const lostRows = records.filter(r => r.stage === "lost" || r.stage === "closed_lost");
+  const wonValueByCurrency = {};
+  const lostValueByCurrency = {};
+  for (const row of wonRows) if (row.deal_value !== null) wonValueByCurrency[row.currency] = round((wonValueByCurrency[row.currency] || 0) + row.deal_value);
+  for (const row of lostRows) if (row.deal_value !== null) lostValueByCurrency[row.currency] = round((lostValueByCurrency[row.currency] || 0) + row.deal_value);
   if (activeRows.length >= 3 && rate(activeRows.filter(r=>r.findings.some(f=>f.code==="follow_up_overdue")).length, activeRows.length) >= 20) {
     diagnostics.push({ code: "follow_up_control_gap", severity: "high", finding: "At least one fifth of active opportunities have overdue follow-ups.", evidence_count: activeRows.filter(r=>r.findings.some(f=>f.code==="follow_up_overdue")).length, recommended_response: "Review follow-up ownership, due-date discipline and suppression rules before increasing outreach volume." });
   }
@@ -124,6 +130,11 @@ export function analyzeCommercialSystem({ workspaceId, leads = [], activities = 
       missing_next_steps: activeRows.filter(r=>r.findings.some(f=>f.code==="next_step_missing")).length,
       stage_counts: stageCounts, open_pipeline_value_by_currency: valueByCurrency,
       flagged_open_value_by_currency: exposedByCurrency,
+      closed_won_opportunities: wonRows.length, closed_lost_opportunities: lostRows.length,
+      closed_outcomes_count: wonRows.length + lostRows.length,
+      closed_won_share_pct: rate(wonRows.length, wonRows.length + lostRows.length),
+      recorded_won_value_by_currency: wonValueByCurrency,
+      recorded_lost_value_by_currency: lostValueByCurrency,
       evidence_quality: qualityIssues ? "review_required" : "no_detected_defects"
     },
     diagnostics,
@@ -133,6 +144,7 @@ export function analyzeCommercialSystem({ workspaceId, leads = [], activities = 
       "Exposure scores rank observable operational friction; they are not close probabilities.",
       "Flagged pipeline value is the recorded value of flagged opportunities, not forecast revenue or guaranteed recoverable revenue.",
       "Current stage counts are a snapshot, not stage-conversion rates.",
+      "Closed-won share is a current-stage snapshot, not a cohort conversion rate; recorded won value is not attributed or guaranteed revenue.",
       "Missing evidence remains unknown and is never imputed."
     ]
   };
