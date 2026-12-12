@@ -2,18 +2,18 @@
 
 ## Client journey
 
-1. A prospective client contacts NODUS to describe the sales operation, systems, constraints and expected outcomes.
-2. NODUS and the client agree scope and payment directly. No checkout, fixed public tiers, PayPal integration or automated recurring billing is used.
-3. The operator independently confirms payment outside the NODUS application.
-4. The operator shares the private access code with the confirmed client.
-5. The client opens `/customer.html`, enters the code, business email, name, company and a password, then receives a separate workspace.
-6. The operator can suspend the account or workspace when access should end.
+1. A prospect reviews the product and selects a 30-day plan at `/billing.html`: Starter ($299), Growth ($399) or Scale ($499).
+2. The customer pays the exact plan amount through the configured PayPal.Me link, using the business email that will own the workspace.
+3. The customer submits the payer email, selected plan and PayPal transaction reference through the billing page. The submission remains pending; it does not grant access.
+4. The operator matches the transaction reference, payer and amount against the PayPal account, then verifies the submission in `/customers.html`. Verification creates a 30-day entitlement.
+5. Only after verification does the operator share the private `NODUS_ACCESS_CODE`. The customer opens `/customer.html`, enters the same payer email and code, and creates a separate workspace.
+6. The operator can suspend or close the account or workspace when access should end. Renewal is manual and requires a new verified payment.
 
 ## Secret configuration
 
-Set a Cloudflare Pages secret named `NODUS_ACCESS_CODE` to the value distributed to approved clients. The application never embeds or returns this secret. The code endpoint fails closed when the secret is absent, applies a D1-backed rate limit, compares the supplied value in constant time, and creates an account, workspace and active entitlement only after a valid code is presented.
+Set a Cloudflare Pages secret named `NODUS_ACCESS_CODE` to the value distributed to approved clients, and set the public `NODUS_PAYPAL_ME_URL` variable to the operator's HTTPS PayPal.Me profile URL. The application never embeds or returns the access-code secret. The payment page and submission API remain disabled until a valid PayPal.Me destination, the required D1 tables and the founder token are configured. The code endpoint fails closed, applies a D1-backed rate limit, compares the supplied value in constant time, and creates an account and workspace only when both the code and an active verified entitlement for the same email exist.
 
-The current code is a shared bearer credential. It does not prove a payment by itself and cannot distinguish a paying client from anyone else to whom the code is forwarded. Keep distribution controlled, verify payment before sharing, and rotate the secret if compromised. For stronger isolation later, replace the shared code with individually issued, single-use invitation tokens.
+The access code is a shared bearer credential and is not proof of payment. The active entitlement is created only by the operator's payment verification action. Keep code distribution controlled, verify the payment before sharing, and rotate the secret if compromised. PayPal.Me verification is manual; NODUS does not perform provider API checkout or automatic recurring billing.
 
 ## Agent delivery and verification
 
