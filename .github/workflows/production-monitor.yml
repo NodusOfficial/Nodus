@@ -37,12 +37,12 @@ jobs:
             echo "PASS $path"
           done
           curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
-          grep -q "Make the work" /tmp/nodus-homepage
+          grep -q "Your store" /tmp/nodus-homepage
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
-          grep -q "Run a free pipeline check" /tmp/nodus-homepage
-          grep -q "Start with a real operating problem" /tmp/nodus-homepage
-          echo "PASS current NODUS platform homepage, browser-local assessment and recurring engagement entry points"
+          grep -q "Run the free assessment" /tmp/nodus-homepage
+          grep -q "START WITH A REAL OPERATING PROBLEM" /tmp/nodus-homepage
+          echo "PASS NODUS commerce operations homepage, synthetic product preview, browser-local assessment and commercial enquiry entry points"
       - name: Preserve monitor report
         if: always()
         uses: actions/upload-artifact@v4
