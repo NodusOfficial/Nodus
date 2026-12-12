@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/NodusOfficial/Nodus  
 **Production runtime:** Cloudflare Pages advanced-mode Worker + Cloudflare D1 + Workers AI.  
-**Product:** NODUS — a supervised, persistent AI sales-operations operator for businesses.  
+**Product:** NODUS — an Autonomous Revenue Intelligence Platform.  
 **Commercial objective:** turn qualified business sales data into verified operational outcomes and recurring customer value.  
 **Your ownership:** public website, product experience, engine/ecosystem integration and end-to-end product coherence. Do not duplicate or replace the existing agent core without first reviewing its contracts.
 
@@ -12,7 +12,7 @@
 2. Do not create a superficial redesign, static mockup, disconnected dashboard, generic chatbot or marketing-only site. Every public promise must map to a real, tested capability.
 3. Do not claim that NODUS is autonomous, integrated, deployed, secure, compliant, revenue-generating or better than a competitor unless you can demonstrate the exact behaviour and evidence.
 4. Preserve Cloudflare as the production platform. Do not migrate the commercial runtime to Vercel. Keep the Pages Worker, D1, Workers AI and scheduled sales Worker coherent.
-5. Preserve the existing deterministic sales-analysis core, tenant boundaries, server-side client access-code validation and fail-closed permission model. Refactor only with tests and migration compatibility.
+5. Preserve the existing deterministic sales-analysis core, tenant boundaries, server-side one-time invitation validation and fail-closed permission model. Refactor only with tests and migration compatibility.
 6. Do not commit credentials, tokens, webhook secrets, customer data, private keys or environment values. Never request that the founder paste secrets into prompts, source files or GitHub issues.
 7. Do not change live database schemas or deploy to production without a migration plan, backup, explicit environment confirmation and rollback path.
 8. Build for a small team with near-zero operating budget. Prefer existing Cloudflare bindings and low-cost components. Do not introduce paid services as hard dependencies without a cost and fallback analysis.
@@ -141,7 +141,7 @@ Required public information architecture:
 3. Product: intelligence, sales operations, task execution, approvals, memory, observability and integrations.
 4. Live demo / sample workspace: interactive, seeded synthetic data, clearly labelled as demo; allow a visitor to import a small sample CSV or inspect a realistic report without exposing real customer data.
 5. Outcomes/use cases: narrow initial buyer, actual workflows and measurable outputs; no invented case studies.
-6. Commercial access: publish the Starter ($299), Growth ($399) and Scale ($499) 30-day plans at `/billing.html`. Customers pay the exact amount through the configured `NODUS_PAYPAL_ME_URL`, then submit the payer email, plan and transaction reference. The operator independently matches the transaction in PayPal activity and verifies it in `/customers.html`; only then is a 30-day entitlement created. The customer activates at `/customer.html` with the same email and private `NODUS_ACCESS_CODE`. PayPal.Me verification and renewal are manual. Do not describe this as PayPal API checkout or an automatic subscription. Explain service scope, fair-use limits and support.
+6. Commercial access: publish the Starter ($299), Growth ($399) and Scale ($499) 30-day plans at `/billing.html`. Customers pay the exact amount through the configured `NODUS_PAYPAL_ME_URL`, then submit the payer email, plan and transaction reference. The operator independently matches the transaction in PayPal activity and verifies it in `/customers.html`; only then is a 30-day entitlement created. The founder grants a time-bounded entitlement after independently verifying manual payment, then shares a unique, single-use 72-hour invitation tied to the approved business email. No shared activation code is used. Do not describe this as PayPal API checkout or an automatic subscription. Explain service scope, fair-use limits and support.
 7. Trust: architecture, tenant isolation, permissions, human approval, data handling, retention, export/deletion, incident/support contact. Do not claim certifications or independent audits that do not exist.
 8. About/company and contact: credible operating entity information, real contact path and response expectations. No fabricated address, team, logos, customer names or testimonials.
 9. Legal: privacy and terms must be reviewed for the actual legal operator and jurisdictions; mark drafts as drafts until reviewed.
