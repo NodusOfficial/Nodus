@@ -25,7 +25,7 @@ jobs:
           base="https://nodus-official.pages.dev"
           sleep 30
           : > /tmp/nodus-monitor-report.txt
-          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customer-sales.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js" "/operating-cycle.html" "/operating-cycle.js"; do
+          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customer-sales.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js" "/operating-cycle.html" "/operating-cycle.js"; do
             code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
             echo "$path HTTP $code" | tee -a /tmp/nodus-monitor-report.txt
             if [ "$code" != "200" ]; then
@@ -40,8 +40,8 @@ jobs:
           grep -q "Revenue has a story" /tmp/nodus-homepage
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
-          grep -q "Revenue opportunity desk" /tmp/nodus-homepage
-          grep -q "Make the next decision clearer" /tmp/nodus-homepage
+          grep -q "Lead intelligence" /tmp/nodus-homepage
+          grep -q "Where should attention go right now?" /tmp/nodus-homepage
           echo "PASS NODUS commerce operations homepage, synthetic product preview, browser-local assessment and commercial enquiry entry points"
       - name: Preserve monitor report
         if: always()
