@@ -11,7 +11,7 @@ export function buildRevenueForecast(summary={}){
  const losses=Math.max(0,Number(summary.closed_lost_opportunities)||0);
  const total=wins+losses;
  const pipeline=summary.open_pipeline_value_by_currency&&typeof summary.open_pipeline_value_by_currency==="object"?summary.open_pipeline_value_by_currency:{};
- const currencies=Object.entries(pipeline).map(([currency,value])=>({currency:String(currency).toUpperCase(),open_pipeline:Number(value)})).filter(x=>/^[A-Z]{3}$/.test(x.currency)&&Number.isFinite(x.open_pipeline)&&x.open_pipeline>=0);
+ const currencies=Object.entries(pipeline).map(([currency,value])=>({currency:String(currency).toUpperCase(),open_pipeline:Number(value)})).filter(x=>/^[A-Z]{3}$/.test(x.currency)&&Number.isFinite(x.open_pipeline)&&x.open_pipeline>0);
  const base={methodology:"historical_closed_won_share_baseline_v1",sample_size:total,closed_won:wins,closed_lost:losses,minimum_outcomes:MIN_OUTCOMES,minimum_wins:MIN_WINS,minimum_losses:MIN_LOSSES};
  if(total<MIN_OUTCOMES||wins<MIN_WINS||losses<MIN_LOSSES||!currencies.length){
   return {...base,status:"withheld",reason:total<MIN_OUTCOMES?"At least 20 recorded closed outcomes are required.":wins<MIN_WINS?"At least 5 recorded wins are required.":losses<MIN_LOSSES?"At least 5 recorded losses are required.":"No valid open pipeline value is available.",pipeline_by_currency:[],historical_win_rate:null,confidence_interval:null};
