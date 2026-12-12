@@ -2,40 +2,32 @@
 
 ## Client journey
 
-1. A prospect reviews the product and selects a 30-day plan at `/billing.html`: Starter ($299), Growth ($399) or Scale ($499).
-2. The customer pays the exact plan amount through the configured PayPal.Me link, using the business email that will own the workspace.
-3. The customer submits the payer email, selected plan and PayPal transaction reference through the billing page. The submission remains pending; it does not grant access.
-4. The operator matches the transaction reference, payer and amount against the PayPal account, then verifies the submission in `/customers.html`. Verification creates a 30-day entitlement.
-5. Only after verification does the operator share the private `NODUS_ACCESS_CODE`. The customer opens `/customer.html`, enters the same payer email and code, and creates a separate workspace.
-6. The operator can suspend or close the account or workspace when access should end. Renewal is manual and requires a new verified payment.
+1. A prospect reviews the product and submits the operating profile at /contact.html.
+2. NODUS reviews the business, revenue process and problem to be solved.
+3. The customer and operator agree scope, deliverables, duration, support and commercial terms directly.
+4. The customer pays manually through the agreed channel, such as PayPal.Me.
+5. The operator independently verifies payment outside NODUS.
+6. The founder enters the approved business email and access duration in /customers.html.
+7. NODUS creates a time-bounded entitlement and a unique, single-use invitation tied to that email. The invitation expires after 72 hours.
+8. The customer opens the invitation link at /customer.html, creates a password and activates an isolated workspace.
+9. Workspace provisioning creates Business Memory and default review settings. The customer completes business onboarding and imports authorised pipeline records.
+10. The founder and customer review the first intelligence report, internal tasks and delivery outcomes.
 
-## Secret configuration
+## Security controls
 
-Set a Cloudflare Pages secret named `NODUS_ACCESS_CODE` to the value distributed to approved clients, and set the public `NODUS_PAYPAL_ME_URL` variable to the operator's HTTPS PayPal.Me profile URL. The application never embeds or returns the access-code secret. The payment page and submission API remain disabled until a valid PayPal.Me destination, the required D1 tables and the founder token are configured. The code endpoint fails closed, applies a D1-backed rate limit, compares the supplied value in constant time, and creates an account and workspace only when both the code and an active verified entitlement for the same email exist.
-
-The access code is a shared bearer credential and is not proof of payment. The active entitlement is created only by the operator's payment verification action. Keep code distribution controlled, verify the payment before sharing, and rotate the secret if compromised. PayPal.Me verification is manual; NODUS does not perform provider API checkout or automatic recurring billing.
+- Founder operations require the server-side NODUS_ADMIN_TOKEN secret.
+- The invitation token is random, stored only as a SHA-256 hash and accepted once.
+- Invitation acceptance checks token validity, expiry, unused state and an active entitlement for the same business email.
+- Passwords are hashed server-side; session tokens are stored as hashes.
+- Customer requests derive workspace identity from the authenticated session, never from a client-supplied workspace ID.
+- Rate limits protect public enquiry, invitation acceptance and customer authentication routes.
+- The public site does not collect payment credentials or transaction references.
+- Payment verification remains an operator responsibility outside the application.
 
 ## Agent delivery and verification
 
-The customer sales agent is tenant-scoped. Its deterministic review produces priorities from recorded lead, activity and follow-up evidence. AI output is advisory, not the authority for a factual claim or a successful execution. External messages, CRM writes, price changes, discounts and commercial commitments remain approval-gated or disabled.
+The customer sales intelligence process is tenant-scoped. Deterministic analysis identifies overdue follow-ups, stale opportunities, missing next steps and unreliable deal values. An independent verifier challenges each proposed recommendation against current workspace records. Only verified recommendations are published or converted into internal tasks.
 
-An agent run must:
-- capture the workspace and source records used;
-- distinguish observed facts, inferred risks and missing data;
-- generate proposals with explicit evidence references;
-- execute only permitted internal actions;
-- read persisted records back after writes;
-- compare the persisted result with the intended result;
-- mark the run failed or partial when verification fails;
-- retain an auditable run record and report exceptions.
+Confidence describes the evidence supporting an operational condition. It is not a probability of conversion or revenue. AI output is advisory and cannot override deterministic checks, create unsupported facts or execute external actions.
 
-A completed analysis is not proof of a completed external sales outcome. NODUS must say what it did, what it verified, what remains pending and what it could not do.
-
-## Required environment
-
-- `NODUS_ACCESS_CODE`: private shared client activation code.
-- `NODUS_ADMIN_TOKEN`: founder operations credential.
-- `LEADS_DB`: Cloudflare D1 database with customer, entitlement, sales-agent and rate-limit migrations.
-- `AI`: optional Workers AI binding. Deterministic pipeline review must remain usable if AI is unavailable.
-
-Do not place secrets in HTML, JavaScript bundles, README files, logs or customer-visible responses.
+A completed analysis is not proof of a completed external sales outcome. NODUS reports what it observed, recommended, verified and left for human action.
