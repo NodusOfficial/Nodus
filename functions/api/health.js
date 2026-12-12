@@ -7,6 +7,7 @@ export async function onRequestGet({ env }) {
     persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
     customerAuth: false,
     billing: false,
+    manualPaymentIntake: Boolean(db && env.NODUS_ADMIN_TOKEN),
     commerceIntegrations: false,
     autonomousExecution: false
   };
@@ -16,6 +17,6 @@ export async function onRequestGet({ env }) {
     status: coreConfigured ? "controlled-preview" : "not-configured",
     mode: "founder-controlled-preview",
     capabilities: configured,
-    message: "This endpoint reports configured bindings, not end-to-end launch certification. External execution, customer identity, tenant isolation, billing and commerce integrations are not enabled."
+    message: "This endpoint reports configured bindings, not end-to-end launch certification. External execution, customer identity, tenant isolation and live payment processing are not certified. PayPal.Me references require operator verification."
   }, { headers: { "cache-control": "no-store" } });
 }
