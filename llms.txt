@@ -1,41 +1,44 @@
 # NODUS
 
-NODUS is a business intelligence and supervised sales-operations system. It connects business context, deterministic sales analysis, bounded AI interpretation, internal execution and verification.
+NODUS is an Autonomous Revenue Intelligence Platform. It continuously observes authorised business records, connects revenue context, prioritises opportunities, verifies recommendations and helps operators decide what should happen next.
 
-## Product
-- Commercial sales management for businesses.
-- Workspace-scoped pipeline and activity records.
-- Evidence-linked follow-up priorities and operational diagnostics.
-- Persistent business context and structured memory.
-- Internal follow-up task creation with permission boundaries.
-- Read-after-write verification for internal task execution.
-- Customer workspace with CRM, tasks, requests, updates and data export.
+## Customer value
+- Revenue visibility across leads, opportunities, activities and recorded outcomes.
+- Prioritisation grounded in deal stage, recorded value, follow-up dates and customer activity.
+- Revenue-risk diagnostics for overdue follow-ups, stalled opportunities, missing next steps and weak data.
+- Recommendations with source records, evidence, deterministic rule checks and a confidence basis.
+- Accountable internal actions with human approval and outcome tracking.
 
-## Operating principles
-- Deterministic rules remain authoritative for scoring and persisted outcomes.
-- AI interpretation is advisory and cannot invent records, outcomes or customer activity.
-- Missing or stale evidence is surfaced, not concealed.
-- Customer workspaces are isolated by authenticated workspace identity.
-- External messages, third-party CRM writes, discounts and commercial commitments are not autonomously executed.
-- A proposed action is not a completed outcome. The agent reports what it verified and what remains pending.
+## Product boundaries
+- NODUS is not a CRM, chatbot, generic automation tool or agent marketplace.
+- Cloudflare D1 stores workspace-scoped business memory and operating records.
+- A connected business graph links companies, opportunities and activities.
+- Deterministic rules remain authoritative for operational scoring.
+- Optional Workers AI interpretation is advisory and cannot invent records, outcomes or customer activity.
+- Every published operational recommendation must pass independent deterministic verification.
+- Confidence describes support for a stated condition in stored records; it is not a probability of winning a deal.
+- External email, WhatsApp, third-party CRM writes, price changes, discounts and commercial commitments are not autonomously executed.
+- Missing data remains unknown. Forecasts are not presented as fact when historical evidence is insufficient.
 
-## Client access
-- Prospective clients contact NODUS directly to agree scope and payment with the operator.
-- After payment is independently confirmed, the operator shares the private access code.
-- Clients enter the code at `/customer.html` to create a separate workspace.
-- The code is validated server-side using the Cloudflare secret `NODUS_ACCESS_CODE`.
-- Public workspace plans are available at `/billing.html`: Starter ($299), Growth ($399) and Scale ($499) for 30 days. Customers pay through the configured PayPal.Me URL and submit the transaction reference. The operator verifies the payer, amount and reference manually before granting a 30-day entitlement. PayPal API checkout and automatic subscriptions are not enabled.
-- The shared code is a bearer credential. It must be distributed only to confirmed clients and rotated if exposed.
+## Customer access
+- Prospective customers submit a business operating profile through /contact.html.
+- Scope and commercial terms are agreed directly with NODUS. Payment may be made manually through PayPal.Me and is verified by the operator outside the application.
+- After confirmation, the founder grants a time-bounded entitlement through /customers.html.
+- The system creates a unique, single-use, 72-hour invitation tied to the approved business email.
+- The customer activates at /customer.html, creates a password and receives an isolated workspace.
+- Workspace provisioning initializes Business Memory and default review settings.
+- No public prices, checkout, payment form or shared activation code are enabled.
 
 ## Runtime
-- Cloudflare Pages advanced-mode Worker: `_worker.js`.
-- D1 binding: `LEADS_DB`.
-- Optional Workers AI binding: `AI`.
-- Scheduled customer sales agent: `workers/sales-agent.js`, configured separately with `wrangler.sales-agent.toml`.
-- The scheduled agent creates internal follow-up tasks; it does not send email, WhatsApp or other external communications.
-- Third-party CRM, calendar and messaging write integrations are not enabled.
+- Cloudflare Pages advanced-mode Worker: _worker.js.
+- D1 binding: LEADS_DB.
+- Optional Workers AI binding: AI.
+- Scheduled customer sales review: workers/sales-agent.js, configured separately with wrangler.sales-agent.toml.
+- The scheduled process creates internal follow-up tasks; it does not send external communications.
+- Customer onboarding and workspace operations are available at /customer-sales.html.
 
 ## Current limitations
-- A live customer delivery, renewal and revenue outcome must be demonstrated before claiming commercial proof.
-- Independent security review, tenant-isolation testing, support operations and recovery acceptance remain required.
+- A real customer delivery, renewal and revenue outcome must be demonstrated before claiming commercial proof.
+- Founder access requires the production NODUS_ADMIN_TOKEN secret.
+- Independent security review, adversarial tenant-isolation testing, support operations and recovery acceptance remain required.
 - AI-assisted analysis depends on the configured Workers AI binding; deterministic analysis remains available independently.
