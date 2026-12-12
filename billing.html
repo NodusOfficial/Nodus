@@ -11,41 +11,29 @@
 </head>
 <body><main class="wrap">
 <header><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt="">NODUS</a><a href="/customer.html">Client workspace ↗</a></header>
-<div class="eyebrow">REVENUE OPERATIONS INTELLIGENCE / WORKSPACE ACCESS</div>
-<h1>Know where to focus. Put the right work in motion.</h1>
-<p class="lede">NODUS helps identify neglected opportunities, rank the work that matters and keep follow-through visible. Choose a workspace plan, pay through PayPal.Me and submit the transaction reference for independent verification.</p>
-<section class="grid" aria-label="Workspace plans">
-<article class="tier"><h2>Starter</h2><div class="price">$299 <small>/ 30 days</small></div><p>Core lead and opportunity intelligence for a focused sales pipeline.</p></article>
-<article class="tier"><h2>Growth</h2><div class="price">$399 <small>/ 30 days</small></div><p>Expanded activity tracking, priorities and recommendations.</p></article>
-<article class="tier"><h2>Scale</h2><div class="price">$499 <small>/ 30 days</small></div><p>Broader pipeline visibility and supervised sales operations.</p></article>
+<div class="eyebrow">REVENUE OPERATIONS INTELLIGENCE / CLIENT ENGAGEMENT</div>
+<h1>Access begins with a conversation.</h1>
+<p class="lede">NODUS works directly with each business to understand its revenue process, agree the engagement and arrange payment and workspace access privately. There are no public pricing tiers or self-service checkout.</p>
+<section class="panel">
+<h2>Request a NODUS engagement</h2>
+<p class="muted">Tell us about your business, the sales process you want to improve and the people who will use NODUS. We will discuss scope, commercial terms, payment and onboarding directly.</p>
+<a class="pay-link" href="/#contact">Contact NODUS ↗</a>
 </section>
 <section class="panel">
-<h2>1. Complete payment through PayPal.Me</h2>
-<p class="muted">Use the same business email in the payment submission below. Pay the exact amount shown for the selected plan. Workspace access is not granted until NODUS independently confirms the transaction.</p>
-<div id="payment-link-state" class="status">Checking payment availability…</div>
-<a id="paypal-link" class="pay-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open PayPal.Me ↗</a>
+<h2>Already agreed an engagement?</h2>
+<p class="muted">Once NODUS has confirmed the engagement and enabled your business email, you will receive private activation instructions. Create your account with that same email, set a password and open your workspace.</p>
+<a class="pay-link" href="/customer.html">Open customer activation and login ↗</a>
 </section>
 <section class="panel">
-<h2>2. Submit your payment reference</h2>
-<form id="payment-form">
-<div class="row">
-<div><label for="tier">Workspace plan</label><select id="tier" required><option value="starter">Starter — $299 USD</option><option value="growth">Growth — $399 USD</option><option value="scale">Scale — $499 USD</option></select></div>
-<div><label for="email">Business email used for payment</label><input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@company.com"></div>
+<h2>What the workspace includes</h2>
+<div class="steps">
+<div><b>Lead intelligence</b>Import and qualify leads; preserve source, fit and ownership.</div>
+<div><b>Opportunity intelligence</b>Track stages, deal values, momentum and next steps.</div>
+<div><b>Activity intelligence</b>Record calls, meetings, messages and follow-ups.</div>
+<div><b>Revenue intelligence</b>See pipeline exposure and recorded won/lost outcomes.</div>
+<div><b>Recommendations</b>Review evidence-backed priorities and approve internal actions.</div>
 </div>
-<label for="reference">PayPal transaction reference</label><input id="reference" required minlength="6" maxlength="120" pattern="[A-Za-z0-9-]+" autocomplete="off" placeholder="Transaction ID">
-<button id="submit" type="submit" style="margin-top:16px" disabled>Submit for verification ↗</button>
-<div class="status" id="status" role="status" aria-live="polite"></div>
-</form>
 </section>
-<section class="panel">
-<h2>3. Activate your workspace</h2>
-<p class="muted">After payment is verified, use the private activation code supplied by NODUS with the same business email. Create your account and password, then import your leads and opportunities.</p>
-<a class="pay-link" href="/customer.html">Open customer activation ↗</a>
-<div class="steps"><div><b>Payment</b>Pay via PayPal.Me.</div><div><b>Verification</b>NODUS checks the PayPal transaction.</div><div><b>Activation</b>Verified email becomes eligible for account creation.</div><div><b>Workspace</b>Import data and start prioritising revenue work.</div></div>
-</section>
-<footer class="muted" style="margin-top:28px">NODUS does not claim revenue outcomes before they are measured. Payment references are reviewed by an authorised operator.</footer>
+<footer class="muted" style="margin-top:28px">Commercial terms and access are agreed directly with NODUS. No payment is collected on this website.</footer>
 </main>
-<script>
-(()=>{const $=id=>document.getElementById(id);let ready=false;fetch('/api/billing/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{const link=String(c.paypal_me_url||'');ready=c.manual_payment_available===true&&Boolean(link);$('submit').disabled=!ready;if(link){$('paypal-link').href=link;$('paypal-link').hidden=false;$('payment-link-state').textContent='PayPal.Me payment link is configured. Pay the exact plan amount before submitting your reference.'}else{$('payment-link-state').textContent='PayPal.Me link is not configured yet. Contact NODUS for payment instructions.'}if(!ready)$('status').textContent='Payment intake is not configured. NODUS must configure the PayPal.Me link before accepting payment references.'}).catch(()=>$('payment-link-state').textContent='Payment configuration could not be loaded. Try again later.');$('payment-form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const b=$('submit');b.disabled=true;$('status').textContent='Submitting payment reference…';try{const r=await fetch('/api/billing/manual/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tier:$('tier').value,email:$('email').value.trim(),reference:$('reference').value.trim()})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Submission failed');$('status').textContent='Reference received. Status: pending verification. NODUS will confirm the transaction before account activation.';$('payment-form').reset()}catch(err){$('status').textContent=err.message}finally{b.disabled=!ready}})})();
-</script>
 </body></html>
