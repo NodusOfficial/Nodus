@@ -1162,6 +1162,8 @@ async function handleApi(request, env) {
       await db.batch([
         db.prepare("INSERT INTO customer_accounts (id,email,password_hash,password_salt,workspace_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(accountId,invitation.email,passwordHash,salt,workspaceId,now,now),
         db.prepare("INSERT INTO customer_workspaces (id,account_id,display_name,company,status,created_at,updated_at) VALUES (?,?,?,?, 'active',?,?)").bind(workspaceId,accountId,displayName,company,now,now),
+        db.prepare("INSERT INTO customer_business_profiles (workspace_id,created_at,updated_at) VALUES (?,?,?)").bind(workspaceId,now,now),
+        db.prepare("INSERT INTO customer_sales_agent_settings (workspace_id,enabled,stale_after_days,updated_at) VALUES (?,1,7,?)").bind(workspaceId,now),
         db.prepare("UPDATE customer_invitations SET accepted_at=? WHERE id=? AND accepted_at=''").bind(now,invitation.id)
       ]);
       const session=await createCustomerSession(db,accountId);
