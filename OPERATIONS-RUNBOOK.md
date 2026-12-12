@@ -25,7 +25,8 @@ The build embeds static pages into the Worker. Deploy the built Worker, not only
 | `LEADS_DB` | D1 binding | Founder pipeline, customer accounts, workspaces, entitlements, sales records and audit data |
 | `AI` | Workers AI binding | Optional advisory analysis; deterministic scoring remains authoritative |
 | `NODUS_ADMIN_TOKEN` | Secret | Founder operations and rate-limit keying |
-| `NODUS_ACCESS_CODE` | Secret | Private activation code; never expose it in source or client-side code |\n| `NODUS_PAYPAL_ME_URL` | Variable | PayPal.Me payment URL displayed on the pricing page |
+| `NODUS_ACCESS_CODE` | Secret | Private activation code; never expose it in source or client-side code |
+| `NODUS_PAYPAL_ME_URL` | Variable | PayPal.Me payment URL displayed on the pricing page |
 
 Set `NODUS_ACCESS_CODE` in the Cloudflare Pages production environment before enabling customer activation. The source repository deliberately does not contain the value.
 
