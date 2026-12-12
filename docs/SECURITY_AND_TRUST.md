@@ -22,10 +22,10 @@ This document is an engineering disclosure. It is not a security certification, 
 | Session storage | SHA-256 hashes of session tokens; seven-day expiry | Session lifecycle and revocation still require production E2E validation |
 | Tenant identity | Server-side authenticated session determines workspace | Must be adversarially tested against deployed D1 data |
 | Entitlements | Active status and start/end windows checked | Operator payment confirmation occurs outside the application; production code activation requires acceptance testing |
-| Rate limiting | D1-backed limits on public enquiries and access-code redemption | Not a complete platform-wide abuse-prevention programme |
+| Rate limiting | D1-backed limits on public enquiries, invitation acceptance and customer authentication | Not a complete platform-wide abuse-prevention programme |
 | Action permissions | L1/L2/L3 policy; unknown actions default to L3 | Current external actions remain disabled |
 | AI boundary | Bounded advisory use; model output is untrusted | Prompt-injection and model evaluation programme remains incomplete |
-| Commercial access | Server-side code redemption; payment arranged directly with operator | Shared-code distribution, rotation and production acceptance remain operator responsibilities |
+| Commercial access | One-time, email-bound invitation plus active entitlement; payment arranged directly with operator | Production invitation acceptance and tenant-isolation testing remain outstanding |
 | Data export | Customer JSON export endpoint | Formal retention and verified deletion programme remain incomplete |
 
 ## 3. Data categories and handling
@@ -37,7 +37,7 @@ The public enquiry flow accepts contact and business-context information volunta
 The customer workspace may contain account details, sales leads, activities, tasks, customer requests, delivery updates and imported business records. Access must remain scoped to the authenticated workspace.
 
 ### Commercial access information
-The application stores customer account, workspace, payment-submission and entitlement state. Customers pay through the configured PayPal.Me URL and submit a transaction reference. The operator matches the payer and amount in PayPal activity before verifying the submission in the founder console; only then is a 30-day entitlement created. PayPal.Me verification is manual, not provider-API verification. The activation code is held as a Cloudflare secret and is never returned to the browser.
+The application stores customer account, workspace, payment-submission and entitlement state. Customers pay manually through the agreed channel. The operator verifies payment outside NODUS before granting an entitlement and issuing a one-time invitation; only then is a 30-day entitlement created. PayPal.Me verification is manual, not provider-API verification. The activation code is held as a Cloudflare secret and is never returned to the browser.
 
 
 ### Technical and security information
