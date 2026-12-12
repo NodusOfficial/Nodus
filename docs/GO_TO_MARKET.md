@@ -70,9 +70,7 @@ Defer engagements that require unsupported integrations, unapproved access to cu
 
 ## Commercial engagement and access
 
-NODUS publishes three 30-day workspace plans at `/billing.html`: Starter ($299), Growth ($399) and Scale ($499). The customer pays the exact amount through the configured PayPal.Me link and submits the payer email, plan and transaction reference. The operator matches the transaction in PayPal activity and verifies it in `/customers.html`; only then is a 30-day entitlement created. The customer activates at `/customer.html` with the same email and the private `NODUS_ACCESS_CODE`.
-
-The access code is a shared bearer credential, not a payment receipt. It must be distributed only to confirmed payers and rotated if exposed. The operator can suspend an individual workspace. PayPal.Me verification and renewal are manual; NODUS does not provide automatic checkout, recurring subscriptions or automatic provider verification. The offer still needs clear scope, deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
+NODUS publishes no fixed public prices or checkout. Scope and commercial terms are agreed privately. The customer pays manually through the agreed channel, such as PayPal.Me. The operator independently verifies payment outside NODUS, then grants a time-bounded entitlement in `/customers.html`. The system creates a unique, single-use 72-hour invitation tied to the customer's approved business email. The invitation is an activation credential, not proof of payment. The operator can suspend an individual workspace. Payment and renewal verification remain manual. The offer must define scope, deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
 
 
 ## Measurement
