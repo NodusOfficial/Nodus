@@ -1,11 +1,11 @@
 # NODUS launch and operations runbook
 
-The active commercial model is direct engagement. NODUS does not process payments, publish fixed tiers, provide online checkout or run automated subscriptions.
+The active payment model is PayPal.Me with manual transaction verification. `/billing.html` publishes the 30-day plans and collects transaction references. PayPal API checkout and automated subscriptions remain disabled.
 
 ## Automated repository and production monitoring
 
 - `.github/workflows/checks.yml` runs syntax checks, unit tests and the Worker build on pushes, pull requests and daily schedule.
-- `.github/workflows/production-monitor.yml` checks the public homepage, system overview, paid pilot, assessment, contact, trust and architecture routes every six hours. It also verifies the live health endpoint reports the core preview and client activation configuration while billing and external actions remain disabled.
+- `.github/workflows/production-monitor.yml` checks the public homepage, pricing, customer workspace and supporting product routes every six hours. It also verifies the configured preview and customer activation capabilities.
 - A green monitor is not a customer acceptance test, a revenue result or a security certification.
 
 ## Cloudflare Pages
@@ -25,15 +25,21 @@ The build embeds static pages into the Worker. Deploy the built Worker, not only
 | `LEADS_DB` | D1 binding | Founder pipeline, customer accounts, workspaces, entitlements, sales records and audit data |
 | `AI` | Workers AI binding | Optional advisory analysis; deterministic scoring remains authoritative |
 | `NODUS_ADMIN_TOKEN` | Secret | Founder operations and rate-limit keying |
-| `NODUS_ACCESS_CODE` | Secret | Shared client activation code; never expose it in source or client-side code |
+| `NODUS_ACCESS_CODE` | Secret | Private activation code; never expose it in source or client-side code |\n| `NODUS_PAYPAL_ME_URL` | Variable | PayPal.Me payment URL displayed on the pricing page |
 
 Set `NODUS_ACCESS_CODE` in the Cloudflare Pages production environment before enabling customer activation. The source repository deliberately does not contain the value.
 
-The shared code is a bearer credential. The operator must independently confirm payment before sharing it, limit distribution and rotate it if exposed. A code entry is not proof of payment. The operator can suspend customer access through the customer operations console.
+The shared code is a bearer credential, not proof of payment. First verify the submitted PayPal transaction in the founder payment queue; then share the code only with the matching payer email. The activation API also requires an active verified entitlement. Rotate the code if exposed. The operator can suspend customer access through the customer operations console.
 
 ## Customer activation
 
-1. The client contacts NODUS and agrees scope and payment directly with the operator.
+1. The customer selects a 30-day plan at `/billing.html` and pays the exact amount through the configured PayPal.Me link.
+2. The customer submits the payer email, plan and PayPal transaction reference.
+3. The operator matches the reference and amount against the PayPal account in `/customers.html`; never approve from the submitted reference alone.
+4. Verification creates a 30-day entitlement for that email.
+5. The operator shares the private activation code with the verified payer.
+6. The customer opens `/customer.html`, uses the same email, enters the code and creates a password of at least 12 characters.
+7. The server checks the active entitlement, rate-limits attempts, creates an isolated workspace and returns a session.
 2. The operator independently verifies payment outside the NODUS application.
 3. The operator shares the access code privately.
 4. The client opens `/customer.html`, enters the code and business identity, and creates a password of at least 12 characters.
@@ -44,7 +50,7 @@ The code is validated only on the server. Do not add it to HTML, JavaScript, a q
 
 ## Database compatibility
 
-Historical billing migrations remain in the migration history for schema compatibility. They do not enable a payment processor. Do not drop or rewrite production tables as part of this access-model change. New environments should apply active migrations in order using `wrangler.migrations.toml`, after a database backup.
+PayPal.Me is a manual payment rail, not a PayPal API integration. Do not claim automatic provider verification or subscription renewal. The entitlement expires after 30 days; session authentication checks the active entitlement. Reverify each renewal and grant a new entitlement only after payment is matched. Keep historical PayPal API migrations for compatibility.
 
 ## Sales agent boundary and self-verification
 
@@ -64,7 +70,10 @@ npm run build
 Then verify:
 - `/api/health` reports configured customer auth, workspace and sales-agent capabilities.
 - `/api/customer/redeem-code` rejects requests when the secret is missing or incorrect.
-- A valid test code creates one workspace and an active entitlement.
+- A valid payment submission remains pending until founder verification.
+- Verification creates a 30-day entitlement; rejection creates none.
+- Activation with the verified payer email and access code creates one workspace.
+- Wrong email, expired entitlement or invalid code cannot activate or access a workspace.
 - The account cannot read or write another workspace's records.
 - The scheduled `nodus-sales-agent` Worker has D1 and AI bindings and a working Cron Trigger.
 - Persisted agent runs show read-after-write verification and honest failure states.
