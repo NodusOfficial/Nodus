@@ -32,5 +32,5 @@ test("customer review publishes only independently verified proposals",()=>{
  const review=buildCustomerSalesReview({workspaceId:"w1",leads,now});
  assert.equal(review.proposals.length,1);
  assert.equal(review.proposals[0].verification.status,"verified");
- assert.equal(review.verification.verified,1);
+ assert.equal(review.verification.verified,1);assert.equal(review.forecast.status,"withheld");
 });
