@@ -152,6 +152,9 @@ async function handleApi(request, env) {
       hasTables(["manual_payment_submissions", "customer_entitlements"])
     ]);
     const capabilities = {
+      databaseConfigured: Boolean(db),
+      founderTokenConfigured: Boolean(env.NODUS_ADMIN_TOKEN),
+      activationCodeConfigured: Boolean(env.NODUS_ACCESS_CODE),
       leadIntake: Boolean(db && env.NODUS_ADMIN_TOKEN),
       salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
       agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
