@@ -34,7 +34,9 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Activation requires both the private `NODUS_ACCESS_CODE` and an active verified PayPal.Me entitlement for the same email.
 - [x] Customer portal supports verified-payment activation and existing-account sign-in.
 - [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; Cloudflare reports an active `*/15 * * * *` Cron Trigger.
-- [x] Deterministic evidence scoring and persisted internal follow-up tasks.
+- [x] Deterministic evidence scoring, explainable priorities and persisted internal follow-up tasks.
+- [x] Customer onboarding explains CSV import, prioritisation, activity capture and outcome tracking.
+- [x] Revenue review reports open pipeline by currency and recorded won/lost outcomes without presenting them as forecast revenue.
 - [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
 - [x] Production health confirms the server-side client activation secret is configured; only a boolean is exposed.
 - [ ] Test valid code, invalid code, rate limiting, duplicate account and account suspension in production.
