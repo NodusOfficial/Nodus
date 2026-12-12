@@ -30,7 +30,7 @@ The current product slice is sales and business operations. The wider product di
 | Memory | engine/memory.js | Typed business memory and unsupported-fact controls |
 | Sales analysis | engine/sales-agent.js | Deterministic pipeline findings and task proposals |
 | Customer sales | engine/customer-sales.js | Workspace-scoped sales logic |
-| Client access | Worker access-code redemption | Server-side shared-code validation and workspace entitlement creation; payment is arranged outside the product |
+| Client access | Worker one-time invitation acceptance | Single-use invitation validation and workspace entitlement creation; payment is arranged outside the product |
 | Scheduled processing | workers/sales-agent.js | Bounded workspace selection and internal follow-up generation |
 | Schema | schema/*.sql | Versioned D1 data model |
 | Verification | tests/*.test.js | Unit, contract, migration and regression checks |
