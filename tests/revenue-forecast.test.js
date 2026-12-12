@@ -13,7 +13,7 @@ test("forecast baseline uses historical win rate and a Wilson interval by curren
  assert.match(r.limitation,/not a time-phased/);
 });
 test("forecast is withheld when there is no valid pipeline value",()=>{
- const r=buildRevenueForecast({closed_won_opportunities:12,closed_lost_opportunities:8,open_pipeline_value_by_currency:{USD:-100,invalid:500}});
+ const r=buildRevenueForecast({closed_won_opportunities:12,closed_lost_opportunities:8,open_pipeline_value_by_currency:{USD:-100,EUR:0,invalid:500}});
  assert.equal(r.status,"withheld");assert.equal(r.pipeline_by_currency.length,0);
 });
 test("forecast requires minimum win and loss counts as well as sample size",()=>{
