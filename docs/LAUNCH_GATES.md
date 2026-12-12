@@ -30,7 +30,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] Customer identity, password recovery, workspace lifecycle, export and deletion foundations.
 - [x] Tenant-scoped customer sales APIs and workspace-isolated revenue operations workspace.
-- [x] Activation requires both the private `NODUS_ACCESS_CODE` and a founder-enabled entitlement for the same business email.
+- [x] Customer activation uses a unique, single-use, 72-hour invitation tied to a founder-enabled entitlement and exact business email; no shared activation secret is required.
 - [x] Founder console can grant a time-bounded entitlement after confirming the commercial arrangement.
 - [x] Customer portal supports direct-engagement activation and existing-account sign-in.
 - [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; Cloudflare reports an active `*/15 * * * *` Cron Trigger.
@@ -38,8 +38,8 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Customer onboarding explains CSV import, prioritisation, activity capture and outcome tracking.
 - [x] Revenue review reports open pipeline by currency and recorded won/lost outcomes without presenting them as forecast revenue.
 - [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
-- [x] Production health confirms the server-side client activation secret is configured; only a boolean is exposed.
-- [ ] Test valid code, invalid code, rate limiting, duplicate account and account suspension in production.
+- [x] Customer Business Memory profile is provisioned with each new workspace and updated through a tenant-authenticated onboarding form.
+- [ ] Test valid/expired/replayed invitations, rate limiting, duplicate account and account suspension in production.
 - [ ] Run adversarial two-tenant isolation and independent security review.
 - [ ] Verify a scheduled invocation and persisted run report against a real entitled paid workspace; none exists yet.
 - [ ] Establish support ownership, backups, recovery and incident response.
