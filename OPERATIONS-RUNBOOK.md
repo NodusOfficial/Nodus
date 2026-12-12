@@ -41,7 +41,7 @@ Set the following in Cloudflare Pages → Settings → Variables and Secrets →
 | Name | Type | Required | Purpose |
 |---|---|---:|---|
 | `NODUS_ADMIN_TOKEN` | Secret | Yes | Founder operations, entitlement grants, customer administration and protected planning APIs |
-| `NODUS_ACCESS_CODE` | Secret | No | Legacy shared-code activation route only; the current customer workflow uses one-time invitations instead |
+
 
 Generate a high-entropy founder token and store it in a password manager. Do not place it in GitHub, HTML, JavaScript, source control, a URL, browser local storage or a customer message. Do not send the token in chat. The operator enters it only in the founder/customer-operations interface over HTTPS.
 
