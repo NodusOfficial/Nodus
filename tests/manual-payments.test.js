@@ -124,7 +124,7 @@ test("customer and billing pages expose the verified manual payment journey", as
   assert.equal(customer.status, 200);
   const customerHtml = await customer.text();
   assert.match(customerHtml, /Verified payment activation/);
-  assert.match(customerHtml, /href="\\/billing.html"/);
+  assert.match(customerHtml, /href="\\/billing\\.html"/);
   assert.match(customerHtml, /redeem-code/);
 
   const billing = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
