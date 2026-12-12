@@ -12,7 +12,7 @@ const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
 // Embed the supplied NODUS PNG in the Worker bundle so the mark survives advanced-mode routing.
 const nodusLogo = (await readFile("assets/nodus-logo.png.b64", "utf8")).replace(/\s+/g, "");
-assets["index.html"] = assets["index.html"].replaceAll("/assets/nodus-logo.png", "data:image/png;base64," + nodusLogo);
+assets["index.html"] = assets["index.html"].replaceAll("/assets/nodus-logo.png", "data:image/webp;base64," + nodusLogo);
 
 const workerPath = "_worker.js";
 let worker = await readFile(workerPath, "utf8");
