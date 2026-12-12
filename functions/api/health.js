@@ -7,7 +7,8 @@ export async function onRequestGet({ env }) {
     persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
     customerAuth: false,
     billing: false,
-    manualPaymentIntake: Boolean(db && env.NODUS_ADMIN_TOKEN),
+    manualPaymentIntake: Boolean(db && env.NODUS_ADMIN_TOKEN && env.NODUS_PAYPAL_ME_URL),
+    paypalMeConfigured: Boolean(env.NODUS_PAYPAL_ME_URL),
     commerceIntegrations: false,
     autonomousExecution: false
   };
