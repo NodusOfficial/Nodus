@@ -144,6 +144,7 @@ async function handleApi(request, env) {
       customerRecoveryReady,
       customerLifecycleReady,
       customerSalesReady,
+      customerBusinessMemoryReady,
       billingSchemaReady,
       manualPaymentSchemaReady
     ] = await Promise.all([
