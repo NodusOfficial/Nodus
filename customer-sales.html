@@ -122,6 +122,10 @@ function renderReport(report){
  if(gaps.length){const box=section('QUALIFICATION GAPS');for(const item of gaps.slice(0,6)){const row=reportNode('article','report-row');row.append(reportNode('strong','',item.missing||'Information missing'),reportNode('p','',item.why||''));if(item.lead_id)row.append(reportNode('span','report-meta','Opportunity: '+item.lead_id));box.append(row)}}
  const risks=report.strategic_analysis?.risks||[];
  if(risks.length){const box=section('RISKS TO REVIEW');for(const item of risks.slice(0,5)){const row=reportNode('article','report-row');row.append(reportNode('strong','',item.risk),reportNode('p','',item.impact||''));if(item.mitigation)row.append(reportNode('p','',item.mitigation));box.append(row)}}
+ const verification=review.verification||{};
+ if(verification.proposed!==undefined){const box=section('INDEPENDENT RECOMMENDATION VERIFICATION');box.append(reportNode('p','report-row',verification.verified+' of '+verification.proposed+' recommendations passed independent rule checks · '+verification.rejected+' rejected.'));if(verification.policy)box.append(reportNode('p','report-row',verification.policy));}
+ const verifiedProposals=review.proposals||[];
+ if(verifiedProposals.length){const box=section('VERIFIED RECOMMENDATIONS');for(const item of verifiedProposals.slice(0,6)){const row=reportNode('article','report-row');row.append(reportNode('strong','',item.title||'Recommended action'),reportNode('span','report-chip','CONFIDENCE '+(item.verification?.confidence_score??'—')+'/100'));row.append(reportNode('p','',item.description||''));row.append(reportNode('p','report-meta','Evidence: '+(item.verification?.evidence||[]).join(' · ')));row.append(reportNode('p','report-meta',item.verification?.confidence_basis||''));box.append(row)}}
  const qualityLabel=quality.status|| (commercial.data_quality?.finding_count!==undefined?'review available':'not reported');
  root.append(reportNode('div','report-meta','Evidence quality: '+qualityLabel+' · Analysis: '+String(report.ai_status||'deterministic')));
 }
