@@ -16,7 +16,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Responsive brand system, inbound commercial enquiry and free aggregate pipeline assessment.
 - [x] Public 30-day plans and PayPal.Me transaction-reference submission page implemented.
 - [ ] Configure the production `NODUS_PAYPAL_ME_URL` and verify a real payment end to end.
-- [ ] Confirm lead enquiries persist in production and reach the authorised operator; production database currently contains zero enquiries.
+- [ ] Confirm the single stored inbound enquiry is genuine, handled by the authorised operator and followed up; keep testing enquiries distinguishable from qualified prospects.
 - [ ] Complete mobile, keyboard accessibility, performance and legal review.
 - [ ] Configure a custom domain when approved.
 
@@ -58,7 +58,7 @@ PayPal.Me references are not proof of payment. The operator must match the trans
 
 ## Gate 5 — Commercial proof
 
-**Current production evidence (11 December 2026):** the live health response reports a controlled preview, not production acceptance. Cloudflare confirms the Pages deployment succeeded and the `nodus-sales-agent` Worker has D1/AI bindings plus an active 15-minute Cron. The production database currently has zero inbound leads, zero customer workspaces, zero customer accounts and zero customer agent runs. Therefore the scheduled Worker has no entitled customer workspace to process. No revenue or customer outcome is established.
+**Current production evidence (12 December 2026):** the live health response reports a controlled preview, not production acceptance. Cloudflare confirms the Pages project is connected to the intended repository and the `nodus-sales-agent` Worker exists. The production D1 database contains one inbound enquiry but zero payment submissions, entitlements, customer accounts, customer workspaces, customer opportunity records or customer agent runs. Therefore the scheduled Worker has no entitled customer workspace to process. No revenue or customer outcome is established.
 
 - [ ] First qualified business buyer and validated problem.
 - [ ] First paid engagement accepted under clear written terms.
