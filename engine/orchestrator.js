@@ -18,7 +18,7 @@ function assignTask(agent,records,now){
  const taskId=crypto.randomUUID(),inputTypes=agent.input_types||[],allowedCategories=agent.categories||[];
  const inputSnapshot=snapshot(records,inputTypes);
  return{task_id:taskId,assigned_by:"central-supervisory-intelligence",assigned_to:agent.id,objective:agent.objective,
-  micro_task:"Independently inspect only the assigned business domains and produce evidence-backed findings within the declared output categories.",
+  micro_task:agent.objective,
   input_types:inputTypes,allowed_categories:allowedCategories,input_record_counts:countInputs(records,inputTypes),
   input_snapshot_hash:hash(inputSnapshot),assigned_at:now,
   acceptance_criteria:["Agent execution completed without exception","Output categories belong to the assigned specialist contract","Every finding cites one or more current source fields","Independent evidence verification completed for every finding","Central challenge/review completed before publication"]};
