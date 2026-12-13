@@ -106,6 +106,6 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
   if((directives.data??[]).length)await db.from("business_directives").update({last_run_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("organization_id",organizationId).eq("status","active");
   const{error:logError}=await db.from("activity_logs").insert({organization_id:organizationId,actor_type:"central_intelligence",action:"orchestration_cycle_completed",entity_type:"orchestration_cycle",entity_id:cycleId,details:{published,rejected,triggerType,objective:objectiveContext,workMode,recordLimit,counts:memory.counts,memoryMicrotasks:memoryReceipts.length,opportunityMicrotasks:Math.max(oppBatches.length,1),riskMicrotasks:Math.max(riskBatches.length,1),recommendationMicrotasks:Math.max(recommendationBatches.length,1),verificationMicrotasks:Math.max(verificationBatches.length,1),executive_summary:summary.summary,synthesis_model:summary.model}});
   if(logError)throw new Error("Persist central intelligence activity: "+logError.message);
-  return{cycleId,status,published,rejected,counts:memory.counts,summary:summary.summary,objective:objectiveContext,workMode};
+  return{cycleId,status,published,rejected,counts:memory.counts,summary:summary.summary,objective:objectiveContext,plan:planContext,workMode};
  }catch(error){await db.from("orchestration_cycles").update({status:"failed",current_stage:"failed",completed_at:new Date().toISOString(),error:{message:error instanceof Error?error.message:"Unknown error"}}).eq("id",cycleId);throw error;}
 }
