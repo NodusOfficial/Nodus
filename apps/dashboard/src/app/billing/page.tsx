@@ -12,7 +12,7 @@ export default async function BillingPage(){
  const dayStart=new Date();dayStart.setUTCHours(0,0,0,0);
  const [subscription,usage]=await Promise.all([
   db.from("billing_subscriptions").select("plan,status,currency,amount,current_period_start,current_period_end,cancel_at_period_end,updated_at").eq("organization_id",member.organization_id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-  db.from("work_requests").select("id",{count:"exact",head:true}).eq("organization_id",member.organization_id).gte("created_at",dayStart.toISOString())
+  db.from("work_requests").select("id",{count:"exact",head:true}).eq("organization_id",member.organization_id).eq("access_mode",org?.plan==="free"?"free":"advanced").gte("created_at",dayStart.toISOString())
  ]);
  const active=subscription.data?.status==="active";const pending=subscription.data?.status==="approval_pending";
  const plan=org?.plan??"free";const dailyCap=plan==="growth"?30:plan==="starter"?10:5;const used=usage.count??0;
