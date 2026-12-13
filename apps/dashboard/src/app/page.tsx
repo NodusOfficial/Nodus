@@ -22,6 +22,7 @@ export default async function Home(){
   }catch(e){error=e instanceof Error?e.message:"The workspace could not be loaded."}
   if(!user)return <PublicHome/>;
   const latest=cycles[0];
+  const canAssign=organization?.access_status==="active"||(organization?.plan==="free"&&organization?.access_status==="free");
   return <main className="shell">
     <WorkspaceNav active="overview"/>
     {!organization?<section className="panel" style={{padding:30,marginTop:32,maxWidth:720}}>
@@ -35,7 +36,7 @@ export default async function Home(){
     </section>:<>
       <section style={{display:"flex",justifyContent:"space-between",alignItems:"end",gap:20,flexWrap:"wrap",marginTop:16}}>
         <div><div className="eyebrow">YOUR BUSINESS · CENTRAL INTELLIGENCE</div><h1 style={{fontSize:36,margin:"8px 0 4px"}}>{organization.name}</h1><p className="muted" style={{margin:0}}>Your business, understood. Work, coordinated. Outcomes, verified.</p></div>
-        <div className="eyebrow">{organization.access_status==="active"?"INTELLIGENCE ACCESS ACTIVE":"WORKSPACE · LIMITED ACCESS"}</div>
+        <div className="eyebrow">{canAssign?(organization.plan==="free"?"FREE · ONE OBJECTIVE PER DAY":"ADVANCED INTELLIGENCE ACTIVE"):"INTELLIGENCE ACCESS INACTIVE"}</div>
       </section>
       {error&&<p className="error-text">{error}</p>}
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginTop:24}}>
@@ -46,9 +47,9 @@ export default async function Home(){
           <div className="eyebrow">CENTRAL INTELLIGENCE · YOUR OPERATING PARTNER</div>
           <h2 style={{fontSize:29,lineHeight:1.12,margin:"10px 0"}}>What does your business need to achieve?</h2>
           <p className="muted" style={{lineHeight:1.7}}>Give Central Intelligence an outcome, a business problem or a decision that needs attention. It interprets the need, plans bounded work, coordinates the factory and returns verified findings. You do not manage the specialists.</p>
-          {organization.access_status==="active"?<form action="/api/analyze" method="post" style={{display:"grid",gap:12,marginTop:18}}>
+          {canAssign?<form action="/api/analyze" method="post" style={{display:"grid",gap:12,marginTop:18}}>
             <textarea className="field" name="objective" rows={4} maxLength={1200} required placeholder="Example: Find client relationships at risk, identify the most recoverable opportunities, and prepare a prioritised recovery plan. Include the evidence behind each recommendation." style={{resize:"vertical",lineHeight:1.6}}/>
-            <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}><span className="muted" style={{fontSize:11}}>An objective brief, not an open-ended chat.</span><button className="button primary">Assign objective to NODUS ↗</button></div>
+            <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}><span className="muted" style={{fontSize:11}}>{organization.plan==="free"?"Free access · one bounded objective per UTC day.":"Advanced access · subject to configured usage limits."}</span><button className="button primary">Assign objective to NODUS ↗</button></div>
           </form>:<div className="panel" style={{padding:16,marginTop:18}}><strong>Intelligence access is not active.</strong><p className="muted" style={{fontSize:13}}>You can prepare your business records while access is reviewed.</p><Link className="button" href="/billing">View access</Link></div>}
         </div>
         <aside style={{borderLeft:"1px solid var(--line)",paddingLeft:22}}>
