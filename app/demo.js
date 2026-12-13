@@ -25,6 +25,9 @@ function findings(result){
 }
 async function run(){
  const button=$("#run");button.disabled=true;button.textContent="Orchestrating…";
+ $("#run-status").textContent="Assigning specialist tasks and preparing the evidence checks…";
+ $("#agents").innerHTML="";$("#task-audit").innerHTML='<p class="empty">Specialists are executing their assigned micro-tasks.</p>';$("#results").innerHTML="";
+ $("#agent-count").textContent="—";$("#task-count").textContent="—";$("#finding-count").textContent="—";$("#candidate-count").textContent="—";
  try{
   const response=await fetch("/api/demo/intelligence",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
   const payload=await response.json();if(!response.ok)throw Error(payload.error||"Demo request failed");
@@ -32,7 +35,11 @@ async function run(){
   const supervisor=result.executions?.find(x=>x.agent_id==="central-supervisory-intelligence");
   const method=supervisor?.metrics?.method||"deterministic-priority";
   $("#run-status").textContent=(result.delivery_status==="approved"?"Approved for delivery":"Delivery held")+" · "+result.tasks_completed+"/"+result.tasks_assigned+" specialist tasks passed · "+result.findings_verified+" findings evidence-verified · supervision: "+method.replaceAll("-"," ");
- }catch(error){$("#run-status").textContent="Analysis unavailable: "+error.message;}
+ }catch(error){
+  $("#run-status").textContent=error.name==="AbortError"?"The analysis took too long. Retry the cycle.":"Analysis unavailable: "+error.message;
+  $("#task-audit").innerHTML='<p class="empty">No verified task receipt was returned. Nothing has been presented as approved.</p>';
+  $("#results").innerHTML='<p class="empty">No findings were delivered.</p>';
+ }
  finally{button.disabled=false;button.textContent="Run intelligence cycle ↗";}
 }
 $("#run").onclick=run;$("#run-status").textContent="Ready. Run the intelligence cycle to inspect each specialist system.";
