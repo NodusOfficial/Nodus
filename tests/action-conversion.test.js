@@ -27,7 +27,8 @@ function setup({existing=null,rec=recommendation}={}) {
      if(sql.includes("FROM nodus_recommendation_actions"))return existing;
      return null;
     },
-    async all(){return{results:[]};},\n    async run(){return{meta:{changes:1}};}
+    async all(){return{results:[]};},
+    async run(){return{meta:{changes:1}};}
    };
   }
  };
