@@ -42,8 +42,8 @@ export async function onRequest(c){
   if(p[0]==="auth"&&p[1]==="session"&&m==="GET")return json({user:{id:a.user.user_id,email:a.user.email,role:a.user.role},organization:{id:a.org,name:a.user.organization_name}});
   const tables={clients:"nodus_clients",projects:"nodus_projects",tasks:"nodus_tasks",opportunities:"nodus_opportunities"};
   if(p[0]==="overview"&&m==="GET"){
-   const [clients,projects,tasks,opportunities,recommendations]=await Promise.all([...Object.entries(tables).map(([k,t])=>all(d,t,a.org)),d.prepare("SELECT * FROM nodus_recommendations WHERE organization_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(a.org).all()]);
-   const records={clients,projects,tasks,opportunities,recommendations:recommendations.results||[]};return json({summary:summariseOperations(records),...records});
+   const [clients,projects,tasks,opportunities,recommendations,memory]=await Promise.all([...Object.entries(tables).map(([k,t])=>all(d,t,a.org)),d.prepare("SELECT * FROM nodus_recommendations WHERE organization_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(a.org).all(),d.prepare("SELECT * FROM nodus_business_memory WHERE organization_id=?").bind(a.org).first()]);
+   const records={clients,projects,tasks,opportunities,recommendations:recommendations.results||[]};return json({summary:summariseOperations(records),...records,memory:memory||{}});
   }
   if(p[0]==="intelligence"&&p[1]==="run"&&m==="POST"){
    const [clients,projects,tasks,opportunities]=await Promise.all(Object.entries(tables).map(([k,t])=>all(d,t,a.org)));
@@ -52,6 +52,8 @@ export async function onRequest(c){
    if(stmts.length)await d.batch(stmts);const saved=await d.prepare("SELECT * FROM nodus_recommendations WHERE organization_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(a.org).all();
    return json({analysed_at:now,records_analysed:Object.values(records).reduce((n,x)=>n+x.length,0),recommendations_created_or_refreshed:findings.length,recommendations:saved.results||[]});
   }
+  if(p[0]==="memory"&&m==="GET"){const memory=await d.prepare("SELECT * FROM nodus_business_memory WHERE organization_id=?").bind(a.org).first();return json({memory:memory||{}});}
+  if(p[0]==="memory"&&m==="PUT"){const b=await body(request),fields=["company_summary","industry","services","ideal_customer","delivery_process","operating_principles","success_metrics"],v=fields.map(k=>String(b[k]||"").trim().slice(0,3000));const current=await d.prepare("SELECT created_at FROM nodus_business_memory WHERE organization_id=?").bind(a.org).first();await d.prepare("INSERT INTO nodus_business_memory(organization_id,company_summary,industry,services,ideal_customer,delivery_process,operating_principles,success_metrics,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(organization_id) DO UPDATE SET company_summary=excluded.company_summary,industry=excluded.industry,services=excluded.services,ideal_customer=excluded.ideal_customer,delivery_process=excluded.delivery_process,operating_principles=excluded.operating_principles,success_metrics=excluded.success_metrics,updated_at=excluded.updated_at").bind(a.org,...v,current?.created_at||now,now).run();return json({ok:true,updated_at:now});}
   if(p[0]==="recommendations"&&m==="GET"){const r=await d.prepare("SELECT * FROM nodus_recommendations WHERE organization_id=? ORDER BY priority_score DESC,updated_at DESC LIMIT 100").bind(a.org).all();return json({recommendations:r.results||[]});}
   if(p[0]==="recommendations"&&m==="PATCH"){const b=await body(request);if(!b.id||!["open","completed","dismissed"].includes(b.status))return json({error:"Invalid recommendation update."},422);const r=await d.prepare("UPDATE nodus_recommendations SET status=?,updated_at=? WHERE id=? AND organization_id=?").bind(b.status,now,b.id,a.org).run();return json({ok:(r.meta?.changes||0)>0});}
   const table=tables[p[0]];if(!table)return json({error:"Route not found."},404);
