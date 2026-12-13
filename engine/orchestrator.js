@@ -26,14 +26,17 @@ function assignTask(agent,records,now){
 function validateTaskOutput(agent,result){
  const findings=Array.isArray(result?.findings)?result.findings:null;
  if(!findings)return{passed:false,reason:"Agent did not return a findings array."};
- const allowed=new Set(agent.categories||[]);
+ const allowed=new Set(agent.categories||[]),inputScope=new Set(agent.input_types||[]);
  for(const item of findings){
   if(!item||!allowed.has(item.category))return{passed:false,reason:"Finding category is outside the specialist's assigned contract."};
+  if(!inputScope.has(SOURCE_COLLECTION[item.source_type]))return{passed:false,reason:"Finding source type is outside the specialist's assigned input scope."};
   if(!Array.isArray(item.evidence)||item.evidence.length===0)return{passed:false,reason:"Finding has no source evidence."};
+  if(item.evidence.some(e=>!inputScope.has(SOURCE_COLLECTION[e.entity_type])))return{passed:false,reason:"Evidence references a source outside the specialist's assigned input scope."};
   if(!item.fingerprint||!item.source_type||!item.source_id)return{passed:false,reason:"Finding is missing its source identity."};
  }
  return{passed:true,reason:"Output matches the specialist's declared task contract."};
 }
+const SOURCE_COLLECTION={client:"clients",project:"projects",task:"tasks",opportunity:"opportunities",interaction:"interactions",document:"documents"};
 const fallbackOrder=items=>[...items].sort((a,b)=>Number(b.priority_score||0)-Number(a.priority_score||0)||String(a.title).localeCompare(String(b.title)));
 
 export async function orchestrateBusinessIntelligence(records={},now=new Date().toISOString(),ai=null){
