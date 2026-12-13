@@ -43,3 +43,8 @@ The 11 systems shown are nine specialists, the evidence verifier and central sup
 - Payment checkout is not integrated. Access is manually activated after the commercial arrangement is handled outside the product.
 
 Do not present any of these future capabilities as live.
+
+
+## Turning intelligence into tracked work
+
+From a verified recommendation, select **Create tracked task**. NODUS creates one workspace-scoped task containing the recommendation, rationale, proposed next action, evidence snapshot and source reference. The operation is idempotent: repeating it returns the existing task rather than creating duplicates. The task appears in **Tasks**, where the customer can assign an owner and update its status. This is an internal NODUS workspace action; it does not send an email, message or write to a third-party system.

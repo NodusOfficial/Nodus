@@ -14,3 +14,7 @@ Native CRM/email/calendar/accounting integrations, outbound communication, third
 
 ## Acceptance
 A customer can register, sign in, create records, run analysis, inspect evidence, update recommendation status and sign out. All customer queries are scoped by the organization resolved from the authenticated server session.
+
+## Recommendation-to-action workflow
+
+A customer can explicitly convert an open, evidence-verified recommendation into a tracked workspace task. The conversion stores an immutable recommendation/evidence snapshot in the task description, creates an activity-log entry, and enforces one conversion per recommendation. Customers can then assign ownership and track completion in the workspace. External communications and third-party writes remain outside this release.

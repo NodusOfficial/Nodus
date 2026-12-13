@@ -358,6 +358,33 @@ export async function onRequest(context) {
       return json({ok:(result.meta?.changes||0)>0,feedback_recorded:true,analysis_queued:true});
     }
 
+    if(path[0]==="recommendations"&&path[2]==="convert"&&method==="POST") {
+      const recommendationId=path[1];
+      const recommendation=await db.prepare("SELECT * FROM nodus_recommendations WHERE id=? AND workspace_id=? AND status='open' AND verification_status='verified'").bind(recommendationId,workspaceId).first();
+      if(!recommendation)return json({error:"An open, verified recommendation in this workspace is required."},404);
+      const existing=await db.prepare("SELECT a.id,a.task_id,t.title,t.status,t.priority,t.due_at FROM nodus_recommendation_actions a JOIN nodus_tasks t ON t.id=a.task_id WHERE a.recommendation_id=? AND a.workspace_id=?").bind(recommendationId,workspaceId).first();
+      if(existing)return json({ok:true,already_converted:true,action:existing},200);
+      const taskId=id(),actionId=id(),score=Math.max(0,Math.min(100,Number(recommendation.priority_score)||0));
+      const priority=score>=85?"urgent":score>=65?"high":"normal";
+      const dueAt=new Date(Date.now()+48*60*60*1000).toISOString().slice(0,10);
+      const evidence=String(recommendation.evidence_json||"[]").slice(0,12000);
+      const description=[
+        "Created from a NODUS verified recommendation.",
+        "Reasoning: "+String(recommendation.rationale||"").slice(0,3000),
+        "Recommended action: "+String(recommendation.next_action||"").slice(0,2000),
+        "Evidence snapshot: "+evidence,
+        "Source: "+String(recommendation.source_type||"")+" / "+String(recommendation.source_id||""),
+        "Recommendation ID: "+recommendation.id
+      ].join("\\n\\n").slice(0,12000);
+      await db.batch([
+        db.prepare("INSERT INTO nodus_tasks(id,workspace_id,title,description,status,priority,due_at,owner_name,created_at,updated_at) VALUES(?,?,?,?,'open',?,?, '',?,?)").bind(taskId,workspaceId,"NODUS action: "+String(recommendation.title||"Review recommendation").slice(0,130),description,priority,dueAt,now,now),
+        db.prepare("INSERT INTO nodus_recommendation_actions(id,workspace_id,recommendation_id,task_id,action_type,status,created_at) VALUES(?,?,?,?,'create_task','created',?)").bind(actionId,workspaceId,recommendationId,taskId,now),
+        db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,'task',?,'created_from_recommendation',?,?)").bind(id(),workspaceId,auth.user.account_id,taskId,JSON.stringify({recommendation_id:recommendationId,action_id:actionId,priority_score:score}),now)
+      ]);
+      await enqueueWorkspaceAnalysis(context,workspaceId,now);
+      return json({ok:true,already_converted:false,action:{id:actionId,task_id:taskId,title:"NODUS action: "+recommendation.title,status:"open",priority,due_at:dueAt},message:"Recommendation converted into a tracked workspace task. No external message or third-party action was sent."},201);
+    }
+
     const table=TABLES[path[0]];if(!table)return json({error:"Route not found."},404);
     if(method==="GET"&&path.length===1)return json({[path[0]]:await getRows(db,table,workspaceId)});
     if(method==="POST"&&path.length===1) {
