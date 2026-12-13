@@ -16,6 +16,6 @@ export const deliveryRiskAgent={...definition,async execute(records,context){
    findings.push(makeFinding("project_drift","project",p,"Project has blocked delivery work: "+p.name,blocked.length+" active task(s) linked to this project are blocked. The project record is still marked "+p.status+".","Identify the dependency preventing progress, assign a resolver and update the delivery plan.",Math.min(90,58+blocked.length*7),[{entity_type:"project",entity_id:p.id,field:"status",value:p.status},...blocked.slice(0,4).map(t=>({entity_type:"task",entity_id:t.id,field:"status",value:t.status}))]));
   }
  }
- const model=await runModelAgent(context.ai,definition,records);
+ const model=await runModelAgent(context.ai,definition,records,context.assignedTask);
  return{findings:[...findings,...model.findings],metrics:{projects_examined:(records.projects||[]).length,projects_at_risk:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
