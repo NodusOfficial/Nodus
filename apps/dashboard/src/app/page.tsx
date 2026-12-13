@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {PublicHome} from "./public-home";
+import {redirect} from "next/navigation";
 import {WorkspaceNav} from "@/components/workspace-nav";
 import {IntelligenceChat} from "./intelligence-chat";
 import {createClient} from "@/lib/supabase/server";
@@ -21,7 +21,7 @@ export default async function Home(){
       }
     }
   }catch(e){error=e instanceof Error?e.message:"The workspace could not be loaded."}
-  if(!user)return <PublicHome/>;
+  if(!user)redirect("/login");
   const latest=cycles[0];
   const priorityCount=feed.filter((r:any)=>r.priority==="high"||r.priority==="urgent").length;
   const opportunityCount=feed.filter((r:any)=>String(r.source_finding_type??"").includes("opportunity")).length;
