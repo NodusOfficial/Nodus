@@ -25,10 +25,12 @@ create index if not exists cycles_org_status_idx on public.orchestration_cycles(
 create index if not exists agent_tasks_cycle_idx on public.agent_tasks(cycle_id,agent_name,status);
 create index if not exists recommendations_org_status_idx on public.recommendations(organization_id,status,created_at desc);
 create index if not exists feed_org_published_idx on public.operations_feed(organization_id,published_at desc);
-create or replace function public.is_org_member(target_org uuid) returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.organization_members where organization_id=target_org and user_id=auth.uid()); $$;
+create or replace function public.is_org_member(target_org uuid) returns boolean language sql stable security definer set search_path=public as $ select exists(select 1 from public.organization_members where organization_id=target_org and user_id=auth.uid()); $;
+revoke all on function public.is_org_member(uuid) from public;
+grant execute on function public.is_org_member(uuid) to authenticated;
 alter table public.users enable row level security;alter table public.organizations enable row level security;alter table public.organization_members enable row level security;alter table public.organization_settings enable row level security;alter table public.clients enable row level security;alter table public.projects enable row level security;alter table public.tasks enable row level security;alter table public.opportunities enable row level security;alter table public.events enable row level security;alter table public.business_memory_snapshots enable row level security;alter table public.orchestration_cycles enable row level security;alter table public.agent_tasks enable row level security;alter table public.agent_runs enable row level security;alter table public.recommendations enable row level security;alter table public.recommendation_evidence enable row level security;alter table public.operations_feed enable row level security;alter table public.activity_logs enable row level security;alter table public.payment_verifications enable row level security;
 create policy "users read own profile" on public.users for select using(id=auth.uid());
-create policy "users update own profile" on public.users for update using(id=auth.uid());
+create policy "users update own profile" on public.users for update using(id=auth.uid()) with check(id=auth.uid());
 create policy "org members read organizations" on public.organizations for select using(public.is_org_member(id));
 create policy "org members create organizations" on public.organizations for insert with check(auth.uid() is not null);
 create policy "members read membership" on public.organization_members for select using(public.is_org_member(organization_id) or user_id=auth.uid());
