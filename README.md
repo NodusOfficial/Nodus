@@ -14,6 +14,7 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 - Cloudflare D1 through the existing `LEADS_DB` binding.
 - Existing customer accounts, sessions, invitations, entitlements and business profiles.
 - New workspace-scoped client, project, task, opportunity, conversation, document and recommendation records.
+- A recommendation-to-action workflow that converts verified findings into idempotent, evidence-linked, workspace-scoped tasks with an activity audit trail.
 - A multi-agent orchestration runtime with nine independent micro-agents covering stalled opportunities, next-step integrity, client engagement, project risk, task deadlines, task ownership, pipeline quality, portfolio patterns and business knowledge; bounded Cloudflare Workers AI reasoning; independent exact-evidence verification; central supervisory challenge and ranking; execution traces; feedback history; and stale-recommendation cleanup.
 - A separately configurable 15-minute scheduled Worker for recurring analysis (not deployed in this release). A public operational audit and access-request workflow feed reviewed prospects into the operator console.
 
@@ -29,7 +30,7 @@ Customer workspaces use operator-issued invitations and existing manual entitlem
 
 ## Boundaries
 
-NODUS analyses records entered by the customer. It does not send messages, write to third-party systems, initiate payments or guarantee commercial outcomes. A recommendation is not an executed action. Cron configuration in source does not prove the scheduled Worker has been deployed or is running.
+NODUS analyses records entered by the customer. It does not send messages, write to third-party systems, initiate payments or guarantee commercial outcomes. A verified recommendation can be explicitly converted into one idempotent, evidence-linked workspace task. That is an internal NODUS action; external communications and third-party writes are not enabled. Cron configuration in source does not prove the scheduled Worker has been deployed or is running.
 
 
 ## Specialist intelligence runtime
