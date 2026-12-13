@@ -67,7 +67,7 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
   const directiveContext=(directives.data??[]).map((d:any)=>`Standing objective [${d.priority}/${d.cadence}] ${d.title}: ${d.objective}`).join("\\n");
   const feedbackContext=(feedback.data??[]).filter((x:any)=>x.message).map((x:any)=>`User feedback (${x.feedback_type}): ${x.message}`).join("\\n");
   objectiveContext=[objectiveContext,directiveContext,feedbackContext].filter(Boolean).join("\\n\\n").slice(0,8000);
-  const intelligencePlan=await planIntelligenceWork(objectiveContext||"Establish a verified operating picture of this business and identify the most important next actions.",workMode==="advanced");
+  const intelligencePlan=await planIntelligenceWork(objectiveContext||"Establish a verified operating picture of this business and identify the most important next actions.",workMode==="advanced"&&process.env.NODUS_ENABLE_MODEL_PLANNING==="true");
   const planContext={desiredOutcome:intelligencePlan.desiredOutcome,successCriteria:intelligencePlan.successCriteria,assumptions:intelligencePlan.assumptions,requiredClarifications:intelligencePlan.requiredClarifications,assignments:intelligencePlan.assignments,riskNotes:intelligencePlan.riskNotes,plannerModel:intelligencePlan.plannerModel};
   objectiveContext=[objectiveContext,"Central Intelligence execution plan: "+JSON.stringify(planContext)].filter(Boolean).join("\\n\\n").slice(0,8000);
   const {error:planLogError}=await db.from("activity_logs").insert({organization_id:organizationId,actor_type:"central_intelligence",action:"objective_plan_created",entity_type:"orchestration_cycle",entity_id:cycleId,details:{plan:planContext}});
