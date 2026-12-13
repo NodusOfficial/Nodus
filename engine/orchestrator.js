@@ -36,7 +36,7 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
   return{...x.finding,verification:{status:"verified",method:"exact-source-field-match",reason:x.verification.reason},
    evidence_confidence:{level:evidence.length>=2?"strong":"limited",basis:evidence.length+" exact source field(s) matched current workspace records; this is evidence coverage, not a probability of business outcome."}};
  });
- const supervision=await superviseFindings(ai,verified);
+ const supervision=await superviseFindings(ai,verified,records.feedback||[]);
  const specialistExecutions=executions.map(({findings,...meta})=>({...meta,findings_generated:findings.length}));
  const verificationExecution={agent_id:"evidence-verification",version:"1.1.0",domain:"independent-evidence-validation",status:"completed",duration_ms:0,findings_generated:verification.verified.length,metrics:{verified:verification.verified.length,rejected:verification.rejected.length,method:"exact-source-field-match"}};
  const supervisorExecution={agent_id:"central-supervisory-intelligence",version:"1.0.0",domain:"challenge-and-prioritisation",status:"completed",duration_ms:0,findings_generated:supervision.findings.length,metrics:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete}};
