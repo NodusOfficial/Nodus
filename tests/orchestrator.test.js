@@ -12,7 +12,7 @@ test("orchestrator runs specialist agents and publishes only evidence-verified f
   };
   const result = await orchestrateBusinessIntelligence(records);
   assert.equal(result.status, "completed");
-  assert.equal(result.agents_total, 5);
+  assert.equal(result.agents_total, 9);
   assert.equal(result.agents_completed, 5);
   assert.ok(result.findings_verified >= 4);
   assert.equal(result.findings_rejected, 0);
@@ -32,7 +32,7 @@ test("portfolio agent detects cross-record ownership and blockage patterns", asy
   };
   const result = await orchestrateBusinessIntelligence(records);
   assert.ok(result.findings.some(x => x.category === "capacity_constraint"));
-  assert.ok(result.findings.some(x => x.category === "ownership_gap"));
+  assert.ok(result.findings.some(x => x.category === "task_ownership_gap"));
 });
 
 test("model-backed specialist findings enter the same evidence verification pipeline", async () => {
