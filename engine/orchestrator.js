@@ -47,7 +47,7 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
   agents_total:AGENTS.length+2,agents_completed:executions.filter(x=>x.status==="completed").length+2,
   agents_failed:executions.filter(x=>x.status==="failed").length,
   candidates_generated:allFindings.length,duplicates_resolved:allFindings.length-unique.size,
-  findings_verified:verification.verified.length,findings_rejected:verification.rejected.length+supervision.rejected,
+  findings_verified:verification.verified.length,findings_rejected:verification.rejected.length+supervision.rejected,verification_rejections:verification.rejected.map(x=>({fingerprint:x.finding.fingerprint,reason:x.verification.reason})),
   executions:totalExecutions,supervision:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,rejected_findings:supervision.rejected_findings||[]},
   findings:supervision.findings
  };
