@@ -16,7 +16,7 @@ function database(requestCount=1){
 }
 function context(requestCount=1){
  const request=new Request("https://nodus.example/api/demo/intelligence",{method:"POST",headers:{"content-type":"application/json","origin":"https://nodus.example"},body:"{}"});
- return{request,env:{LEADS_DB:database(requestCount),AI:{run:async()=>({response:JSON.stringify({findings:[]})})}},waitUntil(){}};
+ return{request,env:{LEADS_DB:database(requestCount),AI:{run:async()=>({response:JSON.stringify({findings:[]})})},NODUS_ADMIN_TOKEN:"a".repeat(96)},waitUntil(){}};
 }
 test("public demo POST executes all specialists and returns an approved evidence-checked receipt",async()=>{
  const response=await onRequest(context());
@@ -56,6 +56,7 @@ test("health endpoint checks the actual database, required schema and AI binding
  assert.equal(payload.database,true);
  assert.equal(payload.schema.ok,true);
  assert.equal(payload.workers_ai,true);
+ assert.equal(payload.operator_console,true);
 });
 test("health endpoint refuses readiness when Workers AI is not bound",async()=>{
  const ctx=context();
@@ -66,4 +67,15 @@ test("health endpoint refuses readiness when Workers AI is not bound",async()=>{
  assert.equal(response.status,503);
  assert.equal(payload.ok,false);
  assert.equal(payload.workers_ai,false);
+});
+
+test("health endpoint refuses readiness when operator access is not configured",async()=>{
+ const ctx=context();
+ ctx.request=new Request("https://nodus.example/api/health");
+ delete ctx.env.NODUS_ADMIN_TOKEN;
+ const response=await onRequest(ctx);
+ const payload=await response.json();
+ assert.equal(response.status,503);
+ assert.equal(payload.ok,false);
+ assert.equal(payload.operator_console,false);
 });
