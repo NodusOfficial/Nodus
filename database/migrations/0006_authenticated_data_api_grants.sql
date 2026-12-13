@@ -1,0 +1,10 @@
+grant usage on schema public to authenticated;
+grant select,update on public.users to authenticated;
+grant select on public.organizations,public.organization_members,public.organization_settings to authenticated;
+grant update on public.organization_settings to authenticated;
+grant select,insert,update,delete on public.clients,public.projects,public.tasks,public.opportunities to authenticated;
+grant select,insert on public.events to authenticated;
+grant select on public.business_memory_snapshots,public.orchestration_cycles,public.agent_tasks,public.agent_runs,public.recommendations,public.recommendation_evidence,public.operations_feed to authenticated;
+grant select,insert on public.activity_logs to authenticated;
+grant select,insert on public.payment_verifications to authenticated;
+grant execute on function public.create_organization(text,text,text) to authenticated;
