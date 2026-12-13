@@ -15,17 +15,17 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 - Existing customer accounts, sessions, invitations, entitlements and business profiles.
 - New workspace-scoped client, project, task, opportunity and recommendation records.
 - Deterministic analysis, source evidence verification and stale-recommendation cleanup.
-- A separate 15-minute scheduled Worker for recurring analysis.
+- A separate 15-minute scheduled Worker for recurring analysis. A public operational audit and access-request workflow feed reviewed prospects into the operator console.
 
 ## Checks and deployment
 
-Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018` and `0019` only to the isolated preview database first. The Pages project build output is the repository root.
+Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018`, `0019` and `0020` only to the isolated preview database first. The Pages project build output is the repository root.
 
 Deploy the scheduled analysis Worker separately with `npx wrangler deploy --config wrangler.analysis-agent.toml` after validating its database binding. Do not point preview at production D1.
 
 ## Access
 
-Customer workspaces use operator-issued invitations and existing manual entitlements. See `docs/ACCESS.md`. The unlinked operator console is served at `/ops/`. Do not expose the admin token or enable public self-registration for the paid workspace.
+Customer workspaces use operator-issued invitations and existing manual entitlements. See `docs/ACCESS.md`. Prospects can run the self-reported diagnostic at `/audit.html` and request access at `/request-access.html`. The unlinked operator console is served at `/ops/`. Do not expose the admin token or enable public self-registration for the paid workspace.
 
 ## Boundaries
 

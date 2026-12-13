@@ -60,19 +60,36 @@ export async function onRequest(context) {
       const attempt=await body(request.clone()),email=String(attempt.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";
       if(!await rateAllowed(db,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);
     }
+    if(path[0]==="access-requests"&&method==="POST") {
+      const attempt=await body(request.clone()),email=String(attempt.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";
+      if(!await rateAllowed(db,ip+"|"+email,now))return json({error:"Too many requests. Try again later."},429);
+    }
+
+    if(path[0]==="access-requests"&&method==="POST") {
+      const input=await body(request);
+      if(String(input.website_trap||"").trim())return json({ok:true});
+      const name=String(input.name||"").trim().slice(0,120),company=String(input.company||"").trim().slice(0,160),email=String(input.email||"").trim().toLowerCase();
+      const challenge=String(input.challenge||"").trim().slice(0,2000),businessType=String(input.business_type||"").trim().slice(0,100);
+      if(!name||!company||!challenge||!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json({error:"Complete your name, company, valid email and current challenge."},422);
+      const requestId=id();
+      await db.prepare("INSERT INTO nodus_access_requests(id,name,company,email,website,industry,business_type,team_size,tools,current_process,challenge,audit_json,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'pending',?,?)")
+        .bind(requestId,name,company,email,String(input.website||"").slice(0,240),String(input.industry||"").slice(0,120),businessType,String(input.team_size||"").slice(0,40),String(input.tools||"").slice(0,500),String(input.current_process||"").slice(0,2000),challenge,String(input.audit_json||"").slice(0,6000),now,now).run();
+      return json({ok:true,request_id:requestId,message:"Your request has been received."},201);
+    }
 
     // Operator console API. The secret is never exposed to the browser.
     if(path[0]==="admin") {
       const header=request.headers.get("authorization")||"",secret=env.NODUS_ADMIN_TOKEN||"";
       if(!secret||!header.startsWith("Bearer ")||!safeEqual(header.slice(7),secret))return json({error:"Unauthorized."},401);
       if(path[1]==="overview"&&method==="GET") {
-        const [workspaces,entitlements,recommendations,analysis]=await Promise.all([
+        const [workspaces,entitlements,recommendations,analysis,requests]=await Promise.all([
           db.prepare("SELECT COUNT(*) AS total FROM customer_workspaces").first(),
           db.prepare("SELECT COUNT(DISTINCT customer_email) AS total FROM customer_entitlements WHERE entitlement='nodus_workspace' AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?)").bind(now,now).first(),
           db.prepare("SELECT COUNT(*) AS total FROM nodus_recommendations WHERE status='open'").first(),
-          db.prepare("SELECT MAX(completed_at) AS latest FROM nodus_analysis_runs").first()
+          db.prepare("SELECT MAX(completed_at) AS latest FROM nodus_analysis_runs").first(),
+          db.prepare("SELECT COUNT(*) AS total FROM nodus_access_requests WHERE status='pending'").first()
         ]);
-        return json({stats:{workspaces:Number(workspaces?.total||0),activeEntitlements:Number(entitlements?.total||0),openRecommendations:Number(recommendations?.total||0),lastAnalysis:analysis?.latest||null}});
+        return json({stats:{workspaces:Number(workspaces?.total||0),activeEntitlements:Number(entitlements?.total||0),openRecommendations:Number(recommendations?.total||0),pendingRequests:Number(requests?.total||0),lastAnalysis:analysis?.latest||null}});
       }
       if(path[1]==="invitations"&&method==="GET") {
         const result=await db.prepare("SELECT id,email,expires_at,accepted_at,created_at FROM customer_invitations ORDER BY created_at DESC LIMIT 50").all();
@@ -87,6 +104,27 @@ export async function onRequest(context) {
           db.prepare("INSERT INTO customer_entitlements(id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) VALUES(?,?, 'manual', ?, 'nodus_workspace', 'active', ?, '', ?)").bind(id(),email,inviteId,now,now)
         ]);
         return json({invitation:{id:inviteId,email,expires_at:expires,url:new URL("/app/?invite="+inviteToken,request.url).toString()}},201);
+      }
+      if(path[1]==="access-requests"&&method==="GET") {
+        const result=await db.prepare("SELECT id,name,company,email,website,industry,business_type,team_size,tools,current_process,challenge,audit_json,status,created_at FROM nodus_access_requests ORDER BY created_at DESC LIMIT 50").all();
+        return json({requests:result.results||[]});
+      }
+      if(path[1]==="access-requests"&&path.length===4&&method==="POST"&&path[3]==="approve") {
+        const requestId=path[2],record=await db.prepare("SELECT * FROM nodus_access_requests WHERE id=? AND status='pending'").bind(requestId).first();
+        if(!record)return json({error:"Pending access request not found."},404);
+        const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=lower(?)").bind(record.email).first();
+        if(existing)return json({error:"This email already has an account. Manage its entitlement instead."},409);
+        const inviteToken=token(),inviteId=id(),expires=new Date(Date.now()+7*DAY).toISOString();
+        await db.batch([
+          db.prepare("INSERT INTO customer_invitations(id,email,token_hash,expires_at,accepted_at,created_by,created_at) VALUES(?,?,?,?, '', 'founder', ?)").bind(inviteId,record.email,await digest(inviteToken),expires,now),
+          db.prepare("INSERT INTO customer_entitlements(id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) VALUES(?,?, 'manual', ?, 'nodus_workspace', 'active', ?, '', ?)").bind(id(),record.email,inviteId,now,now),
+          db.prepare("UPDATE nodus_access_requests SET status='approved',updated_at=? WHERE id=? AND status='pending'").bind(now,requestId)
+        ]);
+        return json({invitation:{id:inviteId,email:record.email,expires_at:expires,url:new URL("/app/?invite="+inviteToken,request.url).toString()}},201);
+      }
+      if(path[1]==="access-requests"&&path.length===4&&method==="POST"&&path[3]==="decline") {
+        const requestId=path[2],result=await db.prepare("UPDATE nodus_access_requests SET status='declined',updated_at=? WHERE id=? AND status='pending'").bind(now,requestId).run();
+        return json({ok:(result.meta?.changes||0)>0});
       }
       if(path[1]==="invitations"&&path.length===3&&method==="DELETE") {
         const invitation=await db.prepare("SELECT id FROM customer_invitations WHERE id=? AND accepted_at=''").bind(path[2]).first();

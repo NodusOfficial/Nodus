@@ -23,6 +23,10 @@ The response contains a one-time activation URL. Send it only to the invited ema
 
 The customer opens the invitation URL, confirms the invited email, enters their company name and chooses a password of at least 12 characters. NODUS creates the account and workspace using the existing customer identity tables.
 
+## Public requests
+
+Prospects can run the public self-reported operational diagnostic at `/audit.html` or submit a request at `/request-access.html`. Requests are stored in `nodus_access_requests` and reviewed in the operator console. Approving a request creates a single-use invitation and a manual workspace entitlement.
+
 ## Operator console
 
 Use the unlinked `/ops/` route to view workspace counts, issue invitations and revoke pending invitations. Enter the Cloudflare admin token; the page keeps it in memory only and never writes it to local storage.

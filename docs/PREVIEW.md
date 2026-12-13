@@ -12,7 +12,9 @@ The preview database already contained legacy NODUS, Shopify and 3PL tables. Tho
 
 The preview database is bootstrapped separately from the production migration history. Do not run the full legacy migration chain against it. Production already has migrations through `0017`; the production rollout will apply only the new `0018` and `0019` migrations after acceptance.
 
-## Smoke-test order
+## The public audit at `/audit.html` and access request form at `/request-access.html` are available without login. Their submissions are stored in `nodus_access_requests` and reviewed through the unlinked `/ops/` console.
+
+Smoke-test order
 
 1. Confirm the Pages preview deployment completes.
 2. Open `/demo.html` and run the sample analysis.
