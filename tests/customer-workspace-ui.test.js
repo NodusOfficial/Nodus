@@ -17,3 +17,16 @@ test("customer workspace exposes persistent section navigation and command searc
   assert.match(css, /prefers-reduced-motion/);
   new Script(js, { filename: "customer-workspace-ui.js" });
 });
+
+
+test("pipeline workspace provides searchable stage and follow-up filters", async () => {
+  const js = await readFile(new URL("../customer-workspace-ui.js", import.meta.url), "utf8");
+  const css = await readFile(new URL("../customer-workspace.css", import.meta.url), "utf8");
+  assert.match(js, /Search opportunities/);
+  assert.match(js, /Filter by sales stage/);
+  assert.match(js, /Filter by follow-up date/);
+  assert.match(js, /Showing .* opportunities/);
+  assert.match(js, /MutationObserver/);
+  assert.match(css, /pipeline-filterbar/);
+  new Script(js, { filename: "customer-workspace-ui.js" });
+});
