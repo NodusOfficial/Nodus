@@ -7,11 +7,29 @@ function recordsForDomain(records, domain) {
     "delivery-and-workload-risk": ["tasks", "projects", "clients"],
     "cross-record-patterns": ["clients", "projects", "tasks", "opportunities"]
   }[domain] || [];
+  const recordFields = {
+    clients: ["id","name","company","status","last_contacted_at","notes"],
+    projects: ["id","name","description","status","due_at","updated_at","client_id"],
+    tasks: ["id","title","description","status","priority","due_at","owner_name","project_id","client_id"],
+    opportunities: ["id","title","description","stage","value_amount","currency","next_step","last_activity_at","client_id"]
+  };
+  const bounded = Object.fromEntries(fields.map(key => [
+    key,
+    (records[key] || []).slice(0, 40).map(row => Object.fromEntries(
+      recordFields[key].filter(field => Object.hasOwn(row, field)).map(field => [
+        field,
+        typeof row[field] === "string" ? row[field].slice(0, 400) : row[field]
+      ])
+    ))
+  ]));
   const memory = records.memory || {};
-  const businessContext = Object.fromEntries(["company","industry","revenue_model","products_services","target_customers","lead_sources","sales_process","average_deal_value","monthly_lead_volume","monthly_revenue_range","pain_points"].map(key => [key, String(memory[key] || "").slice(0, 1600)]).filter(([, value]) => value));
-  return { business_context: businessContext, ...Object.fromEntries(fields.map(key => [key, (records[key] || []).slice(0, 80)])) };
+  const businessContext = Object.fromEntries(
+    ["company","industry","revenue_model","products_services","target_customers","lead_sources","sales_process","average_deal_value","monthly_lead_volume","monthly_revenue_range","pain_points"]
+      .map(key => [key, String(memory[key] || "").slice(0, 800)])
+      .filter(([, value]) => value)
+  );
+  return { business_context: businessContext, ...bounded };
 }
-
 function parseResponse(result) {
   if (result?.response && typeof result.response === "object") return result.response;
   const raw = typeof result === "string" ? result :
