@@ -51,6 +51,56 @@ async function getRows(db,table,workspaceId) {
 }
 const TABLES={clients:"nodus_clients",projects:"nodus_projects",tasks:"nodus_tasks",opportunities:"nodus_opportunities"};
 
+async function executeWorkspaceCycle(context,workspaceId,now=new Date().toISOString()){
+ const db=dbOf(context.env);
+ const [clients,projects,tasks,opportunities,memory,feedback]=await Promise.all([
+  ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
+  db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
+  db.prepare("SELECT category,feedback_type,created_at FROM nodus_recommendation_feedback WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()
+ ]);
+ const records={clients,projects,tasks,opportunities,memory:memory||{},feedback:feedback.results||[]};
+ const orchestration=await orchestrateBusinessIntelligence(records,now,context.env.AI);
+ const persistence=await persistRecommendations(db,workspaceId,orchestration.findings,now);
+ await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+  .bind(orchestration.orchestration_id,workspaceId,orchestration.status,orchestration.agents_total,orchestration.agents_completed,orchestration.agents_failed,orchestration.candidates_generated,orchestration.findings_verified,orchestration.findings_rejected,JSON.stringify(orchestration.executions),orchestration.started_at,orchestration.completed_at).run();
+ for(const execution of orchestration.executions){
+  await db.prepare("INSERT INTO nodus_agent_runs(id,orchestration_id,workspace_id,agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+   .bind(id(),orchestration.orchestration_id,workspaceId,execution.agent_id,execution.version,execution.domain,execution.status,execution.duration_ms,execution.findings_generated,JSON.stringify(execution.metrics||{}),execution.error||"",now).run();
+ }
+ const saved=await db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all();
+ return{orchestration,persistence,records_analysed:Object.values(records).filter(Array.isArray).reduce((n,items)=>n+items.length,0),recommendations:saved.results||[]};
+}
+async function drainWorkspaceAnalysisQueue(context,workspaceId){
+ await new Promise(resolve=>setTimeout(resolve,1200));
+ const db=dbOf(context.env);
+ for(let cycle=0;cycle<3;cycle++){
+  const lease=id(),now=new Date().toISOString(),leaseUntil=new Date(Date.now()+120000).toISOString();
+  const acquired=await db.prepare("UPDATE nodus_analysis_queue SET status='running',lease_token=?,lease_until=?,attempts=attempts+1,updated_at=? WHERE workspace_id=? AND (status='pending' OR (status='running' AND lease_until<?))")
+   .bind(lease,leaseUntil,now,workspaceId,now).run();
+  if(!(acquired.meta?.changes||0))return;
+  const request=await db.prepare("SELECT requested_at FROM nodus_analysis_queue WHERE workspace_id=? AND lease_token=?").bind(workspaceId,lease).first();
+  const requestedAt=request?.requested_at||now;
+  try{
+   await executeWorkspaceCycle(context,workspaceId,new Date().toISOString());
+   const settled=await db.prepare("UPDATE nodus_analysis_queue SET status='idle',lease_token='',lease_until='',last_error='',updated_at=? WHERE workspace_id=? AND lease_token=? AND requested_at=?")
+    .bind(new Date().toISOString(),workspaceId,lease,requestedAt).run();
+   if((settled.meta?.changes||0))return;
+   await db.prepare("UPDATE nodus_analysis_queue SET status='pending',lease_token='',lease_until='',updated_at=? WHERE workspace_id=? AND lease_token=?")
+    .bind(new Date().toISOString(),workspaceId,lease).run();
+  }catch(error){
+   await db.prepare("UPDATE nodus_analysis_queue SET status='pending',lease_token='',lease_until='',last_error=?,updated_at=? WHERE workspace_id=? AND lease_token=?")
+    .bind(String(error?.message||"Background analysis failed").slice(0,500),new Date().toISOString(),workspaceId,lease).run();
+   return;
+  }
+ }
+}
+async function enqueueWorkspaceAnalysis(context,workspaceId,now){
+ const db=dbOf(context.env);
+ await db.prepare("INSERT INTO nodus_analysis_queue(workspace_id,requested_at,status,updated_at) VALUES(?,?,'pending',?) ON CONFLICT(workspace_id) DO UPDATE SET requested_at=excluded.requested_at,status=CASE WHEN nodus_analysis_queue.status='running' THEN 'running' ELSE 'pending' END,updated_at=excluded.updated_at")
+  .bind(workspaceId,now,now).run();
+ if(typeof context.waitUntil==="function")context.waitUntil(drainWorkspaceAnalysisQueue(context,workspaceId).catch(()=>{}));
+}
+
 export async function onRequest(context) {
   const {request,env}=context,url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,"").split("/").filter(Boolean),method=request.method;
   if(!validOrigin(request)&&method!=="GET")return json({error:"Invalid request origin."},403);
@@ -226,28 +276,13 @@ export async function onRequest(context) {
       return json({ok:true,profile_status:profileStatus,updated_at:now});
     }
     if(path[0]==="intelligence"&&path[1]==="run"&&method==="POST") {
-      const [clients,projects,tasks,opportunities,memory,feedback]=await Promise.all([
-        ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
-        db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
-        db.prepare("SELECT category,feedback_type,created_at FROM nodus_recommendation_feedback WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()
-      ]);
-      const records={clients,projects,tasks,opportunities,memory:memory||{},feedback:feedback.results||[]};
-      const orchestration=await orchestrateBusinessIntelligence(records,now,env.AI);
-      const persistence=await persistRecommendations(db,workspaceId,orchestration.findings,now);
-      await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(orchestration.orchestration_id,workspaceId,orchestration.status,orchestration.agents_total,orchestration.agents_completed,orchestration.agents_failed,orchestration.candidates_generated,orchestration.findings_verified,orchestration.findings_rejected,JSON.stringify(orchestration.executions),orchestration.started_at,orchestration.completed_at).run();
-      for (const execution of orchestration.executions) {
-        await db.prepare("INSERT INTO nodus_agent_runs(id,orchestration_id,workspace_id,agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
-          .bind(id(),orchestration.orchestration_id,workspaceId,execution.agent_id,execution.version,execution.domain,execution.status,execution.duration_ms,execution.findings_generated,JSON.stringify(execution.metrics||{}),execution.error||"",now).run();
-      }
-      const saved=await db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all();
+      const result=await executeWorkspaceCycle(context,workspaceId,now),orchestration=result.orchestration;
       return json({
-        analysed_at:now,
-        records_analysed:Object.values(records).filter(Array.isArray).reduce((n,items)=>n+items.length,0),
-        recommendations_created_or_refreshed:persistence.refreshed,
-        recommendations_closed_as_stale:persistence.staleClosed,
+        analysed_at:now,records_analysed:result.records_analysed,
+        recommendations_created_or_refreshed:result.persistence.refreshed,
+        recommendations_closed_as_stale:result.persistence.staleClosed,
         orchestration:{id:orchestration.orchestration_id,status:orchestration.status,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions,supervision:orchestration.supervision},
-        recommendations:saved.results||[]
+        recommendations:result.recommendations
       });
     }
     if(path[0]==="intelligence"&&path[1]==="runs"&&method==="GET") {
