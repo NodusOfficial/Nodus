@@ -2,17 +2,17 @@
 
 ## Product contract
 
-The NODUS sales agent is a bounded, scheduled sales-operations worker designed to process one authenticated customer workspace at a time. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It owns a durable sales-work queue and advances customer-approved work across scheduled runs.
+The NODUS sales agent is a bounded, scheduled sales-operations worker designed to process one authenticated customer workspace at a time. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It maintains a workspace-scoped internal task queue and refreshes sales-operations analysis across scheduled runs. It does not assign tasks to individual employees or execute external actions.
 
 ## Current implementation boundary
 
-- `engine/sales-agent.js` is the deterministic sales-analysis core. It detects overdue follow-ups, stale opportunities and missing next steps; ranks them; and emits evidence-backed, idempotent proposals.
+- `engine/sales-agent.js` is the deterministic sales-analysis core. It detects overdue follow-ups, opportunities with no recent recorded customer interaction and missing next steps; ranks operational review items; and emits evidence-backed, idempotent internal-task proposals.
 - `engine/pipeline.js` is the traced decision/execution pipeline.
 - `engine/permissions.js` is the fail-closed L1/L2/L3 policy boundary.
 - `engine/memory.js` validates typed business memory and prevents unsupported AI facts.
 - The current Worker health response explicitly reports `autonomousExecution: false`, `externalActions: false`, and `commerceIntegrations: false`.
 - `workers/sales-agent.js` is deployed as a separate Cloudflare Worker with a 15-minute Cron Trigger. It selects active, entitled customer workspaces, loads only workspace-scoped leads and activities, creates idempotent internal follow-up tasks, and persists each run report. Workers AI output is advisory; deterministic priorities remain authoritative.
-- The customer sales workspace now supports tenant-scoped interaction logging for calls, emails, meetings, messages, demos and customer replies. The API validates that the lead belongs to the authenticated workspace, stores the interaction in `customer_sales_activities`, and updates `last_contacted_at`. These are customer-entered records, not provider-verified communications; connector receipts remain a separate future acceptance gate.
+- The customer sales workspace supports tenant-scoped, customer-entered interaction records for calls, emails, meetings, messages, demos and replies. The API validates that the lead belongs to the authenticated workspace, stores the interaction in `customer_sales_activities`, and updates `last_contacted_at`. These are user-entered records, not provider-verified delivery receipts. The current workspace supports one authorised operator; employee identities, individual task assignment, notifications and team-level permissions are not implemented.
 - This is scheduled sales analysis and internal task generation, not autonomous prospect outreach or deal closing. External email, WhatsApp, calendar and CRM write actions are not connected. The runtime must not be described as a fully autonomous sales manager until connector, approval, delivery-receipt and tenant-isolation acceptance gates pass.
 
 ## Runtime architecture to complete
@@ -22,7 +22,7 @@ The NODUS sales agent is a bounded, scheduled sales-operations worker designed t
 3. **Job state machine:** `queued → leased → running → succeeded | waiting_approval | retryable_failure | terminal_failure | cancelled`. Persist attempt count, next_attempt_at, lease expiry, error class, idempotency key, run ID and timestamps. Use bounded exponential backoff with jitter; cap attempts and dead-letter terminal failures.
 4. **Tenant fairness:** process a bounded number of tenants/jobs per invocation. Use per-tenant concurrency and daily action budgets. One tenant's backlog must not starve another.
 5. **Sales ingestion:** support manual CSV import and authenticated connector sync. Normalize leads, contacts, accounts, opportunities, stages, activities, owners, currencies and timestamps. Preserve source IDs and source timestamps. Deduplicate by tenant + connector + external ID. Never silently overwrite newer records with stale sync data.
-6. **Decision loop:** load tenant policies and relevant business memory; calculate deterministic pipeline health; call the model only for bounded interpretation/draft generation; validate model output against a strict schema; attach evidence references; reject unsupported values, fabricated facts and cross-tenant references.
+6. **Decision loop:** load tenant policies and relevant business memory; calculate deterministic pipeline health; call the model only for bounded interpretation; customer-facing message generation is disabled; validate model output against a strict schema; attach evidence references; reject unsupported values, fabricated facts and cross-tenant references.
 7. **Action boundary:** L1 may perform explicitly allowlisted, reversible internal actions. L2 requires a customer-configured policy and limits. L3 requires a specific, unexpired grant and a per-action human approval. Unknown action types default to L3. Kill switch, spend limits, rate limits and entitlement checks apply before every execution.
 8. **Connectors:** implement provider adapters behind a common interface for CRM read/write, email and calendar. Start with read-only sync. Store OAuth tokens encrypted at rest, request least-privilege scopes, support revocation and refresh, and never expose credentials to model context or browser code.
 9. **Communications:** customer-facing message generation and outbound sending are disabled in the current release. NODUS creates internal action briefs and tasks only. A user-entered activity is not proof of provider-delivered communication. Any future messaging integration requires provider-verified delivery receipts, tenant consent and suppression state, least-privilege scopes, explicit customer policy, per-message human approval and provider-specific compliance acceptance.
@@ -30,7 +30,9 @@ The NODUS sales agent is a bounded, scheduled sales-operations worker designed t
 11. **Memory:** separate verified facts, assumptions, forecasts and recommendations. Store provenance, confidence, validity horizon and supersession links. Never convert model-generated text into verified fact without deterministic/source verification.
 12. **Observability:** tenant-scoped run history, traces, queue depth, latency, retries, connector health, action outcomes, approval latency, cost and alerting. Redact PII and secrets from logs. Include a tenant-visible audit trail and export/deletion controls.
 
-## Core sales responsibilities
+## Potential future scope — not current product promises
+
+The following capabilities are possible extensions, not implemented claims. Do not market or sell them as available until the corresponding code, integrations and acceptance tests exist.
 
 - Lead intake, deduplication and enrichment from customer-authorised sources.
 - Qualification against customer-defined ICP, need, authority, timing and fit criteria. Explain missing evidence; do not invent qualification scores.
@@ -41,7 +43,9 @@ The NODUS sales agent is a bounded, scheduled sales-operations worker designed t
 - Weekly performance review: lead-to-qualified, qualified-to-opportunity, stage conversion, time-in-stage, win/loss reasons, response time, pipeline coverage and realised revenue reconciled to provider/CRM records.
 - Escalation when data is missing, contradictory, stale, low-confidence or outside the customer's authority settings.
 
-## Minimum customer data model
+## Future data model if expansion is approved
+
+The following is a planning model, not the current production schema.
 
 All tables must include tenant scope and appropriate composite indexes/foreign keys:
 
