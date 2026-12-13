@@ -81,3 +81,14 @@ input,select,textarea{font:12px/1.45 'DM Sans',system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){
  .workspace-nav-link,.panel,.metric,.item,.btn{transition:none!important}
 }
+
+/* Pipeline controls */
+.pipeline-filterbar{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(120px,.8fr) minmax(140px,.9fr) auto auto;align-items:center;gap:8px;margin:0 0 12px}
+.pipeline-filterbar input,.pipeline-filterbar select{min-width:0;min-height:38px;padding:8px 10px;border:1px solid #414237;border-radius:8px;background:#11120e;color:var(--ink);font:10px 'DM Sans',system-ui,sans-serif}
+.pipeline-filterbar input:focus,.pipeline-filterbar select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 2px #c6aa7218}
+.pipeline-filter-count{color:var(--muted);font:8px 'DM Mono',monospace;white-space:nowrap}
+.pipeline-filter-clear{min-height:34px;padding:0 10px;border:1px solid #ffffff20;border-radius:8px;background:transparent;color:#c6aa72;font-size:9px;cursor:pointer}
+.pipeline-filter-clear:hover{background:#c6aa7212;border-color:#c6aa7266}
+#leads article[hidden]{display:none!important}
+@media(max-width:760px){.pipeline-filterbar{grid-template-columns:1fr 1fr}.pipeline-filterbar input{grid-column:1/-1}.pipeline-filter-count{grid-column:1/2}.pipeline-filter-clear{justify-self:end}}
+@media(max-width:420px){.pipeline-filterbar{grid-template-columns:1fr}.pipeline-filterbar input{grid-column:auto}.pipeline-filter-count{grid-column:auto}}
