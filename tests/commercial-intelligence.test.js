@@ -30,7 +30,7 @@ test("recent real customer activity resets inactivity; admin edits do not", () =
     {lead_id:"lead",activity_type:"customer_call",created_at:"2026-12-08T11:00:00Z"}
   ]});
   assert.equal(result.priority_opportunities[0].age_since_customer_touch_days,1);
-  assert.equal(result.priority_opportunities[0].findings.some(x=>x.code==="opportunity_stale"),false);
+  assert.equal(result.priority_opportunities[0].findings.some(x=>x.code==="no_recent_customer_activity"),false);
 });
 test("requires tenant, valid clock and array inputs", () => {
   assert.throws(()=>analyzeCommercialSystem({leads:[]}),/workspaceId/);
@@ -58,4 +58,11 @@ test("reports closed outcomes and currency-safe recorded values without inflatin
   assert.deepEqual(result.summary.recorded_lost_value_by_currency,{USD:5000});
   assert.deepEqual(result.summary.open_pipeline_value_by_currency,{EUR:7000});
   assert.ok(result.interpretation_limits.some(x=>x.includes("not a cohort conversion rate")));
+});
+
+test("unknown activity types do not reset commercial customer-touch recency",()=>{
+ const result=analyzeCommercialSystem({workspaceId:"tenant-a",now,leads:[{id:"lead-unknown",stage:"qualified",created_at:"2026-11-01T00:00:00Z"}],activities:[{lead_id:"lead-unknown",activity_type:"internal_note",created_at:"2026-12-09T11:00:00Z"}]});
+ const row=result.priority_opportunities.find(x=>x.lead_id==="lead-unknown");
+ assert.equal(row.age_since_customer_touch_days,38);
+ assert.ok(row.findings.some(x=>x.code==="no_recent_customer_activity"));
 });
