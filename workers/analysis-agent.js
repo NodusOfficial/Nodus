@@ -79,7 +79,7 @@ async function processWorkspaces(env){
 export default{
  async scheduled(_event,env,context){context.waitUntil(processWorkspaces(env));},
  async fetch(request,env){
-  if(new URL(request.url).pathname==="/health"&&request.method==="GET")return Response.json({ok:!!env.LEADS_DB&&!!env.AI,service:"nodus-analysis-agent",database:!!env.LEADS_DB,workers_ai:!!env.AI,interval_hours:24});
+  if(new URL(request.url).pathname==="/health"&&request.method==="GET"){const ready=!!env.LEADS_DB&&!!env.AI;return Response.json({ok:ready,service:"nodus-analysis-agent",database:!!env.LEADS_DB,workers_ai:!!env.AI,interval_hours:24},{status:ready?200:503});}
   return new Response("Not found",{status:404});
  }
 };
