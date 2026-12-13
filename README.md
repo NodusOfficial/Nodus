@@ -1,6 +1,6 @@
 # NODUS
 
-NODUS is an operational intelligence system for service businesses. It connects clients, projects, opportunities and tasks; detects neglected opportunities and operational risks; and publishes verified, evidence-backed next actions.
+NODUS is an AI systems startup building coordinated networks of specialised intelligence agents. NODUS Operator is its first commercial system: a multi-agent operational intelligence layer for service businesses that analyses business context, identifies neglected opportunities and operational risks, and publishes evidence-verified next actions.
 
 ## Product contract
 
