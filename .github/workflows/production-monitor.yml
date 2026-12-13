@@ -37,13 +37,15 @@ jobs:
             echo "PASS $path"
           done
           curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
-          grep -q "Autonomous Revenue" /tmp/nodus-homepage
+          grep -q "Revenue Operations" /tmp/nodus-homepage
           curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
           grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
           grep -q "Lead intelligence" /tmp/nodus-homepage
-          grep -q "Where should the team move?" /tmp/nodus-homepage
+          grep -q "Where should the operator look?" /tmp/nodus-homepage
           grep -q "RECOMMENDED NEXT MOVE" /tmp/nodus-homepage
           grep -q "Human authority remains explicit" /tmp/nodus-homepage
+          grep -q "Customer-facing message generation and outbound communication are disabled" /tmp/nodus-homepage
+          grep -q "Employee accounts, individual assignment and notifications are not implemented." /tmp/nodus-homepage
           echo "PASS NODUS agent homepage, interactive synthetic product preview, browser-local assessment and commercial enquiry entry points"
       - name: Preserve monitor report
         if: always()
@@ -59,7 +61,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-health.json", "utf8"));
-          const required = ["leadIntake", "salesOperations", "agentPlanning", "customerAuth", "customerWorkspace", "customerSalesAgent", "clientActivationConfigured", "directCustomerEngagement"];
+          const required = ["leadIntake", "salesOperations", "agentPlanning", "persistentBusinessMemory", "customerAuth", "customerWorkspace", "customerPasswordRecovery", "customerDataExport", "customerDataDeletion", "customerSalesAgent", "customerSalesAi", "clientActivationConfigured", "customerInvitationActivation", "directCustomerEngagement", "supervisedInternalExecution"];
           const missing = required.filter((key) => health.capabilities?.[key] !== true);
           if (health.status !== "controlled-preview" || missing.length) {
             console.error(JSON.stringify({ status: health.status, missing, capabilities: health.capabilities }, null, 2));

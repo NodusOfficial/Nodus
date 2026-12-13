@@ -34,7 +34,7 @@ This document is an engineering disclosure. It is not a security certification, 
 The public enquiry flow accepts contact and business-context information voluntarily submitted by a prospective customer. Do not request credentials, payment secrets, government identifiers, health information or sensitive third-party data through the form.
 
 ### Customer workspace information
-The customer workspace may contain account details, sales leads, activities, tasks, customer requests, delivery updates and imported business records. Access must remain scoped to the authenticated workspace.
+The customer workspace may contain account details, sales leads, activities, tasks, customer requests, delivery updates and imported business records. Activity entries are user-entered records; NODUS does not independently verify that an email, call or meeting occurred or was delivered. Access must remain scoped to the authenticated workspace.
 
 ### Commercial access information
 The application stores customer account, workspace, payment-submission and entitlement state. Customers pay manually through the agreed channel. The operator verifies payment outside NODUS before granting an entitlement and issuing a one-time invitation; only then is a 30-day entitlement created. PayPal.Me verification is manual, not provider-API verification. The activation code is held as a Cloudflare secret and is never returned to the browser.
