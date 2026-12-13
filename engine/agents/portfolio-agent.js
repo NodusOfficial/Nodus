@@ -1,3 +1,4 @@
+import { runModelAgent } from "../model-agent.js";
 const ACTIVE_STAGES = new Set(["new", "qualified", "proposal", "negotiation"]);
 const ACTIVE_TASKS = new Set(["open", "in_progress", "blocked"]);
 
@@ -5,7 +6,8 @@ export const portfolioAgent = {
   id: "portfolio-pattern-intelligence",
   version: "1.0.0",
   domain: "cross-record-patterns",
-  async execute(records) {
+  categories: ["portfolio_concentration","ownership_gap","pipeline_visibility"],
+  async execute(records, context) {
     const findings = [];
     const blockedTasks = (records.tasks || []).filter(x => x.status === "blocked");
     const activeProjects = (records.projects || []).filter(x => ["planned", "active", "blocked"].includes(x.status));
@@ -51,6 +53,7 @@ export const portfolioAgent = {
         evidence: missingValue.slice(0, 10).map(x => ({ entity_type: "opportunity", entity_id: x.id, field: "value_amount", value: x.value_amount ?? "" }))
       });
     }
-    return { findings, metrics: { cross_record_patterns_examined: 3, blocked_tasks: blockedTasks.length, unowned_tasks: unownedTasks.length, active_opportunities: activeOpportunities.length } };
+    const model = await runModelAgent(context.ai, this, records);
+    return { findings:[...findings,...model.findings], metrics:{cross_record_patterns_examined:3,blocked_tasks:blockedTasks.length,unowned_tasks:unownedTasks.length,active_opportunities:activeOpportunities.length,reasoning_mode:model.mode,model_findings:model.findings.length} };
   }
 };
