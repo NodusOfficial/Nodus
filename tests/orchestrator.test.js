@@ -7,7 +7,7 @@ test("central intelligence assigns a micro-task to every specialist and gates de
  const records={clients:[{id:"c1",name:"Owner",company:"Acme",status:"active",last_contacted_at:ago(25)}],
   projects:[{id:"p1",name:"Website",status:"active",due_at:ago(3),updated_at:ago(3)}],
   tasks:[{id:"t1",title:"Send proposal",status:"open",due_at:ago(2),owner_name:""}],
-  opportunities:[{id:"o1",title:"Retainer",stage:"proposal",last_activity_at:ago(16),updated_at:ago(16),next_step:""}]};
+  opportunities:[{id:"o1",title:"Retainer",stage:"proposal",last_activity_at:ago(16),updated_at:ago(16),next_step:"",value_amount:12000,currency:"USD"}]};
  const result=await orchestrateBusinessIntelligence(records);
  assert.equal(result.status,"completed");
  assert.equal(result.delivery_status,"approved");
