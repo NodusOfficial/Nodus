@@ -43,14 +43,14 @@ export async function POST(request:Request){
    return NextResponse.json({ok:true,ignored:true});
   }
   if(!subscriptionId)return NextResponse.json({error:"Subscription identifier missing from event."},{status:422});
-  const{data:sub,error:subError}=await db.from("billing_subscriptions").select("id,organization_id,plan,status").eq("provider","paypal").eq("provider_subscription_id",subscriptionId).maybeSingle();
+  const{data:sub,error:subError}=await db.from("billing_subscriptions").select("id,organization_id,plan,provider_plan_id,status").eq("provider","paypal").eq("provider_subscription_id",subscriptionId).maybeSingle();
   if(subError||!sub)return NextResponse.json({error:"Subscription record not found; webhook will be retried."},{status:503});
   if(event.resource?.plan_id&&String(event.resource.plan_id)!==sub.provider_plan_id)return NextResponse.json({error:"Webhook plan does not match the stored subscription."},{status:422});
   if(event.resource?.custom_id&&String(event.resource.custom_id)!==sub.organization_id)return NextResponse.json({error:"Webhook organization does not match the stored subscription."},{status:422});
   const type=String(event.event_type);
   let status:string=sub.status;
   if(type==="BILLING.SUBSCRIPTION.CREATED")status="approval_pending";
-  if(type==="BILLING.SUBSCRIPTION.ACTIVATED"||type==="PAYMENT.SALE.COMPLETED")status="active";
+  if(type==="BILLING.SUBSCRIPTION.ACTIVATED")status="active";
   if(type==="BILLING.SUBSCRIPTION.UPDATED"){
    const providerStatus=String(event.resource?.status??"").toUpperCase();
    status=providerStatus==="ACTIVE"?"active":providerStatus==="SUSPENDED"?"suspended":providerStatus==="CANCELLED"?"cancelled":sub.status;
@@ -60,6 +60,8 @@ export async function POST(request:Request){
   if(type==="BILLING.SUBSCRIPTION.PAYMENT.FAILED")status="payment_failed";
   const update:any={status,provider_payload:{lastEventType:type,lastEventId:event.id,resourceStatus:event.resource?.status??null,planId:event.resource?.plan_id??null,updateTime:event.resource?.update_time??null} ,updated_at:new Date().toISOString()};
   if(type==="PAYMENT.SALE.COMPLETED")update.last_payment_at=event.create_time??new Date().toISOString();
+  if(event.resource?.start_time)update.current_period_start=event.resource.start_time;
+  if(event.resource?.billing_info?.next_billing_time)update.current_period_end=event.resource.billing_info.next_billing_time;
   const{error:updateError}=await db.from("billing_subscriptions").update(update).eq("id",sub.id);
   if(updateError)return NextResponse.json({error:"Could not update subscription state."},{status:503});
   if(status==="active"){
