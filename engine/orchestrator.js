@@ -6,10 +6,11 @@ import { taskOwnershipAgent } from "./agents/task-ownership-agent.js";
 import { pipelineQualityAgent } from "./agents/pipeline-quality-agent.js";
 import { deliveryRiskAgent } from "./agents/delivery-risk-agent.js";
 import { portfolioAgent } from "./agents/portfolio-agent.js";
+import { knowledgeAgent } from "./agents/knowledge-agent.js";
 import { verificationAgent } from "./agents/verification-agent.js";
 import { superviseFindings } from "./supervisor.js";
 
-const AGENTS=[opportunityAgent,opportunityNextStepAgent,relationshipAgent,deliveryRiskAgent,taskDeadlineAgent,taskOwnershipAgent,pipelineQualityAgent,portfolioAgent];
+const AGENTS=[opportunityAgent,opportunityNextStepAgent,relationshipAgent,deliveryRiskAgent,taskDeadlineAgent,taskOwnershipAgent,pipelineQualityAgent,portfolioAgent,knowledgeAgent];
 
 export async function orchestrateBusinessIntelligence(records={},now=new Date().toISOString(),ai=null){
  const startedAt=new Date().toISOString();
