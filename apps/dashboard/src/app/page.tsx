@@ -23,7 +23,9 @@ export default async function Home(){
   }catch(e){error=e instanceof Error?e.message:"The workspace could not be loaded."}
   if(!user)return <PublicHome/>;
   const latest=cycles[0];
-  const canAssign=organization?.access_status==="active"||(organization?.plan==="free"&&organization?.access_status==="free");
+  const priorityCount=feed.filter((r:any)=>r.priority==="high"||r.priority==="urgent").length;
+  const opportunityCount=feed.filter((r:any)=>String(r.source_finding_type??"").includes("opportunity")).length;
+  const riskCount=feed.filter((r:any)=>["overdue_task","neglected_client","stalled_project"].includes(String(r.source_finding_type))).length;
   return <main className="shell">
     <WorkspaceNav active="overview"/>
     {!organization?<section className="panel" style={{padding:30,marginTop:32,maxWidth:720}}>
@@ -41,7 +43,7 @@ export default async function Home(){
       </section>
       {error&&<p className="error-text">{error}</p>}
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginTop:24}}>
-        {[[ "LATEST CYCLE",latest?.status??"No cycle yet"],["CURRENT STAGE",latest?.current_stage??"Awaiting objective"],["VERIFIED FINDINGS",String(feed.length)],["OPERATING MODE","Supervised autonomy"]].map(([k,v])=><div className="panel" key={k} style={{padding:18}}><div className="eyebrow">{k}</div><div style={{fontSize:20,marginTop:12}}>{v}</div></div>)}
+        {[[ "PRIORITIES",String(priorityCount),"High and urgent findings"],["OPPORTUNITIES",String(opportunityCount),"Verified commercial signals"],["RISKS",String(riskCount),"Verified operational exposure"],["RECOMMENDED ACTIONS",String(feed.length),"Published after verification"]].map(([k,v,d])=><div className="panel" key={k} style={{padding:18}}><div className="eyebrow">{k}</div><div style={{fontSize:30,marginTop:10}}>{v}</div><p className="muted" style={{fontSize:11,margin:"6px 0 0"}}>{d}</p></div>)}
       </section>
       <IntelligenceChat plan={organization.plan??"free"} accessStatus={organization.access_status??"free"}/>
       <section style={{display:"grid",gridTemplateColumns:"minmax(0,1.2fr) minmax(260px,.8fr)",gap:16,marginTop:16}}>
