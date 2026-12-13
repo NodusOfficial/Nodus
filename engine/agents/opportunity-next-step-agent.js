@@ -7,6 +7,6 @@ export const opportunityNextStepAgent={...definition,async execute(records,conte
   if(!ACTIVE_OPPORTUNITIES.has(o.stage)||String(o.next_step||"").trim())continue;
   findings.push(makeFinding("missing_next_step","opportunity",o,"No committed next step: "+o.title,"This active "+o.stage+" opportunity has no next-step commitment recorded. The team cannot reliably see who should move it forward or what happens next.","Define the next buyer-facing milestone, assign an owner and record when it should happen.",o.stage==="proposal"||o.stage==="negotiation"?72:58,[{entity_type:"opportunity",entity_id:o.id,field:"stage",value:o.stage},{entity_type:"opportunity",entity_id:o.id,field:"next_step",value:o.next_step||""}]));
  }
- const model=await runModelAgent(context.ai,definition,records);
+ const model=await runModelAgent(context.ai,definition,records,context.assignedTask);
  return{findings:[...findings,...model.findings],metrics:{active_opportunities:(records.opportunities||[]).filter(x=>ACTIVE_OPPORTUNITIES.has(x.stage)).length,next_step_gaps:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
