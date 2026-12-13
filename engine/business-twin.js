@@ -1,10 +1,11 @@
+import { isCustomerActivityType } from "./activity-evidence.js";
+
 // NODUS Business Digital Twin — deterministic, tenant-scoped operational snapshot.
 // This module does not infer missing facts. It preserves provenance, flags data defects,
 // and computes currency-safe operational measures from the supplied workspace records.
 
 const STAGES = new Set(["new","qualified","contacted","pilot","proposal","negotiation","won","lost"]);
 const CLOSED = new Set(["won","lost"]);
-const NON_CUSTOMER_ACTIVITY = new Set(["lead_created","opportunity_updated","task_created","task_completed","agent_run","system_note","sales_agent_task"]);
 const DAY = 86_400_000;
 
 function timestamp(value) {
@@ -48,7 +49,7 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
   // events remain in the audit graph but must not reset customer-touch recency.
   for (const activity of activities) {
     const leadId = String(activity?.lead_id || "").trim();
-    if (!leadId || NON_CUSTOMER_ACTIVITY.has(String(activity?.activity_type || "").toLowerCase())) continue;
+    if (!leadId || !isCustomerActivityType(activity?.activity_type)) continue;
     const list = activityByLead.get(leadId) || [];
     list.push(activity);
     activityByLead.set(leadId, list);
