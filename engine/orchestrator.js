@@ -11,26 +11,56 @@ import { verificationAgent } from "./agents/verification-agent.js";
 import { superviseFindings } from "./supervisor.js";
 
 const AGENTS=[opportunityAgent,opportunityNextStepAgent,relationshipAgent,deliveryRiskAgent,taskDeadlineAgent,taskOwnershipAgent,pipelineQualityAgent,portfolioAgent,knowledgeAgent];
+const countInputs=(records,types)=>Object.fromEntries(types.map(type=>[type,Array.isArray(records[type])?records[type].length:0]));
+const snapshot=(records,types)=>JSON.stringify(Object.fromEntries(types.map(type=>[type,records[type]||[]])));
+function hash(value){let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,"0");}
+function assignTask(agent,records,now){
+ const taskId=crypto.randomUUID(),inputTypes=agent.input_types||[],allowedCategories=agent.categories||[];
+ const inputSnapshot=snapshot(records,inputTypes);
+ return{task_id:taskId,assigned_by:"central-supervisory-intelligence",assigned_to:agent.id,objective:agent.objective,
+  micro_task:"Independently inspect only the assigned business domains and produce evidence-backed findings within the declared output categories.",
+  input_types:inputTypes,allowed_categories:allowedCategories,input_record_counts:countInputs(records,inputTypes),
+  input_snapshot_hash:hash(inputSnapshot),assigned_at:now,
+  acceptance_criteria:["Agent execution completed without exception","Output categories belong to the assigned specialist contract","Every finding cites one or more current source fields","Independent evidence verification completed for every finding","Central challenge/review completed before publication"]};
+}
+function validateTaskOutput(agent,result){
+ const findings=Array.isArray(result?.findings)?result.findings:null;
+ if(!findings)return{passed:false,reason:"Agent did not return a findings array."};
+ const allowed=new Set(agent.categories||[]);
+ for(const item of findings){
+  if(!item||!allowed.has(item.category))return{passed:false,reason:"Finding category is outside the specialist's assigned contract."};
+  if(!Array.isArray(item.evidence)||item.evidence.length===0)return{passed:false,reason:"Finding has no source evidence."};
+  if(!item.fingerprint||!item.source_type||!item.source_id)return{passed:false,reason:"Finding is missing its source identity."};
+ }
+ return{passed:true,reason:"Output matches the specialist's declared task contract."};
+}
+const fallbackOrder=items=>[...items].sort((a,b)=>Number(b.priority_score||0)-Number(a.priority_score||0)||String(a.title).localeCompare(String(b.title)));
 
 export async function orchestrateBusinessIntelligence(records={},now=new Date().toISOString(),ai=null){
  const startedAt=new Date().toISOString();
- const context={now,ai,workspaceContext:records.memory||null};
- const executions=await Promise.all(AGENTS.map(async agent=>{
-  const started=Date.now();
+ const assignments=AGENTS.map(agent=>({agent,task:assignTask(agent,records,now)}));
+ const executions=await Promise.all(assignments.map(async({agent,task})=>{
+  const startedAtAgent=new Date().toISOString(),started=Date.now();
   try{
-   const result=await agent.execute({...records,analysis_date:now},context);
-   return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:"completed",duration_ms:Date.now()-started,findings:result.findings||[],metrics:result.metrics||{}};
+   const result=await agent.execute({...records,analysis_date:now},{now,ai,workspaceContext:records.memory||null,assignedTask:task});
+   const contract=validateTaskOutput(agent,result);
+   const findings=result.findings||[];
+   return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:contract.passed?"completed":"failed",
+    duration_ms:Date.now()-started,findings,metrics:result.metrics||{},task:{...task,started_at:startedAtAgent,completed_at:new Date().toISOString(),
+     execution_status:contract.passed?"completed":"failed",execution_reason:contract.reason,findings_generated:findings.length,
+     output_snapshot_hash:hash(JSON.stringify(findings)),output_categories:[...new Set(findings.map(x=>x.category))],
+     checks:{agent_ran:true,task_contract:contract.passed,evidence_attached:findings.every(x=>Array.isArray(x.evidence)&&x.evidence.length>0),independent_verification:"pending",cross_check:"pending",publishable:false}}};
   }catch(error){
-   return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:"failed",duration_ms:Date.now()-started,findings:[],metrics:{},error:String(error?.message||"Agent execution failed").slice(0,240)};
+   return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:"failed",duration_ms:Date.now()-started,findings:[],metrics:{},
+    error:String(error?.message||"Agent execution failed").slice(0,240),
+    task:{...task,started_at:startedAtAgent,completed_at:new Date().toISOString(),execution_status:"failed",
+     execution_reason:"Agent execution threw an exception.",findings_generated:0,output_snapshot_hash:hash("[]"),output_categories:[],
+     checks:{agent_ran:true,task_contract:false,evidence_attached:false,independent_verification:"not-run",cross_check:"not-run",publishable:false}}};
   }
  }));
  const allFindings=executions.flatMap(x=>x.findings);
  const unique=new Map();
- for(const item of allFindings){
-  if(!item?.fingerprint)continue;
-  const previous=unique.get(item.fingerprint);
-  if(!previous||Number(item.priority_score)>Number(previous.priority_score))unique.set(item.fingerprint,item);
- }
+ for(const item of allFindings){if(!item?.fingerprint)continue;const previous=unique.get(item.fingerprint);if(!previous||Number(item.priority_score)>Number(previous.priority_score))unique.set(item.fingerprint,item);}
  const verification=await verificationAgent.execute([...unique.values()],records);
  const verified=verification.verified.map(x=>{
   const evidence=x.finding.evidence||[];
@@ -38,18 +68,36 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
    evidence_confidence:{level:evidence.length>=2?"strong":"limited",basis:evidence.length+" exact source field(s) matched current workspace records; this is evidence coverage, not a probability of business outcome."}};
  });
  const supervision=await superviseFindings(ai,verified,records.feedback||[]);
- const specialistExecutions=executions.map(({findings,...meta})=>({...meta,findings_generated:findings.length}));
- const verificationExecution={agent_id:"evidence-verification",version:"1.1.0",domain:"independent-evidence-validation",status:"completed",duration_ms:0,findings_generated:verification.verified.length,metrics:{verified:verification.verified.length,rejected:verification.rejected.length,method:"exact-source-field-match"}};
- const supervisorExecution={agent_id:"central-supervisory-intelligence",version:"1.0.0",domain:"challenge-and-prioritisation",status:"completed",duration_ms:0,findings_generated:supervision.findings.length,metrics:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete}};
+ const verifiedIds=new Set(verification.verified.map(x=>x.finding.fingerprint));
+ const rejectedIds=new Set(verification.rejected.map(x=>x.finding.fingerprint));
+ const reviewedIds=new Set([...verifiedIds]);
+ const supervisionComplete=supervision.reviewed===verified.length||supervision.mode!=="model-supervised"&&supervision.ranking_complete;
+ const specialistExecutions=executions.map(({findings,...meta})=>{
+  const own=meta.task?allFindings.filter(x=>x.fingerprint&&findings.some(y=>y.fingerprint===x.fingerprint)):[];
+  const ownVerified=own.filter(x=>verifiedIds.has(x.fingerprint)).length;
+  const ownRejected=own.filter(x=>rejectedIds.has(x.fingerprint)).length;
+  const task={...meta.task,findings_verified:ownVerified,findings_rejected:ownRejected,
+   checks:{...meta.task.checks,independent_verification:ownVerified+ownRejected===own.length?"completed":"failed",
+    cross_check:supervisionComplete?"completed":"failed",
+    publishable:meta.status==="completed"&&ownVerified+ownRejected===own.length&&supervisionComplete}};
+  return{...meta,task,findings_generated:findings.length};
+ });
+ const verificationExecution={agent_id:"evidence-verification",version:"1.1.0",domain:"independent-evidence-validation",status:"completed",duration_ms:0,findings_generated:verification.verified.length+verification.rejected.length,
+  metrics:{verified:verification.verified.length,rejected:verification.rejected.length,method:"exact-source-field-match",checked_all_candidates:verification.verified.length+verification.rejected.length===unique.size}};
+ const supervisorExecution={agent_id:"central-supervisory-intelligence",version:"1.1.0",domain:"challenge-and-prioritisation",status:supervisionComplete?"completed":"failed",duration_ms:0,findings_generated:supervision.findings.length,
+  metrics:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,challenge_complete:supervisionComplete}};
  const totalExecutions=[...specialistExecutions,verificationExecution,supervisorExecution];
- return{
-  orchestration_id:crypto.randomUUID(),started_at:startedAt,completed_at:new Date().toISOString(),
-  status:executions.some(x=>x.status==="failed")?"partial":"completed",
+ const failedTasks=specialistExecutions.filter(x=>!x.task.checks.publishable).length;
+ return{orchestration_id:crypto.randomUUID(),started_at:startedAt,completed_at:new Date().toISOString(),
+  status:executions.some(x=>x.status==="failed")||!supervisionComplete?"partial":"completed",
+  delivery_status:failedTasks===0&&supervisionComplete?"approved":"held",
   agents_total:AGENTS.length+2,agents_completed:executions.filter(x=>x.status==="completed").length+2,
-  agents_failed:executions.filter(x=>x.status==="failed").length,
-  candidates_generated:allFindings.length,duplicates_resolved:allFindings.length-unique.size,
-  findings_verified:verification.verified.length,findings_rejected:verification.rejected.length+supervision.rejected,verification_rejections:verification.rejected.map(x=>({fingerprint:x.finding.fingerprint,reason:x.verification.reason})),
-  executions:totalExecutions,supervision:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,rejected_findings:supervision.rejected_findings||[]},
-  findings:supervision.findings
+  agents_failed:executions.filter(x=>x.status==="failed").length,candidates_generated:allFindings.length,
+  duplicates_resolved:allFindings.length-unique.size,findings_verified:verification.verified.length,
+  findings_rejected:verification.rejected.length+supervision.rejected,verification_rejections:verification.rejected.map(x=>({fingerprint:x.finding.fingerprint,reason:x.verification.reason})),
+  tasks_assigned:AGENTS.length,tasks_completed:specialistExecutions.filter(x=>x.task.checks.publishable).length,tasks_held:failedTasks,
+  executions:totalExecutions,supervision:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,
+   challenge_complete:supervisionComplete,rejected_findings:supervision.rejected_findings||[]},
+  findings:supervisionComplete?supervision.findings:[]
  };
 }
