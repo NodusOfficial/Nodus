@@ -13,9 +13,9 @@ function recordsForAgent(records, agent) {
   const collections = agent.input_types || [];
   const selected = Object.fromEntries(collections.map(collection => [
     collection,
-    (records[collection] || []).slice(0, 60).map(row => Object.fromEntries(
+    (records[collection] || []).slice(0, collection==="documents"?12:collection==="interactions"?30:60).map(row => Object.fromEntries(
       (RECORD_FIELDS[collection] || []).filter(field => Object.hasOwn(row, field)).map(field => [
-        field, typeof row[field] === "string" ? row[field].slice(0, 500) : row[field]
+        field, typeof row[field] === "string" ? row[field].slice(0, collection==="documents"&&field==="content_text"?4500:collection==="interactions"&&(field==="summary"||field==="outcome")?1600:500) : row[field]
       ])
     ))
   ]));
