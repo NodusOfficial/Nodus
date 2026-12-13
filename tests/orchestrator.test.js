@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { orchestrateBusinessIntelligence } from "../engine/orchestrator.js";
+
+const ago = days => new Date(Date.now() - days * 86400000).toISOString();
+test("orchestrator runs specialist agents and publishes only evidence-verified findings", async () => {
+  const records = {
+    clients: [{ id:"c1", name:"Owner", company:"Acme", status:"active", last_contacted_at:ago(25) }],
+    projects: [{ id:"p1", name:"Website", status:"active", due_at:ago(3), updated_at:ago(3) }],
+    tasks: [{ id:"t1", title:"Send proposal", status:"open", due_at:ago(2), owner_name:"", }],
+    opportunities: [{ id:"o1", title:"Retainer", stage:"proposal", last_activity_at:ago(16), updated_at:ago(16), next_step:"" }]
+  };
+  const result = await orchestrateBusinessIntelligence(records);
+  assert.equal(result.status, "completed");
+  assert.equal(result.agents_total, 5);
+  assert.equal(result.agents_completed, 5);
+  assert.ok(result.findings_verified >= 4);
+  assert.equal(result.findings_rejected, 0);
+  assert.ok(result.executions.some(x => x.agent_id === "opportunity-intelligence"));
+  assert.ok(result.executions.some(x => x.agent_id === "delivery-risk-intelligence"));
+});
+test("portfolio agent detects cross-record ownership and blockage patterns", async () => {
+  const records = {
+    tasks: [
+      {id:"t1",status:"blocked",owner_name:""},
+      {id:"t2",status:"blocked",owner_name:""},
+      {id:"t3",status:"open",owner_name:""},
+      {id:"t4",status:"open",owner_name:""}
+    ],
+    projects: [{id:"p1",status:"active"}],
+    opportunities: []
+  };
+  const result = await orchestrateBusinessIntelligence(records);
+  assert.ok(result.findings.some(x => x.category === "capacity_constraint"));
+  assert.ok(result.findings.some(x => x.category === "ownership_gap"));
+});
