@@ -1,0 +1,3 @@
+import type {Finding} from "@nodus/opportunity-engine";import type {RiskFinding} from "@nodus/risk-engine";
+export type Candidate={findingId:string;findingType:string;title:string;rationale:string;suggestedAction:string;priority:"low"|"medium"|"high"|"urgent";sourceTable:string;sourceId:string;sourceField:string;observedValue:unknown;observedAt:string;ruleId:string};
+export function buildRecommendations(findings:Array<Finding|RiskFinding>):Candidate[]{const rank={urgent:4,high:3,medium:2,low:1};return findings.map(f=>({...f,findingId:f.id,findingType:f.type})).sort((a,b)=>rank[b.priority]-rank[a.priority]);}
