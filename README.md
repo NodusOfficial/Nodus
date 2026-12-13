@@ -15,7 +15,7 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 - Existing customer accounts, sessions, invitations, entitlements and business profiles.
 - New workspace-scoped client, project, task, opportunity and recommendation records.
 - A multi-agent orchestration runtime with eight independent micro-agents covering stalled opportunities, next-step integrity, client engagement, project risk, task deadlines, task ownership, pipeline quality and portfolio patterns; bounded Cloudflare Workers AI reasoning where the AI binding is available; deterministic analytical guardrails; independent evidence verification; execution traces; and stale-recommendation cleanup.
-- A separate 15-minute scheduled Worker for recurring analysis. A public operational audit and access-request workflow feed reviewed prospects into the operator console.
+- A separately configurable 15-minute scheduled Worker for recurring analysis (not deployed in this release). A public operational audit and access-request workflow feed reviewed prospects into the operator console.
 
 ## Checks and deployment
 
