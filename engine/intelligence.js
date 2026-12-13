@@ -1,6 +1,6 @@
 const TASK_ACTIVE=new Set(["open","in_progress","blocked"]),PROJECT_ACTIVE=new Set(["planned","active","blocked"]),OPP_ACTIVE=new Set(["new","qualified","proposal","negotiation"]),DAY=86400000;
 const daysSince=(v,now)=>{const t=Date.parse(v||"");return Number.isFinite(t)?Math.floor((now-t)/DAY):null};
-const finding=(category,type,row,title,rationale,next_action,score,evidence)=>({fingerprint:[category,type,row.id].join(":"),category,source_type:type,source_id:row.id,title,rationale,next_action,priority_score:Math.max(0,Math.min(100,Math.round(score))),evidence});
+const finding=(category,type,row,title,rationale,next_action,score,evidence)=>({fingerprint:[category,type,row.id].join(":"),reasoning_origin:"deterministic-rule",category,source_type:type,source_id:row.id,title,rationale,next_action,priority_score:Math.max(0,Math.min(100,Math.round(score))),evidence});
 export function analyseOperations(records={},nowIso=new Date().toISOString()){
  const now=Date.parse(nowIso);if(!Number.isFinite(now))throw Error("Invalid analysis date");const out=[];
  for(const t of records.tasks||[]){if(!TASK_ACTIVE.has(t.status)||!t.due_at)continue;const d=daysSince(t.due_at,now);if(d===null||d<0)continue;out.push(finding("overdue_work","task",t,"Overdue task: "+t.title,"The recorded due date passed "+d+" day(s) ago; the task remains "+t.status+".","Confirm ownership and agree the next concrete step.",68+Math.min(d*2,30),[{entity_type:"task",entity_id:t.id,field:"due_at",value:t.due_at},{entity_type:"task",entity_id:t.id,field:"status",value:t.status}]));}
