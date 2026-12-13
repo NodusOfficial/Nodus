@@ -30,7 +30,9 @@ function renderOrchestration(data){
  const executions=data.executions||[];
  const cards=executions.map(x=>{
   const method=x.metrics?.reasoning_mode==="model-assisted"?"Specialist reasoning":x.metrics?.method==="model-supervised"?"Independent challenge + ranking":x.metrics?.method==="exact-source-field-match"?"Source evidence checks":x.metrics?.method==="deterministic-fallback"?"Deterministic fallback":x.metrics?.method||"Deterministic analysis";
-  return '<article class="agent-card"><div class="agent-card-top"><span class="agent-status '+(x.status==="completed"?"is-complete":"is-failed")+'">'+(x.status==="completed"?"COMPLETE":"FAILED")+'</span><small>'+Number(x.duration_ms||0)+' ms</small></div><b>'+esc(labels[x.agent_id]||x.agent_id.replaceAll("-"," "))+'</b><small>'+esc(x.domain||"")+'</small><span>'+Number(x.findings_generated||0)+' findings · '+esc(method)+'</span></article>';
+  const task=x.task;
+  const taskChecks=task?'<details class="task-audit"><summary>Assigned micro-task · '+(task.checks?.publishable?'APPROVED':'HELD')+'</summary><p>'+esc(task.objective||task.micro_task||"")+'</p><small>Task '+esc(task.task_id||"")+' · Inputs '+esc((task.input_types||[]).join(", "))+'</small><ul><li>Execution: '+esc(task.execution_status||"not recorded")+'</li><li>Output contract: '+(task.checks?.task_contract?'passed':'failed')+'</li><li>Evidence attached: '+(task.checks?.evidence_attached?'yes':'no')+'</li><li>Independent verification: '+esc(task.checks?.independent_verification||"pending")+'</li><li>Central cross-check: '+esc(task.checks?.cross_check||"pending")+'</li><li>Findings verified / rejected: '+Number(task.findings_verified||0)+' / '+Number(task.findings_rejected||0)+'</li></ul></details>':'';
+  return '<article class="agent-card"><div class="agent-card-top"><span class="agent-status '+(x.status==="completed"?"is-complete":"is-failed")+'">'+(x.status==="completed"?"COMPLETE":"FAILED")+'</span><small>'+Number(x.duration_ms||0)+' ms</small></div><b>'+esc(labels[x.agent_id]||x.agent_id.replaceAll("-"," "))+'</b><small>'+esc(x.domain||"")+'</small><span>'+Number(x.findings_generated||0)+' findings · '+esc(method)+'</span>'+taskChecks+'</article>';
  }).join("");
  const supervisorRun=executions.find(x=>x.agent_id==="central-supervisory-intelligence");
  const reviewed=Number(supervisorRun?.metrics?.reviewed||0),rejected=Number(supervisorRun?.metrics?.rejected||0),method=supervisorRun?.metrics?.method||"not recorded";
@@ -40,7 +42,7 @@ function renderOrchestration(data){
  if(detail)detail.textContent=supervisionCopy;
  const stats='<div class="orchestration-stats"><span><b>'+Number(data.agents_completed||0)+'/'+Number(data.agents_total||0)+'</b><small>systems completed</small></span><span><b>'+Number(data.candidates_generated||0)+'</b><small>candidate findings</small></span><span><b>'+Number(data.findings_verified||0)+'</b><small>evidence verified</small></span><span><b>'+Number(data.findings_rejected||0)+'</b><small>withheld</small></span></div>';
  if(activity)activity.innerHTML=cards;
- if(summary)summary.innerHTML=stats+'<p class="muted">Cycle '+esc(data.status||"completed")+' · '+esc(data.id||data.orchestration_id||"")+'</p>';
+ if(summary)summary.innerHTML=stats+'<p class="muted">Cycle '+esc(data.status||"completed")+' · Delivery '+esc(data.delivery_status||"not recorded")+' · '+Number(data.tasks_completed||0)+'/'+Number(data.tasks_assigned||0)+' specialist tasks approved · '+esc(data.id||data.orchestration_id||"")+'</p>';
  if(history)history.innerHTML=cards;
  if(last){const stamp=data.completed_at||data.started_at;const date=stamp?new Date(stamp).toLocaleString():"Completed";last.innerHTML='<span class="eyebrow">LAST INTELLIGENCE CYCLE</span><b>'+esc(date)+'</b><small>'+Number(data.agents_completed||0)+' systems completed · '+Number(data.findings_verified||0)+' findings evidence-verified</small>';}
 }
