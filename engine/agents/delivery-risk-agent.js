@@ -5,10 +5,10 @@ export const deliveryRiskAgent={...definition,async execute(records,context){
  const findings=[];
  for(const p of records.projects||[]){
   if(!ACTIVE_PROJECTS.has(p.status))continue;
-  const age=elapsedDays(p.due_at,context.now);
+  const age=elapsedDays(p.due_at,context.now),remaining=p.due_at?Math.ceil((Date.parse(p.due_at)-Date.parse(context.now))/86400000):null;
   const tasks=(records.tasks||[]).filter(t=>t.project_id===p.id&&ACTIVE_TASKS.has(t.status));
   const blocked=tasks.filter(t=>t.status==="blocked");
-  if(p.due_at&&age!==null&&age>=0){
+  if(p.due_at&&age!==null&&remaining!==null&&remaining<0){
    const evidence=[{entity_type:"project",entity_id:p.id,field:"due_at",value:p.due_at},{entity_type:"project",entity_id:p.id,field:"status",value:p.status}];
    if(blocked[0])evidence.push({entity_type:"task",entity_id:blocked[0].id,field:"status",value:blocked[0].status});
    findings.push(makeFinding("project_risk","project",p,"Project delivery is past its recorded date: "+p.name,"The project remains "+p.status+" although its recorded due date passed "+age+" days ago."+(blocked.length?" "+blocked.length+" linked task(s) are also blocked.":""),"Review the delivery position, resolve the highest-impact dependency and agree a revised milestone with the client where needed.",Math.min(98,76+Math.min(age,15)+(blocked.length?8:0)),evidence));
