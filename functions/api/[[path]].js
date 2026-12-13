@@ -67,6 +67,12 @@ async function executeWorkspaceCycle(context,workspaceId,now=new Date().toISOStr
   await db.prepare("INSERT INTO nodus_agent_runs(id,orchestration_id,workspace_id,agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
    .bind(id(),orchestration.orchestration_id,workspaceId,execution.agent_id,execution.version,execution.domain,execution.status,execution.duration_ms,execution.findings_generated,JSON.stringify(execution.metrics||{}),execution.error||"",now).run();
  }
+ for(const execution of orchestration.executions.filter(item=>item.task)){
+  const task=execution.task;
+  await db.prepare("INSERT INTO nodus_agent_tasks(id,orchestration_id,workspace_id,agent_id,agent_version,objective,input_types_json,input_counts_json,input_snapshot_hash,output_snapshot_hash,execution_status,verification_status,cross_check_status,delivery_status,findings_generated,findings_verified,findings_rejected,execution_json,assigned_at,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+   .bind(task.task_id,orchestration.orchestration_id,workspaceId,execution.agent_id,execution.version,task.objective,JSON.stringify(task.input_types),JSON.stringify(task.input_record_counts),task.input_snapshot_hash,task.output_snapshot_hash,task.execution_status,
+    task.checks.independent_verification,task.checks.cross_check,task.checks.publishable?"approved":"held",task.findings_generated,task.findings_verified,task.findings_rejected,JSON.stringify(task),task.assigned_at,task.started_at,task.completed_at).run();
+ }
  const saved=await db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all();
  return{orchestration,persistence,records_analysed:Object.values(records).filter(Array.isArray).reduce((n,items)=>n+items.length,0),recommendations:saved.results||[]};
 }
