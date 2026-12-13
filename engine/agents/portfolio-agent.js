@@ -1,5 +1,5 @@
 import { runModelAgent } from "../model-agent.js";
-const definition={id:"portfolio-pattern-agent",domain:"cross-record-patterns",categories:["portfolio_concentration","capacity_constraint"]};
+const definition={id:"portfolio-pattern-agent",version:"1.1.0",domain:"cross-record-patterns",input_types:["clients","projects","tasks","opportunities"],categories:["portfolio_concentration","capacity_constraint"],objective:"Detect cross-entity patterns that individual record-level agents may miss.",instructions:"Compare blocked tasks across projects, repeated delays, concentration of work, unbalanced ownership and relationships between at-risk clients and delivery load. Only report a portfolio pattern when multiple independent records support it. State the scope and limits of the pattern; do not infer employee capacity without workload evidence."};
 export const portfolioAgent={...definition,version:"1.0.0",async execute(records,context){
  const blocked=(records.tasks||[]).filter(x=>x.status==="blocked");
  const activeProjects=(records.projects||[]).filter(x=>["planned","active","blocked"].includes(x.status));
