@@ -80,3 +80,8 @@ test("recent customer activity prevents a stale-opportunity finding", () => {
   ]});
   assert.equal(twin.metrics.stale_opportunities,0);
 });
+
+test("unknown activity types do not reset Business Twin customer-touch recency",()=>{
+ const twin=buildBusinessTwin({workspaceId:"tenant-a",now,staleAfterDays:2,leads:[{id:"lead-unknown",stage:"qualified",created_at:"2026-12-01T00:00:00.000Z"}],activities:[{id:"internal-1",lead_id:"lead-unknown",activity_type:"internal_note",created_at:"2026-12-09T11:00:00.000Z"}]});
+ assert.equal(twin.metrics.stale_opportunities,1);
+});

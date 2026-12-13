@@ -73,7 +73,7 @@ These controls do not constitute an independent security certification or a comp
 
 ## AI foundation
 
-AI is an optional reasoning and drafting component, not the system of record.
+AI is an optional bounded reasoning component, not the system of record or a customer communication channel. Customer-facing message generation is disabled in the current release.
 
 - Deterministic code owns calculations, thresholds, policy and state transitions.
 - Models may interpret a bounded set of supplied facts.
@@ -106,7 +106,7 @@ Then separately verify:
 - required secrets and variables;
 - scheduled Worker deployment, Cron and logs;
 - customer isolation and lifecycle flows;
-- access-code activation and customer entitlement verification;
+- invitation activation and customer entitlement verification;
 - backups, monitoring, incident response and support readiness.
 
 A source-level test pass is not a deployment proof. A deployed application is not automatically a customer-ready service.

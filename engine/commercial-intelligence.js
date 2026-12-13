@@ -1,9 +1,10 @@
+import { isCustomerActivityType } from "./activity-evidence.js";
+
 // NODUS Commercial Intelligence — deterministic portfolio diagnosis.
 // Scores operational exposure from tenant-provided evidence. It does not predict revenue,
 // infer conversion probability, or treat missing data as a negative customer signal.
 const ACTIVE = new Set(["new","qualified","contacted","pilot","proposal","negotiation"]);
 const CLOSED = new Set(["won","lost","closed_won","closed_lost"]);
-const NON_CUSTOMER_ACTIVITY = new Set(["lead_created","opportunity_updated","task_created","task_completed","agent_run","system_note","sales_agent_task"]);
 const DAY = 86_400_000;
 const round = n => Number(n.toFixed(2));
 const validDate = value => { const n = Date.parse(value || ""); return Number.isFinite(n) ? n : null; };
@@ -30,7 +31,7 @@ export function analyzeCommercialSystem({ workspaceId, leads = [], activities = 
     const id = String(activity?.lead_id || "");
     const kind = String(activity?.activity_type || "").toLowerCase();
     const time = validDate(activity?.created_at);
-    if (!id || !time || NON_CUSTOMER_ACTIVITY.has(kind)) continue;
+    if (!id || !time || !isCustomerActivityType(kind)) continue;
     const rows = activityByLead.get(id) || [];
     rows.push({ id: activity.id || null, activity_type: kind || "unspecified", created_at: new Date(time).toISOString() });
     activityByLead.set(id, rows);
@@ -60,7 +61,7 @@ export function analyzeCommercialSystem({ workspaceId, leads = [], activities = 
     const money = validMoney(lead);
     const issues = [];
     if (overdue) issues.push({ code: "follow_up_overdue", field: "next_follow_up_at", observed: lead.next_follow_up_at, days: overdueDays });
-    if (stale) issues.push({ code: "opportunity_stale", field: "last_customer_touch", observed: lastTouch === null ? null : new Date(lastTouch).toISOString(), days: ageDays });
+    if (stale) issues.push({ code: "no_recent_customer_activity", field: "last_customer_touch", observed: lastTouch === null ? null : new Date(lastTouch).toISOString(), days: ageDays });
     if (missingNextStep) issues.push({ code: "next_step_missing", field: "next_action", observed: null });
     if (active && !String(lead.need || "").trim()) issues.push({ code: "qualification_context_missing", field: "need", observed: null });
     if (active && lead.deal_value != null && !money) issues.push({ code: "deal_value_unusable", field: "deal_value/currency", observed: { deal_value: lead.deal_value, currency: lead.currency || null } });
@@ -111,8 +112,8 @@ export function analyzeCommercialSystem({ workspaceId, leads = [], activities = 
   if (activeRows.length >= 3 && rate(activeRows.filter(r=>r.findings.some(f=>f.code==="follow_up_overdue")).length, activeRows.length) >= 20) {
     diagnostics.push({ code: "follow_up_control_gap", severity: "high", finding: "At least one fifth of active opportunities have overdue follow-ups.", evidence_count: activeRows.filter(r=>r.findings.some(f=>f.code==="follow_up_overdue")).length, recommended_response: "Review follow-up ownership, due-date discipline and suppression rules before increasing outreach volume." });
   }
-  if (activeRows.length >= 3 && rate(activeRows.filter(r=>r.findings.some(f=>f.code==="opportunity_stale")).length, activeRows.length) >= 30) {
-    diagnostics.push({ code: "pipeline_stagnation", severity: "high", finding: "At least three tenths of active opportunities have no recent recorded customer touch.", evidence_count: activeRows.filter(r=>r.findings.some(f=>f.code==="opportunity_stale")).length, recommended_response: "Revalidate opportunity status and buyer next steps; do not assume silence means continued intent." });
+  if (activeRows.length >= 3 && rate(activeRows.filter(r=>r.findings.some(f=>f.code==="no_recent_customer_activity")).length, activeRows.length) >= 30) {
+    diagnostics.push({ code: "activity_capture_gap", severity: "high", finding: "At least three tenths of active opportunities have no recent customer interaction recorded. This may be a record-keeping gap; it does not establish buyer disinterest.", evidence_count: activeRows.filter(r=>r.findings.some(f=>f.code==="no_recent_customer_activity")).length, recommended_response: "Confirm whether interactions occurred outside the recorded system, then validate opportunity status before deciding on outreach." });
   }
   if (activeRows.length >= 3 && rate(activeRows.filter(r=>r.findings.some(f=>f.code==="next_step_missing")).length, activeRows.length) >= 20) {
     diagnostics.push({ code: "execution_ownership_gap", severity: "medium", finding: "At least one fifth of active opportunities lack a recorded next action and follow-up date.", evidence_count: activeRows.filter(r=>r.findings.some(f=>f.code==="next_step_missing")).length, recommended_response: "Require a named next action or explicit follow-up date before an opportunity leaves review." });
@@ -126,7 +127,7 @@ export function analyzeCommercialSystem({ workspaceId, leads = [], activities = 
       records_received: leads.length, records_reviewed: records.length, active_opportunities: activeRows.length,
       flagged_opportunities: flagged.length, flagged_rate_pct: rate(flagged.length, activeRows.length),
       overdue_follow_ups: activeRows.filter(r=>r.overdue_days !== null).length,
-      stale_opportunities: activeRows.filter(r=>r.findings.some(f=>f.code==="opportunity_stale")).length,
+      stale_opportunities: activeRows.filter(r=>r.findings.some(f=>f.code==="no_recent_customer_activity")).length,
       missing_next_steps: activeRows.filter(r=>r.findings.some(f=>f.code==="next_step_missing")).length,
       stage_counts: stageCounts, open_pipeline_value_by_currency: valueByCurrency,
       flagged_open_value_by_currency: exposedByCurrency,

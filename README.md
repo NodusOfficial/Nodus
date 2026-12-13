@@ -1,6 +1,6 @@
 # NODUS
 
-**NODUS is an Autonomous Revenue Intelligence Platform.** It continuously observes business records, connects revenue context, prioritises opportunities, verifies recommendations and helps operators make better revenue decisions. It is a decision-making layer alongside systems of record, not a CRM, assistant or generic workflow tool. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
+**NODUS is a Revenue Operations Intelligence System for pipeline integrity and internal sales-operations review.** It reads authorised sales records, detects overdue follow-ups, missing next steps and gaps in recorded customer activity, prioritises internal review using deterministic rules, and creates idempotent tasks in the customer workspace. Optional Workers AI provides bounded advisory interpretation. NODUS does not predict buyer intent, guarantee revenue, generate or send customer-facing messages, negotiate, close deals or assign work to employees. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
 
 
 ## Runtime architecture
@@ -13,7 +13,7 @@
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
 - **Customer portal:** `/customer.html` supports one-time invitation activation, login, password reset, workspace updates, customer requests and JSON data export.
-- **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated revenue operations workspace with lead and opportunity stages, activity tracking, deterministic prioritisation, evidence-backed recommendations, AI-assisted analysis and internal task management.
+- **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated pipeline-integrity workspace with lead and opportunity records, customer-entered activity tracking, deterministic operational prioritisation, evidence-backed recommendations, bounded AI analysis and internal task management. The current release supports one authorised operator; employee accounts, individual task assignment and notifications are not implemented.
 - **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
 - **Customer operations desk:** `/customers.html` lets the founder grant time-bounded customer entitlements after confirming the commercial arrangement, manage client workspaces, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
 - **Commercial access:** `/billing.html` explains direct client engagement. NODUS publishes no fixed prices, public checkout or payment form. Prospects contact NODUS to agree scope and commercial terms privately. After the arrangement is confirmed, the founder uses `/customers.html` to grant a time-bounded entitlement to the customer's business email and create a unique, single-use invitation. The customer activates through the private invitation link at `/customer.html`; no shared activation code is required. Payment is arranged and confirmed outside the website.
@@ -40,7 +40,7 @@
 
 ### Commercial access
 
-Commercial terms and payment are agreed directly with each customer. The website has no fixed public prices, checkout or payment submission. After confirming the arrangement, the founder grants a time-bounded entitlement and creates a unique, single-use invitation tied to the approved business email. The customer accepts the invitation at `/customer.html`.
+Commercial terms and payment are agreed directly with each customer by an authorised operator. The website has no fixed public prices, checkout or payment submission and does not collect or verify payment. After the arrangement is independently confirmed, the operator grants a time-bounded entitlement and creates a unique, single-use invitation tied to the approved business email. The customer accepts the invitation at `/customer.html`.
 
 ## Database migrations
 

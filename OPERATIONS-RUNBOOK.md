@@ -109,9 +109,11 @@ The scheduled agent is a separate Worker:
 - Cron: every 15 minutes
 - Bindings: `LEADS_DB`, optional `AI`
 
-Pages deployment does not deploy this Worker. Verify its deployment, D1 binding, AI binding and active Cron Trigger separately. Confirm at least one successful invocation and a persisted run report against a test workspace before relying on scheduled execution.
+Pages deployment does not deploy this Worker. Automated deployment is handled by `.github/workflows/deploy-sales-agent.yml` and requires the `CLOUDFLARE_API_TOKEN` GitHub Actions secret. The workflow now fails closed when that secret is absent; a successful source-validation step is not proof of deployment. Never place the token in source code, commit history or chat.
 
-The current agent reviews tenant-scoped sales records, applies deterministic follow-up rules, uses AI only for bounded advisory interpretation and creates idempotent internal tasks. It does not send email, WhatsApp or calls; it does not write to third-party CRMs or calendars; it does not negotiate, change prices or make commercial commitments. Verify task writes before reporting them as complete.
+Verify the Worker deployment revision, D1 binding, optional AI binding and active Cron Trigger separately. Confirm at least one successful invocation and a persisted run report against a test workspace before relying on scheduled execution. The production Worker is a separate deployment and can become stale if its deployment workflow is not run successfully.
+
+The current agent reviews tenant-scoped sales records, counts only explicit customer-interaction event types for recency, flags overdue follow-ups and missing next steps, uses AI only for bounded advisory interpretation and creates idempotent internal tasks for the authorised workspace operator. It does not predict buyer intent, generate or send customer-facing messages, assign work to employees, send email or calls, write to third-party CRMs or calendars, negotiate, change prices or make commercial commitments. Verify task writes before reporting them as complete.
 
 ## 7. Required production acceptance tests
 

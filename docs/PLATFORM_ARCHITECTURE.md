@@ -62,7 +62,7 @@ R2, Queues, Workflows, external CRM connectors, outbound communication providers
 3. Founder routes validate the founder credential. Customer routes resolve the session token and re-check account, workspace and entitlement state.
 4. Tenant-owned reads and writes use the server-derived workspace ID.
 5. Deterministic services load relevant records and compute operational signals.
-6. Optional AI receives bounded context for interpretation or drafting; its output is untrusted.
+6. Optional AI receives bounded context for interpretation only; customer-facing message generation is disabled in the current release. Model output is untrusted.
 7. The application validates proposed output, evidence references and action policy.
 8. An allowed internal action is executed only within the current permission boundary.
 9. The persisted result is checked and the run/audit record is updated.

@@ -45,6 +45,7 @@ test("report separates active and closed deals and never combines currencies",()
  assert.deepEqual(result.summary.flagged_open_value_by_currency,{});
  assert.equal(result.summary.flagged_rate_pct,0);
  assert.ok(result.interpretation_limits.some(x=>x.includes("not a forecast")));
+ assert.ok(result.interpretation_limits.some(x=>x.includes("cannot verify that contact occurred")));
 });
 
 test("assessment flags only evidence-backed rows and exposes missing data quality",()=>{

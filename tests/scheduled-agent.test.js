@@ -131,6 +131,8 @@ test("valid model advice is schema-normalised and deterministic metrics remain a
   assert.equal(report.strategic_analysis.advisory_only, true);
   assert.equal(report.strategic_analysis.priority_actions[0].requires_approval, true);
   assert.deepEqual(report.strategic_analysis.metrics, report.deterministic_review.summary);
+  assert.deepEqual(report.strategic_analysis.draft_follow_ups, []);
+  assert.equal(report.strategic_analysis.drafts_suppressed, 1);
   assert.equal(report.strategic_analysis.metrics.revenue, undefined);
 });
 

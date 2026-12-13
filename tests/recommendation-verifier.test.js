@@ -17,7 +17,7 @@ test("verifier rejects a recommendation whose evidence does not match the source
 });
 test("verifier rejects a stale-deal recommendation contradicted by recent customer activity",()=>{
  const lead={id:"l2",stage:"proposal",created_at:"2026-11-01T10:00:00.000Z"};
- const proposal={lead_id:"l2",reason:"stalled_deal",evidence:[{finding:"deal_stale"}]};
+ const proposal={lead_id:"l2",reason:"no_recent_customer_activity",evidence:[{finding:"no_recent_customer_activity"}]};
  const r=verifySalesProposals({proposals:[proposal],leads:[lead],activities:[{id:"a1",lead_id:"l2",activity_type:"customer_call",created_at:"2026-12-11T10:00:00.000Z"}],now});
  assert.equal(r.summary.rejected,1);assert.equal(r.verified.length,0);
 });
@@ -33,4 +33,12 @@ test("customer review publishes only independently verified proposals",()=>{
  assert.equal(review.proposals.length,1);
  assert.equal(review.proposals[0].verification.status,"verified");
  assert.equal(review.verification.verified,1);assert.equal(review.forecast.status,"withheld");
+});
+
+test("unknown activity types cannot defeat a no-recent-customer-activity finding",()=>{
+ const lead={id:"l5",stage:"proposal",created_at:"2026-11-01T10:00:00.000Z"};
+ const proposal={lead_id:"l5",reason:"no_recent_customer_activity",evidence:[{finding:"no_recent_customer_activity",field:"last_customer_activity",value:"2026-11-01T10:00:00.000Z"}]};
+ const r=verifySalesProposals({proposals:[proposal],leads:[lead],activities:[{id:"a2",lead_id:"l5",activity_type:"internal_note",created_at:"2026-12-11T10:00:00.000Z"}],now});
+ assert.equal(r.summary.verified,1);
+ assert.match(r.verified[0].verification.challenge_result,/does not establish buyer disinterest/);
 });
