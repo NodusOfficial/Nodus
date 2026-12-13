@@ -12,6 +12,6 @@ export const pipelineQualityAgent={...definition,async execute(records,context){
   if(!missing.length)continue;
   findings.push(makeFinding("pipeline_data_quality","opportunity",o,"Pipeline record is incomplete: "+o.title,"The active opportunity is missing "+missing.map(x=>x.label).join(", ")+". Its commercial importance may be difficult to compare reliably with other opportunities.","Complete the missing commercial fields. Use clearly labelled estimates rather than presenting unknown values as facts.",Math.min(78,50+missing.length*8),[{entity_type:"opportunity",entity_id:o.id,field:"stage",value:o.stage},...missing.map(x=>({entity_type:"opportunity",entity_id:o.id,field:x.field,value:x.value}))]));
  }
- const model=await runModelAgent(context.ai,definition,records);
+ const model=await runModelAgent(context.ai,definition,records,context.assignedTask);
  return{findings:[...findings,...model.findings],metrics:{active_opportunities:(records.opportunities||[]).filter(o=>ACTIVE_OPPORTUNITIES.has(o.stage)).length,incomplete_records:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
