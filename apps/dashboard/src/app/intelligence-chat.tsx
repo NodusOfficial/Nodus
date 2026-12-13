@@ -10,7 +10,7 @@ export function IntelligenceChat({plan,accessStatus}:{plan:string;accessStatus:s
  const [draft,setDraft]=useState("");
  const [loading,setLoading]=useState(true);
  const [sending,setSending]=useState(false);
- const [mode,setMode]=useState<"free"|"advanced">("free");
+ const [mode,setMode]=useState<"free"|"advanced">(paid?"advanced":"free");
  const [notice,setNotice]=useState("");
  const paid=accessStatus==="active"&&(plan==="starter"||plan==="growth");
  async function load(id?:string|null){
