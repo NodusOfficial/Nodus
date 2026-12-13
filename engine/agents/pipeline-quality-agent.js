@@ -1,9 +1,17 @@
 import { runModelAgent } from "../model-agent.js";
-const ACTIVE=new Set(["new","qualified","proposal","negotiation"]);
-const definition={id:"pipeline-quality-agent",version:"1.1.0",domain:"commercial-opportunities",input_types:["opportunities","clients"],categories:["pipeline_visibility","pipeline_data_quality"],objective:"Measure pipeline data completeness and detect distortions that make prioritisation unreliable.",instructions:"Inspect active opportunity stage, amount, currency, client link, last activity and next step. Identify missing or inconsistent commercial fields and concentration or visibility blind spots. Do not estimate deal values or probabilities. Distinguish missing data from zero value."};
-export const pipelineQualityAgent={...definition,version:"1.0.0",async execute(records,context){
- const missing=(records.opportunities||[]).filter(x=>ACTIVE.has(x.stage)&&(x.value_amount===null||x.value_amount===undefined||x.value_amount===""));
- const deterministic=missing.length>=2?[{fingerprint:"pipeline_quality:missing_value:workspace",category:"pipeline_visibility",source_type:"opportunity",source_id:missing[0].id,title:"Active pipeline contains unquantified opportunities",rationale:missing.length+" active opportunities have no recorded value, limiting portfolio prioritisation.",next_action:"Add estimated values and currencies; mark estimates clearly where exact amounts are unknown.",priority_score:58,evidence:missing.slice(0,10).map(x=>({entity_type:"opportunity",entity_id:x.id,field:"value_amount",value:x.value_amount??""}))}]:[];
+import { ACTIVE_OPPORTUNITIES, makeFinding } from "./primitives.js";
+const definition={id:"pipeline-quality-agent",version:"1.2.0",domain:"commercial-opportunities",input_types:["opportunities","clients"],categories:["pipeline_visibility","pipeline_data_quality"],objective:"Measure pipeline data completeness and detect distortions that make prioritisation unreliable.",instructions:"Inspect active opportunity stage, amount, currency, client link, last activity and next step. Identify missing or inconsistent commercial fields and concentration or visibility blind spots. Do not estimate deal values or probabilities. Distinguish missing data from zero value."};
+export const pipelineQualityAgent={...definition,async execute(records,context){
+ const findings=[];
+ for(const o of records.opportunities||[]){
+  if(!ACTIVE_OPPORTUNITIES.has(o.stage))continue;
+  const missing=[];
+  if(o.value_amount===null||o.value_amount===undefined||o.value_amount==="")missing.push({field:"value_amount",value:o.value_amount??"",label:"deal value"});
+  if(!String(o.currency||"").trim())missing.push({field:"currency",value:o.currency??"",label:"currency"});
+  if(!o.client_id)missing.push({field:"client_id",value:o.client_id??"",label:"linked client"});
+  if(!missing.length)continue;
+  findings.push(makeFinding("pipeline_data_quality","opportunity",o,"Pipeline record is incomplete: "+o.title,"The active opportunity is missing "+missing.map(x=>x.label).join(", ")+". Its commercial importance may be difficult to compare reliably with other opportunities.","Complete the missing commercial fields. Use clearly labelled estimates rather than presenting unknown values as facts.",Math.min(78,50+missing.length*8),[{entity_type:"opportunity",entity_id:o.id,field:"stage",value:o.stage},...missing.map(x=>({entity_type:"opportunity",entity_id:o.id,field:x.field,value:x.value}))]));
+ }
  const model=await runModelAgent(context.ai,definition,records);
- return{findings:[...deterministic,...model.findings],metrics:{active_opportunities:(records.opportunities||[]).filter(x=>ACTIVE.has(x.stage)).length,unquantified_opportunities:missing.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
+ return{findings:[...findings,...model.findings],metrics:{active_opportunities:(records.opportunities||[]).filter(o=>ACTIVE_OPPORTUNITIES.has(o.stage)).length,incomplete_records:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
