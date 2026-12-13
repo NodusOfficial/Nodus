@@ -6,6 +6,36 @@ import {planIntelligenceWork} from "@nodus/orchestration-engine/intelligence";
 
 export const maxDuration=60;
 
+const entityTables={clients:"clients",projects:"projects",tasks:"tasks",opportunities:"opportunities"} as const;
+async function quickBusinessReply(db:any,organizationId:string,message:string):Promise<string|null>{
+ const text=message.trim().toLowerCase().replace(/[?!.,]+$/,"");
+ if(/^(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you)$/.test(text))return "I am Central Intelligence, the operating intelligence for this workspace. I already know the work NODUS is responsible for: keeping clients, projects, tasks and opportunities in view; identifying risks and revenue opportunities; and publishing evidence-backed priorities. Ask about your business or give me an outcome to investigate.";
+ if(/^(what do you do|what can you do|how do you work|help|what is nodus)$/.test(text))return "NODUS maintains business memory, detects follow-up and expansion opportunities, identifies neglected clients and stalled work, ranks priorities, and verifies recommendations against current source records. You do not need to manage the internal systems. Tell me what business outcome you need, or ask what deserves attention.";
+ const count=text.match(/\bhow many\s+(clients|projects|tasks|opportunities)\b/);
+ if(count){
+  const table=entityTables[count[1] as keyof typeof entityTables];
+  const{count:total,error}=await db.from(table).select("id",{count:"exact",head:true}).eq("organization_id",organizationId);
+  if(error)throw new Error("Business record count could not be loaded.");
+  return `There are ${total??0} ${count[1]} recorded in this workspace. This count reflects the records NODUS can currently inspect; it does not include disconnected systems.`;
+ }
+ const list=text.match(/\b(?:list|show|display)\s+(?:my\s+)?(clients|projects|tasks|opportunities)\b/);
+ if(list){
+  const table=entityTables[list[1] as keyof typeof entityTables];
+  const columns=table==="clients"?"name,company,status,last_interaction_at":table==="projects"?"name,status,due_at":table==="tasks"?"title,status,priority,due_at":"title,stage,estimated_value,currency";
+  const{data,error}=await db.from(table).select(columns).eq("organization_id",organizationId).order("created_at",{ascending:false}).limit(12);
+  if(error)throw new Error("Business records could not be loaded.");
+  if(!data?.length)return `There are no ${list[1]} records in this workspace yet.`;
+  return "Here are the latest records in your workspace:\n"+data.map((row:any,i:number)=>{const label=row.name??row.title??"Untitled";const detail=row.company??row.status??row.stage??row.priority??"record";return `${i+1}. ${label} — ${detail}`;}).join("\n");
+ }
+ if(/\b(priorit|what should i focus|what needs attention|top actions|current risks|current opportunities)\b/.test(text)){
+  const{data,error}=await db.from("recommendations").select("title,priority,rationale,suggested_action,created_at").eq("organization_id",organizationId).eq("status","published").order("created_at",{ascending:false}).limit(12);
+  if(error)throw new Error("The verified operations feed could not be loaded.");
+  const rank={urgent:4,high:3,medium:2,low:1};const rows=(data??[]).sort((a:any,b:any)=>(rank[b.priority as keyof typeof rank]??0)-(rank[a.priority as keyof typeof rank]??0)).slice(0,5);
+  if(rows.length)return "Your latest verified priorities are:\n"+rows.map((x:any,i:number)=>`${i+1}. ${x.title} [${String(x.priority).toUpperCase()}]\n   Why: ${x.rationale}\n   Next: ${x.suggested_action}`).join("\n");
+ }
+ return null;
+}
+
 export async function GET(request:Request){
  const session=await createClient();const{data:{user}}=await session.auth.getUser();
  if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});
@@ -61,6 +91,14 @@ export async function POST(request:Request){
  const prior=(history??[]).reverse().map(x=>String(x.role).toUpperCase()+": "+x.content).join("\n");
  const{data:userMessage,error:userMessageError}=await admin.from("intelligence_messages").insert({organization_id:member.organization_id,conversation_id:conversationId,user_id:user.id,role:"user",content:message}).select("id").single();
  if(userMessageError||!userMessage)return NextResponse.json({error:"Your message could not be saved."},{status:500});
+ const quickReply=await quickBusinessReply(admin,member.organization_id,message);
+ if(quickReply||message.length<10){
+  const reply=quickReply??"I have your message. Give me a little more detail about the business outcome or question so I can work from the correct records.";
+  const{data:assistantMessage,error:assistantError}=await admin.from("intelligence_messages").insert({organization_id:member.organization_id,conversation_id:conversationId,role:"assistant",content:reply,metadata:{responseType:"business_context"}}).select("id,role,content,metadata,created_at,work_request_id").single();
+  if(assistantError||!assistantMessage)return NextResponse.json({error:"The response could not be saved."},{status:500});
+  await admin.from("intelligence_conversations").update({updated_at:new Date().toISOString()}).eq("id",conversationId).eq("organization_id",member.organization_id);
+  return NextResponse.json({conversationId,userMessage:{id:userMessage.id,role:"user",content:message},assistantMessage,quick:true});
+ }
  const objectiveContext=[prior,message].filter(Boolean).join("\n\n").slice(-7000);
  const plan=await planIntelligenceWork(objectiveContext,mode==="advanced"&&process.env.NODUS_ENABLE_MODEL_PLANNING==="true");
  const{data:work,error:workError}=await admin.from("work_requests").insert({organization_id:member.organization_id,created_by:user.id,objective:message,request_type:"one_off",status:"running",access_mode:mode,plan:{...plan,createdAt:new Date().toISOString()}}).select("id").single();
