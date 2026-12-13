@@ -45,7 +45,6 @@ export default async function Home(){
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginTop:24}}>
         {[[ "PRIORITIES",String(priorityCount),"High and urgent findings"],["OPPORTUNITIES",String(opportunityCount),"Verified commercial signals"],["RISKS",String(riskCount),"Verified operational exposure"],["RECOMMENDED ACTIONS",String(feed.length),"Published after verification"]].map(([k,v,d])=><div className="panel" key={k} style={{padding:18}}><div className="eyebrow">{k}</div><div style={{fontSize:30,marginTop:10}}>{v}</div><p className="muted" style={{fontSize:11,margin:"6px 0 0"}}>{d}</p></div>)}
       </section>
-      <IntelligenceChat plan={organization.plan??"free"} accessStatus={organization.access_status??"free"}/>
       <section style={{display:"grid",gridTemplateColumns:"minmax(0,1.2fr) minmax(260px,.8fr)",gap:16,marginTop:16}}>
         <div className="panel" style={{padding:22}}>
           <div className="eyebrow">VERIFIED BUSINESS INTELLIGENCE</div><h2 style={{fontSize:23,margin:"8px 0 16px"}}>What deserves your attention</h2>
@@ -58,6 +57,7 @@ export default async function Home(){
           <Link className="button" href="/operations">Inspect work history</Link>
         </div>
       </section>
+      <IntelligenceChat plan={organization.plan??"free"} accessStatus={organization.access_status??"free"}/>
       <section style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:18}}><Link className="button" href="/business">Business memory</Link><Link className="button" href="/operations">Work history</Link><Link className="button" href="/deliverables">Deliverables</Link><Link className="button" href="/billing">Usage and access</Link></section>
     </>}
   </main>;
