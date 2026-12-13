@@ -7,7 +7,7 @@ NODUS Operator is the first commercial system built on the NODUS multi-agent int
 ## Processing graph
 
 1. **Workspace context** — tenant-scoped clients, projects, tasks, opportunities and business profile.
-2. **Specialist execution** — independent opportunity, relationship, delivery-risk and portfolio-pattern agents execute concurrently.
+2. **Specialist execution** — eight independent task-specific agents execute concurrently: stalled opportunity, opportunity next-step, client engagement, project risk, task deadline, task ownership, pipeline quality and portfolio pattern.
 3. **Hybrid reasoning** — each specialist combines inspectable deterministic analysis with bounded Workers AI interpretation when the `AI` binding is present. Model failure or malformed output falls back to deterministic findings.
 4. **Evidence verification** — a separate verifier checks that every cited record and field still exists and matches the current workspace state. Unsupported findings are rejected.
 5. **Orchestration** — duplicate fingerprints are consolidated, verified findings are prioritised and persisted, and agent execution metadata is recorded.
@@ -38,4 +38,4 @@ All customer records, orchestration runs and agent runs are scoped to the authen
 
 ## Current implementation boundary
 
-The current release has four specialist agents and one independent verification agent. The Workers AI binding provides model-backed interpretation; deterministic analytical rules provide inspectable guardrails and fallback behaviour. The system does not claim autonomous execution of external business actions, native third-party integrations, or guaranteed commercial outcomes. Those capabilities require separate implementation and evaluation.
+The current release has eight task-specific agents and one independent verification agent. The Workers AI binding provides model-backed interpretation; deterministic analytical rules provide inspectable guardrails and fallback behaviour. The system does not claim autonomous execution of external business actions, native third-party integrations, or guaranteed commercial outcomes. Those capabilities require separate implementation and evaluation.
