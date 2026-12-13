@@ -62,6 +62,7 @@ export async function onRequest(context) {
       if(!await rateAllowed(db,"public-demo:"+ip,now,3))return json({error:"Demo analysis limit reached. Try again in 15 minutes."},429);
       const ago=days=>new Date(Date.parse(now)-days*DAY).toISOString();
       const records={
+        memory:{company:"Northstar Studio",industry:"Creative and digital services",revenue_model:"Monthly retainers and fixed-scope projects",products_services:"Brand strategy, web design and ongoing digital support",target_customers:"Growing B2B service companies",sales_process:"Discovery call, proposal, review, signed engagement",pain_points:"Inconsistent follow-up and delivery visibility"},
         clients:[{id:"demo-client-01",name:"Maya Chen",company:"Northstar Studio",status:"active",last_contacted_at:ago(23),notes:"Retainer client; quarterly review pending."}],
         projects:[{id:"demo-project-01",name:"Brand delivery",status:"active",due_at:ago(5),updated_at:ago(2)}],
         tasks:[{id:"demo-task-01",title:"Send revised scope",status:"open",due_at:ago(4),owner_name:""}],
