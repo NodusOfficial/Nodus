@@ -226,11 +226,12 @@ export async function onRequest(context) {
       return json({ok:true,profile_status:profileStatus,updated_at:now});
     }
     if(path[0]==="intelligence"&&path[1]==="run"&&method==="POST") {
-      const [clients,projects,tasks,opportunities,memory]=await Promise.all([
+      const [clients,projects,tasks,opportunities,memory,feedback]=await Promise.all([
         ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
-        db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first()
+        db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
+        db.prepare("SELECT category,feedback_type,created_at FROM nodus_recommendation_feedback WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()
       ]);
-      const records={clients,projects,tasks,opportunities,memory:memory||{}};
+      const records={clients,projects,tasks,opportunities,memory:memory||{},feedback:feedback.results||[]};
       const orchestration=await orchestrateBusinessIntelligence(records,now,env.AI);
       const persistence=await persistRecommendations(db,workspaceId,orchestration.findings,now);
       await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
