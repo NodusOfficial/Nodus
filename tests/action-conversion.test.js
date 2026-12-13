@@ -23,18 +23,18 @@ function setup({existing=null,rec=recommendation}={}) {
     async first(){
      if(sql.includes("FROM customer_sessions"))return{session_id:"session-1",account_id:"account-1",email:"owner@example.com",workspace_id:"workspace-1",display_name:"Example",company:"Example",workspace_status:"active"};
      if(sql.includes("FROM customer_entitlements"))return{id:"entitlement-1"};
-     if(sql.includes("FROM nodus_recommendations"))return rec;
+     if(sql.includes("FROM nodus_recommendations"))return rec?.verification_status==="verified"&&rec?.status==="open"?rec:null;
      if(sql.includes("FROM nodus_recommendation_actions"))return existing;
      return null;
     },
-    async run(){return{meta:{changes:1}};}
+    async all(){return{results:[]};},\n    async run(){return{meta:{changes:1}};}
    };
   }
  };
  const request=new Request("https://nodus.example/api/recommendations/rec-1/convert",{
   method:"POST",headers:{"content-type":"application/json","origin":"https://nodus.example","cookie":"nodus_session=valid-session"},body:"{}"
  });
- return{context:{request,env:{LEADS_DB:db},waitUntil(){}},db};
+ return{context:{request,env:{LEADS_DB:db},waitUntil(promise){promise.catch(()=>{});}},db};
 }
 test("verified recommendation converts into one tracked task and an audit trail",async()=>{
  const {context,db}=setup();
