@@ -1,4 +1,4 @@
-import { summariseOperations } from "../../engine/intelligence.js";
+import { summariseOperations, verifyFinding } from "../../engine/intelligence.js";
 import { orchestrateBusinessIntelligence } from "../../engine/orchestrator.js";
 import { persistRecommendations } from "../../engine/recommendation-store.js";
 
@@ -60,6 +60,26 @@ async function executeWorkspaceCycle(context,workspaceId,now=new Date().toISOStr
  ]);
  const records={clients,projects,tasks,opportunities,interactions,documents,memory:memory||{},feedback:feedback.results||[]};
  const orchestration=await orchestrateBusinessIntelligence(records,now,context.env.AI);
+ const freshCollections=await Promise.all(Object.entries(TABLES).map(async([key,table])=>[key,await getRows(db,table,workspaceId)]));
+ const freshRecords=Object.fromEntries(freshCollections);
+ const staleFindings=orchestration.findings.filter(finding=>!verifyFinding(finding,freshRecords).verified);
+ orchestration.final_source_recheck={status:staleFindings.length?"failed":"completed",checked:orchestration.findings.length,rejected:staleFindings.length,
+  method:"independent-recheck-against-current-database-records"};
+ for(const execution of orchestration.executions.filter(item=>item.task)){
+  execution.task.checks.final_source_recheck=staleFindings.length?"failed":"completed";
+  if(staleFindings.length){
+   execution.task.checks.cross_check="failed";
+   execution.task.checks.publishable=false;
+   execution.task.delivery_gate_reason="The final database recheck found source evidence changed during analysis. No findings from this cycle are delivered.";
+  }
+ }
+ if(staleFindings.length){
+  orchestration.delivery_status="held";
+  orchestration.status="partial";
+  orchestration.findings=[];
+  orchestration.tasks_completed=0;
+  orchestration.tasks_held=orchestration.tasks_assigned;
+ }
  const persistence=orchestration.delivery_status==="approved"?await persistRecommendations(db,workspaceId,orchestration.findings,now):{refreshed:0,staleClosed:0};
  await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
   .bind(orchestration.orchestration_id,workspaceId,orchestration.status,orchestration.agents_total,orchestration.agents_completed,orchestration.agents_failed,orchestration.candidates_generated,orchestration.findings_verified,orchestration.findings_rejected,JSON.stringify(orchestration.executions),orchestration.started_at,orchestration.completed_at).run();
@@ -297,7 +317,7 @@ export async function onRequest(context) {
         analysed_at:now,records_analysed:result.records_analysed,
         recommendations_created_or_refreshed:result.persistence.refreshed,
         recommendations_closed_as_stale:result.persistence.staleClosed,
-        orchestration:{id:orchestration.orchestration_id,status:orchestration.status,delivery_status:orchestration.delivery_status,tasks_assigned:orchestration.tasks_assigned,tasks_completed:orchestration.tasks_completed,tasks_held:orchestration.tasks_held,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions,supervision:orchestration.supervision},
+        orchestration:{id:orchestration.orchestration_id,status:orchestration.status,delivery_status:orchestration.delivery_status,tasks_assigned:orchestration.tasks_assigned,tasks_completed:orchestration.tasks_completed,tasks_held:orchestration.tasks_held,final_source_recheck:orchestration.final_source_recheck,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions,supervision:orchestration.supervision},
         recommendations:result.recommendations
       });
     }
