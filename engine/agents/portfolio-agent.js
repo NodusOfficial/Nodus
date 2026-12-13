@@ -14,6 +14,6 @@ export const portfolioAgent={...definition,async execute(records,context){
   if(project)evidence.push({entity_type:"project",entity_id:project.id,field:"status",value:project.status});
   findings.push(makeFinding("capacity_constraint",project?"project":"task",source,"Multiple blocked tasks share one project dependency",blocked.length+" active tasks are blocked within "+(project?.name||"the same project")+". This indicates a concentrated delivery constraint rather than isolated task delays.","Review the blocked tasks as one dependency group, identify the common cause and assign a resolver before adding more work to the project.",Math.min(92,64+blocked.length*6),evidence));
  }
- const model=await runModelAgent(context.ai,definition,records);
+ const model=await runModelAgent(context.ai,definition,records,context.assignedTask);
  return{findings:[...findings,...model.findings],metrics:{projects_examined:(records.projects||[]).length,blocked_dependency_groups:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
