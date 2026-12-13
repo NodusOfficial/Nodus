@@ -18,12 +18,11 @@ export async function POST(request:Request){
   let objective="";try{const form=await request.formData();objective=String(form.get("objective")??"").trim();}catch{}
   if(objective.length<10||objective.length>1200)return NextResponse.json({error:"Describe a business outcome in 10 to 1,200 characters."},{status:400});
   const admin=createAdminClient();
-  if(workMode==="free"){
-    const now=new Date();const dayStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())).toISOString();
-    const {count,error:quotaError}=await admin.from("work_requests").select("id",{count:"exact",head:true}).eq("organization_id",membership.organization_id).eq("access_mode","free").gte("created_at",dayStart);
-    if(quotaError)return NextResponse.json({error:"Free usage could not be checked safely. Please try again later."},{status:503});
-    if((count??0)>=1)return NextResponse.json({error:"The free objective allowance for today has been used. Advanced work requires an active paid entitlement."},{status:429});
-  }
+  const now=new Date();const dayStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())).toISOString();
+  const dailyLimit=workMode==="free"?1:5;
+  const {count,error:quotaError}=await admin.from("work_requests").select("id",{count:"exact",head:true}).eq("organization_id",membership.organization_id).eq("access_mode",workMode).gte("created_at",dayStart);
+  if(quotaError)return NextResponse.json({error:"Usage could not be checked safely. Please try again later."},{status:503});
+  if((count??0)>=dailyLimit)return NextResponse.json({error:workMode==="free"?"The free objective allowance for today has been used.":"The daily advanced-work limit has been reached. Your usage allowance will reset tomorrow."},{status:429});
   const {data:workRequest,error:requestError}=await admin.from("work_requests").insert({organization_id:membership.organization_id,created_by:user.id,objective,request_type:"one_off",status:"planning",access_mode:workMode}).select("id").single();
   if(requestError||!workRequest)return NextResponse.json({error:"Central Intelligence could not register this objective: "+(requestError?.message??"unknown error")},{status:500});
   try{
