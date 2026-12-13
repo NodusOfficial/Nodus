@@ -49,3 +49,10 @@ test("model-backed specialist findings enter the same evidence verification pipe
   const relationship = result.executions.find(x => x.agent_id === "client-engagement-agent");
   assert.equal(relationship.metrics.reasoning_mode, "model-assisted");
 });
+
+test("orchestrator verifies knowledge findings against conversation records",async()=>{
+ const interaction={id:"i1",title:"Client call",client_id:"c1",opportunity_id:null,summary:"We agreed that I will send the revised proposal by Friday.",outcome:"",occurred_at:ago(2)};
+ const result=await orchestrateBusinessIntelligence({clients:[],projects:[],tasks:[],opportunities:[],interactions:[interaction],documents:[]});
+ assert.ok(result.findings.some(x=>x.category==="conversation_outcome_gap"));
+ assert.ok(result.executions.some(x=>x.agent_id==="business-knowledge-agent"));
+});
