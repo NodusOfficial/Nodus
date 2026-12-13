@@ -18,9 +18,10 @@ export async function POST(request:Request){
   const {data:workRequest,error:requestError}=await admin.from("work_requests").insert({organization_id:membership.organization_id,created_by:user.id,objective,request_type:"one_off",status:"planning",access_mode:"free"}).select("id").single();
   if(requestError||!workRequest)return NextResponse.json({error:"Central Intelligence could not register this objective: "+(requestError?.message??"unknown error")},{status:500});
   try{
+    await admin.from("work_requests").update({status:"running",started_at:new Date().toISOString()}).eq("id",workRequest.id);
     const result=await runOrganizationCycle(admin,membership.organization_id,"manual",objective,"free");
     const workStatus=result.status==="running"?"running":result.status==="partial"?"partial":result.status==="failed"?"failed":"completed";
-    const {error:updateError}=await admin.from("work_requests").update({cycle_id:result.cycleId,status:workStatus,plan:result.plan??{},result:{summary:result.summary,published:result.published,rejected:result.rejected,counts:result.counts,workMode:result.workMode},work_units:Math.max(1,Number(result.published??0)+Number(result.rejected??0)),started_at:new Date().toISOString(),completed_at:workStatus==="running"?null:new Date().toISOString()}).eq("id",workRequest.id);
+    const {error:updateError}=await admin.from("work_requests").update({cycle_id:result.cycleId,status:workStatus,plan:result.plan??{},result:{summary:result.summary,published:result.published,rejected:result.rejected,counts:result.counts,workMode:result.workMode},completed_at:workStatus==="running"?null:new Date().toISOString()}).eq("id",workRequest.id);
     if(updateError)throw new Error("Work completed, but its request receipt could not be updated: "+updateError.message);
     const destination=new URL("/",request.url);destination.searchParams.set("objective",workStatus);destination.searchParams.set("request",workRequest.id);
     return NextResponse.redirect(destination,{status:303});
