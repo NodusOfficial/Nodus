@@ -9,3 +9,6 @@ crons = ["*/15 * * * *"]
 binding = "LEADS_DB"
 database_name = "nodus-official"
 database_id = "1158537a-3973-4461-b7d7-c51047d3ec73"
+
+[ai]
+binding = "AI"
