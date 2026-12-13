@@ -42,7 +42,9 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
  const executions=await Promise.all(assignments.map(async({agent,task})=>{
   const startedAtAgent=new Date().toISOString(),started=Date.now();
   try{
-   const result=await agent.execute({...records,analysis_date:now},{now,ai,workspaceContext:records.memory||null,assignedTask:task});
+   const scopedRecords={analysis_date:now,memory:records.memory||{},feedback:records.feedback||[]};
+   for(const type of task.input_types)scopedRecords[type]=records[type]||[];
+   const result=await agent.execute(scopedRecords,{now,ai,workspaceContext:records.memory||null,assignedTask:task});
    const contract=validateTaskOutput(agent,result);
    const findings=result.findings||[];
    return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:contract.passed?"completed":"failed",
