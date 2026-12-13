@@ -8,7 +8,7 @@ test("orchestrator runs specialist agents and publishes only evidence-verified f
     clients: [{ id:"c1", name:"Owner", company:"Acme", status:"active", last_contacted_at:ago(25) }],
     projects: [{ id:"p1", name:"Website", status:"active", due_at:ago(3), updated_at:ago(3) }],
     tasks: [{ id:"t1", title:"Send proposal", status:"open", due_at:ago(2), owner_name:"", }],
-    opportunities: [{ id:"o1", title:"Retainer", stage:"proposal", last_activity_at:ago(16), updated_at:ago(16), next_step:"" }]
+    opportunities: [{ id:"o1", title:"Retainer", stage:"proposal", value_amount:null, currency:"USD", client_id:null, last_activity_at:ago(16), updated_at:ago(16), next_step:"" }]
   };
   const result = await orchestrateBusinessIntelligence(records);
   assert.equal(result.status, "completed");
