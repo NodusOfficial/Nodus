@@ -10,17 +10,21 @@ NODUS Operator is the first commercial system built on the NODUS multi-agent int
 2. **Specialist execution** — eight independent task-specific agents execute concurrently: stalled opportunity, opportunity next-step, client engagement, project risk, task deadline, task ownership, pipeline quality and portfolio pattern.
 3. **Hybrid reasoning** — each specialist combines inspectable deterministic analysis with bounded Workers AI interpretation when the `AI` binding is present. Model failure or malformed output falls back to deterministic findings.
 4. **Evidence verification** — a separate verifier checks that every cited record and field still exists and matches the current workspace state. Unsupported findings are rejected.
-5. **Orchestration** — duplicate fingerprints are consolidated, verified findings are prioritised and persisted, and agent execution metadata is recorded.
-6. **Customer delivery** — the workspace exposes priorities, evidence, recommended next steps and the status of each recommendation.
+5. **Central supervision** — the supervisory intelligence challenges each evidence-verified candidate for overstatement, weak evidence, duplication and actionability. It can retain or reject known findings and rank retained findings; it cannot create or rewrite facts.
+6. **Orchestration and persistence** — duplicate fingerprints are consolidated, specialist failures are isolated, supervision is recorded, and verified findings plus execution telemetry are persisted.
+7. **Customer delivery** — the workspace presents a calm operating picture, prioritised feed, evidence inspection, next actions, last-cycle continuity and a transparent view of specialist-system activity.
 
 ## Agent contracts
 
-Each agent receives the workspace record snapshot and a bounded execution context. It returns candidate findings, execution metrics and a reasoning mode. Model-generated candidates must:
+Each agent has its own versioned objective, instructions, allowed categories and input collections. It receives only bounded fields from the collections relevant to its task, plus selected business memory. It returns candidate findings, execution metrics and a reasoning mode. Model-generated candidates must:
 - use a category assigned to that specialist;
 - reference an existing source record in the current workspace;
 - include at least one evidence item with an exact source field and value;
+- pass an initial exact-value check before entering independent verification;
 - provide a concise rationale and a human-reviewable next action;
 - avoid claiming that an action has been executed.
+
+The central supervisor receives only evidence-verified candidate findings. It returns decisions and an ordering over known fingerprints; incomplete or malformed supervisory output triggers deterministic priority fallback. It cannot manufacture new recommendations.
 
 The orchestrator does not grant agents direct access to third-party systems or authority to send messages, change customer records or perform consequential actions.
 
@@ -38,4 +42,4 @@ All customer records, orchestration runs and agent runs are scoped to the authen
 
 ## Current implementation boundary
 
-The current release has eight task-specific agents and one independent verification agent. The Workers AI binding provides model-backed interpretation; deterministic analytical rules provide inspectable guardrails and fallback behaviour. The system does not claim autonomous execution of external business actions, native third-party integrations, or guaranteed commercial outcomes. Those capabilities require separate implementation and evaluation.
+The current release has eight task-specific agents, one independent evidence verifier and one central supervisory review. The Workers AI binding provides bounded model-backed specialist interpretation and supervisory challenge; deterministic analytical rules provide inspectable guardrails and fallback behaviour. Evidence confidence describes source-field coverage, not a probability that a commercial outcome will occur. The system does not claim autonomous execution of external business actions, native third-party integrations, or guaranteed commercial outcomes. Those capabilities require separate implementation and evaluation.
