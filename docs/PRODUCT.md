@@ -7,7 +7,7 @@ Agencies, consultancies, recruiting firms and similar service businesses coordin
 NODUS continuously identifies what deserves attention, what is at risk and what action should happen next—with the evidence visible.
 
 ## First release
-Private organization workspaces; account authentication; client, project, task and opportunity records; a multi-agent intelligence runtime with specialised opportunity, relationship, delivery-risk and portfolio agents; bounded model-backed reasoning; deterministic analytical guardrails; independent source-field verification; orchestration traces; priority scoring; an operations overview and a live illustrative demonstration.
+Private organization workspaces; account authentication; client, project, task and opportunity records; a multi-agent intelligence runtime with eight task-specific agents for stalled opportunities, next-step integrity, client engagement, project risk, task deadlines, task ownership, pipeline quality and portfolio patterns; bounded model-backed reasoning; deterministic analytical guardrails; independent source-field verification; orchestration traces; priority scoring; an operations overview and a live illustrative demonstration.
 
 ## Excluded until separately implemented
 Native CRM/email/calendar/accounting integrations, outbound communication, third-party writes, autonomous financial or legal actions, opaque probability scores and revenue guarantees.
