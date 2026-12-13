@@ -12,8 +12,8 @@ test("orchestrator runs specialist agents and publishes only evidence-verified f
   };
   const result = await orchestrateBusinessIntelligence(records);
   assert.equal(result.status, "completed");
-  assert.equal(result.agents_total, 9);
-  assert.equal(result.agents_completed, 9);
+  assert.equal(result.agents_total, 10);
+  assert.equal(result.agents_completed, 10);
   assert.ok(result.findings_verified >= 4);
   assert.equal(result.findings_rejected, 0);
   assert.ok(result.executions.some(x => x.agent_id === "stalled-opportunity-agent"));
