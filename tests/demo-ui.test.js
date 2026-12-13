@@ -11,7 +11,7 @@ test("public demo exposes task accountability, delivery status and execution cou
  assert.match(html,/id="task-audit"/);
  assert.match(html,/id="delivery-status"/);
  assert.match(html,/id="task-count"/);
- assert.match(script,/assigned micro-task/i);
+ assert.match(script,/assigned micro-tasks/i);
  assert.match(script,/output_snapshot_hash/);
  assert.match(script,/independent_verification/);
  assert.match(script,/cross_check/);
