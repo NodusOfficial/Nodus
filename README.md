@@ -19,9 +19,9 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 
 ## Checks and deployment
 
-Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018`, `0019` and `0020` only to the isolated preview database first. The Pages project build output is the repository root.
+Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018`–`0021` to the isolated preview database first. Migration `0021_agent_orchestration.sql` is applied to `nodus-preview`; production has not been migrated. The Pages project build output is the repository root.
 
-The scheduled analysis Worker uses the same orchestration runtime. Its current configuration targets production D1; do not deploy it while validating preview. Create and validate a separate preview binding before enabling scheduled analysis.
+The scheduled analysis Worker uses the same orchestration runtime. `wrangler.analysis-agent.toml` targets production D1; `wrangler.analysis-agent.preview.toml` targets the isolated preview database. The scheduled Worker is not deployed yet.
 
 ## Access
 
