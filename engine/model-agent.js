@@ -1,11 +1,13 @@
 const MODEL = "@cf/meta/llama-3.1-8b-instruct";
-const TYPE_TO_COLLECTION = { client:"clients", project:"projects", task:"tasks", opportunity:"opportunities" };
+const TYPE_TO_COLLECTION = { client:"clients", project:"projects", task:"tasks", opportunity:"opportunities", interaction:"interactions", document:"documents" };
 const COLLECTION_TO_TYPE = Object.fromEntries(Object.entries(TYPE_TO_COLLECTION).map(([type, collection]) => [collection, type]));
 const RECORD_FIELDS = {
   clients:["id","name","company","status","last_contacted_at","notes"],
   projects:["id","name","description","status","due_at","updated_at","client_id"],
   tasks:["id","title","description","status","priority","due_at","owner_name","project_id","client_id"],
-  opportunities:["id","title","description","stage","value_amount","currency","next_step","last_activity_at","updated_at","client_id"]
+  opportunities:["id","title","description","stage","value_amount","currency","next_step","last_activity_at","updated_at","client_id"],
+  interactions:["id","client_id","opportunity_id","title","channel","direction","occurred_at","summary","outcome"],
+  documents:["id","client_id","project_id","title","document_type","content_text","source_name"]
 };
 function recordsForAgent(records, agent) {
   const collections = agent.input_types || [];
