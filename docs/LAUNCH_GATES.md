@@ -1,65 +1,99 @@
 # NODUS launch gates
 
-**Status date:** 12 December 2026  
+**Status date:** 14 December 2026  
 **Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
 **Public origin:** https://nodus-official.pages.dev
 
-A launch is complete only when a real customer can safely onboard, receive the promised sales-operations service, understand its limits and obtain support. Repository code and a green CI run are not proof of a live customer outcome.
+## Current release definition
+
+NODUS is a Revenue Operations Intelligence System for pipeline integrity, evidence-backed operational review and internal task tracking for one authorised workspace operator.
+
+The current release:
+- Reads workspace-scoped sales records and customer-entered activity.
+- Detects overdue follow-ups, missing next steps, incomplete fields and gaps in recorded customer activity.
+- Uses deterministic rules for operational priorities; those scores are not close probabilities.
+- Provides optional AI interpretation that remains advisory and must be checked against source records.
+- Creates and tracks internal tasks for the authorised operator.
+- Provides a browser-local CSV assessment that does not upload the file.
+
+The current release does **not** predict buyer intent, guarantee revenue, generate or send customer-facing messages, negotiate, close deals, assign tasks to employees, notify employees, or integrate with external CRMs/calendars. It does not collect or verify payment.
+
+A launch is complete only when a real customer can safely onboard, receive the promised service, understand its limits and obtain support. Repository code and a green CI run are not proof of a live customer outcome.
 
 ## Gate 1 — Public presence
 
-- [x] Cloudflare Pages project connected to `NodusOfficial/Nodus`, production branch `main`.
-- [x] Rebuilt company homepage covering platform disciplines, agent, governance, commercial engagement and implementation status.
-- [x] Complete public system overview at `/system.html`, linked from homepage and sitemap.
-- [x] Interactive sample workspace preview, clearly labelled illustrative and non-operational.
-- [x] Daily CI schedule and six-hour production route/readiness monitor.
-- [x] Responsive brand system, inbound commercial enquiry and free aggregate pipeline assessment.
+- [x] Cloudflare Pages project connected to NodusOfficial/Nodus, production branch main.
+- [x] Public company and product site deployed.
+- [x] Interactive product preview clearly labelled illustrative and non-operational.
+- [x] Browser-local CSV pipeline assessment; the CSV remains in the browser.
+- [x] Public pages explain that customer-facing message generation, employee assignment and revenue guarantees are not part of the current release.
 - [x] Public access page explains direct engagement; no fixed public prices or checkout.
-- [ ] Confirm the single stored inbound enquiry is genuine, handled by the authorised operator and followed up; keep testing enquiries distinguishable from qualified prospects.
+- [ ] Confirm inbound enquiries are genuine, handled by the authorised operator and distinguishable from testing.
 - [ ] Complete mobile, keyboard accessibility, performance and legal review.
 - [ ] Configure a custom domain when approved.
 
-## Gate 2 — Founder operations
+## Gate 2 — Core product
 
-- [x] Founder pipeline, business memory, lead intake and task management.
-- [x] Deterministic 12-stage engine, permission evaluation, approvals and audit records.
-- [x] CSV import, deterministic profiling and AI-assisted sales review.
-- [ ] Verify rate limits, retention, consent and founder console access in production.
+- [x] Tenant-scoped customer identity and workspace foundations.
+- [x] Business Memory profile and customer-entered activity history.
+- [x] Deterministic pipeline review, operational priorities and internal task creation.
+- [x] AI-assisted advisory analysis with known-workspace lead-ID filtering.
+- [x] Customer-facing message drafts suppressed in deterministic and AI-assisted workflows.
+- [x] Unknown and administrative activity types do not reset customer-contact recency.
+- [x] Historical conversion calculations are labelled as historical baselines, not revenue forecasts or promises.
+- [ ] Test the complete customer workflow against a synthetic test workspace after founder authentication is configured.
+- [ ] Verify task creation, idempotency, read-after-write checks and failure recovery in the deployed environment.
 
-## Gate 3 — Client access and sales agent
+## Gate 3 — Founder operations and customer access
 
-- [x] Customer identity, password recovery, workspace lifecycle, export and deletion foundations.
-- [x] Tenant-scoped customer sales APIs and workspace-isolated revenue operations workspace.
-- [x] Customer activation uses a unique, single-use, 72-hour invitation tied to a founder-enabled entitlement and exact business email; no shared activation secret is required.
-- [x] Founder console can grant a time-bounded entitlement after confirming the commercial arrangement.
-- [x] Customer portal supports direct-engagement activation and existing-account sign-in.
-- [x] Scheduled sales Worker deployed in Cloudflare with D1 and Workers AI bindings; Cloudflare reports an active `*/15 * * * *` Cron Trigger.
-- [x] Deterministic evidence scoring, explainable priorities and persisted internal follow-up tasks.
-- [x] Customer onboarding explains CSV import, prioritisation, activity capture and outcome tracking.
-- [x] Revenue review reports open pipeline and recorded outcomes; a historical win-rate weighted baseline with a 95% Wilson conversion-rate interval appears only after 20 closed outcomes (minimum 5 wins and 5 losses), otherwise the forecast is withheld.
-- [x] Read-after-write verification for scheduled task creation; mismatches fail the run.
-- [x] Customer Business Memory profile is provisioned with each new workspace and updated through a tenant-authenticated onboarding form.
-- [ ] Test valid/expired/replayed invitations, rate limiting, duplicate account and account suspension in production.
-- [ ] Run adversarial two-tenant isolation and independent security review.
-- [ ] Verify a scheduled invocation and persisted run report against a real entitled paid workspace; none exists yet.
-- [ ] Establish support ownership, backups, recovery and incident response.
+- [x] Founder console and one-time, email-bound, 72-hour customer invitations are implemented.
+- [x] Time-bounded entitlements and workspace lifecycle foundations are implemented.
+- [x] Customer export, password-recovery and operator-managed deletion foundations are present.
+- [ ] Configure NODUS_ADMIN_TOKEN in Cloudflare Pages Production secrets.
+- [ ] Verify founder authentication, unauthorised-request denial, entitlement grants and invitation expiry/replay behaviour.
+- [ ] Verify customer password recovery, account suspension, export and deletion in production.
 
-**Current agent boundary:** The agent reviews authorised customer sales records, produces evidence-linked priorities and can create internal follow-up tasks. It verifies persisted internal writes. AI output is advisory. It does not send external communications, write to third-party CRMs, close deals or guarantee revenue. Those capabilities require separate integrations, permissions, acceptance tests and customer approval.
+**Live status:** The production /api/health response currently reports status not-configured because founderTokenConfigured is false. The database and customer workspace schema are detected, but salesOperations, agentPlanning and directCustomerEngagement remain unavailable until the founder token is configured. Do not onboard customers while this gate is open.
 
-## Gate 4 — Commercial operations
+## Gate 4 — Scheduled sales agent
 
-- [x] Commercial terms are agreed directly with each customer; public fixed pricing and self-service checkout are disabled.
-- [x] Founder-only access provisioning creates a time-bounded entitlement for the agreed customer email.
-- [x] Activation requires the enabled email and private code; the founder shares the customer portal link and code after confirming the arrangement.
+- [x] The nodus-sales-agent Worker exists in Cloudflare with a 15-minute Cron Trigger, D1 binding and optional Workers AI binding.
+- [x] The scheduled Worker has separate source and deployment configuration.
+- [x] The deployment workflow now fails closed if its credential is missing; source validation is not treated as deployment.
+- [ ] Configure CLOUDFLARE_API_TOKEN in GitHub Actions secrets.
+- [ ] Run the scheduled Worker deployment successfully and verify its deployed revision matches the repository.
+- [ ] Verify D1 and AI bindings, active Cron Trigger and at least one successful invocation against a synthetic entitled test workspace.
+- [ ] Confirm a persisted run report and internal task write, then verify the read-after-write result.
+
+**Live status:** The Worker and Cron Trigger exist, but the latest repository change was not deployed to that Worker. The deployment workflow failed at its credential gate because CLOUDFLARE_API_TOKEN is absent. The Worker must not be treated as current until a successful deployment is confirmed.
+
+## Gate 5 — Data protection and operational controls
+
+- [x] Workspace-scoped data model and server-side session-to-workspace resolution.
+- [x] D1-backed rate-limit foundations and audit records.
+- [x] Customer JSON export and operator-managed account lifecycle foundations.
+- [x] External communications and consequential external actions remain disabled.
+- [ ] Adversarial two-tenant isolation testing in the deployed environment.
+- [ ] Independent security review and penetration testing.
+- [ ] Verified D1 backup restoration and documented recovery objectives.
+- [ ] Formal data retention, deletion verification across backups and data-processing procedures.
+- [ ] Incident ownership, monitoring, alerting and response exercises.
+- [ ] Legal review of privacy notice, terms, customer agreement and processor arrangements.
+
+## Gate 6 — Commercial operations
+
+- [x] Commercial terms are agreed directly; public fixed pricing and self-service checkout are disabled.
+- [x] The website does not collect or verify payment.
+- [x] The operator grants an entitlement and creates a one-time invitation only after independently confirming the agreed arrangement.
+- [ ] Confirm written scope, privacy and support commitments before accepting a customer.
 - [ ] Verify the first real commercial engagement and activate its customer workspace.
 - [ ] Confirm expiry and renewal handling against a real customer account.
-- [ ] Confirm written scope, service terms, privacy and support commitments before accepting a client.
 
-Payment is arranged directly between NODUS and the customer; the website does not collect or verify payment. The founder must confirm the commercial arrangement before granting an entitlement. The private access code is an activation control, not proof of payment. Never publish it or place it in frontend source. Individual access can be suspended by the operator.
+Payment, contracts and customer commitments must be handled by the authorised adult/operator. The invitation is an access mechanism, not proof of payment. Never grant access from an unverified payment claim or transaction reference alone.
 
-## Gate 5 — Commercial proof
+## Gate 7 — Commercial proof
 
-**Current production evidence (12 December 2026):** the live health response reports a controlled preview, not production acceptance. Cloudflare confirms the Pages project is connected to the intended repository and the `nodus-sales-agent` Worker exists. The production D1 database contains one inbound enquiry but zero payment submissions, entitlements, customer accounts, customer workspaces, customer opportunity records or customer agent runs. Therefore the scheduled Worker has no entitled customer workspace to process. No revenue or customer outcome is established.
+At the last recorded production data audit (12 December 2026), the database contained one inbound enquiry and zero payment submissions, entitlements, customer accounts, customer workspaces, customer opportunity records or customer agent runs. No paid customer outcome or revenue improvement was established.
 
 - [ ] First qualified business buyer and validated problem.
 - [ ] First paid engagement accepted under clear written terms.
@@ -71,4 +105,4 @@ Payment is arranged directly between NODUS and the customer; the website does no
 
 ## Release rule
 
-Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. The website is a company and product overview, not proof that every described platform module is deployed. A working code gate is not proof of payment or customer value; commercial terms are confirmed directly, and a successful analysis run is not proof of revenue improvement.
+Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. Do not onboard real customer data until founder authentication, scheduled Worker deployment, data-lifecycle checks, tenant-isolation tests and operational support controls have passed. A successful analysis run is not proof of revenue improvement.
