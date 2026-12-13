@@ -44,6 +44,8 @@ export async function runModelAgent(ai, agent, records) {
   if (!ai || typeof ai.run !== "function") return { findings: [], mode: "rules-only" };
   const allowed = agent.categories.join(", ");
   const payload = recordsForDomain(records, agent.domain);
+  const hasDomainRecords = Object.entries(payload).some(([key, value]) => key !== "business_context" && Array.isArray(value) && value.length > 0);
+  if (!hasDomainRecords) return { findings: [], mode: "rules-only" };
   try {
     const result = await ai.run(MODEL, {
       messages: [
