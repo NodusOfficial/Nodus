@@ -4,6 +4,7 @@ import { onRequest } from "../functions/api/[[path]].js";
 
 function database(requestCount=1){
  return{
+  async batch(statements){return statements.map(()=>({success:true}));},
   prepare(sql){
    return{
     bind(){return this;},
@@ -78,4 +79,32 @@ test("health endpoint refuses readiness when operator access is not configured",
  assert.equal(response.status,503);
  assert.equal(payload.ok,false);
  assert.equal(payload.operator_console,false);
+});
+
+test("access request intake accepts a valid request and persists it",async()=>{
+ const ctx=context();
+ ctx.request=new Request("https://nodus.example/api/access-requests",{method:"POST",headers:{"content-type":"application/json","origin":"https://nodus.example"},body:JSON.stringify({name:"Demo Owner",company:"Example Studio",email:"owner@example.com",business_type:"Agency",current_process:"Tracked in spreadsheets.",challenge:"Follow-ups are inconsistent."})});
+ const response=await onRequest(ctx);
+ const payload=await response.json();
+ assert.equal(response.status,201);
+ assert.equal(payload.ok,true);
+ assert.ok(payload.request_id);
+});
+test("operator invitation endpoint requires the configured token",async()=>{
+ const ctx=context();
+ ctx.request=new Request("https://nodus.example/api/admin/invitations",{method:"POST",headers:{"content-type":"application/json","origin":"https://nodus.example","authorization":"Bearer invalid"},body:JSON.stringify({email:"customer@example.com"})});
+ const response=await onRequest(ctx);
+ assert.equal(response.status,401);
+});
+test("operator can issue a one-time customer invitation",async()=>{
+ const ctx=context();
+ ctx.request=new Request("https://nodus.example/api/admin/invitations",{method:"POST",headers:{"content-type":"application/json","origin":"https://nodus.example","authorization":"Bearer "+"a".repeat(96)},body:JSON.stringify({email:"customer@example.com"})});
+ let batchSize=0;
+ ctx.env.LEADS_DB.batch=async statements=>{batchSize=statements.length;return[];};
+ const response=await onRequest(ctx);
+ const payload=await response.json();
+ assert.equal(response.status,201);
+ assert.equal(batchSize,2);
+ assert.equal(payload.invitation.email,"customer@example.com");
+ assert.match(payload.invitation.url,/\\/app\\/\\?invite=/);
 });
