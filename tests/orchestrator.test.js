@@ -46,6 +46,6 @@ test("model-backed specialist findings enter the same evidence verification pipe
   }] }) } }] }) };
   const result = await orchestrateBusinessIntelligence(records, new Date().toISOString(), ai);
   assert.ok(result.findings.some(x => x.category === "relationship_change"));
-  const relationship = result.executions.find(x => x.agent_id === "relationship-intelligence");
+  const relationship = result.executions.find(x => x.agent_id === "client-engagement-agent");
   assert.equal(relationship.metrics.reasoning_mode, "model-assisted");
 });
