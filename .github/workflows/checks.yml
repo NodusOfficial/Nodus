@@ -20,6 +20,20 @@ jobs:
       - name: Check website compatibility with Cloudflare vinext
         working-directory: apps/website
         run: pnpm dlx vinext check
+      - name: Initialize dashboard Cloudflare build in the CI workspace
+        working-directory: apps/dashboard
+        run: pnpm dlx vinext init --platform=cloudflare --name nodus-dashboard-preview --cdn-cache=none --data-cache=none --image-optimization=none
+      - run: pnpm install --no-frozen-lockfile
+      - name: Build dashboard for Cloudflare Workers
+        working-directory: apps/dashboard
+        run: pnpm run build:vinext
+      - name: Initialize website Cloudflare build in the CI workspace
+        working-directory: apps/website
+        run: pnpm dlx vinext init --platform=cloudflare --name nodus-website-preview --cdn-cache=none --data-cache=none --image-optimization=none
+      - run: pnpm install --no-frozen-lockfile
+      - name: Build website for Cloudflare Workers
+        working-directory: apps/website
+        run: pnpm run build:vinext
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm -r build
