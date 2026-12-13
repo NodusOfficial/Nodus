@@ -13,7 +13,8 @@ NODUS Operator is the first commercial system built on the NODUS multi-agent int
 5. **Central supervision** — the supervisory intelligence challenges each evidence-verified candidate for overstatement, weak evidence, duplication and actionability. It can retain or reject known findings and rank retained findings; it cannot create or rewrite facts.
 6. **Orchestration and persistence** — duplicate fingerprints are consolidated, specialist failures are isolated, supervision is recorded, and verified findings plus execution telemetry are persisted.
 7. **Customer delivery** — the workspace presents a calm operating picture, prioritised feed, evidence inspection, next actions, last-cycle continuity and a transparent view of specialist-system activity.
-8. **Feedback loop** — completion, irrelevance and incorrect-finding feedback are stored as tenant-scoped events. The supervisor may use this history to adjust ranking, but feedback cannot rewrite evidence or erase a currently supported critical risk.
+8. **Autonomous refresh loop** — business-record and recommendation-feedback mutations enqueue one tenant-scoped analysis request. A leased, debounced D1 queue coalesces concurrent changes, runs the same orchestration path in the background and retries safely after a worker interruption.
+9. **Feedback loop** — completion, irrelevance and incorrect-finding feedback are stored as tenant-scoped events. The supervisor may use this history to adjust ranking, but feedback cannot rewrite evidence or erase a currently supported critical risk.
 
 ## Agent contracts
 
@@ -27,7 +28,7 @@ Each agent has its own versioned objective, instructions, allowed categories and
 
 The central supervisor receives only evidence-verified candidate findings. It returns decisions and an ordering over known fingerprints; incomplete or malformed supervisory output triggers deterministic priority fallback. It cannot manufacture new recommendations.
 
-The orchestrator does not grant agents direct access to third-party systems or authority to send messages, change customer records or perform consequential actions.
+The orchestrator does not grant agents direct access to third-party systems or authority to send messages, change customer records or perform consequential actions. Automatic operation currently means autonomous analysis and prioritisation of the customer's NODUS workspace data; it does not mean unapproved external execution.
 
 ## Isolation and persistence
 
