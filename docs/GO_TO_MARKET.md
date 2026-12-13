@@ -24,9 +24,9 @@ Sales opportunities lose momentum when ownership, buyer context, last contact an
 
 The first engagement is founder-operated and scoped to the customer's actual workflow. It includes:
 1. A baseline review of an authorised, minimised pipeline sample.
-2. An evidence-linked register of stale opportunities, overdue follow-ups and missing next steps.
+2. An evidence-linked register of opportunities with no recent customer interaction recorded, overdue follow-ups and missing next steps.
 3. Qualification gaps and priority recommendations.
-4. Internal follow-up tasks and draft messages for customer review.
+4. Internal follow-up tasks and evidence-backed operator action briefs. Customer-facing messages remain the customer's responsibility.
 5. A weekly operating brief that compares the current pipeline with the agreed baseline.
 6. A review of completed work, unresolved exceptions and measurable changes.
 
