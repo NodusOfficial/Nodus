@@ -57,13 +57,13 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
     duration_ms:Date.now()-started,findings,metrics:result.metrics||{},task:{...task,started_at:startedAtAgent,completed_at:new Date().toISOString(),
      execution_status:contract.passed?"completed":"failed",execution_reason:contract.reason,findings_generated:findings.length,
      output_snapshot_hash:await hash(JSON.stringify(findings)),output_categories:[...new Set(findings.map(x=>x.category))],
-     checks:{agent_ran:true,task_contract:contract.passed,evidence_attached:findings.every(x=>Array.isArray(x.evidence)&&x.evidence.length>0),independent_verification:"pending",cross_check:"pending",publishable:false}}};
+     checks:{execution_attempted:true,agent_ran:true,task_contract:contract.passed,evidence_attached:findings.every(x=>Array.isArray(x.evidence)&&x.evidence.length>0),independent_verification:"pending",cross_check:"pending",publishable:false}}};
   }catch(error){
    return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:"failed",duration_ms:Date.now()-started,findings:[],metrics:{},
     error:String(error?.message||"Agent execution failed").slice(0,240),
     task:{...task,started_at:startedAtAgent,completed_at:new Date().toISOString(),execution_status:"failed",
      execution_reason:"Agent execution threw an exception.",findings_generated:0,output_snapshot_hash:await hash("[]"),output_categories:[],
-     checks:{agent_ran:true,task_contract:false,evidence_attached:false,independent_verification:"not-run",cross_check:"not-run",publishable:false}}};
+     checks:{execution_attempted:true,agent_ran:false,task_contract:false,evidence_attached:false,independent_verification:"not-run",cross_check:"not-run",publishable:false}}};
   }
  }));
  const allFindings=executions.filter(x=>x.status==="completed").flatMap(x=>x.findings);
@@ -78,7 +78,6 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
  const supervision=await superviseFindings(ai,verified,records.feedback||[]);
  const verifiedIds=new Set(verification.verified.map(x=>x.finding.fingerprint));
  const rejectedIds=new Set(verification.rejected.map(x=>x.finding.fingerprint));
- const reviewedIds=new Set([...verifiedIds]);
  const supervisionComplete=supervision.reviewed===verified.length||supervision.mode!=="model-supervised"&&supervision.ranking_complete;
  const specialistExecutions=executions.map(execution=>{
   const {findings,...meta}=execution;
@@ -104,8 +103,8 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
  return{orchestration_id:crypto.randomUUID(),started_at:startedAt,completed_at:new Date().toISOString(),
   status:executions.some(x=>x.status==="failed")||!supervisionComplete?"partial":"completed",
   delivery_status:deliveryStatus,
-  agents_total:AGENTS.length+2,agents_completed:executions.filter(x=>x.status==="completed").length+2,
-  agents_failed:executions.filter(x=>x.status==="failed").length,candidates_generated:allFindings.length,
+  agents_total:AGENTS.length+2,agents_completed:executions.filter(x=>x.status==="completed").length+(verificationExecution.status==="completed"?1:0)+(supervisorExecution.status==="completed"?1:0),
+  agents_failed:executions.filter(x=>x.status==="failed").length+(verificationExecution.status==="failed"?1:0)+(supervisorExecution.status==="failed"?1:0),candidates_generated:allFindings.length,
   duplicates_resolved:allFindings.length-unique.size,findings_verified:verification.verified.length,
   findings_rejected:verification.rejected.length+supervision.rejected,verification_rejections:verification.rejected.map(x=>({fingerprint:x.finding.fingerprint,reason:x.verification.reason})),
   tasks_assigned:AGENTS.length,tasks_completed:gatedSpecialists.filter(x=>x.task.checks.publishable).length,tasks_held:gatedSpecialists.filter(x=>!x.task.checks.publishable).length,
