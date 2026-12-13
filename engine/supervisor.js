@@ -1,6 +1,6 @@
 const MODEL="@cf/meta/llama-3.1-8b-instruct";
 function parse(result){
- const raw=typeof result==="string"?result:(typeof result?.response==="string"?result.response:result?.choices?.[0]?.message?.content||"");
+ const raw=typeof result==="string"?result:(typeof result?.response==="string"?result.response:(result?.response&&typeof result.response==="object"?JSON.stringify(result.response):result?.choices?.[0]?.message?.content||result?.output_text||""));
  if(!raw)return null;
  try{return JSON.parse(raw.replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"").trim());}catch{return null;}
 }
