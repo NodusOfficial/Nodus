@@ -1,4 +1,5 @@
-import { buildVerifiedRecommendations, summariseOperations } from "../../engine/intelligence.js";
+import { summariseOperations } from "../../engine/intelligence.js";
+import { orchestrateBusinessIntelligence } from "../../engine/orchestrator.js";
 import { persistRecommendations } from "../../engine/recommendation-store.js";
 
 const DAY = 86_400_000;
@@ -205,11 +206,32 @@ export async function onRequest(context) {
       return json({ok:true,profile_status:profileStatus,updated_at:now});
     }
     if(path[0]==="intelligence"&&path[1]==="run"&&method==="POST") {
-      const [clients,projects,tasks,opportunities]=await Promise.all(Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)));
-      const records={clients,projects,tasks,opportunities},findings=buildVerifiedRecommendations(records,now);
-      const persistence=await persistRecommendations(db,workspaceId,findings,now);
+      const [clients,projects,tasks,opportunities,memory]=await Promise.all([
+        ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
+        db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first()
+      ]);
+      const records={clients,projects,tasks,opportunities,memory:memory||{}};
+      const orchestration=await orchestrateBusinessIntelligence(records,now);
+      const persistence=await persistRecommendations(db,workspaceId,orchestration.findings,now);
+      await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(orchestration.orchestration_id,workspaceId,orchestration.status,orchestration.agents_total,orchestration.agents_completed,orchestration.agents_failed,orchestration.candidates_generated,orchestration.findings_verified,orchestration.findings_rejected,JSON.stringify(orchestration.executions),orchestration.started_at,orchestration.completed_at).run();
+      for (const execution of orchestration.executions) {
+        await db.prepare("INSERT INTO nodus_agent_runs(id,orchestration_id,workspace_id,agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+          .bind(id(),orchestration.orchestration_id,workspaceId,execution.agent_id,execution.version,execution.domain,execution.status,execution.duration_ms,execution.findings_generated,JSON.stringify(execution.metrics||{}),execution.error||"",now).run();
+      }
       const saved=await db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all();
-      return json({analysed_at:now,records_analysed:Object.values(records).reduce((n,items)=>n+items.length,0),recommendations_created_or_refreshed:persistence.refreshed,recommendations_closed_as_stale:persistence.staleClosed,recommendations:saved.results||[]});
+      return json({
+        analysed_at:now,
+        records_analysed:Object.values(records).filter(Array.isArray).reduce((n,items)=>n+items.length,0),
+        recommendations_created_or_refreshed:persistence.refreshed,
+        recommendations_closed_as_stale:persistence.staleClosed,
+        orchestration:{id:orchestration.orchestration_id,status:orchestration.status,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions},
+        recommendations:saved.results||[]
+      });
+    }
+    if(path[0]==="intelligence"&&path[1]==="runs"&&method==="GET") {
+      const runs=await db.prepare("SELECT id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,started_at,completed_at FROM nodus_orchestration_runs WHERE workspace_id=? ORDER BY started_at DESC LIMIT 20").bind(workspaceId).all();
+      return json({runs:runs.results||[]});
     }
     if(path[0]==="recommendations"&&method==="GET") {
       const result=await db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? ORDER BY priority_score DESC,updated_at DESC LIMIT 100").bind(workspaceId).all();
