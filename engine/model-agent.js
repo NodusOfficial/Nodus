@@ -7,7 +7,9 @@ function recordsForDomain(records, domain) {
     "delivery-and-workload-risk": ["tasks", "projects", "clients"],
     "cross-record-patterns": ["clients", "projects", "tasks", "opportunities"]
   }[domain] || [];
-  return Object.fromEntries(fields.map(key => [key, (records[key] || []).slice(0, 80)]));
+  const memory = records.memory || {};
+  const businessContext = Object.fromEntries(["company","industry","revenue_model","products_services","target_customers","lead_sources","sales_process","average_deal_value","monthly_lead_volume","monthly_revenue_range","pain_points"].map(key => [key, String(memory[key] || "").slice(0, 1600)]).filter(([, value]) => value));
+  return { business_context: businessContext, ...Object.fromEntries(fields.map(key => [key, (records[key] || []).slice(0, 80)])) };
 }
 
 function parseResponse(result) {
