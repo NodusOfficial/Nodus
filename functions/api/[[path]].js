@@ -301,7 +301,8 @@ export async function onRequest(context) {
       const feedbackType=["completed","not_relevant","incorrect"].includes(input.feedback_type)?input.feedback_type:(input.status==="completed"?"completed":"not_relevant");
       await db.prepare("INSERT INTO nodus_recommendation_feedback(id,workspace_id,recommendation_id,fingerprint,category,feedback_type,note,created_at) VALUES(?,?,?,?,?,?,?,?)")
         .bind(id(),workspaceId,recommendation.id,recommendation.fingerprint,recommendation.category,feedbackType,String(input.note||"").slice(0,500),now).run();
-      return json({ok:(result.meta?.changes||0)>0,feedback_recorded:true});
+      await enqueueWorkspaceAnalysis(context,workspaceId,now);
+      return json({ok:(result.meta?.changes||0)>0,feedback_recorded:true,analysis_queued:true});
     }
 
     const table=TABLES[path[0]];if(!table)return json({error:"Route not found."},404);
@@ -324,7 +325,8 @@ export async function onRequest(context) {
       if(path[0]==="opportunities"){const amount=input.value_amount===""||input.value_amount===undefined?null:Number(input.value_amount);if(amount!==null&&(!Number.isFinite(amount)||amount<0))return json({error:"Opportunity value must be a non-negative number."},422);sql="INSERT INTO nodus_opportunities(id,workspace_id,client_id,title,description,stage,value_amount,currency,next_step,last_activity_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,name,String(input.description||"").slice(0,4000),["new","qualified","proposal","negotiation","won","lost"].includes(input.stage)?input.stage:"new",amount,String(input.currency||"USD").toUpperCase(),String(input.next_step||"").slice(0,1000),String(input.last_activity_at||now),now,now];}
       await db.prepare(sql).bind(...values).run();
       await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],recordId,"created",JSON.stringify({name}),now).run();
-      return json({record:{id:recordId,name}},201);
+      await enqueueWorkspaceAnalysis(context,workspaceId,now);
+      return json({record:{id:recordId,name},analysis_queued:true},201);
     }
     if(path.length===2&&method==="PATCH") {
       const input=await body(request),recordId=path[1],existing=await db.prepare("SELECT * FROM "+table+" WHERE id=? AND workspace_id=?").bind(recordId,workspaceId).first();
@@ -336,12 +338,13 @@ export async function onRequest(context) {
       if(path[0]==="opportunities"){sql="UPDATE nodus_opportunities SET stage=?,next_step=?,last_activity_at=?,updated_at=? WHERE id=? AND workspace_id=?";values=[["new","qualified","proposal","negotiation","won","lost"].includes(input.stage)?input.stage:existing.stage,String(input.next_step??existing.next_step),String(input.last_activity_at??existing.last_activity_at),now,recordId,workspaceId];}
       await db.prepare(sql).bind(...values).run();
       await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],recordId,"updated",JSON.stringify(input),now).run();
-      return json({ok:true});
+      await enqueueWorkspaceAnalysis(context,workspaceId,now);
+      return json({ok:true,analysis_queued:true});
     }
     if(path.length===2&&method==="DELETE") {
       const result=await db.prepare("DELETE FROM "+table+" WHERE id=? AND workspace_id=?").bind(path[1],workspaceId).run();
-      if((result.meta?.changes||0)>0)await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],path[1],"deleted","{}",now).run();
-      return json({ok:(result.meta?.changes||0)>0});
+      if((result.meta?.changes||0)>0){await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],path[1],"deleted","{}",now).run();await enqueueWorkspaceAnalysis(context,workspaceId,now);}
+      return json({ok:(result.meta?.changes||0)>0,analysis_queued:(result.meta?.changes||0)>0});
     }
     return json({error:"Method not allowed."},405);
   } catch(error) {
