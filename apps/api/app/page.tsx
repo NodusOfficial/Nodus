@@ -1,0 +1,1 @@
+export default function ApiHome(){return <main style={{padding:40}}><h1>NODUS internal API</h1><p>Scheduled orchestration endpoint. Customer workspace is hosted separately.</p></main>}
