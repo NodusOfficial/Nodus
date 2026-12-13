@@ -72,8 +72,9 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
  const rejectedIds=new Set(verification.rejected.map(x=>x.finding.fingerprint));
  const reviewedIds=new Set([...verifiedIds]);
  const supervisionComplete=supervision.reviewed===verified.length||supervision.mode!=="model-supervised"&&supervision.ranking_complete;
- const specialistExecutions=executions.map(({findings,...meta})=>{
-  const own=meta.task?allFindings.filter(x=>x.fingerprint&&findings.some(y=>y.fingerprint===x.fingerprint)):[];
+ const specialistExecutions=executions.map(execution=>{
+  const {findings,...meta}=execution;
+  const own=meta.task?findings:[];
   const ownVerified=own.filter(x=>verifiedIds.has(x.fingerprint)).length;
   const ownRejected=own.filter(x=>rejectedIds.has(x.fingerprint)).length;
   const task={...meta.task,findings_verified:ownVerified,findings_rejected:ownRejected,
