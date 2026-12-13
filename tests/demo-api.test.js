@@ -106,5 +106,5 @@ test("operator can issue a one-time customer invitation",async()=>{
  assert.equal(response.status,201);
  assert.equal(batchSize,2);
  assert.equal(payload.invitation.email,"customer@example.com");
- assert.match(payload.invitation.url,/\\/app\\/\\?invite=/);
+ assert.ok(payload.invitation.url.includes("/app/?invite="));
 });
