@@ -115,6 +115,7 @@ if(leadRoot&&!leadRoot.parentElement.querySelector(".pipeline-filterbar")){
  const clear=document.createElement("button");clear.type="button";clear.className="pipeline-filter-clear";clear.textContent="Clear";
  bar.append(searchInput,stageSelect,followSelect,count,clear);
  leadRoot.insertAdjacentElement("beforebegin",bar);
+ const noMatches=document.createElement("p");noMatches.className="pipeline-filter-empty";noMatches.textContent="No opportunities match these filters.";noMatches.hidden=true;leadRoot.insertAdjacentElement("afterend",noMatches);
  function applyPipelineFilters(){
   const rows=[...leadRoot.querySelectorAll("article.item")];
   const query=searchInput.value.trim().toLowerCase(),stage=stageSelect.value,follow=followSelect.value;
@@ -124,10 +125,11 @@ if(leadRoot&&!leadRoot.parentElement.querySelector(".pipeline-filterbar")){
    const dateValue=row.querySelector('input[type="date"]')?.value||"";
    let followState="missing";
    if(dateValue){const d=new Date(dateValue+"T00:00:00");const today=new Date();today.setHours(0,0,0,0);followState=d.getTime()<today.getTime()?"overdue":"upcoming"}
-   const matches=(!query||row.textContent.toLowerCase().includes(query))&&(!stage||stageValue===stage)&&(!follow||followState===follow);
+   const searchable=row.cloneNode(true);searchable.querySelectorAll("select,input,button").forEach(node=>node.remove());
+   const matches=(!query||searchable.textContent.toLowerCase().includes(query))&&(!stage||stageValue===stage)&&(!follow||followState===follow);
    row.hidden=!matches;if(matches)shown++;
   });
-  count.textContent=rows.length?("Showing "+shown+" of "+rows.length+" opportunities"):"";
+  count.textContent=rows.length?("Showing "+shown+" of "+rows.length+" opportunities"):"";noMatches.hidden=!rows.length||shown>0;
  }
  searchInput.addEventListener("input",applyPipelineFilters);
  stageSelect.addEventListener("change",applyPipelineFilters);
