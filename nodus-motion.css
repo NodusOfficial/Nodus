@@ -1,6 +1,9 @@
 /* NODUS / Spicrawl-matched motion and footer field. */
 :root{--motion-ease:cubic-bezier(.22,1,.36,1);--motion-ink:var(--ink,#ececef);--motion-line:var(--line,#ffffff1e)}
 html{scroll-behavior:smooth}
+.sc-cursor{position:fixed;z-index:9997;top:0;left:0;width:8px;height:8px;border-radius:50%;background:var(--gold,#d5c39a);pointer-events:none;opacity:0;transform:translate3d(-50%,-50%,0);transition:width .22s var(--motion-ease),height .22s var(--motion-ease),background .22s,opacity .2s;mix-blend-mode:difference}
+.sc-cursor.is-visible{opacity:1}.sc-cursor.is-active{width:42px;height:42px;background:#fff}
+@media(hover:hover) and (pointer:fine){body.sc-pointer-ready,a,button{cursor:none}}
 @media(prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
   #main{view-transition-name:nodus-page}
@@ -33,7 +36,7 @@ html{scroll-behavior:smooth}
 .footer-signature-canvas{display:block;width:100%;height:100%;pointer-events:auto}
 .footer-signature-meta{position:absolute;left:clamp(18px,4vw,48px);right:clamp(18px,4vw,48px);bottom:22px;display:flex;justify-content:space-between;gap:16px;color:var(--quiet,#74777e);font:9px var(--mono,'DM Mono',monospace);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
 .footer-signature-meta span:last-child{color:var(--gold,#d5c39a)}
-.footer-main{border-bottom:1px solid var(--motion-line)}
+
 .footer-group a{width:max-content;max-width:100%;transition:color .2s,transform .3s var(--motion-ease)}
 .footer-group a:hover{transform:translateX(4px)}
 .footer-bottom a{transition:letter-spacing .25s,color .2s}
