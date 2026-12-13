@@ -1,8 +1,0 @@
-name = "nodus-official"
-compatibility_date = "2026-12-05"
-
-[[d1_databases]]
-binding = "LEADS_DB"
-database_name = "nodus-official"
-database_id = "1158537a-3973-4461-b7d7-c51047d3ec73"
-migrations_dir = "schema"

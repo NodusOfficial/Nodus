@@ -1,0 +1,5 @@
+# Security boundaries
+
+Passwords use PBKDF2-HMAC-SHA-256 with per-user random salts. Session tokens are random, stored as SHA-256 hashes and delivered in Secure, HttpOnly, SameSite=Strict cookies. Tenant identity is derived from the authenticated session, never from request-body organization IDs. All customer record reads and writes include the server-derived organization ID. Deterministic findings are checked against current source fields before publication. The first release performs no outbound communication, payments or third-party writes.
+
+This source code is not a security certification. Production acceptance still requires migration verification, cross-tenant adversarial tests, backup/restore checks, monitoring, abuse controls, reviewed privacy/contract terms and an independent security review.
