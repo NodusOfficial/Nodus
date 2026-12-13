@@ -22,7 +22,13 @@ const readSessionToken = request => readCookie(request,"nodus_session") || ((req
 const body = async request => { if(!(request.headers.get("content-type")||"").includes("application/json"))throw Error("Send application/json."); const text=await request.text(); if(text.length>100000)throw Error("Request too large."); return JSON.parse(text||"{}"); };
 const validOrigin = request => !request.headers.get("origin") || request.headers.get("origin")===new URL(request.url).origin;
 const dbOf = env => { const db=env.LEADS_DB||env.NODUS_DB; if(!db)throw Error("LEADS_DB binding is missing."); return db; };
-const failure = error => json({error:error?.message||"Request failed."},400);
+const failure = error => {
+  console.error("NODUS API request failed",error);
+  if(error instanceof SyntaxError)return json({error:"Invalid JSON request body."},400);
+  if(error?.message==="Send application/json.")return json({error:"Send application/json."},415);
+  if(error?.message==="Request too large.")return json({error:"Request too large."},413);
+  return json({error:"NODUS could not complete this request. Try again."},500);
+};
 
 async function rateAllowed(db,key,now,limit=10) {
   const nowSeconds=Math.floor(Date.now()/1000),windowStart=nowSeconds-900,bucket=await digest("nodus-auth:"+key);
@@ -132,7 +138,18 @@ export async function onRequest(context) {
   if(!validOrigin(request)&&method!=="GET")return json({error:"Invalid request origin."},403);
   try {
     const db=dbOf(env),now=new Date().toISOString();
-    if(path[0]==="health"&&method==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:true});
+    if(path[0]==="health"&&method==="GET"){
+      const [probe,tables]=await Promise.all([
+        db.prepare("SELECT 1 AS ok").first(),
+        db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()
+      ]);
+      const available=new Set((tables.results||[]).map(row=>row.name));
+      const required=["customer_accounts","customer_entitlements","customer_workspaces","request_rate_limits","nodus_recommendations","nodus_orchestration_runs","nodus_agent_tasks"];
+      const missing=required.filter(name=>!available.has(name));
+      const databaseReady=Number(probe?.ok)===1,schemaReady=missing.length===0,aiAvailable=!!env.AI&&typeof env.AI.run==="function";
+      const ready=databaseReady&&schemaReady&&aiAvailable;
+      return json({ok:ready,service:"nodus-operational-intelligence",database:databaseReady,schema:{ok:schemaReady,missing},workers_ai:aiAvailable},ready?200:503);
+    }
     if(path[0]==="demo"&&path[1]==="intelligence"&&method==="POST") {
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
       if(!await rateAllowed(db,"public-demo:"+ip,now,12))return json({error:"Demo analysis limit reached. Try again in 15 minutes."},429);
