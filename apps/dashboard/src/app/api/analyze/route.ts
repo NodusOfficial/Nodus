@@ -18,6 +18,9 @@ export async function POST(request:Request){
   let objective="";try{const form=await request.formData();objective=String(form.get("objective")??"").trim();}catch{}
   if(objective.length<10||objective.length>1200)return NextResponse.json({error:"Describe a business outcome in 10 to 1,200 characters."},{status:400});
   const admin=createAdminClient();
+  const {data:activeCycle,error:activeCycleError}=await admin.from("orchestration_cycles").select("id").eq("organization_id",membership.organization_id).eq("status","running").limit(1).maybeSingle();
+  if(activeCycleError)return NextResponse.json({error:"Current work status could not be checked safely."},{status:503});
+  if(activeCycle)return NextResponse.json({error:"Central Intelligence is already supervising an active cycle. This objective has not been queued; submit it after the current work finishes."},{status:409});
   const now=new Date();const dayStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())).toISOString();
   const dailyLimit=workMode==="free"?1:5;
   const {count,error:quotaError}=await admin.from("work_requests").select("id",{count:"exact",head:true}).eq("organization_id",membership.organization_id).eq("access_mode",workMode).gte("created_at",dayStart);
