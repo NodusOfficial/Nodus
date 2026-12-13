@@ -198,13 +198,19 @@ export async function onRequest(context) {
     const {workspaceId}=auth;
     if(path[0]==="auth"&&path[1]==="session"&&method==="GET")return json({user:{id:auth.user.account_id,email:auth.user.email},workspace:{id:workspaceId,display_name:auth.user.display_name,company:auth.user.company}});
     if(path[0]==="overview"&&method==="GET") {
-      const [clients,projects,tasks,opportunities,recommendations,memory]=await Promise.all([
+      const [clients,projects,tasks,opportunities,recommendations,memory,lastRun]=await Promise.all([
         ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
         db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all(),
-        db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first()
+        db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
+        db.prepare("SELECT id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,started_at,completed_at FROM nodus_orchestration_runs WHERE workspace_id=? ORDER BY started_at DESC LIMIT 1").bind(workspaceId).first()
       ]);
       const records={clients,projects,tasks,opportunities,recommendations:recommendations.results||[]};
-      return json({summary:summariseOperations(records),...records,memory:memory||{}});
+      let lastOrchestration=null;
+      if(lastRun){
+        const agentRuns=await db.prepare("SELECT agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message FROM nodus_agent_runs WHERE workspace_id=? AND orchestration_id=? ORDER BY created_at ASC").bind(workspaceId,lastRun.id).all();
+        lastOrchestration={...lastRun,executions:(agentRuns.results||[]).map(x=>{let metrics={};try{metrics=JSON.parse(x.metrics_json||"{}");}catch{}return{agent_id:x.agent_id,version:x.agent_version,domain:x.domain,status:x.status,duration_ms:x.duration_ms,findings_generated:x.findings_generated,metrics,error:x.error_message||""};})};
+      }
+      return json({summary:summariseOperations(records),...records,memory:memory||{},lastOrchestration});
     }
     if(path[0]==="memory"&&method==="GET") {
       const memory=await db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first();
@@ -239,7 +245,7 @@ export async function onRequest(context) {
         records_analysed:Object.values(records).filter(Array.isArray).reduce((n,items)=>n+items.length,0),
         recommendations_created_or_refreshed:persistence.refreshed,
         recommendations_closed_as_stale:persistence.staleClosed,
-        orchestration:{id:orchestration.orchestration_id,status:orchestration.status,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions},
+        orchestration:{id:orchestration.orchestration_id,status:orchestration.status,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions,supervision:orchestration.supervision},
         recommendations:saved.results||[]
       });
     }
