@@ -2,32 +2,32 @@
 
 ## Commercial objective
 
-Acquire the first qualified business, deliver a measurable sales-operations improvement, convert the pilot into recurring service and establish renewal evidence. Traffic, enquiries and verbal interest are not revenue.
+Acquire the first qualified business, deliver a measurable sales-operations improvement, convert the software pilot into a recurring engagement and establish renewal evidence. Traffic, enquiries and verbal interest are not revenue.
 
 ## Initial customer profile — hypothesis to validate
 
-Prioritise owner-led B2B businesses with a multi-step sales process and a small team:
+Prioritise owner-operated B2B businesses with a multi-step sales pipeline and one authorised operator who is accountable for reviewing it:
 - Specialist distributors and wholesalers.
 - Professional and managed-service firms.
 - B2B agencies and implementation providers.
 - Growing firms whose pipeline is maintained in spreadsheets or a basic CRM.
 
-The initial buyer is the founder, managing director or head of sales. The operational pattern matters more than the industry: open opportunities, repeated follow-up work, unclear next actions and limited management visibility. Begin with teams whose authorised pipeline can be reviewed through CSV or structured manual entry. Do not target enterprises that require deep CRM, email or calendar integrations until those connectors have passed acceptance.
+The initial buyer is the founder, managing director or head of sales. The operational pattern matters more than the industry: open opportunities, missing customer-activity records, overdue follow-ups, unclear next actions and limited management visibility. Employee accounts and task assignment are not part of the current product. Begin with teams whose authorised pipeline can be reviewed through CSV or structured manual entry. Do not target enterprises that require deep CRM, email or calendar integrations until those connectors have passed acceptance.
 
 This profile is a commercial hypothesis, not a claim of validated market demand.
 
 ## The expensive problem
 
-Sales opportunities lose momentum when ownership, buyer context, last contact and next actions are fragmented. The cost can include delayed decisions, unworked opportunities, inconsistent qualification and weak forecasting discipline. NODUS identifies and organises these operating gaps; it does not promise a particular revenue recovery.
+Pipeline records become unreliable when customer interaction dates, next actions, stage changes and business context are fragmented. The cost can include delayed review, unworked records, incomplete qualification information and weak management visibility. NODUS identifies and organises these recorded operational gaps; it does not infer buyer intent or promise revenue recovery.
 
 ## Initial offer: Sales Operations Pilot
 
-The first engagement is founder-operated and scoped to the customer's actual workflow. It includes:
+The initial engagement is a bounded software pilot. Onboarding is operator-assisted; recurring value must come from the product's workspace analysis and internal task tracking, not an open-ended consulting service. It includes:
 1. A baseline review of an authorised, minimised pipeline sample.
 2. An evidence-linked register of opportunities with no recent customer interaction recorded, overdue follow-ups and missing next steps.
-3. Qualification gaps and priority recommendations.
+3. Missing qualification information and operational review priorities. NODUS does not infer fit or intent from missing fields.
 4. Internal follow-up tasks and evidence-backed operator action briefs. Customer-facing messages remain the customer's responsibility.
-5. A weekly operating brief that compares the current pipeline with the agreed baseline.
+5. A recurring workspace review of overdue follow-ups, activity gaps and unresolved internal tasks.
 6. A review of completed work, unresolved exceptions and measurable changes.
 
 Clearly label software-generated analysis and human-assisted work. External messages are not sent by NODUS in the current release. No CRM, email, WhatsApp or calendar integration is implied.
@@ -59,7 +59,7 @@ Do not use purchased contact lists, deceptive claims, fabricated customer logos 
 
 A request is qualified when the business can explain:
 - How opportunities enter and move through the pipeline.
-- Where follow-up, qualification or ownership breaks down.
+- Where follow-up records, next actions or qualification information break down.
 - How many active opportunities are in scope.
 - Which system or spreadsheet contains the authorised records.
 - Who owns the sales process and can approve access.
@@ -70,7 +70,7 @@ Defer engagements that require unsupported integrations, unapproved access to cu
 
 ## Commercial engagement and access
 
-NODUS publishes no fixed public prices or checkout. Scope and commercial terms are agreed privately. The customer pays manually through the agreed channel, such as PayPal.Me. The operator independently verifies payment outside NODUS, then grants a time-bounded entitlement in `/customers.html`. The system creates a unique, single-use 72-hour invitation tied to the customer's approved business email. The invitation is an activation credential, not proof of payment. The operator can suspend an individual workspace. Payment and renewal verification remain manual. The offer must define scope, deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
+NODUS publishes no fixed public prices or checkout. Scope and commercial terms are agreed privately. Payment is arranged and independently confirmed outside the website through the agreed channel by an authorised operator. The operator then grants a time-bounded entitlement in `/customers.html`. The system creates a unique, single-use 72-hour invitation tied to the customer's approved business email. The invitation is an activation credential, not proof of payment. The operator can suspend an individual workspace. Payment and renewal verification remain manual. The offer must define scope, deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
 
 
 ## Measurement
