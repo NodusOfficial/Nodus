@@ -14,14 +14,14 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 - Cloudflare D1 through the existing `LEADS_DB` binding.
 - Existing customer accounts, sessions, invitations, entitlements and business profiles.
 - New workspace-scoped client, project, task, opportunity and recommendation records.
-- Deterministic analysis, source evidence verification and stale-recommendation cleanup.
+- A multi-agent orchestration runtime with independent opportunity, relationship, delivery-risk and portfolio-pattern agents; independent evidence verification; execution traces; and stale-recommendation cleanup.
 - A separate 15-minute scheduled Worker for recurring analysis. A public operational audit and access-request workflow feed reviewed prospects into the operator console.
 
 ## Checks and deployment
 
 Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018`, `0019` and `0020` only to the isolated preview database first. The Pages project build output is the repository root.
 
-Deploy the scheduled analysis Worker separately with `npx wrangler deploy --config wrangler.analysis-agent.toml` after validating its database binding. Do not point preview at production D1.
+The scheduled analysis Worker uses the same orchestration runtime. Its current configuration targets production D1; do not deploy it while validating preview. Create and validate a separate preview binding before enabling scheduled analysis.
 
 ## Access
 
@@ -30,3 +30,8 @@ Customer workspaces use operator-issued invitations and existing manual entitlem
 ## Boundaries
 
 NODUS analyses records entered by the customer. It does not send messages, write to third-party systems, initiate payments or guarantee commercial outcomes. A recommendation is not an executed action. Cron configuration in source does not prove the scheduled Worker has been deployed or is running.
+
+
+## Specialist intelligence runtime
+
+The customer-triggered analysis cycle executes four domain agents concurrently, consolidates duplicate findings, and passes every candidate through an independent evidence-verification agent before publishing. Each orchestration and agent execution is recorded per workspace. Agents currently use deterministic, inspectable analytical methods; model-backed reasoning is not claimed until a model provider is configured, evaluated and enabled. See `engine/orchestrator.js` and `engine/agents/`.
