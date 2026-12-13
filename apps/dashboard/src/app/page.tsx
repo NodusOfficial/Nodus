@@ -14,7 +14,7 @@ export default async function Home(){
       organization=(membership.data as any)?.organizations??null;
       if(organization){
         const [f,c]=await Promise.all([
-          supabase.from("operations_feed").select("published_at,recommendations(id,title,rationale,suggested_action,priority,confidence,status,recommendation_evidence(source_table,source_id,source_field,observed_value,explanation))").eq("organization_id",organization.id).order("published_at",{ascending:false}).limit(8),
+          supabase.from("operations_feed").select("published_at,recommendations(id,title,rationale,suggested_action,priority,confidence,status,source_finding_type,published_at,recommendation_evidence(source_table,source_id,source_field,observed_value,explanation))").eq("organization_id",organization.id).order("published_at",{ascending:false}).limit(8),
           supabase.from("orchestration_cycles").select("id,status,current_stage,executive_summary,created_at,trigger_type").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(5)
         ]);
         feed=(f.data??[]).map((x:any)=>x.recommendations).filter((r:any)=>r&&r.status==="published"); cycles=c.data??[];
