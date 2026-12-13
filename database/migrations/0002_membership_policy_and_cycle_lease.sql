@@ -1,2 +1,1 @@
-create policy "authenticated user may claim new organization as owner" on public.organization_members for insert with check(user_id=auth.uid() and role='owner' and not exists(select 1 from public.organization_members existing where existing.organization_id=organization_id));
 create unique index if not exists one_running_cycle_per_organization on public.orchestration_cycles(organization_id) where status='running';
