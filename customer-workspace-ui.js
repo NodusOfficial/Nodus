@@ -101,4 +101,41 @@ if("IntersectionObserver"in window){
  },{rootMargin:"-105px 0px -62% 0px",threshold:[0,.1,.25,.5]});
  entries.forEach(item=>observer.observe(item.target));
 }
+
+/* Fast pipeline search and evidence-safe filters. */
+const leadRoot=document.getElementById("leads");
+if(leadRoot&&!leadRoot.parentElement.querySelector(".pipeline-filterbar")){
+ const bar=document.createElement("div");bar.className="pipeline-filterbar";
+ const searchInput=document.createElement("input");searchInput.type="search";searchInput.placeholder="Search name, company, need…";searchInput.setAttribute("aria-label","Search opportunities");
+ const stageSelect=document.createElement("select");stageSelect.setAttribute("aria-label","Filter by sales stage");
+ [["","All stages"],["new","New"],["qualified","Qualified"],["contacted","Contacted"],["pilot","Pilot"],["proposal","Proposal"],["negotiation","Negotiation"],["won","Won"],["lost","Lost"]].forEach(([value,label])=>stageSelect.add(new Option(label,value)));
+ const followSelect=document.createElement("select");followSelect.setAttribute("aria-label","Filter by follow-up date");
+ [["","All follow-ups"],["overdue","Overdue"],["upcoming","Upcoming"],["missing","No date recorded"]].forEach(([value,label])=>followSelect.add(new Option(label,value)));
+ const count=document.createElement("span");count.className="pipeline-filter-count";count.setAttribute("aria-live","polite");
+ const clear=document.createElement("button");clear.type="button";clear.className="pipeline-filter-clear";clear.textContent="Clear";
+ bar.append(searchInput,stageSelect,followSelect,count,clear);
+ leadRoot.insertAdjacentElement("beforebegin",bar);
+ function applyPipelineFilters(){
+  const rows=[...leadRoot.querySelectorAll("article.item")];
+  const query=searchInput.value.trim().toLowerCase(),stage=stageSelect.value,follow=followSelect.value;
+  let shown=0;
+  rows.forEach(row=>{
+   const stageValue=row.querySelector("select")?.value||"";
+   const dateValue=row.querySelector('input[type="date"]')?.value||"";
+   let followState="missing";
+   if(dateValue){const d=new Date(dateValue+"T00:00:00");const today=new Date();today.setHours(0,0,0,0);followState=d.getTime()<today.getTime()?"overdue":"upcoming"}
+   const matches=(!query||row.textContent.toLowerCase().includes(query))&&(!stage||stageValue===stage)&&(!follow||followState===follow);
+   row.hidden=!matches;if(matches)shown++;
+  });
+  count.textContent=rows.length?("Showing "+shown+" of "+rows.length+" opportunities"):"";
+ }
+ searchInput.addEventListener("input",applyPipelineFilters);
+ stageSelect.addEventListener("change",applyPipelineFilters);
+ followSelect.addEventListener("change",applyPipelineFilters);
+ leadRoot.addEventListener("change",applyPipelineFilters);
+ clear.addEventListener("click",()=>{searchInput.value="";stageSelect.value="";followSelect.value="";applyPipelineFilters();searchInput.focus()});
+ if("MutationObserver"in window){new MutationObserver(applyPipelineFilters).observe(leadRoot,{childList:true,subtree:true})}
+ applyPipelineFilters();
+}
+
 })();
