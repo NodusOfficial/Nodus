@@ -35,11 +35,12 @@ export async function runModelAgent(ai, agent, records) {
     const validTypes = new Set(["client", "project", "task", "opportunity"]);
     const allowedCategories = new Set(agent.categories);
     const findings = parsed.findings.slice(0, 8).flatMap(item => {
+      if (!item || typeof item !== "object") return [];
       if (!allowedCategories.has(item.category) || !validTypes.has(item.source_type) ||
           !String(item.source_id || "").trim() || !Array.isArray(item.evidence) || !item.evidence.length) return [];
       const sourceRows = records[item.source_type === "client" ? "clients" : item.source_type === "project" ? "projects" : item.source_type === "task" ? "tasks" : "opportunities"] || [];
       if (!sourceRows.some(row => row.id === item.source_id)) return [];
-      const evidence = item.evidence.slice(0, 6).filter(e => validTypes.has(e.entity_type) && String(e.entity_id || "").trim() && String(e.field || "").trim() && Object.hasOwn(e, "value"));
+      const evidence = item.evidence.slice(0, 6).filter(e => e && typeof e === "object" && validTypes.has(e.entity_type) && String(e.entity_id || "").trim() && String(e.field || "").trim() && Object.hasOwn(e, "value"));
       if (!evidence.length) return [];
       const title = String(item.title || "").trim().slice(0, 180);
       const rationale = String(item.rationale || "").trim().slice(0, 1200);
