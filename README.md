@@ -19,7 +19,7 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 
 ## Checks and deployment
 
-Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018`–`0022` to the isolated preview database first. Migrations `0021_agent_orchestration.sql`, `0022_recommendation_feedback.sql` and `0023_autonomous_analysis_queue.sql` are applied to `nodus-preview`; production has not been migrated. The Pages project build output is the repository root.
+Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018`–`0022` to the isolated preview database first. Migrations `0021_agent_orchestration.sql` through `0024_business_memory_sources.sql` are applied to `nodus-preview`; production has not been migrated. The Pages project build output is the repository root.
 
 The scheduled analysis Worker uses the same orchestration runtime. `wrangler.analysis-agent.toml` targets production D1; `wrangler.analysis-agent.preview.toml` targets the isolated preview database. The scheduled Worker is not deployed yet.
 
@@ -34,4 +34,4 @@ NODUS analyses records entered by the customer. It does not send messages, write
 
 ## Specialist intelligence runtime
 
-The customer-triggered analysis cycle executes eight task-specific agents concurrently, consolidates duplicate findings, and passes every candidate through an independent evidence-verification agent before publishing. Each orchestration and agent execution is recorded per workspace. Agents combine inspectable deterministic analytical methods with bounded model-backed analysis through the Cloudflare Workers AI binding. Model-generated findings must cite current workspace fields and pass the independent verifier; unavailable or malformed model output falls back to deterministic analysis. See `engine/orchestrator.js` and `engine/agents/`.
+The customer-triggered analysis cycle executes nine task-specific agents concurrently, consolidates duplicate findings, and passes every candidate through an independent evidence-verification agent before publishing. Each orchestration and agent execution is recorded per workspace. Agents combine inspectable deterministic analytical methods with bounded model-backed analysis through the Cloudflare Workers AI binding. Model-generated findings must cite current workspace fields and pass the independent verifier; unavailable or malformed model output falls back to deterministic analysis. See `engine/orchestrator.js` and `engine/agents/`.
