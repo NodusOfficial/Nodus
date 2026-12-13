@@ -35,7 +35,7 @@ test("scheduled worker health reports missing bindings as not ready",async()=>{
  const worker=(await import("../workers/analysis-agent.js")).default;
  const response=await worker.fetch(new Request("https://worker.example/health"),{});
  const payload=await response.json();
- assert.equal(response.status,200);
+ assert.equal(response.status,503);
  assert.equal(payload.ok,false);
  assert.equal(payload.database,false);
  assert.equal(payload.workers_ai,false);
