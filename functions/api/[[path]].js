@@ -259,8 +259,13 @@ export async function onRequest(context) {
     }
     if(path[0]==="recommendations"&&method==="PATCH") {
       const input=await body(request);if(!input.id||!["open","completed","dismissed"].includes(input.status))return json({error:"Invalid recommendation update."},422);
+      const recommendation=await db.prepare("SELECT id,fingerprint,category FROM nodus_recommendations WHERE id=? AND workspace_id=?").bind(input.id,workspaceId).first();
+      if(!recommendation)return json({error:"Recommendation not found in this workspace."},404);
       const result=await db.prepare("UPDATE nodus_recommendations SET status=?,updated_at=? WHERE id=? AND workspace_id=?").bind(input.status,now,input.id,workspaceId).run();
-      return json({ok:(result.meta?.changes||0)>0});
+      const feedbackType=["completed","not_relevant","incorrect"].includes(input.feedback_type)?input.feedback_type:(input.status==="completed"?"completed":"not_relevant");
+      await db.prepare("INSERT INTO nodus_recommendation_feedback(id,workspace_id,recommendation_id,fingerprint,category,feedback_type,note,created_at) VALUES(?,?,?,?,?,?,?,?)")
+        .bind(id(),workspaceId,recommendation.id,recommendation.fingerprint,recommendation.category,feedbackType,String(input.note||"").slice(0,500),now).run();
+      return json({ok:(result.meta?.changes||0)>0,feedback_recorded:true});
     }
 
     const table=TABLES[path[0]];if(!table)return json({error:"Route not found."},404);
