@@ -60,7 +60,7 @@ async function executeWorkspaceCycle(context,workspaceId,now=new Date().toISOStr
  ]);
  const records={clients,projects,tasks,opportunities,interactions,documents,memory:memory||{},feedback:feedback.results||[]};
  const orchestration=await orchestrateBusinessIntelligence(records,now,context.env.AI);
- const persistence=await persistRecommendations(db,workspaceId,orchestration.findings,now);
+ const persistence=orchestration.delivery_status==="approved"?await persistRecommendations(db,workspaceId,orchestration.findings,now):{refreshed:0,staleClosed:0};
  await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
   .bind(orchestration.orchestration_id,workspaceId,orchestration.status,orchestration.agents_total,orchestration.agents_completed,orchestration.agents_failed,orchestration.candidates_generated,orchestration.findings_verified,orchestration.findings_rejected,JSON.stringify(orchestration.executions),orchestration.started_at,orchestration.completed_at).run();
  for(const execution of orchestration.executions){
@@ -265,8 +265,15 @@ export async function onRequest(context) {
       const records={clients,projects,tasks,opportunities,interactions,documents,recommendations:recommendations.results||[]};
       let lastOrchestration=null;
       if(lastRun){
-        const agentRuns=await db.prepare("SELECT agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message FROM nodus_agent_runs WHERE workspace_id=? AND orchestration_id=? ORDER BY created_at ASC").bind(workspaceId,lastRun.id).all();
-        lastOrchestration={...lastRun,executions:(agentRuns.results||[]).map(x=>{let metrics={};try{metrics=JSON.parse(x.metrics_json||"{}");}catch{}return{agent_id:x.agent_id,version:x.agent_version,domain:x.domain,status:x.status,duration_ms:x.duration_ms,findings_generated:x.findings_generated,metrics,error:x.error_message||""};})};
+        const [agentRuns,taskRuns]=await Promise.all([
+          db.prepare("SELECT agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message FROM nodus_agent_runs WHERE workspace_id=? AND orchestration_id=? ORDER BY created_at ASC").bind(workspaceId,lastRun.id).all(),
+          db.prepare("SELECT agent_id,execution_json,delivery_status FROM nodus_agent_tasks WHERE workspace_id=? AND orchestration_id=?").bind(workspaceId,lastRun.id).all()
+        ]);
+        const tasksByAgent=new Map((taskRuns.results||[]).map(row=>{let task={};try{task=JSON.parse(row.execution_json||"{}");}catch{}return[row.agent_id,{...task,checks:task.checks||{},delivery_status:row.delivery_status}];}));
+        const tasks=taskRuns.results||[];
+        const tasksCompleted=tasks.filter(x=>x.delivery_status==="approved").length;
+        lastOrchestration={...lastRun,delivery_status:tasksCompleted===tasks.length?"approved":"held",tasks_assigned:tasks.length,tasks_completed:tasksCompleted,tasks_held:tasks.length-tasksCompleted,
+          executions:(agentRuns.results||[]).map(x=>{let metrics={};try{metrics=JSON.parse(x.metrics_json||"{}");}catch{}return{agent_id:x.agent_id,version:x.agent_version,domain:x.domain,status:x.status,duration_ms:x.duration_ms,findings_generated:x.findings_generated,metrics,error:x.error_message||"",...(tasksByAgent.has(x.agent_id)?{task:tasksByAgent.get(x.agent_id)}:{})};})};
       }
       return json({summary:summariseOperations(records),...records,memory:memory||{},lastOrchestration});
     }
@@ -290,7 +297,7 @@ export async function onRequest(context) {
         analysed_at:now,records_analysed:result.records_analysed,
         recommendations_created_or_refreshed:result.persistence.refreshed,
         recommendations_closed_as_stale:result.persistence.staleClosed,
-        orchestration:{id:orchestration.orchestration_id,status:orchestration.status,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions,supervision:orchestration.supervision},
+        orchestration:{id:orchestration.orchestration_id,status:orchestration.status,delivery_status:orchestration.delivery_status,tasks_assigned:orchestration.tasks_assigned,tasks_completed:orchestration.tasks_completed,tasks_held:orchestration.tasks_held,agents_total:orchestration.agents_total,agents_completed:orchestration.agents_completed,agents_failed:orchestration.agents_failed,candidates_generated:orchestration.candidates_generated,findings_verified:orchestration.findings_verified,findings_rejected:orchestration.findings_rejected,executions:orchestration.executions,supervision:orchestration.supervision},
         recommendations:result.recommendations
       });
     }
