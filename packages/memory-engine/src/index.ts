@@ -1,0 +1,9 @@
+export type EntityRow={id:string;organization_id:string;created_at?:string;updated_at?:string;[key:string]:unknown};
+export type BusinessMemoryInput={organizationId:string;clients:EntityRow[];projects:EntityRow[];tasks:EntityRow[];opportunities:EntityRow[];events:EntityRow[]};
+export type BusinessMemorySnapshot={organizationId:string;generatedAt:string;counts:Record<string,number>;clients:EntityRow[];projects:EntityRow[];tasks:EntityRow[];opportunities:EntityRow[];recentEvents:EntityRow[];sourceIds:Record<string,string[]>;warnings:string[]};
+function tenantRows(rows:EntityRow[],org:string,label:string,warnings:string[]){return rows.filter(row=>{const ok=row.organization_id===org&&typeof row.id==="string";if(!ok)warnings.push(label+": excluded record with missing or mismatched tenant identity");return ok;});}
+export function buildBusinessMemory(input:BusinessMemoryInput,now=new Date()):BusinessMemorySnapshot{
+ const warnings:string[]=[];const clients=tenantRows(input.clients,input.organizationId,"clients",warnings);const projects=tenantRows(input.projects,input.organizationId,"projects",warnings);const tasks=tenantRows(input.tasks,input.organizationId,"tasks",warnings);const opportunities=tenantRows(input.opportunities,input.organizationId,"opportunities",warnings);const events=tenantRows(input.events,input.organizationId,"events",warnings);
+ const recentEvents=[...events].sort((a,b)=>Date.parse(String(b.created_at??0))-Date.parse(String(a.created_at??0))).slice(0,200);
+ return {organizationId:input.organizationId,generatedAt:now.toISOString(),counts:{clients:clients.length,projects:projects.length,tasks:tasks.length,opportunities:opportunities.length,events:events.length},clients,projects,tasks,opportunities,recentEvents,sourceIds:{clients:clients.map(x=>x.id),projects:projects.map(x=>x.id),tasks:tasks.map(x=>x.id),opportunities:opportunities.map(x=>x.id)},warnings};
+}

@@ -1,166 +1,84 @@
 # NODUS
 
-**NODUS is an Autonomous Revenue Intelligence Platform.** It continuously observes business records, connects revenue context, prioritises opportunities, verifies recommendations and helps operators make better revenue decisions. It is a decision-making layer alongside systems of record, not a CRM, assistant or generic workflow tool. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
+**Networked Operations, Decision & Understanding System**
 
+An integrated revenue intelligence and operations system that understands commercial environments, identifies opportunities, determines priorities and drives verified execution.
 
-## Runtime architecture
+NODUS helps service businesses stay on top of opportunities, risks, clients, projects and priorities. Customers use one operational workspace and one Central Intelligence interface. They do not prompt or manage internal specialist systems.
 
-- **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
-- **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions and customer entitlements.
-- **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
-- **Scheduled sales agent:** `workers/sales-agent.js` is a separate Cloudflare Worker configured by `wrangler.sales-agent.toml`. Its 15-minute Cron Trigger reviews active paid workspaces, applies deterministic follow-up rules, and creates idempotent internal tasks. It uses optional Workers AI for advisory strategy; external communication remains disabled.
-- **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).\n- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
-- **Founder console:** `/founder.html` uses the founder token for internal operating functions.
-- **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
-- **Customer portal:** `/customer.html` supports one-time invitation activation, login, password reset, workspace updates, customer requests and JSON data export.
-- **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated revenue operations workspace with lead and opportunity stages, activity tracking, deterministic prioritisation, evidence-backed recommendations, AI-assisted analysis and internal task management.
-- **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
-- **Customer operations desk:** `/customers.html` lets the founder grant time-bounded customer entitlements after confirming the commercial arrangement, manage client workspaces, manually issue identity-verified password-reset links, suspend/close access, publish customer updates, manage support-request status and perform verified account/workspace deletion.
-- **Commercial access:** `/billing.html` explains direct client engagement. NODUS publishes no fixed prices, public checkout or payment form. Prospects contact NODUS to agree scope and commercial terms privately. After the arrangement is confirmed, the founder uses `/customers.html` to grant a time-bounded entitlement to the customer's business email and create a unique, single-use invitation. The customer activates through the private invitation link at `/customer.html`; no shared activation code is required. Payment is arranged and confirmed outside the website.
+## Product experience
 
-## Implemented capabilities
+A customer signs in and sees:
+- Current priorities, opportunities, risks and recommended actions.
+- Clients, projects, tasks and opportunities in one business workspace.
+- Business memory built from source records and operational activity.
+- Recommendations with rationale, evidence, confidence basis and verification status.
+- A persistent conversation with Central Intelligence for questions, corrections and objectives.
+- Work history, deliverables, billing and usage.
 
-### Sales operations and agent foundation
+Central Intelligence is the customer's point of contact. It knows NODUS's operating job; the customer supplies business context, goals and corrections. The internal workforce performs bounded analysis behind the interface.
 
-- Public inbound enquiry intake and founder-only lead pipeline management.
-- D1-backed fixed-window rate limits on public enquiry and customer activation attempts; network identifiers are keyed with the server-side founder secret and SHA-256 hashed; raw IP addresses are not stored.
-- Baseline security headers on API responses.
-- Persistent founder-entered business memory.
-- AI-assisted sales pipeline review and evidence-aware business planning.
-- CSV-derived dataset import, deterministic column profiling and optional AI interpretation.
-- Internal task management and approval queue.
-- Allowlisted internal task actions with audit events.
-- Deterministic 12-step engine pipeline: understand, retrieve, gather evidence, apply constraints, propose options, compare, select, decompose, execute, verify, record and update memory.
-- L1/L2/L3 permission model. Unknown action types default to L3; L3 actions require an unexpired explicit grant and per-execution approval. Kill switch and daily spend-limit primitives are implemented.
-- Engine execution is currently limited to creating internal follow-up tasks. No customer communications, external CRM writes, legal commitments or financial actions are autonomously executed.
-- Paid customer workspaces have a separate CRM schema and customer-session-authenticated sales APIs. Each query is scoped to the authenticated workspace ID; customer records are not read from or written to the founder pipeline.
-- Customer sales analysis combines the Business Digital Twin, deterministic evidence scoring and optional Workers AI strategic review. Agent runs and internal follow-up tasks are persisted per workspace. Repeated runs use idempotency keys to avoid duplicate tasks.
-- Customer sales analysis is available on demand in the Pages app and as a scheduled background Worker. The scheduled Worker is a separate deployment and is not active merely because the Pages site is deployed. Email, WhatsApp, calendar and external CRM write integrations are not connected; external communication and commitments remain disabled.
-- Execution results are not reported as complete unless the runtime verifies the stored result.
+## Intelligence architecture
 
-### Commercial access
+The six packages below follow the requested product skeleton. The five specialist systems remain internal; Central Intelligence supervises them.
 
-Commercial terms and payment are agreed directly with each customer. The website has no fixed public prices, checkout or payment submission. After confirming the arrangement, the founder grants a time-bounded entitlement and creates a unique, single-use invitation tied to the approved business email. The customer accepts the invitation at `/customer.html`.
+- `memory-engine`: tenant-scoped business memory and source normalization.
+- `opportunity-engine`: due follow-ups, inactive opportunities and explicit expansion signals.
+- `risk-engine`: overdue tasks, neglected clients and stalled projects.
+- `recommendation-engine`: deterministic action generation and priority scoring.
+- `verification-engine`: independent source reload, tenant check, field/value match and output validation.
+- `orchestration-engine`: Central Intelligence, objective planning, bounded micro-operations, retries, execution receipts, rework supervision and result synthesis.
 
-## Database migrations
+Raw model output is never published directly. The standard operating path is:
 
-Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
+`Business records → Memory → Opportunity/Risk analysis → Priority ranking → Recommendations → Independent verification → Operations feed`
 
-1. `schema/0001_initial.sql`
-2. `schema/0003_agent_operations.sql`
-3. `schema/0004_sales_management.sql`
-4. `schema/0005_general_operations.sql`
-5. `schema/0006_lead_business_type.sql`
-7. `schema/0008_unified_engine.sql`
-9. `schema/0009_request_rate_limits.sql`
-10. `schema/0010_customer_workspaces.sql`
-11. `schema/0011_customer_password_recovery.sql`
-12. `schema/0012_customer_account_lifecycle.sql`
-13. `schema/0013_customer_sales_agent.sql`
-14. `schema/0015_manual_payments.sql`
-15. `schema/0016_prospect_intelligence.sql`
-16. `schema/0017_customer_business_memory.sql`
+Model-assisted planning and synthesis are disabled unless the operator explicitly enables them. Deterministic rules, state transitions, source validation and priority scoring remain the default.
 
-`docs/future/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
+## Monorepo
 
-Use the dedicated `wrangler.migrations.toml` configuration so Wrangler reads `schema/` and excludes the reserved future schema. Verify with `npx wrangler d1 migrations list LEADS_DB --remote --config wrangler.migrations.toml`; apply pending active migrations with `npx wrangler d1 migrations apply LEADS_DB --remote --config wrangler.migrations.toml`. The production database has been schema-checked and its active migrations 0001 and 0003–0013 are recorded in `d1_migrations`. Back up production data before future schema changes. Migration 0010 provides customer accounts and workspaces; 0011 provides password recovery; 0012 provides lifecycle audit; 0013 provides the customer CRM and sales-agent tables.
+- `apps/website`: public product website and isolated demonstration.
+- `apps/dashboard`: authentication, customer workspace, Central Intelligence conversation, operations feed, records and billing.
+- `apps/api`: internal API application.
+- `packages/`: six intelligence and orchestration packages.
+- `database/migrations`: PostgreSQL schema and security policies.
+- `docs/`: operating model, delivery gates and system documentation.
 
-## Cloudflare configuration
+## Plans
 
-Repository settings:
+- **Free workspace:** bounded standard intelligence and a small daily request allowance.
+- **Starter — $99/month:** business workspace, memory, client/project/task tracking, opportunity and risk detection, recommendations, verification and operations feed.
+- **Growth — $299/month:** Starter plus expanded team capacity and advanced intelligence.
 
-- Pages project name: `nodus-official`
-- Pages build command: `npm run build` (embeds current static assets into the advanced-mode Worker)
-- Pages output directory: `.`
-- Advanced-mode Worker: `_worker.js`
-- D1 binding: `LEADS_DB`
-- Workers AI binding: `AI`
-- Compatibility date: `2026-12-05`
+The current application enforces daily request caps: Free 5, Starter 10, Growth 30. These are safety limits, not a complete token-credit or overage meter. They are configurable product limits and must be reviewed before public commercial launch.
 
-Required secrets and variables:
+## Billing
 
-| Name | Type | Purpose |
-|---|---|---|
-| `NODUS_ADMIN_TOKEN` | Secret | Founder API access and rate-limit keying |
-| `NODUS_APP_URL` | Variable | Canonical HTTPS application origin |
+The application now contains a PayPal Subscriptions checkout path, subscription state records, signed-webhook verification, plan entitlements and cancellation handling. Manual PayPal.me payment verification has been retired from the customer application.
 
+Checkout is not live until an eligible merchant account has active subscription plans and the server-side credentials, plan IDs and webhook ID are configured. PayPal's custom Subscriptions REST integration is limited to select partners; verify merchant eligibility before relying on it. NODUS prices are USD. Never expose payment secrets in client code.
 
-## Engine API
+## Local development
 
-All engine and founder operations require `Authorization: Bearer <NODUS_ADMIN_TOKEN>`.
+Requirements: Node.js 20.11+ and pnpm 10+.
 
-- `GET /api/engine/policy` — read the founder execution policy. With no row, the kill switch defaults to engaged.
-- `POST /api/engine/policy` — configure `pause_all`, allowlisted L2 actions, blocked actions and daily limits.
-- `POST /api/engine/run` — execute the deterministic analysis pipeline against the current lead pipeline; any internal task creation requires the policy to permit it.
-- `GET /api/agent/memory`, `POST /api/agent/memory` — founder memory.
-- `POST /api/agent/sales` — AI-assisted sales management review.
-- `POST /api/agent/plan` — AI-assisted business plan.
-- `GET/POST/PATCH /api/agent/tasks` — internal task management.
-- `GET/POST/PATCH /api/agent/actions` — approval requests and approved internal task operations.
+1. Configure Supabase URL, publishable/anon key and server-only service-role key.
+2. Apply the migrations in `database/migrations`.
+3. Configure Auth redirect URLs for the dashboard.
+4. Copy `.env.example` into the relevant app environments and set secrets only in the server environment.
+5. Run `pnpm install`.
+6. Start `pnpm dev:website` and `pnpm dev:dashboard` in separate terminals.
 
-The deterministic engine and the Workers AI copilot are separate: model output is advisory, while permissions, execution and verification are enforced by code.
+## Trust boundaries
 
-## Engineering and trust documentation
+- Confidence is an evidence-completeness score, not a calibrated probability of commercial success.
+- Recommendations retain source identifiers, observed values, rule identifiers and verification outcomes.
+- Unsupported, stale or contradictory findings are withheld.
+- Customer data is organization-scoped with Row Level Security.
+- NODUS does not claim to monitor disconnected CRM, ATS, email, calendar or messaging systems.
+- External communications and consequential actions require explicit authorization and an execution receipt.
+- Demo data is fictional and isolated from customer workspaces.
 
-- [Platform architecture](./docs/PLATFORM_ARCHITECTURE.md) — current runtime, data flow, boundaries and readiness model.
-- [System foundation](./docs/SYSTEM_FOUNDATION.md) — code ownership, request lifecycle and engineering principles.
-- [Security and trust](./docs/SECURITY_AND_TRUST.md) — implemented controls, data handling and production gaps.
-- [Agent runtime contract](./docs/AGENT_RUNTIME_CONTRACT.md) — scheduled sales-agent scope and acceptance criteria.
-- [Launch gates](./docs/LAUNCH_GATES.md) — release checklist and evidence required for acceptance.
+## Release status
 
-## Operations
-
-See [OPERATIONS-RUNBOOK.md](./OPERATIONS-RUNBOOK.md) for Cloudflare Pages build settings, the exact D1 migration order, first-deployment checks and invitation-based customer onboarding. See [GTM-90-DAY.md](./GTM-90-DAY.md) for the evidence-led first-customer and recurring-revenue plan.
-
-## Verification
-
-Run locally with Node.js 22:
-
-```sh
-npm run check
-npm test
-npm run build
-```
-
-GitHub Actions runs syntax/interface checks, unit tests and the production Worker build on pushes and pull requests to `main`.
-
-
-## Remaining launch gates
-
-The following are implemented in code but are not yet production-accepted:
-
-1. Verify active D1 migrations and that `/api/health` reports expected schema capabilities.
-2. Run end-to-end D1 acceptance tests for invitation creation/expiry/replay, login, logout, password reset, workspace suspension, export, deletion and cross-workspace isolation.
-3. Configure `NODUS_ADMIN_TOKEN` as a non-empty production secret. No shared customer activation secret is used; customers activate through one-time invitations. Confirm the founder console and invitation-based customer activation work before enabling the first customer.
-4. Verify identity-checked password-reset delivery; links currently require manual sharing by the operator.
-5. Complete customer support ownership, response targets, a documented retention schedule and reviewed customer contracts/privacy terms.
-6. Verify backup restoration, monitoring, abuse controls, alerting and disaster-recovery procedures.
-7. Complete independent security review and production acceptance testing.
-8. Verify the actual Cloudflare Pages deployment, D1 binding, Workers AI binding and production secrets.
-9. Validate real buyer demand, deliver paid engagements, measure customer outcomes and record actual revenue.
-
-The founder's internal records remain separate from customer workspaces. Do not invite external customers or upload confidential business datasets until end-to-end isolation and security tests pass.
-
-## CI and manual Cloudflare deployment
-
-The checks workflow runs on pushes and pull requests to `main`. The Cloudflare deployment workflow runs on relevant changes to `main` after source checks and unit tests pass. It requires the `CLOUDFLARE_API_TOKEN` repository Actions secret; if that secret is absent, the workflow fails clearly instead of reporting a successful skipped deployment.
-
-For a Cloudflare Dashboard launch, connect the `NodusOfficial/Nodus` repository to the Pages project, select branch `main`, set the build command to `npm run build` and the output directory to `.`. Configure the `LEADS_DB` D1 binding, the `AI` Workers AI binding and the environment variables/secrets listed above for the production environment. Verify and apply migrations with `wrangler.migrations.toml` before testing the corresponding APIs. Set Node.js 22 for the build environment.
-
-Deploy the scheduled sales agent separately after applying migration 0013 and verifying the D1 binding: `npx wrangler deploy --config wrangler.sales-agent.toml`. Confirm the Cron Trigger exists in Cloudflare and inspect Worker logs. The scheduled Worker is configured to process up to 50 active paid workspaces per invocation; paused workspaces are skipped. Confirm that the separate Worker has actually been deployed and its Cron Trigger is active before relying on scheduled runs. It creates internal tasks only.
-
-
-
-## Product direction
-
-NODUS remains platform-independent. Shopify and other business systems are optional adapters, not prerequisites or the product boundary. Prioritise integrations only when a paying customer's workflow requires them. The core product is the persistent business context, intelligence, decision, execution, verification and audit system.
-
-
-## Production deployment target
-
-Cloudflare Pages, Workers, D1 and Workers AI are the supported production infrastructure for NODUS. Vercel is not part of the commercial deployment path. Legacy Vercel configuration files are retained for historical reference only and must not be used for production releases.
-
-
-## NODUS core interface
-
-The public experience uses an obsidian and olive foundation with warm champagne-gold accents, editorial typography, restrained motion and evidence-led product demonstrations. The root homepage is the canonical public product page. The Cloudflare Pages build embeds the current public pages and SEO assets into the advanced-mode Worker.
+The rebuild is under active validation. Passing CI does not equal production readiness. A real tenant, cross-tenant isolation test, browser acceptance test, verified payment checkout and production deployment are still required before NODUS is represented as client-ready.

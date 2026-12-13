@@ -1,0 +1,1 @@
+import {SignupForm} from "./form";export default function SignupPage(){return <main className="shell" style={{maxWidth:480,paddingTop:100}}><div className="eyebrow">NODUS / CREATE ACCOUNT</div><h1 style={{fontSize:38}}>Create your account</h1><p className="muted">Set up your account, then create your organization's private workspace.</p><SignupForm/></main>}

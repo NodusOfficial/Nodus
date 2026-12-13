@@ -1,33 +1,39 @@
 name: NODUS checks
-
 on:
   push:
-    branches: [main]
+    branches: ["main", "rebuild/**", "release/**"]
   pull_request:
-    branches: [main]
-  schedule:
-    - cron: '41 3 * * *'
-
-permissions:
-  contents: read
-
+    branches: ["main"]
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Syntax and interface checks
-        run: npm run check
-      - name: Unit tests
-        run: npm test 2>&1 | tee test-results.log
-      - name: Preserve test output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nodus-test-results
-          path: test-results.log
-      - name: Production Worker build
-        run: npm run build
+      - run: pnpm install --no-frozen-lockfile
+      - name: Check dashboard compatibility with Cloudflare vinext
+        working-directory: apps/dashboard
+        run: pnpm dlx vinext check
+      - name: Check website compatibility with Cloudflare vinext
+        working-directory: apps/website
+        run: pnpm dlx vinext check
+      - name: Initialize dashboard Cloudflare build in the CI workspace
+        working-directory: apps/dashboard
+        run: pnpm dlx vinext init --platform=cloudflare --name nodus-dashboard-preview --cdn-cache=none --data-cache=none --image-optimization=none
+      - run: pnpm install --no-frozen-lockfile
+      - name: Build dashboard for Cloudflare Workers
+        working-directory: apps/dashboard
+        run: pnpm run build:vinext
+      - name: Initialize website Cloudflare build in the CI workspace
+        working-directory: apps/website
+        run: pnpm dlx vinext init --platform=cloudflare --name nodus-website-preview --cdn-cache=none --data-cache=none --image-optimization=none
+      - run: pnpm install --no-frozen-lockfile
+      - name: Build website for Cloudflare Workers
+        working-directory: apps/website
+        run: pnpm run build:vinext
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm -r build
