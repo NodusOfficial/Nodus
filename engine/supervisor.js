@@ -12,7 +12,7 @@ function deterministicChallenge(findings){
   if(!finding||!String(finding.title||"").trim()||!String(finding.rationale||"").trim()||!String(finding.next_action||"").trim())reason="incomplete_finding";
   else if(!Number.isInteger(Number(finding.priority_score))||Number(finding.priority_score)<0||Number(finding.priority_score)>100)reason="invalid_priority_score";
   else if(!Array.isArray(finding.evidence)||finding.evidence.length===0)reason="missing_evidence";
-  else if(/\\b(guaranteed|certain to|will close|will churn|definitely|probability of closing|100% certain)\\b/i.test([finding.title,finding.rationale,finding.next_action].join(" ")))reason="unsupported_outcome_claim";
+  else if(/\b(guaranteed|certain to|will close|will churn|definitely|probability of closing|100% certain)\b/i.test([finding.title,finding.rationale,finding.next_action].join(" ")))reason="unsupported_outcome_claim";
   if(reason)rejected.push({fingerprint:finding?.fingerprint||"unknown",reason_code:reason});
   else retained.push({...finding,supervision:{decision:"retained",reason_code:"passed_deterministic_challenge",method:"deterministic-challenge"}});
  }
