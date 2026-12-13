@@ -11,8 +11,11 @@ function recordsForDomain(records, domain) {
 }
 
 function parseResponse(result) {
-  const raw = typeof result === "string" ? result : result?.response || result?.output_text || "";
-  if (!raw) return null;
+  if (result?.response && typeof result.response === "object") return result.response;
+  const raw = typeof result === "string" ? result :
+    (typeof result?.response === "string" ? result.response :
+    result?.choices?.[0]?.message?.content || result?.output_text || "");
+  if (typeof raw !== "string" || !raw.trim()) return null;
   const clean = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
   try { return JSON.parse(clean); } catch { return null; }
 }
