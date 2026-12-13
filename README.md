@@ -16,13 +16,13 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 - New workspace-scoped client, project, task, opportunity, conversation, document and recommendation records.
 - A recommendation-to-action workflow that converts verified findings into idempotent, evidence-linked, workspace-scoped tasks with an activity audit trail.
 - A multi-agent orchestration runtime with nine independent micro-agents covering stalled opportunities, next-step integrity, client engagement, project risk, task deadlines, task ownership, pipeline quality, portfolio patterns and business knowledge; bounded Cloudflare Workers AI reasoning; independent exact-evidence verification; central supervisory challenge and ranking; execution traces; feedback history; and stale-recommendation cleanup.
-- A separately configurable 15-minute scheduled Worker for recurring analysis (not deployed in this release). A public operational audit and access-request workflow feed reviewed prospects into the operator console.
+- A preview-only scheduled Worker, triggered every 15 minutes and capped to one full analysis per active workspace every 24 hours. It runs the same nine-specialist intelligence cycle, source recheck, supervisory gate and per-agent task receipts. A public operational audit and access-request workflow feed reviewed prospects into the operator console.
 
 ## Checks and deployment
 
-Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. Apply pending D1 migrations `0018`–`0024` to the isolated preview database first. Migrations `0021_agent_orchestration.sql` through `0024_business_memory_sources.sql` are applied to `nodus-preview`; production has not been migrated. The Pages project build output is the repository root.
+Use Node.js 22. Run `npm test`, `npm run check` and `npm run build`. The preview database has migrations through `0026_recommendation_actions.sql`, including orchestration accountability, feedback, queued analysis, business-memory sources and idempotent recommendation-to-task conversion. Production has not been migrated. The Pages project build output is the repository root.
 
-The scheduled analysis Worker uses the same orchestration runtime. `wrangler.analysis-agent.toml` targets production D1; `wrangler.analysis-agent.preview.toml` targets the isolated preview database. The scheduled Worker is not deployed yet.
+The preview scheduled Worker is deployed as `nodus-analysis-agent-preview` with preview D1 and Workers AI bindings. Its `/health` endpoint is `https://nodus-analysis-agent-preview.dhairytopia.workers.dev/health`. It runs every 15 minutes but analyses each eligible workspace no more than once per 24 hours. The production Worker is not deployed.
 
 ## Access
 
@@ -30,7 +30,7 @@ Customer workspaces use operator-issued invitations and existing manual entitlem
 
 ## Boundaries
 
-NODUS analyses records entered by the customer. It does not send messages, write to third-party systems, initiate payments or guarantee commercial outcomes. A verified recommendation can be explicitly converted into one idempotent, evidence-linked workspace task. That is an internal NODUS action; external communications and third-party writes are not enabled. Cron configuration in source does not prove the scheduled Worker has been deployed or is running.
+NODUS analyses records entered by the customer. It does not send messages, write to third-party systems, initiate payments or guarantee commercial outcomes. A verified recommendation can be explicitly converted into one idempotent, evidence-linked workspace task. That is an internal NODUS action; external communications and third-party writes are not enabled. The preview cron trigger is configured in Cloudflare. Production scheduling remains disabled.
 
 
 ## Specialist intelligence runtime
