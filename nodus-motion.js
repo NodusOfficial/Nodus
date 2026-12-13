@@ -40,10 +40,10 @@ if(canvas){
    const force=Math.min(1,Math.hypot(p.vx,p.vy)/30);ctx.globalAlpha=.22+force*.58;ctx.fillStyle=force>.16?"#e0cfaa":"#a99b7b";ctx.fillText(p.g,p.x+p.vx,p.y+p.vy);
   }
   ctx.globalAlpha=1;
-  if(pointer.active)frame=requestAnimationFrame(draw);else{cancelAnimationFrame(frame);frame=0}
+  const settling=points.some(p=>Math.abs(p.vx)+Math.abs(p.vy)>.18);if(pointer.active||settling)frame=requestAnimationFrame(draw);else frame=0;
  }
  canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();pointer={x:e.clientX-r.left,y:e.clientY-r.top,active:true};if(!frame)frame=requestAnimationFrame(draw)});
- canvas.addEventListener("pointerleave",()=>{pointer.active=false;if(!frame)frame=requestAnimationFrame(draw);else{cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}});
+ canvas.addEventListener("pointerleave",()=>{pointer.active=false;if(!frame)frame=requestAnimationFrame(draw)});
  if("ResizeObserver"in window)new ResizeObserver(resize).observe(canvas);else addEventListener("resize",resize,{passive:true});resize();
 }
 })();
