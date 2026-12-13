@@ -6,9 +6,9 @@ import { verificationAgent } from "./agents/verification-agent.js";
 
 const AGENTS = [opportunityAgent, relationshipAgent, deliveryRiskAgent, portfolioAgent];
 
-export async function orchestrateBusinessIntelligence(records = {}, now = new Date().toISOString()) {
+export async function orchestrateBusinessIntelligence(records = {}, now = new Date().toISOString(), ai = null) {
   const startedAt = new Date().toISOString();
-  const context = { now, workspaceContext: records.memory || null };
+  const context = { now, ai, workspaceContext: records.memory || null };
   const executions = await Promise.all(AGENTS.map(async agent => {
     const started = Date.now();
     try {
