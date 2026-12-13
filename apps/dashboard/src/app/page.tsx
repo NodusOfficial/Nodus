@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {PublicHome} from "./public-home";
 import {WorkspaceNav} from "@/components/workspace-nav";
+import {IntelligenceChat} from "./intelligence-chat";
 import {createClient} from "@/lib/supabase/server";
 
 export default async function Home(){
@@ -42,24 +43,7 @@ export default async function Home(){
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginTop:24}}>
         {[[ "LATEST CYCLE",latest?.status??"No cycle yet"],["CURRENT STAGE",latest?.current_stage??"Awaiting objective"],["VERIFIED FINDINGS",String(feed.length)],["OPERATING MODE","Supervised autonomy"]].map(([k,v])=><div className="panel" key={k} style={{padding:18}}><div className="eyebrow">{k}</div><div style={{fontSize:20,marginTop:12}}>{v}</div></div>)}
       </section>
-      <section className="panel" style={{padding:26,marginTop:16,display:"grid",gridTemplateColumns:"minmax(0,1.4fr) minmax(240px,.6fr)",gap:24}}>
-        <div>
-          <div className="eyebrow">CENTRAL INTELLIGENCE · YOUR OPERATING PARTNER</div>
-          <h2 style={{fontSize:29,lineHeight:1.12,margin:"10px 0"}}>What does your business need to achieve?</h2>
-          <p className="muted" style={{lineHeight:1.7}}>Give Central Intelligence an outcome, a business problem or a decision that needs attention. It interprets the need, plans bounded work, coordinates the factory and returns verified findings. You do not manage the specialists.</p>
-          {canAssign?<form action="/api/analyze" method="post" style={{display:"grid",gap:12,marginTop:18}}>
-            <textarea className="field" name="objective" rows={4} maxLength={1200} required placeholder="Example: Find client relationships at risk, identify the most recoverable opportunities, and prepare a prioritised recovery plan. Include the evidence behind each recommendation." style={{resize:"vertical",lineHeight:1.6}}/>
-            <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}><span className="muted" style={{fontSize:11}}>{organization.plan==="free"?"Free access · one bounded objective per UTC day.":"Advanced access · subject to configured usage limits."}</span><button className="button primary">Assign objective to NODUS ↗</button></div>
-          </form>:<div className="panel" style={{padding:16,marginTop:18}}><strong>Intelligence access is not active.</strong><p className="muted" style={{fontSize:13}}>You can prepare your business records while access is reviewed.</p><Link className="button" href="/billing">View access</Link></div>}
-        </div>
-        <aside style={{borderLeft:"1px solid var(--line)",paddingLeft:22}}>
-          <div className="eyebrow">THE FACTORY</div><h3 style={{fontSize:20,margin:"10px 0"}}>One point of contact. A coordinated workforce.</h3>
-          <p className="muted" style={{fontSize:13,lineHeight:1.7}}>Central Intelligence is the only customer-facing intelligence. Specialist systems work behind it on memory, opportunities, risks, recommendations and verification.</p>
-          <div style={{display:"grid",gap:8,marginTop:18}}>
-            {["Business context","Objective planning","Micro-operation orchestration","Independent verification","Safe delivery"].map((x,i)=><div key={x} style={{display:"flex",gap:10,alignItems:"center",fontSize:12}}><span className="eyebrow">0{i+1}</span>{x}</div>)}
-          </div>
-        </aside>
-      </section>
+      <IntelligenceChat plan={organization.plan??"free"} accessStatus={organization.access_status??"free"}/>
       <section style={{display:"grid",gridTemplateColumns:"minmax(0,1.2fr) minmax(260px,.8fr)",gap:16,marginTop:16}}>
         <div className="panel" style={{padding:22}}>
           <div className="eyebrow">VERIFIED BUSINESS INTELLIGENCE</div><h2 style={{fontSize:23,margin:"8px 0 16px"}}>What deserves your attention</h2>
