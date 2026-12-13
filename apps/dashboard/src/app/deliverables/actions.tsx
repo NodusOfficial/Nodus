@@ -1,1 +1,31 @@
-"use client";import {useState} from "react";export function DeliverableActions({id,status}:{id:string;status:string}){const[message,setMessage]=useState("");const[busy,setBusy]=useState(false);async function act(path:string,body?:unknown){setBusy(true);setMessage("");try{const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body??{})});const j=await r.json();if(!r.ok)throw new Error(j.error??"Action failed.");setMessage(path.endsWith("/convert")?"Tracked task created.":body&&typeof body==="object"&&"status"in body?"Status updated.":"Completed.");}catch(e){setMessage(e instanceof Error?e.message:"Action failed.");}finally{setBusy(false);}}if(status!=="published")return <p className="muted">Current status: {status}</p>;return <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14}}><button className="button" disabled={busy} onClick={()=>act(`/api/recommendations/${id}/convert`)}>Create tracked task</button><button className="button" disabled={busy} onClick={()=>act(`/api/recommendations/${id}/feedback`,{status:"completed"})}>Mark completed</button><button className="button" disabled={busy} onClick={()=>act(`/api/recommendations/${id}/feedback`,{status:"dismissed"})}>Dismiss</button>{message&&<span className="muted" style={{fontSize:12,alignSelf:"center"}}>{message}</span>}</div>}
+"use client";
+import {useState} from "react";
+
+export function DeliverableActions({id,status}:{id:string;status:string}){
+  const [message,setMessage]=useState("");const [feedbackType,setFeedbackType]=useState("correction");
+  const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
+  async function act(body:Record<string,unknown>){
+    setBusy(true);setNotice("");
+    try{const response=await fetch(`/api/recommendations/${id}/feedback`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error??"Feedback could not be submitted.");setNotice(result.message??"Recorded. Refresh to see the updated state.");}
+    catch(e){setNotice(e instanceof Error?e.message:"Action failed.");}
+    finally{setBusy(false);}
+  }
+  if(status!=="published")return <p className="muted">Current status: {status}</p>;
+  return <div style={{display:"grid",gap:10,marginTop:14}}>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <button className="button" disabled={busy} onClick={()=>act({status:"completed",message:message.trim()})}>Confirm outcome</button>
+      <button className="button" disabled={busy} onClick={()=>act({status:"dismissed",message:message.trim()})}>Dismiss finding</button>
+    </div>
+    <div style={{display:"grid",gridTemplateColumns:"minmax(150px,.35fr) minmax(220px,1fr)",gap:8}}>
+      <select className="field" value={feedbackType} onChange={e=>setFeedbackType(e.target.value)}>
+        <option value="correction">Factual correction</option><option value="quality">Quality issue</option><option value="preference">Operating preference</option><option value="outcome">Business outcome</option>
+      </select>
+      <textarea className="field" value={message} onChange={e=>setMessage(e.target.value)} rows={2} maxLength={2000} placeholder="Correct a fact, explain what is missing, or tell Central Intelligence what happened."/>
+    </div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}>
+      <span className="muted" style={{fontSize:11}}>Feedback is retained as business context for future work.</span>
+      <button className="button primary" disabled={busy||message.trim().length<4} onClick={()=>act({feedback_type:feedbackType,message:message.trim()})}>{busy?"Saving…":"Send feedback to Central Intelligence"}</button>
+    </div>
+    {notice&&<p className="muted" style={{fontSize:12}}>{notice}</p>}
+  </div>;
+}
