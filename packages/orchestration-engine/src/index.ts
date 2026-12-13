@@ -50,7 +50,7 @@ function superviseFindings(findings:Finding[],memory:BusinessMemorySnapshot){
  return{accepted,rejected};
 }
 export async function runOrganizationCycle(db:DB,organizationId:string,triggerType:"event"|"scheduled"|"manual"|"demo"="manual",objective?:string,workMode:"free"|"advanced"="free"){
- const objectiveContext=objective?.trim().slice(0,4000)??"";
+ let objectiveContext=objective?.trim().slice(0,4000)??"";
  const recordLimit=workMode==="advanced"?2000:500;
  const{data:active,error:activeError}=await db.from("orchestration_cycles").select("id").eq("organization_id",organizationId).eq("status","running").limit(1).maybeSingle();
  if(activeError)throw new Error("Check active orchestration cycle: "+activeError.message);
@@ -59,8 +59,13 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
  if(cycleError||!cycle){const{data:existing}=await db.from("orchestration_cycles").select("id").eq("organization_id",organizationId).eq("status","running").limit(1).maybeSingle();if(existing)return{cycleId:existing.id as string,status:"running",published:0,rejected:0,counts:{}};throw new Error("Start orchestration cycle: "+(cycleError?.message??"no cycle created"));}
  const cycleId=cycle.id as string;
  try{
-  const[clients,projects,tasks,opportunities,events,settings]=await Promise.all([getRows(db,"clients",organizationId,recordLimit),getRows(db,"projects",organizationId,recordLimit),getRows(db,"tasks",organizationId,recordLimit),getRows(db,"opportunities",organizationId,recordLimit),getRows(db,"events",organizationId,recordLimit),db.from("organization_settings").select("*").eq("organization_id",organizationId).maybeSingle()]);
+  const[clients,projects,tasks,opportunities,events,settings,directives,feedback]=await Promise.all([getRows(db,"clients",organizationId,recordLimit),getRows(db,"projects",organizationId,recordLimit),getRows(db,"tasks",organizationId,recordLimit),getRows(db,"opportunities",organizationId,recordLimit),getRows(db,"events",organizationId,recordLimit),db.from("organization_settings").select("*").eq("organization_id",organizationId).maybeSingle(),db.from("business_directives").select("id,title,objective,priority,cadence").eq("organization_id",organizationId).eq("status","active").limit(30),db.from("work_feedback").select("feedback_type,message,work_request_id").eq("organization_id",organizationId).order("created_at",{ascending:false}).limit(20)]);
   if(settings.error)throw new Error(settings.error.message);
+  if(directives.error)throw new Error("Load active business directives: "+directives.error.message);
+  if(feedback.error)throw new Error("Load user feedback context: "+feedback.error.message);
+  const directiveContext=(directives.data??[]).map((d:any)=>`Standing objective [${d.priority}/${d.cadence}] ${d.title}: ${d.objective}`).join("\\n");
+  const feedbackContext=(feedback.data??[]).filter((x:any)=>x.message).map((x:any)=>`User feedback (${x.feedback_type}): ${x.message}`).join("\\n");
+  objectiveContext=[objectiveContext,directiveContext,feedbackContext].filter(Boolean).join("\\n\\n").slice(0,8000);
   const input={organizationId,clients,projects,tasks,opportunities,events};
   const memory=buildBusinessMemory(input);const snapshotHash=hash(memory);
   const memoryUnits=[["clients",clients],["projects",projects],["tasks",tasks],["opportunities",opportunities],["events",events]] as const;
@@ -91,6 +96,7 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
   const rejected=supervised.rejected.length+verificationRejected;const status=rejected?"partial":"completed";
   const summary=await synthesizeVerifiedSummary(verified.filter(x=>x.result.accepted).map(({candidate,result})=>({title:candidate.title,rationale:candidate.rationale,suggestedAction:candidate.suggestedAction,priority:candidate.priority,confidence:result.confidence})));
   await updateCycle(db,cycleId,{status,current_stage:"completed",completed_at:new Date().toISOString(),executive_summary:summary.summary});
+  if((directives.data??[]).length)await db.from("business_directives").update({last_run_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("organization_id",organizationId).eq("status","active");
   const{error:logError}=await db.from("activity_logs").insert({organization_id:organizationId,actor_type:"central_intelligence",action:"orchestration_cycle_completed",entity_type:"orchestration_cycle",entity_id:cycleId,details:{published,rejected,triggerType,objective:objectiveContext,workMode,recordLimit,counts:memory.counts,memoryMicrotasks:memoryReceipts.length,opportunityMicrotasks:Math.max(oppBatches.length,1),riskMicrotasks:Math.max(riskBatches.length,1),recommendationMicrotasks:Math.max(recommendationBatches.length,1),verificationMicrotasks:Math.max(verificationBatches.length,1),executive_summary:summary.summary,synthesis_model:summary.model}});
   if(logError)throw new Error("Persist central intelligence activity: "+logError.message);
   return{cycleId,status,published,rejected,counts:memory.counts,summary:summary.summary,objective:objectiveContext,workMode};
