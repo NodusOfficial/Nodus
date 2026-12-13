@@ -12,7 +12,7 @@ import { superviseFindings } from "./supervisor.js";
 
 const AGENTS=[opportunityAgent,opportunityNextStepAgent,relationshipAgent,deliveryRiskAgent,taskDeadlineAgent,taskOwnershipAgent,pipelineQualityAgent,portfolioAgent,knowledgeAgent];
 const countInputs=(records,types)=>Object.fromEntries(types.map(type=>[type,Array.isArray(records[type])?records[type].length:0]));
-const snapshot=(records,types)=>JSON.stringify(Object.fromEntries(types.map(type=>[type,records[type]||[]])));
+const snapshot=(records,types)=>JSON.stringify({collections:Object.fromEntries(types.map(type=>[type,records[type]||[]])),business_profile:records.memory||{}});
 async function hash(value){
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
  return[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
@@ -22,7 +22,7 @@ async function assignTask(agent,records,now){
  const inputSnapshot=snapshot(records,inputTypes);
  return{task_id:taskId,assigned_by:"central-supervisory-intelligence",assigned_to:agent.id,objective:agent.objective,
   micro_task:agent.objective,
-  input_types:inputTypes,allowed_categories:allowedCategories,input_record_counts:countInputs(records,inputTypes),
+  input_types:inputTypes,shared_context:["business_profile"],allowed_categories:allowedCategories,input_record_counts:countInputs(records,inputTypes),
   input_snapshot_hash:await hash(inputSnapshot),assigned_at:now,
   acceptance_criteria:["Agent execution completed without exception","Output categories belong to the assigned specialist contract","Every finding cites one or more current source fields","Independent evidence verification completed for every finding","Central challenge/review completed before publication"]};
 }
