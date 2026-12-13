@@ -10,7 +10,7 @@ async function token(){
  const data=await response.json();if(!response.ok||!data.access_token)throw new Error("Could not authenticate with payment provider.");
  return String(data.access_token);
 }
-async function verify(raw:string,event:unknown,request:Request){
+async function verify(event:unknown,request:Request){
  const webhookId=process.env.PAYPAL_WEBHOOK_ID;if(!webhookId)return false;
  const access=await token();
  const response=await fetch(base()+"/v1/notifications/verify-webhook-signature",{method:"POST",headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify({
@@ -28,12 +28,12 @@ export async function POST(request:Request){
  const raw=await request.text();let event:any;try{event=JSON.parse(raw);}catch{return NextResponse.json({error:"Invalid webhook payload."},{status:400});}
  if(!event?.id||!event?.event_type)return NextResponse.json({error:"Incomplete webhook event."},{status:400});
  try{
-  if(!await verify(raw,event,request))return NextResponse.json({error:"Webhook signature verification failed."},{status:400});
+  if(!await verify(event,request))return NextResponse.json({error:"Webhook signature verification failed."},{status:400});
   const db=createAdminClient();
   const{data:existing}=await db.from("billing_webhook_events").select("id,processed_at").eq("provider","paypal").eq("provider_event_id",event.id).maybeSingle();
   if(existing?.processed_at)return NextResponse.json({ok:true,duplicate:true});
   if(!existing){
-   const{error:insertError}=await db.from("billing_webhook_events").insert({provider:"paypal",provider_event_id:event.id,event_type:event.event_type,payload:event});
+   const{error:insertError}=await db.from("billing_webhook_events").insert({provider:"paypal",provider_event_id:event.id,event_type:event.event_type,payload:{resourceId:event.resource?.id??event.resource?.billing_agreement_id??null,resourceStatus:event.resource?.status??null,createTime:event.create_time??null}});
    if(insertError)return NextResponse.json({error:"Could not record webhook receipt."},{status:503});
   }
   const subscriptionId=String(event.resource?.id??event.resource?.billing_agreement_id??"");
@@ -45,6 +45,8 @@ export async function POST(request:Request){
   if(!subscriptionId)return NextResponse.json({error:"Subscription identifier missing from event."},{status:422});
   const{data:sub,error:subError}=await db.from("billing_subscriptions").select("id,organization_id,plan,status").eq("provider","paypal").eq("provider_subscription_id",subscriptionId).maybeSingle();
   if(subError||!sub)return NextResponse.json({error:"Subscription record not found; webhook will be retried."},{status:503});
+  if(event.resource?.plan_id&&String(event.resource.plan_id)!==sub.provider_plan_id)return NextResponse.json({error:"Webhook plan does not match the stored subscription."},{status:422});
+  if(event.resource?.custom_id&&String(event.resource.custom_id)!==sub.organization_id)return NextResponse.json({error:"Webhook organization does not match the stored subscription."},{status:422});
   const type=String(event.event_type);
   let status:string=sub.status;
   if(type==="BILLING.SUBSCRIPTION.CREATED")status="approval_pending";
@@ -56,7 +58,7 @@ export async function POST(request:Request){
   if(type==="BILLING.SUBSCRIPTION.CANCELLED"||type==="BILLING.SUBSCRIPTION.EXPIRED")status=type.endsWith("EXPIRED")?"expired":"cancelled";
   if(type==="BILLING.SUBSCRIPTION.SUSPENDED"||type==="PAYMENT.SALE.REFUNDED"||type==="PAYMENT.SALE.REVERSED")status="suspended";
   if(type==="BILLING.SUBSCRIPTION.PAYMENT.FAILED")status="payment_failed";
-  const update:any={status,provider_payload:{lastEventType:type,lastEventId:event.id,resource:event.resource??{}} ,updated_at:new Date().toISOString()};
+  const update:any={status,provider_payload:{lastEventType:type,lastEventId:event.id,resourceStatus:event.resource?.status??null,planId:event.resource?.plan_id??null,updateTime:event.resource?.update_time??null} ,updated_at:new Date().toISOString()};
   if(type==="PAYMENT.SALE.COMPLETED")update.last_payment_at=event.create_time??new Date().toISOString();
   const{error:updateError}=await db.from("billing_subscriptions").update(update).eq("id",sub.id);
   if(updateError)return NextResponse.json({error:"Could not update subscription state."},{status:503});
