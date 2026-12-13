@@ -25,7 +25,7 @@ Deploy the scheduled analysis Worker separately with `npx wrangler deploy --conf
 
 ## Access
 
-Customer workspaces use operator-issued invitations and existing manual entitlements. See `docs/ACCESS.md`. Do not expose the admin token or enable public self-registration for the paid workspace.
+Customer workspaces use operator-issued invitations and existing manual entitlements. See `docs/ACCESS.md`. The unlinked operator console is served at `/ops/`. Do not expose the admin token or enable public self-registration for the paid workspace.
 
 ## Boundaries
 

@@ -61,18 +61,43 @@ export async function onRequest(context) {
       if(!await rateAllowed(db,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);
     }
 
-    // Founder-controlled invitation issuance. Payment approval remains manual.
-    if(path[0]==="admin"&&path[1]==="invitations"&&method==="POST") {
+    // Operator console API. The secret is never exposed to the browser.
+    if(path[0]==="admin") {
       const header=request.headers.get("authorization")||"",secret=env.NODUS_ADMIN_TOKEN||"";
       if(!secret||!header.startsWith("Bearer ")||!safeEqual(header.slice(7),secret))return json({error:"Unauthorized."},401);
-      const input=await body(request),email=String(input.email||"").trim().toLowerCase();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid customer email."},422);
-      const inviteToken=token(),inviteId=id(),expires=new Date(Date.now()+7*DAY).toISOString();
-      await db.batch([
-        db.prepare("INSERT INTO customer_invitations(id,email,token_hash,expires_at,accepted_at,created_by,created_at) VALUES(?,?,?,?, '', 'founder', ?)").bind(inviteId,email,await digest(inviteToken),expires,now),
-        db.prepare("INSERT INTO customer_entitlements(id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) VALUES(?,?, 'manual', ?, 'nodus_workspace', 'active', ?, '', ?)").bind(id(),email,inviteId,now,now)
-      ]);
-      return json({invitation:{id:inviteId,email,expires_at:expires,url:new URL("/app/?invite="+inviteToken,request.url).toString()}},201);
+      if(path[1]==="overview"&&method==="GET") {
+        const [workspaces,entitlements,recommendations,analysis]=await Promise.all([
+          db.prepare("SELECT COUNT(*) AS total FROM customer_workspaces").first(),
+          db.prepare("SELECT COUNT(DISTINCT customer_email) AS total FROM customer_entitlements WHERE entitlement='nodus_workspace' AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?)").bind(now,now).first(),
+          db.prepare("SELECT COUNT(*) AS total FROM nodus_recommendations WHERE status='open'").first(),
+          db.prepare("SELECT MAX(completed_at) AS latest FROM nodus_analysis_runs").first()
+        ]);
+        return json({stats:{workspaces:Number(workspaces?.total||0),activeEntitlements:Number(entitlements?.total||0),openRecommendations:Number(recommendations?.total||0),lastAnalysis:analysis?.latest||null}});
+      }
+      if(path[1]==="invitations"&&method==="GET") {
+        const result=await db.prepare("SELECT id,email,expires_at,accepted_at,created_at FROM customer_invitations ORDER BY created_at DESC LIMIT 50").all();
+        return json({invitations:result.results||[]});
+      }
+      if(path[1]==="invitations"&&method==="POST") {
+        const input=await body(request),email=String(input.email||"").trim().toLowerCase();
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid customer email."},422);
+        const inviteToken=token(),inviteId=id(),expires=new Date(Date.now()+7*DAY).toISOString();
+        await db.batch([
+          db.prepare("INSERT INTO customer_invitations(id,email,token_hash,expires_at,accepted_at,created_by,created_at) VALUES(?,?,?,?, '', 'founder', ?)").bind(inviteId,email,await digest(inviteToken),expires,now),
+          db.prepare("INSERT INTO customer_entitlements(id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) VALUES(?,?, 'manual', ?, 'nodus_workspace', 'active', ?, '', ?)").bind(id(),email,inviteId,now,now)
+        ]);
+        return json({invitation:{id:inviteId,email,expires_at:expires,url:new URL("/app/?invite="+inviteToken,request.url).toString()}},201);
+      }
+      if(path[1]==="invitations"&&path.length===3&&method==="DELETE") {
+        const invitation=await db.prepare("SELECT id FROM customer_invitations WHERE id=? AND accepted_at=''").bind(path[2]).first();
+        if(!invitation)return json({error:"Pending invitation not found."},404);
+        await db.batch([
+          db.prepare("UPDATE customer_invitations SET accepted_at='revoked' WHERE id=? AND accepted_at=''").bind(path[2]),
+          db.prepare("UPDATE customer_entitlements SET status='revoked' WHERE source_type='manual' AND source_id=? AND entitlement='nodus_workspace'").bind(path[2])
+        ]);
+        return json({ok:true});
+      }
+      return json({error:"Admin route not found."},404);
     }
 
     // Activate a workspace only with a valid, single-use operator invitation.

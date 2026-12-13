@@ -23,6 +23,10 @@ The response contains a one-time activation URL. Send it only to the invited ema
 
 The customer opens the invitation URL, confirms the invited email, enters their company name and chooses a password of at least 12 characters. NODUS creates the account and workspace using the existing customer identity tables.
 
+## Operator console
+
+Use the unlinked `/ops/` route to view workspace counts, issue invitations and revoke pending invitations. Enter the Cloudflare admin token; the page keeps it in memory only and never writes it to local storage.
+
 ## Important
 
 - Invitations use the existing `customer_invitations` and `customer_entitlements` tables.
