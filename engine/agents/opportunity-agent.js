@@ -10,6 +10,6 @@ export const opportunityAgent={...definition,async execute(records,context){
   const value=Number(o.value_amount),valueKnown=Number.isFinite(value)&&value>0;
   findings.push(makeFinding("stalled_opportunity","opportunity",o,"Opportunity has stalled: "+o.title,"The opportunity remains in "+o.stage+" with no recorded activity for "+age+" days."+(valueKnown?" Recorded value: "+o.currency+" "+value+".":" No reliable deal value is recorded."),"Review the buyer's current position, confirm whether the proposal is still active and record a dated next step.",Math.min(94,62+(o.stage==="proposal"||o.stage==="negotiation"?8:0)+Math.min(age,15)+(valueKnown?4:0)),[{entity_type:"opportunity",entity_id:o.id,field:"stage",value:o.stage},{entity_type:"opportunity",entity_id:o.id,field,value:stamp}]));
  }
- const model=await runModelAgent(context.ai,definition,records);
+ const model=await runModelAgent(context.ai,definition,records,context.assignedTask);
  return{findings:[...findings,...model.findings],metrics:{opportunities_examined:(records.opportunities||[]).length,stalled_detected:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
