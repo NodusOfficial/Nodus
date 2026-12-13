@@ -12,6 +12,6 @@ export const taskDeadlineAgent={...definition,async execute(records,context){
   const severity=t.priority==="urgent"?12:t.priority==="high"?8:0;
   findings.push(makeFinding(overdue?"overdue_work":"task_deadline_risk","task",t,overdue?"Task is overdue: "+t.title:"Task deadline is approaching: "+t.title,overdue?"The task remains "+t.status+" and its recorded due date passed "+late+" day(s) ago.":"The task remains "+t.status+" and is due in "+remaining+" day(s)."+(project?" It is linked to project "+project.name+".":""),"Confirm the owner and current status; agree the next action or revised date before this deadline affects delivery.",Math.min(98,(overdue?68+Math.min(late*2,20):58+(3-remaining)*4)+severity),[{entity_type:"task",entity_id:t.id,field:"due_at",value:t.due_at},{entity_type:"task",entity_id:t.id,field:"status",value:t.status}]));
  }
- const model=await runModelAgent(context.ai,definition,records);
+ const model=await runModelAgent(context.ai,definition,records,context.assignedTask);
  return{findings:[...findings,...model.findings],metrics:{tasks_examined:(records.tasks||[]).length,deadline_signals:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
