@@ -49,16 +49,16 @@ async function getRows(db,table,workspaceId) {
   const result=await db.prepare("SELECT * FROM "+table+" WHERE workspace_id=? ORDER BY updated_at DESC").bind(workspaceId).all();
   return result.results||[];
 }
-const TABLES={clients:"nodus_clients",projects:"nodus_projects",tasks:"nodus_tasks",opportunities:"nodus_opportunities"};
+const TABLES={clients:"nodus_clients",projects:"nodus_projects",tasks:"nodus_tasks",opportunities:"nodus_opportunities",interactions:"nodus_interactions",documents:"nodus_documents"};
 
 async function executeWorkspaceCycle(context,workspaceId,now=new Date().toISOString()){
  const db=dbOf(context.env);
- const [clients,projects,tasks,opportunities,memory,feedback]=await Promise.all([
+ const [clients,projects,tasks,opportunities,interactions,documents,memory,feedback]=await Promise.all([
   ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
   db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
   db.prepare("SELECT category,feedback_type,created_at FROM nodus_recommendation_feedback WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()
  ]);
- const records={clients,projects,tasks,opportunities,memory:memory||{},feedback:feedback.results||[]};
+ const records={clients,projects,tasks,opportunities,interactions,documents,memory:memory||{},feedback:feedback.results||[]};
  const orchestration=await orchestrateBusinessIntelligence(records,now,context.env.AI);
  const persistence=await persistRecommendations(db,workspaceId,orchestration.findings,now);
  await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
@@ -248,13 +248,13 @@ export async function onRequest(context) {
     const {workspaceId}=auth;
     if(path[0]==="auth"&&path[1]==="session"&&method==="GET")return json({user:{id:auth.user.account_id,email:auth.user.email},workspace:{id:workspaceId,display_name:auth.user.display_name,company:auth.user.company}});
     if(path[0]==="overview"&&method==="GET") {
-      const [clients,projects,tasks,opportunities,recommendations,memory,lastRun]=await Promise.all([
+      const [clients,projects,tasks,opportunities,interactions,documents,recommendations,memory,lastRun]=await Promise.all([
         ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
         db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all(),
         db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
         db.prepare("SELECT id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,started_at,completed_at FROM nodus_orchestration_runs WHERE workspace_id=? ORDER BY started_at DESC LIMIT 1").bind(workspaceId).first()
       ]);
-      const records={clients,projects,tasks,opportunities,recommendations:recommendations.results||[]};
+      const records={clients,projects,tasks,opportunities,interactions,documents,recommendations:recommendations.results||[]};
       let lastOrchestration=null;
       if(lastRun){
         const agentRuns=await db.prepare("SELECT agent_id,agent_version,domain,status,duration_ms,findings_generated,metrics_json,error_message FROM nodus_agent_runs WHERE workspace_id=? AND orchestration_id=? ORDER BY created_at ASC").bind(workspaceId,lastRun.id).all();
@@ -318,11 +318,17 @@ export async function onRequest(context) {
         const project=await db.prepare("SELECT id FROM nodus_projects WHERE id=? AND workspace_id=?").bind(input.project_id,workspaceId).first();
         if(!project)return json({error:"Project is outside this workspace."},422);
       }
+      if(input.opportunity_id) {
+        const opportunity=await db.prepare("SELECT id FROM nodus_opportunities WHERE id=? AND workspace_id=?").bind(input.opportunity_id,workspaceId).first();
+        if(!opportunity)return json({error:"Opportunity is outside this workspace."},422);
+      }
       const recordId=id();let sql,values;
       if(path[0]==="clients"){sql="INSERT INTO nodus_clients(id,workspace_id,name,company,email,status,last_contacted_at,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,name,String(input.company||"").slice(0,160),String(input.email||"").slice(0,200),["active","prospect","inactive"].includes(input.status)?input.status:"active",String(input.last_contacted_at||""),String(input.notes||"").slice(0,4000),now,now];}
       if(path[0]==="projects"){sql="INSERT INTO nodus_projects(id,workspace_id,client_id,name,description,status,due_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,name,String(input.description||"").slice(0,4000),["planned","active","blocked","completed","cancelled"].includes(input.status)?input.status:"active",String(input.due_at||""),now,now];}
       if(path[0]==="tasks"){sql="INSERT INTO nodus_tasks(id,workspace_id,client_id,project_id,title,description,status,priority,due_at,owner_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,input.project_id||null,name,String(input.description||"").slice(0,4000),["open","in_progress","blocked","completed","cancelled"].includes(input.status)?input.status:"open",["low","normal","high","urgent"].includes(input.priority)?input.priority:"normal",String(input.due_at||""),String(input.owner_name||"").slice(0,160),now,now];}
       if(path[0]==="opportunities"){const amount=input.value_amount===""||input.value_amount===undefined?null:Number(input.value_amount);if(amount!==null&&(!Number.isFinite(amount)||amount<0))return json({error:"Opportunity value must be a non-negative number."},422);sql="INSERT INTO nodus_opportunities(id,workspace_id,client_id,title,description,stage,value_amount,currency,next_step,last_activity_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,name,String(input.description||"").slice(0,4000),["new","qualified","proposal","negotiation","won","lost"].includes(input.stage)?input.stage:"new",amount,String(input.currency||"USD").toUpperCase(),String(input.next_step||"").slice(0,1000),String(input.last_activity_at||now),now,now];}
+      if(path[0]==="interactions"){sql="INSERT INTO nodus_interactions(id,workspace_id,client_id,opportunity_id,title,channel,direction,occurred_at,summary,outcome,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,input.opportunity_id||null,name,["email","call","meeting","whatsapp","other"].includes(input.channel)?input.channel:"other",["inbound","outbound","internal"].includes(input.direction)?input.direction:"internal",String(input.occurred_at||now),String(input.summary||name).slice(0,4000),String(input.outcome||"").slice(0,2000),now,now];}
+      if(path[0]==="documents"){sql="INSERT INTO nodus_documents(id,workspace_id,client_id,project_id,title,document_type,content_text,source_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,input.project_id||null,name,String(input.document_type||"note").slice(0,60),String(input.content_text||"").slice(0,12000),String(input.source_name||"").slice(0,240),now,now];}
       await db.prepare(sql).bind(...values).run();
       await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],recordId,"created",JSON.stringify({name}),now).run();
       await enqueueWorkspaceAnalysis(context,workspaceId,now);
@@ -336,6 +342,8 @@ export async function onRequest(context) {
       if(path[0]==="projects"){sql="UPDATE nodus_projects SET name=?,description=?,status=?,due_at=?,updated_at=? WHERE id=? AND workspace_id=?";values=[String(input.name??existing.name).trim(),String(input.description??existing.description),["planned","active","blocked","completed","cancelled"].includes(input.status)?input.status:existing.status,String(input.due_at??existing.due_at),now,recordId,workspaceId];}
       if(path[0]==="tasks"){sql="UPDATE nodus_tasks SET status=?,priority=?,due_at=?,updated_at=? WHERE id=? AND workspace_id=?";values=[["open","in_progress","blocked","completed","cancelled"].includes(input.status)?input.status:existing.status,["low","normal","high","urgent"].includes(input.priority)?input.priority:existing.priority,String(input.due_at??existing.due_at),now,recordId,workspaceId];}
       if(path[0]==="opportunities"){sql="UPDATE nodus_opportunities SET stage=?,next_step=?,last_activity_at=?,updated_at=? WHERE id=? AND workspace_id=?";values=[["new","qualified","proposal","negotiation","won","lost"].includes(input.stage)?input.stage:existing.stage,String(input.next_step??existing.next_step),String(input.last_activity_at??existing.last_activity_at),now,recordId,workspaceId];}
+      if(path[0]==="interactions"){sql="UPDATE nodus_interactions SET title=?,channel=?,direction=?,occurred_at=?,summary=?,outcome=?,updated_at=? WHERE id=? AND workspace_id=?";values=[String(input.title??existing.title).slice(0,160),["email","call","meeting","whatsapp","other"].includes(input.channel)?input.channel:existing.channel,["inbound","outbound","internal"].includes(input.direction)?input.direction:existing.direction,String(input.occurred_at??existing.occurred_at),String(input.summary??existing.summary).slice(0,4000),String(input.outcome??existing.outcome).slice(0,2000),now,recordId,workspaceId];}
+      if(path[0]==="documents"){sql="UPDATE nodus_documents SET title=?,document_type=?,content_text=?,source_name=?,updated_at=? WHERE id=? AND workspace_id=?";values=[String(input.title??existing.title).slice(0,160),String(input.document_type??existing.document_type).slice(0,60),String(input.content_text??existing.content_text).slice(0,12000),String(input.source_name??existing.source_name).slice(0,240),now,recordId,workspaceId];}
       await db.prepare(sql).bind(...values).run();
       await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],recordId,"updated",JSON.stringify(input),now).run();
       await enqueueWorkspaceAnalysis(context,workspaceId,now);
