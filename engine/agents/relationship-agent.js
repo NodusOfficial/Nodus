@@ -13,6 +13,6 @@ export const relationshipAgent={...definition,async execute(records,context){
   const activeWork=projects.length+tasks.length+opps.length;
   findings.push(makeFinding("client_attention","client",c,"Client relationship needs review: "+(c.company||c.name),"No client contact is recorded for "+age+" days."+(activeWork?" The account also has "+projects.length+" active project(s), "+tasks.length+" open task(s) and "+opps.length+" active opportunity/opportunities.":" No linked active work is currently recorded.") ,"Review the account context and decide whether a timely check-in or internal account review is warranted.",Math.min(90,48+Math.min(age-21,24)+(activeWork?12:0)),[{entity_type:"client",entity_id:c.id,field:"last_contacted_at",value:c.last_contacted_at},{entity_type:"client",entity_id:c.id,field:"status",value:c.status}]));
  }
- const model=await runModelAgent(context.ai,definition,records);
+ const model=await runModelAgent(context.ai,definition,records,context.assignedTask);
  return{findings:[...findings,...model.findings],metrics:{clients_examined:(records.clients||[]).length,relationships_to_review:findings.length,reasoning_mode:model.mode,model_findings:model.findings.length}};
 }};
