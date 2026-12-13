@@ -29,3 +29,12 @@
 .memory-record{display:block;padding:16px 0}.memory-record p{max-width:900px;color:var(--muted);font-size:11px;line-height:1.7;margin:8px 0}.memory-record small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.memory-record .memory-gap{color:#c8a77d}.record-form textarea{min-width:100%;flex:1 1 100%;resize:vertical}.record-form select{min-width:150px}
 
 .task-audit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.task-receipt{border:1px solid var(--line);background:rgba(17,18,15,.72);border-radius:6px;padding:14px;min-width:0}.task-receipt .rec-top{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.task-receipt .rec-top span{color:#c4c99d}.task-receipt p{font-size:12px;line-height:1.6;color:var(--text);margin:10px 0}.task-receipt small{display:block;font-size:10px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}.task-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.task-checks span{font-size:9px;color:var(--muted);border:1px solid var(--line);padding:4px 6px;border-radius:3px}@media(max-width:700px){.task-audit{grid-template-columns:1fr}}
+
+/* Recommendation-to-action controls and operational task detail */
+.rec-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rec-actions button{margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:#ffffff05;color:var(--muted);font-size:10px;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.rec-actions button:first-child{background:var(--gold);border-color:var(--gold);color:#191a15;font-weight:700}
+.rec-actions button:hover{border-color:var(--gold);color:var(--gold);background:#c6ad7512}
+.rec-actions button:first-child:hover{background:#ddc990;color:#191a15}
+.rec-actions button:disabled{opacity:.55;cursor:wait}
+.task-description{max-width:760px;margin:7px 0 0;color:var(--muted);font-size:10px;line-height:1.6;overflow-wrap:anywhere}
