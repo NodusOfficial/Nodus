@@ -87,9 +87,12 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
   metrics:{verified:verification.verified.length,rejected:verification.rejected.length,method:"exact-source-field-match",checked_all_candidates:verification.verified.length+verification.rejected.length===unique.size}};
  const supervisorExecution={agent_id:"central-supervisory-intelligence",version:"1.1.0",domain:"challenge-and-prioritisation",status:supervisionComplete?"completed":"failed",duration_ms:0,findings_generated:supervision.findings.length,
   metrics:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,challenge_complete:supervisionComplete}};
- const totalExecutions=[...specialistExecutions,verificationExecution,supervisorExecution];
  const failedTasks=specialistExecutions.filter(x=>!x.task.checks.publishable).length;
  const deliveryStatus=failedTasks===0&&supervisionComplete?"approved":"held";
+ const gatedSpecialists=deliveryStatus==="approved"?specialistExecutions:specialistExecutions.map(x=>({...x,task:{...x.task,
+  checks:{...x.task.checks,publishable:false,delivery_gate:"held"},
+  delivery_gate_reason:"The cycle is withheld until every assigned specialist task and the central cross-check pass."}}));
+ const totalExecutions=[...gatedSpecialists,verificationExecution,supervisorExecution];
  return{orchestration_id:crypto.randomUUID(),started_at:startedAt,completed_at:new Date().toISOString(),
   status:executions.some(x=>x.status==="failed")||!supervisionComplete?"partial":"completed",
   delivery_status:deliveryStatus,
@@ -97,7 +100,7 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
   agents_failed:executions.filter(x=>x.status==="failed").length,candidates_generated:allFindings.length,
   duplicates_resolved:allFindings.length-unique.size,findings_verified:verification.verified.length,
   findings_rejected:verification.rejected.length+supervision.rejected,verification_rejections:verification.rejected.map(x=>({fingerprint:x.finding.fingerprint,reason:x.verification.reason})),
-  tasks_assigned:AGENTS.length,tasks_completed:specialistExecutions.filter(x=>x.task.checks.publishable).length,tasks_held:failedTasks,
+  tasks_assigned:AGENTS.length,tasks_completed:gatedSpecialists.filter(x=>x.task.checks.publishable).length,tasks_held:gatedSpecialists.filter(x=>!x.task.checks.publishable).length,
   executions:totalExecutions,supervision:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,
    challenge_complete:supervisionComplete,rejected_findings:supervision.rejected_findings||[]},
   findings:deliveryStatus==="approved"?supervision.findings:[]
