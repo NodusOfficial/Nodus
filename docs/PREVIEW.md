@@ -1,26 +1,37 @@
-# Preview environment
+# NODUS preview environment
 
-The rebuild branch is configured as the only enabled Pages preview branch.
+The current customer-facing development branch is `release/first-customer-operator`. The earlier `rebuild/operational-intelligence-v1` branch remains available as a baseline.
 
 - Pages project: `nodus-official`
-- Preview branch: `rebuild/operational-intelligence-v1`
-- Preview D1: the existing `nodus-preview` database
+- Preview branch: `release/first-customer-operator`
+- Latest preview: https://a3356493.nodus-official.pages.dev
+- Preview D1: `nodus-preview` (`e11bcda8-7b02-4d70-8e70-a0a346adc7e2`)
+- Preview Workers AI binding: `AI`
 - Production branch: `main`
 - Production D1: `nodus-official`
 
-The preview database already contained legacy NODUS, Shopify and 3PL tables. Those tables were left intact. The rebuild added the customer identity, entitlement, business-profile and operational tables required by this branch. No production records or production bindings were changed.
+The preview database contains the operational schema through migration `0026_recommendation_actions.sql`. This includes workspace identity and entitlements, business records, agent orchestration, recommendation feedback, event-triggered analysis, conversation/document memory, agent task accountability and idempotent recommendation-to-task actions.
 
-The preview database is bootstrapped separately from the production migration history. Do not run the full legacy migration chain against it. Production already has migrations through `0017`; the production rollout will apply only the new `0018` and `0019` migrations after acceptance.
+## Scheduled analysis
 
-## The public audit at `/audit.html` and access request form at `/request-access.html` are available without login. Their submissions are stored in `nodus_access_requests` and reviewed through the unlinked `/ops/` console.
+The preview Worker `nodus-analysis-agent-preview` is deployed with the preview D1 and Workers AI bindings. Its cron trigger is `*/15 * * * *`; it selects only active, entitled workspaces whose previous analysis is at least 24 hours old, with a per-run cap of 50 workspaces.
 
-Smoke-test order
+Health: https://nodus-analysis-agent-preview.dhairytopia.workers.dev/health
 
-1. Confirm the Pages preview deployment completes.
-2. Open `/demo.html` and run the sample analysis.
-3. Check `/api/health`.
-4. Test invitation activation only with a dedicated test email and preview admin token.
-5. Create sample clients, projects, tasks and opportunities.
-6. Run analysis, inspect evidence, update record statuses and verify stale recommendations leave the active queue.
+The scheduled worker records orchestration, agent and micro-task receipts; rechecks source evidence before publication; and withholds findings when the delivery gate fails. Production scheduling is not enabled.
+
+## Smoke-test order
+
+1. Confirm the Pages preview health endpoint returns HTTP 200 and all readiness checks are true: `/api/health`.
+2. Open `/demo.html` and run the illustrative analysis.
+3. Activate a dedicated test workspace through the invitation flow.
+4. Add a small set of representative clients, opportunities, projects, tasks and conversation records.
+5. Run an intelligence cycle and inspect each specialist receipt and the source evidence.
+6. Convert one verified recommendation into a tracked task. Confirm it appears in Tasks and that repeating the conversion does not create a duplicate.
+7. Update a task or opportunity, then confirm a new event-triggered analysis cycle is queued.
 
 Never use real customer records in preview.
+
+## Production boundary
+
+Production `main`, production D1, production Pages bindings, production admin credentials and production Worker scheduling have not been changed by this release branch. Do not promote this preview to production until the complete customer workflow has passed acceptance testing.
