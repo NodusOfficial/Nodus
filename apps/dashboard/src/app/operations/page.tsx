@@ -1,2 +1,31 @@
-import {createClient} from "@/lib/supabase/server";import {WorkspaceNav} from "@/components/workspace-nav";
-export default async function OperationsPage(){const db=await createClient();const{data:{user}}=await db.auth.getUser();if(!user)return <main className="shell"><a href="/login">Sign in</a></main>;const{data:m}=await db.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();if(!m)return <main className="shell">Create a workspace first.</main>;const [cycles,tasks]=await Promise.all([db.from("orchestration_cycles").select("*").eq("organization_id",m.organization_id).order("created_at",{ascending:false}).limit(20),db.from("agent_tasks").select("*,agent_runs(result,receipt,created_at)").eq("organization_id",m.organization_id).order("created_at",{ascending:false}).limit(100)]);return <main className="shell"><WorkspaceNav active="operations"/><div className="eyebrow" style={{marginTop:24}}>CENTRAL INTELLIGENCE</div><h1 style={{fontSize:38}}>Operations</h1><p className="muted">Inspect objectives, delegated work, agent receipts and verification decisions. The five agents operate behind Central Intelligence; they do not communicate with customers.</p><section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:14,marginTop:26}}>{["memory","opportunity","risk","recommendation","verification"].map(name=><article className="panel" key={name} style={{padding:18}}><div className="eyebrow">SPECIALIST SYSTEM</div><h2 style={{textTransform:"capitalize",fontSize:21}}>{name} Agent</h2><p className="muted" style={{fontSize:13}}>{name==="memory"?"Maintains tenant-scoped business context.":name==="opportunity"?"Finds untouched, follow-up and expansion opportunities.":name==="risk"?"Detects overdue work, neglected clients and stalled projects.":name==="recommendation"?"Turns accepted findings into ranked suggested actions.":"Independently reloads evidence and gates publication."}</p></article>)}</section><h2 style={{fontSize:24,marginTop:36}}>Execution history</h2>{(cycles.data??[]).map(c=><section className="panel" key={c.id} style={{padding:20,marginTop:12}}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><strong>Cycle {c.id.slice(0,8)}</strong><span className="eyebrow">{c.status} · {c.current_stage}</span></div><p className="muted" style={{fontSize:12}}>{c.trigger_type} · {new Date(c.created_at).toLocaleString()}</p>{(tasks.data??[]).filter(t=>t.cycle_id===c.id).map(t=><details key={t.id} style={{borderTop:"1px solid var(--line)",padding:"12px 0"}}><summary style={{cursor:"pointer"}}><strong style={{textTransform:"capitalize"}}>{t.agent_name} Agent</strong> — {t.status}</summary><p className="muted">{t.objective}</p><p className="muted">Input hash: {t.input_hash??"—"} · Output hash: {t.output_hash??"—"}</p>{(t.agent_runs??[]).map((r:any)=><pre key={r.created_at} style={{whiteSpace:"pre-wrap",fontSize:11,color:"var(--muted)",overflowWrap:"anywhere"}}>{JSON.stringify({receipt:r.receipt,result:r.result},null,2)}</pre>)}</details>)}</section>)}</main>}
+import {createClient} from "@/lib/supabase/server";
+import {WorkspaceNav} from "@/components/workspace-nav";
+
+export default async function OperationsPage(){
+  const db=await createClient();const {data:{user}}=await db.auth.getUser();
+  if(!user)return <main className="shell"><a href="/login">Sign in</a></main>;
+  const {data:membership}=await db.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();
+  if(!membership)return <main className="shell">Create a business workspace first.</main>;
+  const [cycles,feed]=await Promise.all([
+    db.from("orchestration_cycles").select("id,status,current_stage,trigger_type,executive_summary,error,created_at,completed_at").eq("organization_id",membership.organization_id).order("created_at",{ascending:false}).limit(30),
+    db.from("operations_feed").select("published_at,recommendations(title,priority,status)").eq("organization_id",membership.organization_id).order("published_at",{ascending:false}).limit(30)
+  ]);
+  return <main className="shell"><WorkspaceNav active="operations"/>
+    <div className="eyebrow" style={{marginTop:24}}>CENTRAL INTELLIGENCE · WORK IN PROGRESS</div>
+    <h1 style={{fontSize:38,margin:"8px 0"}}>Operations</h1>
+    <p className="muted" style={{maxWidth:760,lineHeight:1.7}}>This is the customer-facing record of work Central Intelligence has planned, coordinated and delivered. Specialist execution stays inside the factory; you receive one coherent operational view.</p>
+    <section className="panel" style={{padding:22,marginTop:24}}>
+      <div className="eyebrow">OBJECTIVE CYCLES</div>
+      {(cycles.data??[]).length?(cycles.data??[]).map((c:any)=><article key={c.id} style={{borderTop:"1px solid var(--line)",padding:"18px 0"}}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><strong style={{textTransform:"capitalize"}}>{c.status.replace("_"," ")}</strong><span className="eyebrow">{c.current_stage??"queued"}</span></div>
+        <p className="muted" style={{fontSize:11}}>{c.trigger_type} · {new Date(c.created_at).toLocaleString()}</p>
+        {c.executive_summary&&<p style={{fontSize:13,lineHeight:1.7}}>{c.executive_summary}</p>}
+        {c.error&&<p className="error-text">This run needs attention. Central Intelligence recorded an execution failure.</p>}
+      </article>):<p className="muted">No work has been assigned yet. Give Central Intelligence a business objective from your workspace.</p>}
+    </section>
+    <section className="panel" style={{padding:22,marginTop:16}}>
+      <div className="eyebrow">DELIVERED FINDINGS</div>
+      {(feed.data??[]).length?(feed.data??[]).map((item:any,i:number)=>{const r=item.recommendations;return r?<div key={i} style={{borderTop:"1px solid var(--line)",padding:"13px 0",display:"flex",justifyContent:"space-between",gap:12}}><span>{r.title}</span><span className="eyebrow">{r.priority}</span></div>:null;}):<p className="muted">Verified deliverables will appear here.</p>}
+    </section>
+  </main>;
+}
