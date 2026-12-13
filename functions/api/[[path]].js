@@ -146,9 +146,9 @@ export async function onRequest(context) {
       const available=new Set((tables.results||[]).map(row=>row.name));
       const required=["customer_accounts","customer_entitlements","customer_workspaces","request_rate_limits","nodus_recommendations","nodus_orchestration_runs","nodus_agent_tasks"];
       const missing=required.filter(name=>!available.has(name));
-      const databaseReady=Number(probe?.ok)===1,schemaReady=missing.length===0,aiAvailable=!!env.AI&&typeof env.AI.run==="function";
-      const ready=databaseReady&&schemaReady&&aiAvailable;
-      return json({ok:ready,service:"nodus-operational-intelligence",database:databaseReady,schema:{ok:schemaReady,missing},workers_ai:aiAvailable},ready?200:503);
+      const databaseReady=Number(probe?.ok)===1,schemaReady=missing.length===0,aiAvailable=!!env.AI&&typeof env.AI.run==="function",operatorReady=String(env.NODUS_ADMIN_TOKEN||"").length>=48;
+      const ready=databaseReady&&schemaReady&&aiAvailable&&operatorReady;
+      return json({ok:ready,service:"nodus-operational-intelligence",database:databaseReady,schema:{ok:schemaReady,missing},workers_ai:aiAvailable,operator_console:operatorReady},ready?200:503);
     }
     if(path[0]==="demo"&&path[1]==="intelligence"&&method==="POST") {
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
