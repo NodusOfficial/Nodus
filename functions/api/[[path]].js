@@ -9,7 +9,8 @@ const cookie=(v,age=30*86400)=>"nodus_session="+v+"; HttpOnly; Secure; SameSite=
 const readCookie=(r,n)=>((r.headers.get("cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(n+"="))||"").slice(n.length+1);
 const body=async r=>{if(!(r.headers.get("content-type")||"").includes("application/json"))throw Error("Send application/json.");const t=await r.text();if(t.length>100000)throw Error("Request too large.");return JSON.parse(t||"{}");};
 const validOrigin=r=>!r.headers.get("origin")||r.headers.get("origin")===new URL(r.url).origin;
-const dbOf=e=>{if(!e.NODUS_DB)throw Error("NODUS_DB binding is missing.");return e.NODUS_DB;};
+const dbOf=e=>{const d=e.LEADS_DB||e.NODUS_DB;if(!d)throw Error("LEADS_DB binding is missing.");return d;};
+async function rateAllowed(d,key,now){const start=new Date(Date.now()-15*60*1000).toISOString(),kh=await digest(key);await d.prepare("INSERT INTO nodus_rate_limits(key_hash,window_started_at,request_count) VALUES(?,?,1) ON CONFLICT(key_hash) DO UPDATE SET request_count=CASE WHEN window_started_at<? THEN 1 ELSE request_count+1 END,window_started_at=CASE WHEN window_started_at<? THEN ? ELSE window_started_at END").bind(kh,now,start,start,now).run();const row=await d.prepare("SELECT request_count FROM nodus_rate_limits WHERE key_hash=?").bind(kh).first();return Number(row?.request_count||0)<=10;}
 async function auth(c){const d=dbOf(c.env),t=readCookie(c.request,"nodus_session");if(!t)return{error:json({error:"Sign in required."},401)};const u=await d.prepare("SELECT s.id session_id,u.id user_id,u.email,u.role,o.id organization_id,o.name organization_name FROM nodus_sessions s JOIN nodus_users u ON u.id=s.user_id JOIN nodus_organizations o ON o.id=u.organization_id WHERE s.token_hash=? AND s.expires_at>?").bind(await digest(t),new Date().toISOString()).first();return u?{db:d,user:u,org:u.organization_id}:{error:json({error:"Session expired. Sign in again."},401)};}
 const fail=e=>json({error:e?.message||"Request failed."},400);
 const all=async(d,table,org)=>{const r=await d.prepare("SELECT * FROM "+table+" WHERE organization_id=? ORDER BY updated_at DESC").bind(org).all();return r.results||[];};
@@ -18,7 +19,8 @@ export async function onRequest(c){
  if(!validOrigin(request)&&m!=="GET")return json({error:"Invalid request origin."},403);
  try{
   const d=dbOf(env),now=new Date().toISOString();
-  if(p[0]==="health"&&m==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:!!env.NODUS_DB});
+  if(p[0]==="auth"&&["login","register"].includes(p[1])&&m==="POST"){const rb=await body(request.clone()),email=String(rb.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";if(!await rateAllowed(d,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);}
+  if(p[0]==="health"&&m==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:!!(env.LEADS_DB||env.NODUS_DB)});
   if(p[0]==="auth"&&p[1]==="register"&&m==="POST"){
    const b=await body(request),email=String(b.email||"").trim().toLowerCase(),pw=String(b.password||""),org=String(b.organization||"").trim();
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid email."},422);
@@ -56,7 +58,7 @@ export async function onRequest(c){
   if(m==="GET"&&p.length===1)return json({[p[0]]:await all(d,table,a.org)});
   if(m==="POST"&&p.length===1){
    const b=await body(request),name=String(b.name||b.title||"").trim();if(!name)return json({error:"A name or title is required."},422);
-   if(b.client_id){const c1=await d.prepare("SELECT id FROM nodus_clients WHERE id=? AND organization_id=?").bind(b.client_id,a.org).first();if(!c1)return json({error:"Client is outside this workspace."},422);}
+   if(b.client_id){const c1=await d.prepare("SELECT id FROM nodus_clients WHERE id=? AND organization_id=?").bind(b.client_id,a.org).first();if(!c1)return json({error:"Client is outside this workspace."},422);}if(b.project_id){const p1=await d.prepare("SELECT id FROM nodus_projects WHERE id=? AND organization_id=?").bind(b.project_id,a.org).first();if(!p1)return json({error:"Project is outside this workspace."},422);}
    const rid=id(),base={id:rid,organization_id:a.org,created_at:now,updated_at:now};
    let sql,values;
    if(p[0]==="clients"){sql="INSERT INTO nodus_clients(id,organization_id,name,company,email,status,last_contacted_at,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)";values=[rid,a.org,name,String(b.company||""),String(b.email||""),["active","prospect","inactive"].includes(b.status)?b.status:"active",String(b.last_contacted_at||""),String(b.notes||""),now,now];}
