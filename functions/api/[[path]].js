@@ -135,7 +135,7 @@ export async function onRequest(context) {
     if(path[0]==="health"&&method==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:true});
     if(path[0]==="demo"&&path[1]==="intelligence"&&method==="POST") {
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
-      if(!await rateAllowed(db,"public-demo:"+ip,now,2))return json({error:"Demo analysis limit reached. Try again in 15 minutes."},429);
+      if(!await rateAllowed(db,"public-demo:"+ip,now,12))return json({error:"Demo analysis limit reached. Try again in 15 minutes."},429);
       const ago=days=>new Date(Date.parse(now)-days*DAY).toISOString();
       const records={
         memory:{company:"Northstar Studio",industry:"Creative and digital services",revenue_model:"Monthly retainers and fixed-scope projects",products_services:"Brand strategy, web design and ongoing digital support",target_customers:"Growing B2B service companies",sales_process:"Discovery call, proposal, review, signed engagement",pain_points:"Inconsistent follow-up and delivery visibility"},
