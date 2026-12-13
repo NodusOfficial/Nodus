@@ -9,6 +9,7 @@ on:
       - "apps/website/**"
       - "package.json"
       - "pnpm-lock.yaml"
+      - ".github/workflows/cloudflare-compatibility.yml"
 jobs:
   vinext-check:
     runs-on: ubuntu-latest
