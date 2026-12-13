@@ -20,9 +20,37 @@ export async function onRequest(c){
  if(!validOrigin(request)&&m!=="GET")return json({error:"Invalid request origin."},403);
  try{
   const d=dbOf(env),now=new Date().toISOString();
-  if(p[0]==="auth"&&["login","register"].includes(p[1])&&m==="POST"){const rb=await body(request.clone()),email=String(rb.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";if(!await rateAllowed(d,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);}
+  if(p[0]==="auth"&&["login","register","activate"].includes(p[1])&&m==="POST"){const rb=await body(request.clone()),email=String(rb.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";if(!await rateAllowed(d,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);}
   if(p[0]==="health"&&m==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:!!(env.LEADS_DB||env.NODUS_DB)});
+  if(p[0]==="admin"&&p[1]==="invitations"&&m==="POST"){
+   const header=request.headers.get("authorization")||"",secret=env.NODUS_ADMIN_TOKEN||"";
+   if(!secret||!header.startsWith("Bearer ")||await digest(header.slice(7))!==await digest(secret))return json({error:"Unauthorized."},401);
+   const b=await body(request),email=String(b.email||"").trim().toLowerCase(),organization=String(b.organization||"").trim();
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid customer email."},422);
+   if(!organization||organization.length>120)return json({error:"Enter an organization name."},422);
+   const inviteToken=token(),inviteId=id(),expires=new Date(Date.now()+7*DAY).toISOString();
+   await d.prepare("INSERT INTO nodus_invitations(id,email,organization_name,token_hash,expires_at,accepted_at,created_at) VALUES(?,?,?,?,?,'',?)").bind(inviteId,email,organization,await digest(inviteToken),expires,now).run();
+   return json({invitation:{id:inviteId,email,organization,expires_at:expires,url:new URL("/app/?invite="+inviteToken,request.url).toString()}},201);
+  }
+  if(p[0]==="auth"&&p[1]==="activate"&&m==="POST"){
+   const b=await body(request),email=String(b.email||"").trim().toLowerCase(),pw=String(b.password||""),inviteToken=String(b.invite_token||"");
+   if(pw.length<12)return json({error:"Password must contain at least 12 characters."},422);
+   const invitation=await d.prepare("SELECT * FROM nodus_invitations WHERE token_hash=? AND accepted_at='' AND expires_at>?").bind(await digest(inviteToken),now).first();
+   if(!invitation)return json({error:"This invitation is invalid, expired or already used."},410);
+   if(email!==String(invitation.email).toLowerCase())return json({error:"Use the email address this invitation was issued to."},403);
+   const existing=await d.prepare("SELECT id FROM nodus_users WHERE email=?").bind(email).first();
+   if(existing)return json({error:"An account already exists for this email. Sign in instead."},409);
+   const oid=id(),uid=id(),sid=id(),sessionToken=token(),salt=token(),hash=await passwordHash(pw,salt);
+   await d.batch([
+    d.prepare("INSERT INTO nodus_organizations(id,name,created_at) VALUES(?,?,?)").bind(oid,invitation.organization_name,now),
+    d.prepare("INSERT INTO nodus_users(id,organization_id,email,password_hash,password_salt,role,created_at) VALUES(?,?,?,?,?,'owner',?)").bind(uid,oid,email,hash,salt,now),
+    d.prepare("INSERT INTO nodus_sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(sid,uid,await digest(sessionToken),new Date(Date.now()+30*DAY).toISOString(),now),
+    d.prepare("UPDATE nodus_invitations SET accepted_at=? WHERE id=? AND accepted_at=''").bind(now,invitation.id)
+   ]);
+   return json({user:{id:uid,email,role:"owner"},organization:{id:oid,name:invitation.organization_name}},201,{"set-cookie":cookie(sessionToken)});
+  }
   if(p[0]==="auth"&&p[1]==="register"&&m==="POST"){
+   if(env.NODUS_ALLOW_SELF_SIGNUP!=="true")return json({error:"Self-service registration is disabled. Request a workspace invitation."},403);
    const b=await body(request),email=String(b.email||"").trim().toLowerCase(),pw=String(b.password||""),org=String(b.organization||"").trim();
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid email."},422);
    if(pw.length<12)return json({error:"Password must contain at least 12 characters."},422);
