@@ -1,6 +1,6 @@
 alter table public.orchestration_cycles add column if not exists executive_summary text;
 alter table public.tasks add column if not exists recommendation_id uuid references public.recommendations(id) on delete set null;
-create unique index if not exists one_task_per_recommendation on public.tasks(recommendation_id) where recommendation_id is not null;
+create unique index if not exists one_task_per_recommendation on public.tasks(recommendation_id);
 drop policy if exists "authenticated user may claim new organization as owner" on public.organization_members;
 drop policy if exists "org members create organizations" on public.organizations;
 create or replace function public.create_organization(p_name text,p_slug text,p_industry text default 'service_business')
