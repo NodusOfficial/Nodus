@@ -13,6 +13,7 @@ NODUS Operator is the first commercial system built on the NODUS multi-agent int
 5. **Central supervision** — the supervisory intelligence challenges each evidence-verified candidate for overstatement, weak evidence, duplication and actionability. It can retain or reject known findings and rank retained findings; it cannot create or rewrite facts.
 6. **Orchestration and persistence** — duplicate fingerprints are consolidated, specialist failures are isolated, supervision is recorded, and verified findings plus execution telemetry are persisted.
 7. **Customer delivery** — the workspace presents a calm operating picture, prioritised feed, evidence inspection, next actions, last-cycle continuity and a transparent view of specialist-system activity.
+8. **Feedback loop** — completion, irrelevance and incorrect-finding feedback are stored as tenant-scoped events. The supervisor may use this history to adjust ranking, but feedback cannot rewrite evidence or erase a currently supported critical risk.
 
 ## Agent contracts
 
