@@ -26,7 +26,7 @@ function renderOrchestration(data){
   if(detail)detail.textContent="";
   return;
  }
- const labels={"stalled-opportunity-agent":"Opportunity analysis","opportunity-next-step-agent":"Next-step integrity","client-engagement-agent":"Client engagement","project-risk-agent":"Project risk","task-deadline-agent":"Deadline analysis","task-ownership-agent":"Ownership integrity","pipeline-quality-agent":"Pipeline quality","portfolio-pattern-agent":"Portfolio patterns","evidence-verification":"Evidence verification","central-supervisory-intelligence":"NODUS supervision"};
+ const labels={"stalled-opportunity-agent":"Opportunity analysis","opportunity-next-step-agent":"Next-step integrity","client-engagement-agent":"Client engagement","project-risk-agent":"Project risk","task-deadline-agent":"Deadline analysis","task-ownership-agent":"Ownership integrity","pipeline-quality-agent":"Pipeline quality","portfolio-pattern-agent":"Portfolio patterns","evidence-verification":"Evidence verification","central-supervisory-intelligence":"NODUS supervision","business-knowledge-agent":"Business knowledge"};
  const executions=data.executions||[];
  const cards=executions.map(x=>{
   const method=x.metrics?.reasoning_mode==="model-assisted"?"Specialist reasoning":x.metrics?.method==="model-supervised"?"Independent challenge + ranking":x.metrics?.method==="exact-source-field-match"?"Source evidence checks":x.metrics?.method==="deterministic-fallback"?"Deterministic fallback":x.metrics?.method||"Deterministic analysis";
