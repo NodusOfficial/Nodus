@@ -149,4 +149,5 @@ $('save-settings').addEventListener('click',async()=>{const b=$('save-settings')
 $('run').addEventListener('click',async()=>{const b=$('run');b.disabled=true;$('agent-status').textContent='Reviewing workspace evidence…';try{const d=await api('/api/customer/sales/agent/run',{method:'POST',body:JSON.stringify({})});$('agent-status').textContent='Review completed · '+d.evidence_count+' opportunities reviewed · '+d.task_count+' internal tasks created.';renderReport(d.report);renderDrafts(d.report);await refresh()}catch(e){$('agent-status').textContent=e.message}finally{b.disabled=false}});
 $('refresh').addEventListener('click',()=>refresh().catch(e=>alert(e.message)));
 if(!token)location.replace('/customer.html');else Promise.all([refresh(),loadAgentSettings(),loadAgentHistory(),loadBusinessProfile()]).catch(e=>{if(/session|required|active/i.test(e.message)){sessionStorage.removeItem('nodus_customer_token');location.replace('/customer.html')}else $('agent-status').textContent=e.message});
-</script></body></html>
+</script><script src="/customer-workspace-ui.js" defer></script>
+</body></html>
