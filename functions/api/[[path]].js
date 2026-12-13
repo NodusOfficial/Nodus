@@ -116,10 +116,12 @@ export async function onRequest(context) {
         clients:[{id:"demo-client-01",name:"Maya Chen",company:"Northstar Studio",status:"active",last_contacted_at:ago(23),notes:"Retainer client; quarterly review pending."}],
         projects:[{id:"demo-project-01",name:"Brand delivery",status:"active",due_at:ago(5),updated_at:ago(2)}],
         tasks:[{id:"demo-task-01",title:"Send revised scope",status:"open",due_at:ago(4),owner_name:""}],
-        opportunities:[{id:"demo-opportunity-01",title:"Quarterly advisory retainer",stage:"proposal",last_activity_at:ago(16),updated_at:ago(16),next_step:"",value_amount:12000,currency:"USD"}]
+        opportunities:[{id:"demo-opportunity-01",title:"Quarterly advisory retainer",stage:"proposal",last_activity_at:ago(16),updated_at:ago(16),next_step:"",value_amount:12000,currency:"USD",client_id:"demo-client-01"}],
+        interactions:[{id:"demo-interaction-01",title:"Scope review call",client_id:"demo-client-01",opportunity_id:"demo-opportunity-01",channel:"meeting",direction:"inbound",occurred_at:ago(3),summary:"Client agreed that the revised scope will be sent by Friday.",outcome:""}],
+        documents:[{id:"demo-document-01",title:"Retainer proposal notes",document_type:"proposal",client_id:"demo-client-01",content_text:"Quarterly advisory retainer proposal. Revised scope requested by the client; delivery date and final approval are not yet recorded.",source_name:"proposal-notes.txt"}]
       };
       const orchestration=await orchestrateBusinessIntelligence(records,now,env.AI);
-      return json({demo:true,records_analysed:4,orchestration});
+      return json({demo:true,records_analysed:6,orchestration});
     }
     if(path[0]==="auth"&&["login","activate"].includes(path[1])&&method==="POST") {
       const attempt=await body(request.clone()),email=String(attempt.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";
@@ -273,7 +275,8 @@ export async function onRequest(context) {
       await db.prepare("INSERT INTO customer_business_profiles(workspace_id,company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET company=excluded.company,website=excluded.website,industry=excluded.industry,revenue_model=excluded.revenue_model,products_services=excluded.products_services,target_customers=excluded.target_customers,lead_sources=excluded.lead_sources,sales_process=excluded.sales_process,average_deal_value=excluded.average_deal_value,monthly_lead_volume=excluded.monthly_lead_volume,monthly_revenue_range=excluded.monthly_revenue_range,pain_points=excluded.pain_points,profile_status=excluded.profile_status,updated_at=excluded.updated_at")
         .bind(workspaceId,...values,profileStatus,now,now).run();
       await db.prepare("UPDATE customer_workspaces SET company=?,updated_at=? WHERE id=?").bind(company,now,workspaceId).run();
-      return json({ok:true,profile_status:profileStatus,updated_at:now});
+      await enqueueWorkspaceAnalysis(context,workspaceId,now);
+      return json({ok:true,profile_status:profileStatus,updated_at:now,analysis_queued:true});
     }
     if(path[0]==="intelligence"&&path[1]==="run"&&method==="POST") {
       const result=await executeWorkspaceCycle(context,workspaceId,now),orchestration=result.orchestration;
