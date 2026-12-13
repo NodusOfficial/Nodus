@@ -16,8 +16,9 @@ function fallbackPlan(objective:string):IntelligencePlan{
  return{interpretedObjective:objective,desiredOutcome:focus,successCriteria:["Findings are grounded in current business records.","Each accepted recommendation has traceable evidence.","Unsupported or stale findings are withheld."],assumptions:["The current workspace records are the available source of truth.","This run does not authorize external messages or irreversible actions."],requiredClarifications:[],assignments,riskNotes:["The current release analyzes clients, projects, tasks and opportunities; it does not read unconnected CRM, ATS, email or calendar systems."],plannerModel:"deterministic-plan"};
 }
 
-export async function planIntelligenceWork(objective:string):Promise<IntelligencePlan>{
+export async function planIntelligenceWork(objective:string,allowModel=true):Promise<IntelligencePlan>{
  const fallback=fallbackPlan(objective);
+ if(!allowModel)return fallback;
  const key=process.env.OPENAI_API_KEY;if(!key)return fallback;
  const schema={type:"object",additionalProperties:false,required:["interpretedObjective","desiredOutcome","successCriteria","assumptions","requiredClarifications","assignments","riskNotes"],properties:{
   interpretedObjective:{type:"string"},desiredOutcome:{type:"string"},successCriteria:{type:"array",items:{type:"string"}},assumptions:{type:"array",items:{type:"string"}},requiredClarifications:{type:"array",items:{type:"string"}},riskNotes:{type:"array",items:{type:"string"}},
