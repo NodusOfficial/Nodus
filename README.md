@@ -14,7 +14,7 @@ The first market is agencies, consultancies, recruiting firms and similar servic
 - Cloudflare D1 through the existing `LEADS_DB` binding.
 - Existing customer accounts, sessions, invitations, entitlements and business profiles.
 - New workspace-scoped client, project, task, opportunity and recommendation records.
-- A multi-agent orchestration runtime with independent opportunity, relationship, delivery-risk and portfolio-pattern agents; independent evidence verification; execution traces; and stale-recommendation cleanup.
+- A multi-agent orchestration runtime with independent opportunity, relationship, delivery-risk and portfolio-pattern agents; bounded Cloudflare Workers AI reasoning where the AI binding is available; deterministic analytical guardrails; independent evidence verification; execution traces; and stale-recommendation cleanup.
 - A separate 15-minute scheduled Worker for recurring analysis. A public operational audit and access-request workflow feed reviewed prospects into the operator console.
 
 ## Checks and deployment
@@ -34,4 +34,4 @@ NODUS analyses records entered by the customer. It does not send messages, write
 
 ## Specialist intelligence runtime
 
-The customer-triggered analysis cycle executes four domain agents concurrently, consolidates duplicate findings, and passes every candidate through an independent evidence-verification agent before publishing. Each orchestration and agent execution is recorded per workspace. Agents currently use deterministic, inspectable analytical methods; model-backed reasoning is not claimed until a model provider is configured, evaluated and enabled. See `engine/orchestrator.js` and `engine/agents/`.
+The customer-triggered analysis cycle executes four domain agents concurrently, consolidates duplicate findings, and passes every candidate through an independent evidence-verification agent before publishing. Each orchestration and agent execution is recorded per workspace. Agents combine inspectable deterministic analytical methods with bounded model-backed analysis through the Cloudflare Workers AI binding. Model-generated findings must cite current workspace fields and pass the independent verifier; unavailable or malformed model output falls back to deterministic analysis. See `engine/orchestrator.js` and `engine/agents/`.
