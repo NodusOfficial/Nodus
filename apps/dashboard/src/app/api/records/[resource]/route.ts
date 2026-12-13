@@ -8,6 +8,7 @@ export async function POST(req:Request,{params}:{params:Promise<{resource:string
  if(resource==="clients"&&!String(clean.name??"").trim())return NextResponse.json({error:"Client name is required."},{status:400});
  if(resource==="projects"&&!String(clean.name??"").trim())return NextResponse.json({error:"Project name is required."},{status:400});
  if((resource==="tasks"||resource==="opportunities")&&!String(clean.title??"").trim())return NextResponse.json({error:"Title is required."},{status:400});
+ for(const [field,table] of [["client_id","clients"],["project_id","projects"]] as const){if(clean[field]){const{data:linked}=await c.supabase.from(table).select("id").eq("id",clean[field]).eq("organization_id",c.org).maybeSingle();if(!linked)return NextResponse.json({error:`Linked ${table} record is outside this organization or does not exist.`},{status:400});}}
  const{data,error}=await c.supabase.from(resource).insert(clean).select("*").single();if(error)return NextResponse.json({error:error.message},{status:400});
  await c.supabase.from("events").insert({organization_id:c.org,actor_user_id:c.user.id,entity_type:resource,entity_id:data.id,event_type:resource+"_created",payload:{record_id:data.id}});
  after(async()=>{try{await runOrganizationCycle(createAdminClient(),c.org,"event");}catch(err){await createAdminClient().from("activity_logs").insert({organization_id:c.org,actor_type:"system",action:"event_analysis_failed",entity_type:resource,entity_id:data.id,details:{message:err instanceof Error?err.message:"Unknown failure"}});}});
