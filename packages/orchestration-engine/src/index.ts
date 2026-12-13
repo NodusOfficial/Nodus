@@ -5,6 +5,7 @@ import {analyzeOpportunities} from "@nodus/opportunity-engine";
 import {analyzeRisks} from "@nodus/risk-engine";
 import {buildRecommendations} from "@nodus/recommendation-engine";
 import {verifyCandidate} from "@nodus/verification-engine";
+import {synthesizeVerifiedSummary} from "./synthesis";
 type DB=SupabaseClient<any>;const hash=(v:unknown)=>createHash("sha256").update(JSON.stringify(v)).digest("hex");
 function ensure<T>(data:T|null,error:{message:string}|null,label:string):T{if(error||data===null)throw new Error(label+": "+(error?.message??"no data"));return data;}
 async function getRows(db:DB,table:string,org:string){const {data,error}=await db.from(table).select("*").eq("organization_id",org).limit(2000);if(error)throw new Error(table+": "+error.message);return(data??[]) as EntityRow[];}
@@ -43,8 +44,9 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
    const {error:evidenceError}=await db.from("recommendation_evidence").insert({recommendation_id:recId,organization_id:organizationId,source_table:candidate.sourceTable,source_id:candidate.sourceId,source_field:candidate.sourceField,observed_value:candidate.observedValue,explanation:candidate.rationale});if(evidenceError)throw new Error(evidenceError.message);
    const {error:feedError}=await db.from("operations_feed").upsert({organization_id:organizationId,recommendation_id:recId},{onConflict:"organization_id,recommendation_id"});if(feedError)throw new Error(feedError.message);published++;
   }
-  const status=rejected?"partial":"completed";const {error:cycleUpdateError}=await db.from("orchestration_cycles").update({status,current_stage:"completed",completed_at:new Date().toISOString()}).eq("id",cycleId);if(cycleUpdateError)throw new Error(cycleUpdateError.message);
-  await db.from("activity_logs").insert({organization_id:organizationId,actor_type:"central_intelligence",action:"orchestration_cycle_completed",entity_type:"orchestration_cycle",entity_id:cycleId,details:{published,rejected,triggerType,counts:memory.counts}});
+  const summary=await synthesizeVerifiedSummary(verified.filter(x=>x.result.accepted).map(({candidate,result})=>({title:candidate.title,rationale:candidate.rationale,suggestedAction:candidate.suggestedAction,priority:candidate.priority,confidence:result.confidence})));
+  const status=rejected?"partial":"completed";const {error:cycleUpdateError}=await db.from("orchestration_cycles").update({status,current_stage:"completed",completed_at:new Date().toISOString(),executive_summary:summary.summary}).eq("id",cycleId);if(cycleUpdateError)throw new Error(cycleUpdateError.message);
+  await db.from("activity_logs").insert({organization_id:organizationId,actor_type:"central_intelligence",action:"orchestration_cycle_completed",entity_type:"orchestration_cycle",entity_id:cycleId,details:{published,rejected,triggerType,counts:memory.counts,executive_summary:summary.summary,synthesis_model:summary.model}});
   return{cycleId,status,published,rejected,counts:memory.counts};
  }catch(error){await db.from("orchestration_cycles").update({status:"failed",current_stage:"failed",completed_at:new Date().toISOString(),error:{message:error instanceof Error?error.message:"Unknown error"}}).eq("id",cycleId);throw error;}
 }
