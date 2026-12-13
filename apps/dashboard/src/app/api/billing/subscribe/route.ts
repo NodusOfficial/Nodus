@@ -18,8 +18,9 @@ async function accessToken(){
 export async function POST(request:Request){
  const session=await createClient();const{data:{user}}=await session.auth.getUser();
  if(!user)return NextResponse.json({error:"Sign in before choosing a plan."},{status:401});
- const{data:member,error:memberError}=await session.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();
+ const{data:member,error:memberError}=await session.from("organization_members").select("organization_id,role").eq("user_id",user.id).limit(1).maybeSingle();
  if(memberError||!member)return NextResponse.json({error:"Create a business workspace first."},{status:403});
+ if(!["owner","admin"].includes(member.role))return NextResponse.json({error:"Only a workspace owner or admin can change billing."},{status:403});
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
  const plan=String(body.plan??"") as Plan;if(!(plan in plans))return NextResponse.json({error:"Choose Starter or Growth."},{status:400});
  const planId=process.env[plans[plan].env];if(!planId)return NextResponse.json({error:"This subscription plan has not been configured by the NODUS operator."},{status:503});
