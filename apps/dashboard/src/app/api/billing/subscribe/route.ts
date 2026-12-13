@@ -23,8 +23,7 @@ export async function POST(request:Request){
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
  const plan=String(body.plan??"") as Plan;if(!(plan in plans))return NextResponse.json({error:"Choose Starter or Growth."},{status:400});
  const planId=process.env[plans[plan].env];if(!planId)return NextResponse.json({error:"This subscription plan has not been configured by the NODUS operator."},{status:503});
- const appUrl=process.env.NODUS_APP_URL??process.env.NEXT_PUBLIC_APP_URL;
- if(!appUrl)return NextResponse.json({error:"The application return URL is not configured."},{status:503});
+ const appUrl=process.env.NODUS_APP_URL??new URL(request.url).origin;
  const admin=createAdminClient();
  const{data:current}=await admin.from("billing_subscriptions").select("id,status").eq("organization_id",member.organization_id).in("status",["approval_pending","active","suspended"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(current?.status==="active")return NextResponse.json({error:"This workspace already has an active subscription. Manage the current plan before starting another."},{status:409});
