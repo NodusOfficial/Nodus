@@ -37,13 +37,13 @@ test("portfolio agent detects cross-record ownership and blockage patterns", asy
 
 test("model-backed specialist findings enter the same evidence verification pipeline", async () => {
   const records = { clients:[{id:"c2",name:"A",company:"A",status:"active",last_contacted_at:ago(30)}], opportunities:[], projects:[], tasks:[] };
-  const ai = { run: async () => ({ response: JSON.stringify({ findings:[{
+  const ai = { run: async () => ({ choices:[{ message:{ content: JSON.stringify({ findings:[{
     category:"relationship_change", source_type:"client", source_id:"c2",
     title:"Client engagement has cooled", rationale:"The last recorded contact is 30 days old.",
     next_action:"Review the account and decide whether a check-in is warranted.",
     priority_score:64,
     evidence:[{entity_type:"client",entity_id:"c2",field:"last_contacted_at",value:records.clients[0].last_contacted_at}]
-  }] }) }) };
+  }] }) } }] }) };
   const result = await orchestrateBusinessIntelligence(records, new Date().toISOString(), ai);
   assert.ok(result.findings.some(x => x.category === "relationship_change"));
   const relationship = result.executions.find(x => x.agent_id === "relationship-intelligence");
