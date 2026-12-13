@@ -25,9 +25,22 @@ test("supervisor rejects unsupported findings without creating new ones",async()
  assert.equal(result.rejected,1);
  assert.equal(result.findings.length,1);
 });
-test("malformed supervisory output falls back to deterministic ranking",async()=>{
+test("malformed supervisory output falls back to a deterministic challenge",async()=>{
  const ai={run:async()=>({response:JSON.stringify({reviews:[],ranking:[]})})};
  const result=await superviseFindings(ai,findings);
- assert.equal(result.mode,"deterministic-fallback");
+ assert.equal(result.mode,"deterministic-challenge-fallback");
+ assert.deepEqual(result.findings.map(x=>x.fingerprint),["f2","f1"]);
+});
+
+test("deterministic challenge rejects unsupported outcome claims and reviews every candidate",async()=>{
+ const candidates=[
+  ...findings,
+  {fingerprint:"f3",title:"Deal will close",rationale:"This is guaranteed to close next week.",next_action:"Wait for signature.",priority_score:99,evidence:[{entity_type:"opportunity",entity_id:"o2",field:"stage",value:"proposal"}]}
+ ];
+ const result=await superviseFindings(null,candidates);
+ assert.equal(result.mode,"deterministic-challenge");
+ assert.equal(result.reviewed,3);
+ assert.equal(result.rejected,1);
+ assert.deepEqual(result.rejected_findings,[{fingerprint:"f3",reason_code:"unsupported_outcome_claim"}]);
  assert.deepEqual(result.findings.map(x=>x.fingerprint),["f2","f1"]);
 });
