@@ -8,7 +8,8 @@ See `docs/NODUS_OPERATING_MODEL.md` for the role model, customer interface, feed
 ## Current branch implementation
 - Integrated Next.js customer application with public entry, authentication and private workspace.
 - Customer workspace is being shifted from an agent-oriented dashboard to a Central Intelligence front office.
-- Customer objective brief posts a bounded business outcome to Central Intelligence.
+- Customer objective brief posts a bounded business outcome to Central Intelligence and creates a durable work-request record linked to its execution cycle.
+- Free work is deterministic and capped at one objective per UTC day; advanced work is capped at five objectives per UTC day. Model-assisted planning/synthesis requires explicit server-side opt-in via `NODUS_ENABLE_MODEL_PLANNING=true` and an available provider key.
 - Central Intelligence now invokes a bounded objective planner (model-assisted when an API key exists; deterministic fallback otherwise) and records the plan in the activity ledger.
 - The five specialist systems remain internal: Memory, Opportunity, Risk, Recommendation and Verification.
 - Specialist micro-operations have durable task records, bounded retries, hashes and execution receipts.
@@ -30,11 +31,11 @@ See `docs/NODUS_OPERATING_MODEL.md` for the role model, customer interface, feed
 - Recruitment-specific candidate, job, interview and placement entities are not yet implemented. The current model can represent accounts, projects, tasks and opportunities only.
 - The current free infrastructure target is a controlled demo and early pilot, not unlimited inference, guaranteed uptime, production SLA or business-critical continuity.
 - A free model fallback is not equivalent to frontier-model reasoning. Do not promise unlimited free advanced work.
-- The existing access/billing implementation still needs replacement with the approved free/paid usage-credit model. Do not claim subscription billing is complete.
+- Subscription checkout, included monthly usage credits, metered overages, pre-run cost estimates and billing reconciliation are not implemented. Daily run caps are temporary safety limits, not a complete usage-credit system. Do not claim subscription billing is complete.
 - No successful end-to-end real customer cycle or two-tenant isolation test has yet been recorded.
 
 ## Constrained-resource deployment target
-Preferred target: Cloudflare Workers + Workflows + Queues, with the existing Supabase Postgres/Auth project retained as source of truth. Keep the existing Next.js app and validate adapter compatibility before migrating. Use the Cloudflare free tier for bounded preview/pilot traffic only. Supabase Free may pause inactive projects and does not provide production backup guarantees. Do not upgrade plans or incur model spend without explicit budget authorization.
+Preferred target: Cloudflare Workers + Workflows + Queues, with the existing Supabase Postgres/Auth project retained as source of truth. Keep the existing Next.js app and validate adapter compatibility before migrating. Use the Cloudflare free tier for bounded preview/pilot traffic only. Supabase Free may pause inactive projects and does not provide production backup guarantees. Keep model-assisted planning disabled unless the operator explicitly configures `NODUS_ENABLE_MODEL_PLANNING=true`; daily objective caps remain enforced. Do not upgrade plans or incur model spend without explicit budget authorization.
 
 ## Release gates
 1. Typecheck, unit tests and all production builds pass on the latest branch commit.
