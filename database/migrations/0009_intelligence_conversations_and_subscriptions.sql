@@ -48,6 +48,7 @@ create policy "members read intelligence messages"
 
 grant select,insert,update on public.intelligence_conversations to authenticated;
 grant select on public.intelligence_messages to authenticated;
+grant all on public.intelligence_conversations,public.intelligence_messages to service_role;
 
 create table if not exists public.billing_subscriptions (
  id uuid primary key default gen_random_uuid(),
@@ -74,6 +75,7 @@ create policy "members read workspace subscription"
  on public.billing_subscriptions for select
  using(private.is_org_member(organization_id));
 grant select on public.billing_subscriptions to authenticated;
+grant all on public.billing_subscriptions to service_role;
 
 create table if not exists public.billing_webhook_events (
  id uuid primary key default gen_random_uuid(),
@@ -88,3 +90,4 @@ create table if not exists public.billing_webhook_events (
 );
 alter table public.billing_webhook_events enable row level security;
 revoke all on public.billing_webhook_events from anon,authenticated;
+grant all on public.billing_webhook_events to service_role;
