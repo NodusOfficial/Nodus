@@ -211,7 +211,7 @@ export async function onRequest(context) {
         db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first()
       ]);
       const records={clients,projects,tasks,opportunities,memory:memory||{}};
-      const orchestration=await orchestrateBusinessIntelligence(records,now);
+      const orchestration=await orchestrateBusinessIntelligence(records,now,env.AI);
       const persistence=await persistRecommendations(db,workspaceId,orchestration.findings,now);
       await db.prepare("INSERT INTO nodus_orchestration_runs(id,workspace_id,status,agents_total,agents_completed,agents_failed,candidates_generated,findings_verified,findings_rejected,execution_json,started_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(orchestration.orchestration_id,workspaceId,orchestration.status,orchestration.agents_total,orchestration.agents_completed,orchestration.agents_failed,orchestration.candidates_generated,orchestration.findings_verified,orchestration.findings_rejected,JSON.stringify(orchestration.executions),orchestration.started_at,orchestration.completed_at).run();
