@@ -1,0 +1,37 @@
+/* NODUS motion layer — Spicrawl-matched interaction language, original NODUS identity. */
+:root{--motion-ease:cubic-bezier(.22,1,.36,1);--motion-ink:var(--ink,#ececef);--motion-line:var(--line,#ffffff1e)}
+html{scroll-behavior:smooth}
+body{cursor:auto}
+.sc-progress{position:fixed;z-index:9999;top:0;left:0;width:100%;height:2px;pointer-events:none;background:transparent}
+.sc-progress i{display:block;width:100%;height:100%;background:var(--gold,#d5c39a);transform:scaleX(0);transform-origin:left center;will-change:transform}
+.sc-transition{position:fixed;z-index:9998;inset:0;pointer-events:none;background:var(--bg,#101113);transform:scaleY(0);transform-origin:bottom;transition:transform .52s var(--motion-ease)}
+.sc-transition.is-leaving{transform:scaleY(1);transform-origin:bottom}
+.sc-transition.is-entering{transform:scaleY(0);transform-origin:top}
+.sc-cursor{position:fixed;z-index:9997;top:0;left:0;width:8px;height:8px;border-radius:50%;background:var(--gold,#d5c39a);pointer-events:none;opacity:0;transform:translate3d(-50%,-50%,0);transition:width .22s var(--motion-ease),height .22s var(--motion-ease),background .22s,opacity .2s;mix-blend-mode:difference}
+.sc-cursor.is-visible{opacity:1}
+.sc-cursor.is-active{width:42px;height:42px;background:#fff}
+@media(hover:hover) and (pointer:fine){body.sc-pointer-ready,a,button{cursor:none}}
+.site-header{transition:background .3s,border-color .3s,box-shadow .3s,transform .4s var(--motion-ease)}
+.site-header.sc-scrolled{background:color-mix(in srgb,var(--bg,#101113) 82%,transparent);box-shadow:0 12px 40px #0003;border-color:#ffffff24}
+.section,.closing-cta{transform:translateY(0);transition:opacity .85s var(--motion-ease),transform .85s var(--motion-ease)}
+.js-motion .section:not(.is-visible),.js-motion .closing-cta:not(.is-visible){opacity:0;transform:translateY(34px)}
+.section.is-visible,.closing-cta.is-visible{opacity:1;transform:translateY(0)}
+.cap-card,.usecase-grid article,.method-grid article,.integration-card,.feature-tab,.signal-row,.button,.footer-group a{transition-timing-function:var(--motion-ease)}
+.cap-card:hover,.usecase-grid article:hover,.method-grid article:hover{transform:translate3d(0,-5px,0)}
+.button:active{transform:translateY(0) scale(.985)}
+.nav-panel{transform-origin:top center}
+.nav-trigger[aria-expanded=true] span{transform:rotate(180deg)}
+.footer-ascii{display:none}
+.footer-signature-wrap{position:relative;overflow:hidden;border-bottom:1px solid var(--motion-line);padding:clamp(34px,7vw,86px) 0 clamp(24px,4vw,48px)}
+.footer-signature{display:flex;justify-content:space-between;align-items:center;gap:clamp(2px,1.2vw,16px);width:100%;font:650 clamp(64px,17.3vw,220px)/.82 var(--display,Inter,sans-serif);letter-spacing:-.105em;white-space:nowrap;user-select:none}
+.footer-signature span{display:inline-block;transform:translate3d(0,0,0) rotate(0);transform-origin:50% 70%;transition:color .3s}
+.footer-signature-wrap:hover .footer-signature span{color:var(--gold,#d5c39a)}
+.footer-signature-meta{display:flex;justify-content:space-between;gap:16px;margin-top:25px;color:var(--quiet,#74777e);font:9px var(--mono,'DM Mono',monospace);letter-spacing:.12em;text-transform:uppercase}
+.footer-signature-meta span:last-child{color:var(--gold,#d5c39a)}
+.site-footer{overflow:hidden}
+.footer-group a{width:max-content;max-width:100%;transition:color .2s,transform .3s var(--motion-ease)}
+.footer-group a:hover{transform:translateX(4px)}
+.footer-bottom a{transition:letter-spacing .25s,color .2s}
+.footer-bottom a:hover{letter-spacing:.14em;color:var(--ink,#ececef)}
+@media(max-width:760px){.sc-cursor{display:none}.footer-signature{font-size:clamp(54px,17vw,110px)}.footer-signature-meta{font-size:7px;flex-wrap:wrap}.sc-transition{display:none}}
+@media(prefers-reduced-motion:reduce){.sc-progress,.sc-transition,.sc-cursor{display:none!important}.js-motion .section:not(.is-visible),.js-motion .closing-cta:not(.is-visible){opacity:1;transform:none}.footer-signature span{transform:none!important;transition:none!important}}
