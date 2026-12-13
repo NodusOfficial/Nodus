@@ -1,6 +1,6 @@
 # Customer access operations
 
-NODUS uses operator-issued invitations. Public self-service registration is disabled unless the deployment explicitly sets `NODUS_ALLOW_SELF_SIGNUP=true`. Do not enable it for the paid workspace.
+NODUS uses operator-issued, single-use invitations. Public self-service registration is disabled.
 
 ## Configure the operator secret
 
@@ -8,23 +8,24 @@ Set `NODUS_ADMIN_TOKEN` as a Cloudflare Pages secret for the production environm
 
 ## Issue an invitation
 
-After approving a customer, send a server-side request to the deployed Pages origin:
+After manually approving access, send a server-side request to the deployed Pages origin:
 
 ```sh
 curl -X POST "https://YOUR-PAGES-ORIGIN/api/admin/invitations" \
   -H "Authorization: Bearer $NODUS_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
-  --data '{"email":"customer@example.com","organization":"Customer Company"}'
+  --data '{"email":"customer@example.com"}'
 ```
 
-The response contains a one-time activation URL. Send that URL only to the invited email address. The token is stored as a hash, expires after seven days and is marked used after activation.
+The response contains a one-time activation URL. Send it only to the invited email address. The token is stored as a hash, expires after seven days and is marked used after activation. Issuing the invitation also creates a manual `nodus_workspace` entitlement. The operator must issue it only after commercial approval and payment confirmation.
 
 ## Activate
 
-The customer opens the invitation URL, confirms the invited email and chooses a password of at least 12 characters. NODUS creates the organization owner account and starts a session.
+The customer opens the invitation URL, confirms the invited email, enters their company name and chooses a password of at least 12 characters. NODUS creates the account and workspace using the existing customer identity tables.
 
 ## Important
 
-- The endpoint creates a new organization and its first owner. Team invitations are a later feature.
-- The endpoint does not collect payment. Commercial approval and payment confirmation remain an operator process.
-- If the admin token is absent, invitation creation is unavailable by design.
+- Invitations use the existing `customer_invitations` and `customer_entitlements` tables.
+- The endpoint does not collect payment or create a subscription.
+- Workspace access is checked on login and on authenticated API requests.
+- The admin token is required. If it is absent, invitation creation is unavailable by design.

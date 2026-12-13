@@ -1,112 +1,205 @@
-import {buildVerifiedRecommendations,summariseOperations} from "../../engine/intelligence.js";
+import { buildVerifiedRecommendations, summariseOperations } from "../../engine/intelligence.js";
 import { persistRecommendations } from "../../engine/recommendation-store.js";
-const enc=new TextEncoder(),DAY=86400000;
-const json=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...h}});
-const id=()=>crypto.randomUUID(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-const digest=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
-const token=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
-const passwordHash=async(p,s)=>{const k=await crypto.subtle.importKey("raw",enc.encode(p),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(s),iterations:310000,hash:"SHA-256"},k,256));};
-const cookie=(v,age=30*86400)=>"nodus_session="+v+"; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age="+age;
-const readCookie=(r,n)=>((r.headers.get("cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(n+"="))||"").slice(n.length+1);
-const body=async r=>{if(!(r.headers.get("content-type")||"").includes("application/json"))throw Error("Send application/json.");const t=await r.text();if(t.length>100000)throw Error("Request too large.");return JSON.parse(t||"{}");};
-const validOrigin=r=>!r.headers.get("origin")||r.headers.get("origin")===new URL(r.url).origin;
-const dbOf=e=>{const d=e.LEADS_DB||e.NODUS_DB;if(!d)throw Error("LEADS_DB binding is missing.");return d;};
-async function rateAllowed(d,key,now){const start=new Date(Date.now()-15*60*1000).toISOString(),kh=await digest(key);await d.prepare("INSERT INTO nodus_rate_limits(key_hash,window_started_at,request_count) VALUES(?,?,1) ON CONFLICT(key_hash) DO UPDATE SET request_count=CASE WHEN window_started_at<? THEN 1 ELSE request_count+1 END,window_started_at=CASE WHEN window_started_at<? THEN ? ELSE window_started_at END").bind(kh,now,start,start,now).run();const row=await d.prepare("SELECT request_count FROM nodus_rate_limits WHERE key_hash=?").bind(kh).first();return Number(row?.request_count||0)<=10;}
-async function auth(c){const d=dbOf(c.env),t=readCookie(c.request,"nodus_session");if(!t)return{error:json({error:"Sign in required."},401)};const u=await d.prepare("SELECT s.id session_id,u.id user_id,u.email,u.role,o.id organization_id,o.name organization_name FROM nodus_sessions s JOIN nodus_users u ON u.id=s.user_id JOIN nodus_organizations o ON o.id=u.organization_id WHERE s.token_hash=? AND s.expires_at>?").bind(await digest(t),new Date().toISOString()).first();return u?{db:d,user:u,org:u.organization_id}:{error:json({error:"Session expired. Sign in again."},401)};}
-const fail=e=>json({error:e?.message||"Request failed."},400);
-const all=async(d,table,org)=>{const r=await d.prepare("SELECT * FROM "+table+" WHERE organization_id=? ORDER BY updated_at DESC").bind(org).all();return r.results||[];};
-export async function onRequest(c){
- const {request,env}=c,url=new URL(request.url),p=url.pathname.replace(/^\/api\/?/,"").split("/").filter(Boolean),m=request.method;
- if(!validOrigin(request)&&m!=="GET")return json({error:"Invalid request origin."},403);
- try{
-  const d=dbOf(env),now=new Date().toISOString();
-  if(p[0]==="auth"&&["login","register","activate"].includes(p[1])&&m==="POST"){const rb=await body(request.clone()),email=String(rb.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";if(!await rateAllowed(d,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);}
-  if(p[0]==="health"&&m==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:!!(env.LEADS_DB||env.NODUS_DB)});
-  if(p[0]==="admin"&&p[1]==="invitations"&&m==="POST"){
-   const header=request.headers.get("authorization")||"",secret=env.NODUS_ADMIN_TOKEN||"";
-   if(!secret||!header.startsWith("Bearer ")||await digest(header.slice(7))!==await digest(secret))return json({error:"Unauthorized."},401);
-   const b=await body(request),email=String(b.email||"").trim().toLowerCase(),organization=String(b.organization||"").trim();
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid customer email."},422);
-   if(!organization||organization.length>120)return json({error:"Enter an organization name."},422);
-   const inviteToken=token(),inviteId=id(),expires=new Date(Date.now()+7*DAY).toISOString();
-   await d.prepare("INSERT INTO nodus_invitations(id,email,organization_name,token_hash,expires_at,accepted_at,created_at) VALUES(?,?,?,?,?,'',?)").bind(inviteId,email,organization,await digest(inviteToken),expires,now).run();
-   return json({invitation:{id:inviteId,email,organization,expires_at:expires,url:new URL("/app/?invite="+inviteToken,request.url).toString()}},201);
+
+const DAY = 86_400_000;
+const encoder = new TextEncoder();
+const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), { status, headers: { "content-type":"application/json; charset=utf-8", "cache-control":"no-store", ...headers } });
+const id = () => crypto.randomUUID();
+const hex = value => [...new Uint8Array(value)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const digest = async value => hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
+const base64Url = bytes => { let binary=""; for(const byte of bytes)binary+=String.fromCharCode(byte); return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const randomSecret = (bytes=32) => { const value=new Uint8Array(bytes); crypto.getRandomValues(value); return base64Url(value); };
+const token = () => randomSecret(32);
+const passwordHash = async (password,salt) => {
+  const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);
+  return base64Url(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(salt),iterations:120000,hash:"SHA-256"},key,256)));
+};
+const safeEqual = (left,right) => { const a=encoder.encode(String(left)),b=encoder.encode(String(right)); if(a.length!==b.length)return false; let diff=0; for(let i=0;i<a.length;i++)diff|=a[i]^b[i]; return diff===0; };
+const cookie = (value,age=7*86400) => "nodus_session="+value+"; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age="+age;
+const readCookie = (request,name) => ((request.headers.get("cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))||"").slice(name.length+1);
+const readSessionToken = request => readCookie(request,"nodus_session") || ((request.headers.get("authorization")||"").startsWith("Bearer ")?request.headers.get("authorization").slice(7).trim():"");
+const body = async request => { if(!(request.headers.get("content-type")||"").includes("application/json"))throw Error("Send application/json."); const text=await request.text(); if(text.length>100000)throw Error("Request too large."); return JSON.parse(text||"{}"); };
+const validOrigin = request => !request.headers.get("origin") || request.headers.get("origin")===new URL(request.url).origin;
+const dbOf = env => { const db=env.LEADS_DB||env.NODUS_DB; if(!db)throw Error("LEADS_DB binding is missing."); return db; };
+const failure = error => json({error:error?.message||"Request failed."},400);
+
+async function rateAllowed(db,key,now) {
+  const nowSeconds=Math.floor(Date.now()/1000),windowStart=nowSeconds-900,bucket=await digest("nodus-auth:"+key);
+  await db.prepare("INSERT INTO request_rate_limits(bucket_key,window_started_at,request_count,updated_at) VALUES(?,?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET request_count=CASE WHEN window_started_at<? THEN 1 ELSE request_count+1 END,window_started_at=CASE WHEN window_started_at<? THEN ? ELSE window_started_at END,updated_at=excluded.updated_at")
+    .bind(bucket,nowSeconds,now,windowStart,windowStart,now).run();
+  const row=await db.prepare("SELECT request_count FROM request_rate_limits WHERE bucket_key=?").bind(bucket).first();
+  return Number(row?.request_count||0)<=10;
+}
+async function authorize(context) {
+  const db=dbOf(context.env),sessionToken=readSessionToken(context.request);
+  if(!sessionToken)return {error:json({error:"Sign in required."},401)};
+  const now=new Date().toISOString(),hash=await digest(sessionToken);
+  const user=await db.prepare("SELECT s.id AS session_id,a.id AS account_id,a.email,a.workspace_id,w.display_name,w.company,w.status AS workspace_status FROM customer_sessions s JOIN customer_accounts a ON a.id=s.account_id JOIN customer_workspaces w ON w.id=a.workspace_id WHERE s.token_hash=? AND s.expires_at>?")
+    .bind(hash,now).first();
+  if(!user)return {error:json({error:"Session expired. Sign in again."},401)};
+  if(user.workspace_status!=="active")return {error:json({error:"This workspace is not active. Contact NODUS support."},403)};
+  const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=lower(?) AND entitlement='nodus_workspace' AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) ORDER BY starts_at DESC LIMIT 1")
+    .bind(user.email,now,now).first();
+  if(!entitlement)return {error:json({error:"Workspace access is not active. Contact NODUS support."},403)};
+  await db.prepare("UPDATE customer_sessions SET last_seen_at=? WHERE id=?").bind(now,user.session_id).run();
+  return {db,user,workspaceId:user.workspace_id};
+}
+async function getRows(db,table,workspaceId) {
+  const result=await db.prepare("SELECT * FROM "+table+" WHERE workspace_id=? ORDER BY updated_at DESC").bind(workspaceId).all();
+  return result.results||[];
+}
+const TABLES={clients:"nodus_clients",projects:"nodus_projects",tasks:"nodus_tasks",opportunities:"nodus_opportunities"};
+
+export async function onRequest(context) {
+  const {request,env}=context,url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,"").split("/").filter(Boolean),method=request.method;
+  if(!validOrigin(request)&&method!=="GET")return json({error:"Invalid request origin."},403);
+  try {
+    const db=dbOf(env),now=new Date().toISOString();
+    if(path[0]==="health"&&method==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:true});
+    if(path[0]==="auth"&&["login","activate"].includes(path[1])&&method==="POST") {
+      const attempt=await body(request.clone()),email=String(attempt.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";
+      if(!await rateAllowed(db,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);
+    }
+
+    // Founder-controlled invitation issuance. Payment approval remains manual.
+    if(path[0]==="admin"&&path[1]==="invitations"&&method==="POST") {
+      const header=request.headers.get("authorization")||"",secret=env.NODUS_ADMIN_TOKEN||"";
+      if(!secret||!header.startsWith("Bearer ")||!safeEqual(header.slice(7),secret))return json({error:"Unauthorized."},401);
+      const input=await body(request),email=String(input.email||"").trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid customer email."},422);
+      const inviteToken=token(),inviteId=id(),expires=new Date(Date.now()+7*DAY).toISOString();
+      await db.batch([
+        db.prepare("INSERT INTO customer_invitations(id,email,token_hash,expires_at,accepted_at,created_by,created_at) VALUES(?,?,?,?, '', 'founder', ?)").bind(inviteId,email,await digest(inviteToken),expires,now),
+        db.prepare("INSERT INTO customer_entitlements(id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) VALUES(?,?, 'manual', ?, 'nodus_workspace', 'active', ?, '', ?)").bind(id(),email,inviteId,now,now)
+      ]);
+      return json({invitation:{id:inviteId,email,expires_at:expires,url:new URL("/app/?invite="+inviteToken,request.url).toString()}},201);
+    }
+
+    // Activate a workspace only with a valid, single-use operator invitation.
+    if(path[0]==="auth"&&path[1]==="activate"&&method==="POST") {
+      const input=await body(request),email=String(input.email||"").trim().toLowerCase(),password=String(input.password||""),company=String(input.company||"").trim().slice(0,160),inviteToken=String(input.invite_token||"");
+      if(password.length<12)return json({error:"Password must contain at least 12 characters."},422);
+      if(!company)return json({error:"Enter your company name."},422);
+      const invitation=await db.prepare("SELECT * FROM customer_invitations WHERE token_hash=? AND email=? AND accepted_at='' AND expires_at>?").bind(await digest(inviteToken),email,now).first();
+      if(!invitation)return json({error:"This invitation is invalid, expired or already used."},410);
+      const existing=await db.prepare("SELECT id FROM customer_accounts WHERE email=?").bind(email).first();
+      if(existing)return json({error:"An account already exists for this email. Sign in instead."},409);
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=lower(?) AND source_type='manual' AND source_id=? AND entitlement='nodus_workspace' AND status='active'").bind(email,invitation.id).first();
+      if(!entitlement)return json({error:"No active workspace entitlement is attached to this invitation."},403);
+      const accountId=id(),workspaceId=id(),sessionId=id(),sessionToken=token(),salt=randomSecret(16),hash=await passwordHash(password,salt),expires=new Date(Date.now()+7*DAY).toISOString();
+      await db.batch([
+        db.prepare("INSERT INTO customer_accounts(id,email,password_hash,password_salt,workspace_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(accountId,email,hash,salt,workspaceId,now,now),
+        db.prepare("INSERT INTO customer_workspaces(id,account_id,display_name,company,status,created_at,updated_at) VALUES(?,?,?,?, 'active',?,?)").bind(workspaceId,accountId,company,company,now,now),
+        db.prepare("INSERT INTO customer_business_profiles(workspace_id,company,created_at,updated_at) VALUES(?,?,?,?)").bind(workspaceId,company,now,now),
+        db.prepare("INSERT INTO customer_sessions(id,account_id,token_hash,expires_at,created_at,last_seen_at) VALUES(?,?,?,?,?,?)").bind(sessionId,accountId,await digest(sessionToken),expires,now,now),
+        db.prepare("UPDATE customer_invitations SET accepted_at=? WHERE id=? AND accepted_at=''").bind(now,invitation.id)
+      ]);
+      return json({user:{id:accountId,email},workspace:{id:workspaceId,display_name:company,company}},201,{"set-cookie":cookie(sessionToken)});
+    }
+
+    if(path[0]==="auth"&&path[1]==="register"&&method==="POST")return json({error:"Self-service registration is disabled. Request a workspace invitation."},403);
+    if(path[0]==="auth"&&path[1]==="login"&&method==="POST") {
+      const input=await body(request),email=String(input.email||"").trim().toLowerCase(),password=String(input.password||"");
+      const account=await db.prepare("SELECT * FROM customer_accounts WHERE email=?").bind(email).first();
+      if(!account||!safeEqual(await passwordHash(password,account.password_salt),account.password_hash))return json({error:"Email or password is incorrect."},401);
+      const workspace=await db.prepare("SELECT id,display_name,company,status FROM customer_workspaces WHERE id=?").bind(account.workspace_id).first();
+      if(!workspace||workspace.status!=="active")return json({error:"This workspace is not active. Contact NODUS support."},403);
+      const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=lower(?) AND entitlement='nodus_workspace' AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) LIMIT 1").bind(email,now,now).first();
+      if(!entitlement)return json({error:"Workspace access is not active. Contact NODUS support."},403);
+      const sessionToken=token(),expires=new Date(Date.now()+7*DAY).toISOString();
+      await db.prepare("INSERT INTO customer_sessions(id,account_id,token_hash,expires_at,created_at,last_seen_at) VALUES(?,?,?,?,?,?)").bind(id(),account.id,await digest(sessionToken),expires,now,now).run();
+      return json({user:{id:account.id,email},workspace},200,{"set-cookie":cookie(sessionToken)});
+    }
+    if(path[0]==="auth"&&path[1]==="logout"&&method==="POST") {
+      const sessionToken=readSessionToken(request);
+      if(sessionToken)await db.prepare("DELETE FROM customer_sessions WHERE token_hash=?").bind(await digest(sessionToken)).run();
+      return json({ok:true},200,{"set-cookie":cookie("",0)});
+    }
+
+    const auth=await authorize(context);if(auth.error)return auth.error;
+    const {workspaceId}=auth;
+    if(path[0]==="auth"&&path[1]==="session"&&method==="GET")return json({user:{id:auth.user.account_id,email:auth.user.email},workspace:{id:workspaceId,display_name:auth.user.display_name,company:auth.user.company}});
+    if(path[0]==="overview"&&method==="GET") {
+      const [clients,projects,tasks,opportunities,recommendations,memory]=await Promise.all([
+        ...Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)),
+        db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all(),
+        db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first()
+      ]);
+      const records={clients,projects,tasks,opportunities,recommendations:recommendations.results||[]};
+      return json({summary:summariseOperations(records),...records,memory:memory||{}});
+    }
+    if(path[0]==="memory"&&method==="GET") {
+      const memory=await db.prepare("SELECT * FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first();
+      return json({memory:memory||{}});
+    }
+    if(path[0]==="memory"&&method==="PUT") {
+      const input=await body(request),keys=["company","website","industry","revenue_model","products_services","target_customers","lead_sources","sales_process","average_deal_value","monthly_lead_volume","monthly_revenue_range","pain_points"];
+      const values=keys.map(key=>String(input[key]||"").trim().slice(0,3000));
+      const company=values[0].slice(0,160),complete=!!(company&&values[2]&&values[4]&&values[5]&&values[7]),profileStatus=complete?"complete":"incomplete";
+      await db.prepare("INSERT INTO customer_business_profiles(workspace_id,company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET company=excluded.company,website=excluded.website,industry=excluded.industry,revenue_model=excluded.revenue_model,products_services=excluded.products_services,target_customers=excluded.target_customers,lead_sources=excluded.lead_sources,sales_process=excluded.sales_process,average_deal_value=excluded.average_deal_value,monthly_lead_volume=excluded.monthly_lead_volume,monthly_revenue_range=excluded.monthly_revenue_range,pain_points=excluded.pain_points,profile_status=excluded.profile_status,updated_at=excluded.updated_at")
+        .bind(workspaceId,...values,profileStatus,now,now).run();
+      await db.prepare("UPDATE customer_workspaces SET company=?,updated_at=? WHERE id=?").bind(company,now,workspaceId).run();
+      return json({ok:true,profile_status:profileStatus,updated_at:now});
+    }
+    if(path[0]==="intelligence"&&path[1]==="run"&&method==="POST") {
+      const [clients,projects,tasks,opportunities]=await Promise.all(Object.entries(TABLES).map(([key,table])=>getRows(db,table,workspaceId)));
+      const records={clients,projects,tasks,opportunities},findings=buildVerifiedRecommendations(records,now);
+      const persistence=await persistRecommendations(db,workspaceId,findings,now);
+      const saved=await db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(workspaceId).all();
+      return json({analysed_at:now,records_analysed:Object.values(records).reduce((n,items)=>n+items.length,0),recommendations_created_or_refreshed:persistence.refreshed,recommendations_closed_as_stale:persistence.staleClosed,recommendations:saved.results||[]});
+    }
+    if(path[0]==="recommendations"&&method==="GET") {
+      const result=await db.prepare("SELECT * FROM nodus_recommendations WHERE workspace_id=? ORDER BY priority_score DESC,updated_at DESC LIMIT 100").bind(workspaceId).all();
+      return json({recommendations:result.results||[]});
+    }
+    if(path[0]==="recommendations"&&method==="PATCH") {
+      const input=await body(request);if(!input.id||!["open","completed","dismissed"].includes(input.status))return json({error:"Invalid recommendation update."},422);
+      const result=await db.prepare("UPDATE nodus_recommendations SET status=?,updated_at=? WHERE id=? AND workspace_id=?").bind(input.status,now,input.id,workspaceId).run();
+      return json({ok:(result.meta?.changes||0)>0});
+    }
+
+    const table=TABLES[path[0]];if(!table)return json({error:"Route not found."},404);
+    if(method==="GET"&&path.length===1)return json({[path[0]]:await getRows(db,table,workspaceId)});
+    if(method==="POST"&&path.length===1) {
+      const input=await body(request),name=String(input.name||input.title||"").trim().slice(0,160);
+      if(!name)return json({error:"A name or title is required."},422);
+      if(input.client_id) {
+        const client=await db.prepare("SELECT id FROM nodus_clients WHERE id=? AND workspace_id=?").bind(input.client_id,workspaceId).first();
+        if(!client)return json({error:"Client is outside this workspace."},422);
+      }
+      if(input.project_id) {
+        const project=await db.prepare("SELECT id FROM nodus_projects WHERE id=? AND workspace_id=?").bind(input.project_id,workspaceId).first();
+        if(!project)return json({error:"Project is outside this workspace."},422);
+      }
+      const recordId=id();let sql,values;
+      if(path[0]==="clients"){sql="INSERT INTO nodus_clients(id,workspace_id,name,company,email,status,last_contacted_at,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,name,String(input.company||"").slice(0,160),String(input.email||"").slice(0,200),["active","prospect","inactive"].includes(input.status)?input.status:"active",String(input.last_contacted_at||""),String(input.notes||"").slice(0,4000),now,now];}
+      if(path[0]==="projects"){sql="INSERT INTO nodus_projects(id,workspace_id,client_id,name,description,status,due_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,name,String(input.description||"").slice(0,4000),["planned","active","blocked","completed","cancelled"].includes(input.status)?input.status:"active",String(input.due_at||""),now,now];}
+      if(path[0]==="tasks"){sql="INSERT INTO nodus_tasks(id,workspace_id,client_id,project_id,title,description,status,priority,due_at,owner_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,input.project_id||null,name,String(input.description||"").slice(0,4000),["open","in_progress","blocked","completed","cancelled"].includes(input.status)?input.status:"open",["low","normal","high","urgent"].includes(input.priority)?input.priority:"normal",String(input.due_at||""),String(input.owner_name||"").slice(0,160),now,now];}
+      if(path[0]==="opportunities"){const amount=input.value_amount===""||input.value_amount===undefined?null:Number(input.value_amount);if(amount!==null&&(!Number.isFinite(amount)||amount<0))return json({error:"Opportunity value must be a non-negative number."},422);sql="INSERT INTO nodus_opportunities(id,workspace_id,client_id,title,description,stage,value_amount,currency,next_step,last_activity_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[recordId,workspaceId,input.client_id||null,name,String(input.description||"").slice(0,4000),["new","qualified","proposal","negotiation","won","lost"].includes(input.stage)?input.stage:"new",amount,String(input.currency||"USD").toUpperCase(),String(input.next_step||"").slice(0,1000),String(input.last_activity_at||now),now,now];}
+      await db.prepare(sql).bind(...values).run();
+      await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],recordId,"created",JSON.stringify({name}),now).run();
+      return json({record:{id:recordId,name}},201);
+    }
+    if(path.length===2&&method==="PATCH") {
+      const input=await body(request),recordId=path[1],existing=await db.prepare("SELECT * FROM "+table+" WHERE id=? AND workspace_id=?").bind(recordId,workspaceId).first();
+      if(!existing)return json({error:"Record not found."},404);
+      let sql,values;
+      if(path[0]==="clients"){sql="UPDATE nodus_clients SET name=?,company=?,email=?,status=?,last_contacted_at=?,notes=?,updated_at=? WHERE id=? AND workspace_id=?";values=[String(input.name??existing.name).trim(),String(input.company??existing.company),String(input.email??existing.email),["active","prospect","inactive"].includes(input.status)?input.status:existing.status,String(input.last_contacted_at??existing.last_contacted_at),String(input.notes??existing.notes),now,recordId,workspaceId];}
+      if(path[0]==="projects"){sql="UPDATE nodus_projects SET name=?,description=?,status=?,due_at=?,updated_at=? WHERE id=? AND workspace_id=?";values=[String(input.name??existing.name).trim(),String(input.description??existing.description),["planned","active","blocked","completed","cancelled"].includes(input.status)?input.status:existing.status,String(input.due_at??existing.due_at),now,recordId,workspaceId];}
+      if(path[0]==="tasks"){sql="UPDATE nodus_tasks SET status=?,priority=?,due_at=?,updated_at=? WHERE id=? AND workspace_id=?";values=[["open","in_progress","blocked","completed","cancelled"].includes(input.status)?input.status:existing.status,["low","normal","high","urgent"].includes(input.priority)?input.priority:existing.priority,String(input.due_at??existing.due_at),now,recordId,workspaceId];}
+      if(path[0]==="opportunities"){sql="UPDATE nodus_opportunities SET stage=?,next_step=?,last_activity_at=?,updated_at=? WHERE id=? AND workspace_id=?";values=[["new","qualified","proposal","negotiation","won","lost"].includes(input.stage)?input.stage:existing.stage,String(input.next_step??existing.next_step),String(input.last_activity_at??existing.last_activity_at),now,recordId,workspaceId];}
+      await db.prepare(sql).bind(...values).run();
+      await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],recordId,"updated",JSON.stringify(input),now).run();
+      return json({ok:true});
+    }
+    if(path.length===2&&method==="DELETE") {
+      const result=await db.prepare("DELETE FROM "+table+" WHERE id=? AND workspace_id=?").bind(path[1],workspaceId).run();
+      if((result.meta?.changes||0)>0)await db.prepare("INSERT INTO nodus_activity_log(id,workspace_id,actor_account_id,entity_type,entity_id,action,detail_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(id(),workspaceId,auth.user.account_id,path[0],path[1],"deleted","{}",now).run();
+      return json({ok:(result.meta?.changes||0)>0});
+    }
+    return json({error:"Method not allowed."},405);
+  } catch(error) {
+    if(String(error?.message||"").includes("UNIQUE"))return json({error:"A record with that unique identifier already exists."},409);
+    return failure(error);
   }
-  if(p[0]==="auth"&&p[1]==="activate"&&m==="POST"){
-   const b=await body(request),email=String(b.email||"").trim().toLowerCase(),pw=String(b.password||""),inviteToken=String(b.invite_token||"");
-   if(pw.length<12)return json({error:"Password must contain at least 12 characters."},422);
-   const invitation=await d.prepare("SELECT * FROM nodus_invitations WHERE token_hash=? AND accepted_at='' AND expires_at>?").bind(await digest(inviteToken),now).first();
-   if(!invitation)return json({error:"This invitation is invalid, expired or already used."},410);
-   if(email!==String(invitation.email).toLowerCase())return json({error:"Use the email address this invitation was issued to."},403);
-   const existing=await d.prepare("SELECT id FROM nodus_users WHERE email=?").bind(email).first();
-   if(existing)return json({error:"An account already exists for this email. Sign in instead."},409);
-   const oid=id(),uid=id(),sid=id(),sessionToken=token(),salt=token(),hash=await passwordHash(pw,salt);
-   await d.batch([
-    d.prepare("INSERT INTO nodus_organizations(id,name,created_at) VALUES(?,?,?)").bind(oid,invitation.organization_name,now),
-    d.prepare("INSERT INTO nodus_users(id,organization_id,email,password_hash,password_salt,role,created_at) VALUES(?,?,?,?,?,'owner',?)").bind(uid,oid,email,hash,salt,now),
-    d.prepare("INSERT INTO nodus_sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(sid,uid,await digest(sessionToken),new Date(Date.now()+30*DAY).toISOString(),now),
-    d.prepare("UPDATE nodus_invitations SET accepted_at=? WHERE id=? AND accepted_at=''").bind(now,invitation.id)
-   ]);
-   return json({user:{id:uid,email,role:"owner"},organization:{id:oid,name:invitation.organization_name}},201,{"set-cookie":cookie(sessionToken)});
-  }
-  if(p[0]==="auth"&&p[1]==="register"&&m==="POST"){
-   if(env.NODUS_ALLOW_SELF_SIGNUP!=="true")return json({error:"Self-service registration is disabled. Request a workspace invitation."},403);
-   const b=await body(request),email=String(b.email||"").trim().toLowerCase(),pw=String(b.password||""),org=String(b.organization||"").trim();
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter a valid email."},422);
-   if(pw.length<12)return json({error:"Password must contain at least 12 characters."},422);
-   if(!org||org.length>120)return json({error:"Enter an organization name."},422);
-   const oid=id(),uid=id(),sid=id(),t=token(),salt=token(),hash=await passwordHash(pw,salt);
-   await d.batch([d.prepare("INSERT INTO nodus_organizations(id,name,created_at) VALUES(?,?,?)").bind(oid,org,now),d.prepare("INSERT INTO nodus_users(id,organization_id,email,password_hash,password_salt,role,created_at) VALUES(?,?,?,?,?,'owner',?)").bind(uid,oid,email,hash,salt,now),d.prepare("INSERT INTO nodus_sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(sid,uid,await digest(t),new Date(Date.now()+30*DAY).toISOString(),now)]);
-   return json({user:{id:uid,email,role:"owner"},organization:{id:oid,name:org}},201,{"set-cookie":cookie(t)});
-  }
-  if(p[0]==="auth"&&p[1]==="login"&&m==="POST"){
-   const b=await body(request),email=String(b.email||"").trim().toLowerCase(),pw=String(b.password||""),u=await d.prepare("SELECT * FROM nodus_users WHERE email=?").bind(email).first();
-   if(!u||await passwordHash(pw,u.password_salt)!==u.password_hash)return json({error:"Email or password is incorrect."},401);
-   const t=token(),org=await d.prepare("SELECT id,name FROM nodus_organizations WHERE id=?").bind(u.organization_id).first();
-   await d.prepare("INSERT INTO nodus_sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(id(),u.id,await digest(t),new Date(Date.now()+30*DAY).toISOString(),now).run();
-   return json({user:{id:u.id,email:u.email,role:u.role},organization:org},200,{"set-cookie":cookie(t)});
-  }
-  if(p[0]==="auth"&&p[1]==="logout"&&m==="POST"){const t=readCookie(request,"nodus_session");if(t)await d.prepare("DELETE FROM nodus_sessions WHERE token_hash=?").bind(await digest(t)).run();return json({ok:true},200,{"set-cookie":cookie("",0)});}
-  const a=await auth(c);if(a.error)return a.error;
-  if(p[0]==="auth"&&p[1]==="session"&&m==="GET")return json({user:{id:a.user.user_id,email:a.user.email,role:a.user.role},organization:{id:a.org,name:a.user.organization_name}});
-  const tables={clients:"nodus_clients",projects:"nodus_projects",tasks:"nodus_tasks",opportunities:"nodus_opportunities"};
-  if(p[0]==="overview"&&m==="GET"){
-   const [clients,projects,tasks,opportunities,recommendations,memory]=await Promise.all([...Object.entries(tables).map(([k,t])=>all(d,t,a.org)),d.prepare("SELECT * FROM nodus_recommendations WHERE organization_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(a.org).all(),d.prepare("SELECT * FROM nodus_business_memory WHERE organization_id=?").bind(a.org).first()]);
-   const records={clients,projects,tasks,opportunities,recommendations:recommendations.results||[]};return json({summary:summariseOperations(records),...records,memory:memory||{}});
-  }
-  if(p[0]==="intelligence"&&p[1]==="run"&&m==="POST"){
-   const [clients,projects,tasks,opportunities]=await Promise.all(Object.entries(tables).map(([k,t])=>all(d,t,a.org)));
-   const records={clients,projects,tasks,opportunities},findings=buildVerifiedRecommendations(records,now);
-   const persistence=await persistRecommendations(d,a.org,findings,now);const saved=await d.prepare("SELECT * FROM nodus_recommendations WHERE organization_id=? AND status='open' ORDER BY priority_score DESC LIMIT 50").bind(a.org).all();
-   return json({analysed_at:now,records_analysed:Object.values(records).reduce((n,x)=>n+x.length,0),recommendations_created_or_refreshed:persistence.refreshed,recommendations_closed_as_stale:persistence.staleClosed,recommendations:saved.results||[]});
-  }
-  if(p[0]==="memory"&&m==="GET"){const memory=await d.prepare("SELECT * FROM nodus_business_memory WHERE organization_id=?").bind(a.org).first();return json({memory:memory||{}});}
-  if(p[0]==="memory"&&m==="PUT"){const b=await body(request),fields=["company_summary","industry","services","ideal_customer","delivery_process","operating_principles","success_metrics"],v=fields.map(k=>String(b[k]||"").trim().slice(0,3000));const current=await d.prepare("SELECT created_at FROM nodus_business_memory WHERE organization_id=?").bind(a.org).first();await d.prepare("INSERT INTO nodus_business_memory(organization_id,company_summary,industry,services,ideal_customer,delivery_process,operating_principles,success_metrics,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(organization_id) DO UPDATE SET company_summary=excluded.company_summary,industry=excluded.industry,services=excluded.services,ideal_customer=excluded.ideal_customer,delivery_process=excluded.delivery_process,operating_principles=excluded.operating_principles,success_metrics=excluded.success_metrics,updated_at=excluded.updated_at").bind(a.org,...v,current?.created_at||now,now).run();return json({ok:true,updated_at:now});}
-  if(p[0]==="recommendations"&&m==="GET"){const r=await d.prepare("SELECT * FROM nodus_recommendations WHERE organization_id=? ORDER BY priority_score DESC,updated_at DESC LIMIT 100").bind(a.org).all();return json({recommendations:r.results||[]});}
-  if(p[0]==="recommendations"&&m==="PATCH"){const b=await body(request);if(!b.id||!["open","completed","dismissed"].includes(b.status))return json({error:"Invalid recommendation update."},422);const r=await d.prepare("UPDATE nodus_recommendations SET status=?,updated_at=? WHERE id=? AND organization_id=?").bind(b.status,now,b.id,a.org).run();return json({ok:(r.meta?.changes||0)>0});}
-  const table=tables[p[0]];if(!table)return json({error:"Route not found."},404);
-  if(m==="GET"&&p.length===1)return json({[p[0]]:await all(d,table,a.org)});
-  if(m==="POST"&&p.length===1){
-   const b=await body(request),name=String(b.name||b.title||"").trim();if(!name)return json({error:"A name or title is required."},422);
-   if(b.client_id){const c1=await d.prepare("SELECT id FROM nodus_clients WHERE id=? AND organization_id=?").bind(b.client_id,a.org).first();if(!c1)return json({error:"Client is outside this workspace."},422);}if(b.project_id){const p1=await d.prepare("SELECT id FROM nodus_projects WHERE id=? AND organization_id=?").bind(b.project_id,a.org).first();if(!p1)return json({error:"Project is outside this workspace."},422);}
-   const rid=id(),base={id:rid,organization_id:a.org,created_at:now,updated_at:now};
-   let sql,values;
-   if(p[0]==="clients"){sql="INSERT INTO nodus_clients(id,organization_id,name,company,email,status,last_contacted_at,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)";values=[rid,a.org,name,String(b.company||""),String(b.email||""),["active","prospect","inactive"].includes(b.status)?b.status:"active",String(b.last_contacted_at||""),String(b.notes||""),now,now];}
-   if(p[0]==="projects"){sql="INSERT INTO nodus_projects(id,organization_id,client_id,name,description,status,due_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)";values=[rid,a.org,b.client_id||null,name,String(b.description||""),["planned","active","blocked","completed","cancelled"].includes(b.status)?b.status:"active",String(b.due_at||""),now,now];}
-   if(p[0]==="tasks"){sql="INSERT INTO nodus_tasks(id,organization_id,client_id,project_id,title,description,status,priority,due_at,owner_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[rid,a.org,b.client_id||null,b.project_id||null,name,String(b.description||""),["open","in_progress","blocked","completed","cancelled"].includes(b.status)?b.status:"open",["low","normal","high","urgent"].includes(b.priority)?b.priority:"normal",String(b.due_at||""),String(b.owner_name||""),now,now];}
-   if(p[0]==="opportunities"){sql="INSERT INTO nodus_opportunities(id,organization_id,client_id,title,description,stage,value_amount,currency,next_step,last_activity_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";values=[rid,a.org,b.client_id||null,name,String(b.description||""),["new","qualified","proposal","negotiation","won","lost"].includes(b.stage)?b.stage:"new",Number.isFinite(Number(b.value_amount))?Number(b.value_amount):null,String(b.currency||"USD").toUpperCase(),String(b.next_step||""),String(b.last_activity_at||now),now,now];}
-   await d.prepare(sql).bind(...values).run();return json({record:{id:rid,name}},201);
-  }
-  if(p.length===2&&m==="PATCH"){
-   const b=await body(request),rid=p[1],row=await d.prepare("SELECT * FROM "+table+" WHERE id=? AND organization_id=?").bind(rid,a.org).first();if(!row)return json({error:"Record not found."},404);
-   let sql,values;
-   if(p[0]==="clients"){sql="UPDATE nodus_clients SET name=?,company=?,email=?,status=?,last_contacted_at=?,notes=?,updated_at=? WHERE id=? AND organization_id=?";values=[String(b.name??row.name),String(b.company??row.company),String(b.email??row.email),["active","prospect","inactive"].includes(b.status)?b.status:row.status,String(b.last_contacted_at??row.last_contacted_at),String(b.notes??row.notes),now,rid,a.org];}
-   if(p[0]==="projects"){sql="UPDATE nodus_projects SET name=?,description=?,status=?,due_at=?,updated_at=? WHERE id=? AND organization_id=?";values=[String(b.name??row.name),String(b.description??row.description),["planned","active","blocked","completed","cancelled"].includes(b.status)?b.status:row.status,String(b.due_at??row.due_at),now,rid,a.org];}
-   if(p[0]==="tasks"){sql="UPDATE nodus_tasks SET status=?,priority=?,due_at=?,updated_at=? WHERE id=? AND organization_id=?";values=[["open","in_progress","blocked","completed","cancelled"].includes(b.status)?b.status:row.status,["low","normal","high","urgent"].includes(b.priority)?b.priority:row.priority,String(b.due_at??row.due_at),now,rid,a.org];}
-   if(p[0]==="opportunities"){sql="UPDATE nodus_opportunities SET stage=?,next_step=?,last_activity_at=?,updated_at=? WHERE id=? AND organization_id=?";values=[["new","qualified","proposal","negotiation","won","lost"].includes(b.stage)?b.stage:row.stage,String(b.next_step??row.next_step),String(b.last_activity_at??row.last_activity_at),now,rid,a.org];}
-   await d.prepare(sql).bind(...values).run();return json({ok:true});
-  }
-  if(p.length===2&&m==="DELETE"){const r=await d.prepare("DELETE FROM "+table+" WHERE id=? AND organization_id=?").bind(p[1],a.org).run();return json({ok:(r.meta?.changes||0)>0});}
-  return json({error:"Method not allowed."},405);
- }catch(e){if(String(e?.message||"").includes("UNIQUE"))return json({error:"An account with this email already exists."},409);return fail(e);}
 }
