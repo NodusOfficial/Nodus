@@ -14,10 +14,10 @@ export default async function Home(){
       organization=(membership.data as any)?.organizations??null;
       if(organization){
         const [f,c]=await Promise.all([
-          supabase.from("operations_feed").select("published_at,recommendations(id,title,rationale,suggested_action,priority,confidence,status,source_finding_type,published_at,recommendation_evidence(source_table,source_id,source_field,observed_value,explanation))").eq("organization_id",organization.id).order("published_at",{ascending:false}).limit(8),
+          supabase.from("operations_feed").select("published_at,recommendations(id,title,rationale,suggested_action,priority,priority_score,confidence,status,source_finding_type,published_at,recommendation_evidence(source_table,source_id,source_field,observed_value,explanation))").eq("organization_id",organization.id).order("published_at",{ascending:false}).limit(8),
           supabase.from("orchestration_cycles").select("id,status,current_stage,executive_summary,created_at,trigger_type").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(5)
         ]);
-        feed=(f.data??[]).map((x:any)=>x.recommendations).filter((r:any)=>r&&r.status==="published"); cycles=c.data??[];
+        feed=(f.data??[]).map((x:any)=>x.recommendations).filter((r:any)=>r&&r.status==="published").sort((a:any,b:any)=>(b.priority_score??0)-(a.priority_score??0)); cycles=c.data??[];
       }
     }
   }catch(e){error=e instanceof Error?e.message:"The workspace could not be loaded."}
@@ -49,7 +49,7 @@ export default async function Home(){
       <section style={{display:"grid",gridTemplateColumns:"minmax(0,1.2fr) minmax(260px,.8fr)",gap:16,marginTop:16}}>
         <div className="panel" style={{padding:22}}>
           <div className="eyebrow">VERIFIED BUSINESS INTELLIGENCE</div><h2 style={{fontSize:23,margin:"8px 0 16px"}}>What deserves your attention</h2>
-          {feed.length?feed.map((r:any)=><article key={r.id} style={{borderTop:"1px solid var(--line)",padding:"16px 0"}}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><strong>{r.title}</strong><span className="eyebrow">{r.priority}</span></div><p className="muted" style={{fontSize:13,lineHeight:1.65}}>{r.rationale}</p><p style={{fontSize:13}}>{r.suggested_action}</p><details><summary className="muted">Inspect evidence</summary>{(r.recommendation_evidence??[]).map((e:any)=><p key={e.id} className="muted" style={{fontSize:11}}>{e.source_table}.{e.source_field}: {JSON.stringify(e.observed_value)} — {e.explanation}</p>)}</details></article>):<p className="muted" style={{fontSize:13,lineHeight:1.7}}>No verified findings yet. NODUS will not invent business activity to fill this space. Add or import business records, then assign an objective.</p>}
+          {feed.length?feed.map((r:any)=><article key={r.id} style={{borderTop:"1px solid var(--line)",padding:"16px 0"}}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><strong>{r.title}</strong><span className="eyebrow">{r.priority} · {r.priority_score??0}/100</span></div><p className="muted" style={{fontSize:13,lineHeight:1.65}}>{r.rationale}</p><p style={{fontSize:13}}>{r.suggested_action}</p><details><summary className="muted">Inspect evidence</summary>{(r.recommendation_evidence??[]).map((e:any)=><p key={e.id} className="muted" style={{fontSize:11}}>{e.source_table}.{e.source_field}: {JSON.stringify(e.observed_value)} — {e.explanation}</p>)}</details></article>):<p className="muted" style={{fontSize:13,lineHeight:1.7}}>No verified findings yet. NODUS will not invent business activity to fill this space. Add or import business records, then assign an objective.</p>}
           <Link className="button" href="/deliverables">View all deliverables</Link>
         </div>
         <div className="panel" style={{padding:22}}>
