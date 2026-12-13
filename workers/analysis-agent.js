@@ -1,4 +1,5 @@
 import { buildVerifiedRecommendations } from "../engine/intelligence.js";
+import { persistRecommendations } from "../engine/recommendation-store.js";
 
 const MAX_ORGANIZATIONS_PER_RUN = 50;
 const makeId = () => crypto.randomUUID();
@@ -17,31 +18,13 @@ export async function analyseWorkspace(db, organizationId, now = new Date().toIS
   ]);
   const records = { clients, projects, tasks, opportunities };
   const findings = buildVerifiedRecommendations(records, now);
-  const statements = findings.map((finding) => db.prepare(`
-    INSERT INTO nodus_recommendations
-      (id, organization_id, fingerprint, category, source_type, source_id, title, rationale,
-       next_action, priority_score, verification_status, evidence_json, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'verified', ?, 'open', ?, ?)
-    ON CONFLICT(organization_id, fingerprint) DO UPDATE SET
-      title = excluded.title,
-      rationale = excluded.rationale,
-      next_action = excluded.next_action,
-      priority_score = excluded.priority_score,
-      verification_status = 'verified',
-      evidence_json = excluded.evidence_json,
-      updated_at = excluded.updated_at
-  `).bind(
-    makeId(), organizationId, finding.fingerprint, finding.category, finding.source_type,
-    finding.source_id, finding.title, finding.rationale, finding.next_action,
-    finding.priority_score, JSON.stringify(finding.evidence), now, now
-  ));
-  if (statements.length) await db.batch(statements);
+  const persistence = await persistRecommendations(db, organizationId, findings, now);
   const recordsAnalysed = clients.length + projects.length + tasks.length + opportunities.length;
   await db.prepare(`
     INSERT INTO nodus_analysis_runs
       (id, organization_id, status, records_analysed, findings_refreshed, error_message, started_at, completed_at)
     VALUES (?, ?, 'completed', ?, ?, '', ?, ?)
-  `).bind(makeId(), organizationId, recordsAnalysed, findings.length, now, new Date().toISOString()).run();
+  `).bind(makeId(), organizationId, recordsAnalysed, persistence.refreshed, now, new Date().toISOString()).run();
   return { recordsAnalysed, findingsRefreshed: findings.length };
 }
 
