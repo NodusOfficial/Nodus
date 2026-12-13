@@ -16,5 +16,8 @@ database_name = "nodus-official"
 database_id = "1158537a-3973-4461-b7d7-c51047d3ec73"
 migrations_dir = "schema"
 
-[ai]
+[env.preview.ai]
+binding = "AI"
+
+[env.production.ai]
 binding = "AI"
