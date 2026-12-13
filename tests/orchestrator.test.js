@@ -22,8 +22,8 @@ test("orchestrator runs specialist agents and publishes only evidence-verified f
 test("portfolio agent detects cross-record ownership and blockage patterns", async () => {
   const records = {
     tasks: [
-      {id:"t1",status:"blocked",owner_name:""},
-      {id:"t2",status:"blocked",owner_name:""},
+      {id:"t1",status:"blocked",owner_name:"",project_id:"p1"},
+      {id:"t2",status:"blocked",owner_name:"",project_id:"p1"},
       {id:"t3",status:"open",owner_name:""},
       {id:"t4",status:"open",owner_name:""}
     ],
