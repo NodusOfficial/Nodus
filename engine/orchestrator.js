@@ -58,7 +58,7 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
      checks:{agent_ran:true,task_contract:false,evidence_attached:false,independent_verification:"not-run",cross_check:"not-run",publishable:false}}};
   }
  }));
- const allFindings=executions.flatMap(x=>x.findings);
+ const allFindings=executions.filter(x=>x.status==="completed").flatMap(x=>x.findings);
  const unique=new Map();
  for(const item of allFindings){if(!item?.fingerprint)continue;const previous=unique.get(item.fingerprint);if(!previous||Number(item.priority_score)>Number(previous.priority_score))unique.set(item.fingerprint,item);}
  const verification=await verificationAgent.execute([...unique.values()],records);
@@ -89,9 +89,10 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
   metrics:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,challenge_complete:supervisionComplete}};
  const totalExecutions=[...specialistExecutions,verificationExecution,supervisorExecution];
  const failedTasks=specialistExecutions.filter(x=>!x.task.checks.publishable).length;
+ const deliveryStatus=failedTasks===0&&supervisionComplete?"approved":"held";
  return{orchestration_id:crypto.randomUUID(),started_at:startedAt,completed_at:new Date().toISOString(),
   status:executions.some(x=>x.status==="failed")||!supervisionComplete?"partial":"completed",
-  delivery_status:failedTasks===0&&supervisionComplete?"approved":"held",
+  delivery_status:deliveryStatus,
   agents_total:AGENTS.length+2,agents_completed:executions.filter(x=>x.status==="completed").length+2,
   agents_failed:executions.filter(x=>x.status==="failed").length,candidates_generated:allFindings.length,
   duplicates_resolved:allFindings.length-unique.size,findings_verified:verification.verified.length,
@@ -99,6 +100,6 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
   tasks_assigned:AGENTS.length,tasks_completed:specialistExecutions.filter(x=>x.task.checks.publishable).length,tasks_held:failedTasks,
   executions:totalExecutions,supervision:{method:supervision.mode,reviewed:supervision.reviewed,rejected:supervision.rejected,ranking_complete:supervision.ranking_complete,
    challenge_complete:supervisionComplete,rejected_findings:supervision.rejected_findings||[]},
-  findings:supervisionComplete?supervision.findings:[]
+  findings:deliveryStatus==="approved"?supervision.findings:[]
  };
 }
