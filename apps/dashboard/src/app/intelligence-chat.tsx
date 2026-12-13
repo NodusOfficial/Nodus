@@ -10,9 +10,9 @@ export function IntelligenceChat({plan,accessStatus}:{plan:string;accessStatus:s
  const [draft,setDraft]=useState("");
  const [loading,setLoading]=useState(true);
  const [sending,setSending]=useState(false);
+ const paid=accessStatus==="active"&&(plan==="starter"||plan==="growth");
  const [mode,setMode]=useState<"free"|"advanced">(paid?"advanced":"free");
  const [notice,setNotice]=useState("");
- const paid=accessStatus==="active"&&(plan==="starter"||plan==="growth");
  async function load(id?:string|null){
   setLoading(true);setNotice("");
   try{const url=id?"/api/intelligence?conversationId="+encodeURIComponent(id):"/api/intelligence";const r=await fetch(url);const j=await r.json();if(!r.ok)throw new Error(j.error??"Could not load Central Intelligence.");setConversations(j.conversations??[]);setConversationId(j.conversationId??null);setMessages(j.messages??[]);}
