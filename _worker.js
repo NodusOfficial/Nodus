@@ -465,6 +465,15 @@ async function handleApi(request, env) {
       let report;
       try { report = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim()); }
       catch { return json({ error: "Sales agent returned invalid structured output" }, 502); }
+      const stripCustomerCopy = value => {
+        if (Array.isArray(value)) return value.map(stripCustomerCopy);
+        if (!value || typeof value !== "object") return value;
+        const blocked = new Set(["draft_messages", "draft_follow_ups", "draft", "message", "message_body", "email_body", "body"]);
+        return Object.fromEntries(Object.entries(value)
+          .filter(([key]) => !blocked.has(key.toLowerCase()))
+          .map(([key, item]) => [key, stripCustomerCopy(item)]));
+      };
+      report = stripCustomerCopy(report);
       const id = crypto.randomUUID(), now = new Date().toISOString();
       await db.prepare("INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'sales_management_review', 'waiting_approval', ?, ?, ?, ?)")
         .bind(id, JSON.stringify({ instruction, lead_count: leads.length }), JSON.stringify({ model, report }), now, now).run();
