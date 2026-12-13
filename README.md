@@ -8,10 +8,10 @@ NODUS answers: What matters now? Which opportunities are being neglected? What i
 The first market is agencies, consultancies, recruiting firms and similar service businesses. NODUS is not a CRM replacement, chatbot or generic task board.
 
 ## Runtime
-Cloudflare Pages + Pages Functions, Cloudflare D1, deterministic analysis and evidence verification. Model interpretation is optional and never authoritative for facts, calculations or permissions.
+Cloudflare Pages + Pages Functions, Cloudflare D1 (`LEADS_DB`), deterministic analysis and evidence verification. The workspace includes persistent business memory. The separate `workers/analysis-agent.js` Worker runs bounded analysis on a 15-minute Cron Trigger when deployed.
 
 ## Local checks
-Run `npm test` and `npm run check` with Node.js 22. Apply the migration in `schema/` to the D1 database bound as `NODUS_DB`.
+Run `npm test` and `npm run check` with Node.js 22. Apply pending migrations in `schema/` to the existing `LEADS_DB` binding. Deploy the scheduled analysis Worker separately with `npx wrangler deploy --config wrangler.analysis-agent.toml` after applying migrations through `0021`.
 
 ## Boundaries
-The first release analyses records entered by the customer. It does not send messages, write to third-party systems, initiate payments or guarantee commercial outcomes. A recommendation is not an executed action.
+The first release analyses records entered by the customer. It does not send messages, write to third-party systems, initiate payments or guarantee commercial outcomes. A recommendation is not an executed action. A Cron configuration in source does not prove the Worker has been deployed or is running.
