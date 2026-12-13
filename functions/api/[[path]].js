@@ -24,12 +24,12 @@ const validOrigin = request => !request.headers.get("origin") || request.headers
 const dbOf = env => { const db=env.LEADS_DB||env.NODUS_DB; if(!db)throw Error("LEADS_DB binding is missing."); return db; };
 const failure = error => json({error:error?.message||"Request failed."},400);
 
-async function rateAllowed(db,key,now) {
+async function rateAllowed(db,key,now,limit=10) {
   const nowSeconds=Math.floor(Date.now()/1000),windowStart=nowSeconds-900,bucket=await digest("nodus-auth:"+key);
   await db.prepare("INSERT INTO request_rate_limits(bucket_key,window_started_at,request_count,updated_at) VALUES(?,?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET request_count=CASE WHEN window_started_at<? THEN 1 ELSE request_count+1 END,window_started_at=CASE WHEN window_started_at<? THEN ? ELSE window_started_at END,updated_at=excluded.updated_at")
     .bind(bucket,nowSeconds,now,windowStart,windowStart,now).run();
   const row=await db.prepare("SELECT request_count FROM request_rate_limits WHERE bucket_key=?").bind(bucket).first();
-  return Number(row?.request_count||0)<=10;
+  return Number(row?.request_count||0)<=limit;
 }
 async function authorize(context) {
   const db=dbOf(context.env),sessionToken=readSessionToken(context.request);
@@ -57,6 +57,19 @@ export async function onRequest(context) {
   try {
     const db=dbOf(env),now=new Date().toISOString();
     if(path[0]==="health"&&method==="GET")return json({ok:true,service:"nodus-operational-intelligence",database:true});
+    if(path[0]==="demo"&&path[1]==="intelligence"&&method==="POST") {
+      const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+      if(!await rateAllowed(db,"public-demo:"+ip,now,3))return json({error:"Demo analysis limit reached. Try again in 15 minutes."},429);
+      const ago=days=>new Date(Date.parse(now)-days*DAY).toISOString();
+      const records={
+        clients:[{id:"demo-client-01",name:"Maya Chen",company:"Northstar Studio",status:"active",last_contacted_at:ago(23),notes:"Retainer client; quarterly review pending."}],
+        projects:[{id:"demo-project-01",name:"Brand delivery",status:"active",due_at:ago(5),updated_at:ago(2)}],
+        tasks:[{id:"demo-task-01",title:"Send revised scope",status:"open",due_at:ago(4),owner_name:""}],
+        opportunities:[{id:"demo-opportunity-01",title:"Quarterly advisory retainer",stage:"proposal",last_activity_at:ago(16),updated_at:ago(16),next_step:"",value_amount:12000,currency:"USD"}]
+      };
+      const orchestration=await orchestrateBusinessIntelligence(records,now,env.AI);
+      return json({demo:true,records_analysed:4,orchestration});
+    }
     if(path[0]==="auth"&&["login","activate"].includes(path[1])&&method==="POST") {
       const attempt=await body(request.clone()),email=String(attempt.email||"").trim().toLowerCase(),ip=request.headers.get("CF-Connecting-IP")||"unknown";
       if(!await rateAllowed(db,ip+"|"+email,now))return json({error:"Too many attempts. Wait 15 minutes and try again."},429);
