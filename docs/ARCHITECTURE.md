@@ -6,8 +6,8 @@ NODUS Operator is the first commercial system built on the NODUS multi-agent int
 
 ## Processing graph
 
-1. **Workspace context** — tenant-scoped clients, projects, tasks, opportunities and business profile.
-2. **Specialist execution** — eight independent task-specific agents execute concurrently: stalled opportunity, opportunity next-step, client engagement, project risk, task deadline, task ownership, pipeline quality and portfolio pattern.
+1. **Workspace context** — tenant-scoped clients, projects, tasks, opportunities, conversations, text documents and business profile.
+2. **Specialist execution** — nine independent task-specific agents execute concurrently: stalled opportunity, opportunity next-step, client engagement, project risk, task deadline, task ownership, pipeline quality, portfolio pattern and business knowledge.
 3. **Hybrid reasoning** — each specialist combines inspectable deterministic analysis with bounded Workers AI interpretation when the `AI` binding is present. Model failure or malformed output falls back to deterministic findings.
 4. **Evidence verification** — a separate verifier checks that every cited record and field still exists and matches the current workspace state. Unsupported findings are rejected.
 5. **Central supervision** — the supervisory intelligence challenges each evidence-verified candidate for overstatement, weak evidence, duplication and actionability. It can retain or reject known findings and rank retained findings; it cannot create or rewrite facts.
@@ -44,4 +44,4 @@ All customer records, orchestration runs and agent runs are scoped to the authen
 
 ## Current implementation boundary
 
-The current release has eight task-specific agents, one independent evidence verifier and one central supervisory review. The Workers AI binding provides bounded model-backed specialist interpretation and supervisory challenge; deterministic analytical rules provide inspectable guardrails and fallback behaviour. Evidence confidence describes source-field coverage, not a probability that a commercial outcome will occur. The system does not claim autonomous execution of external business actions, native third-party integrations, or guaranteed commercial outcomes. Those capabilities require separate implementation and evaluation.
+The current release has nine task-specific agents, one independent evidence verifier and one central supervisory review. Conversation records and text documents are available as business-memory sources; binary file upload and external-drive sync are not included. The Workers AI binding provides bounded model-backed specialist interpretation and supervisory challenge; deterministic analytical rules provide inspectable guardrails and fallback behaviour. Evidence confidence describes source-field coverage, not a probability that a commercial outcome will occur. The system does not claim autonomous execution of external business actions, native third-party integrations, or guaranteed commercial outcomes. Those capabilities require separate implementation and evaluation.
