@@ -13,14 +13,17 @@ import { superviseFindings } from "./supervisor.js";
 const AGENTS=[opportunityAgent,opportunityNextStepAgent,relationshipAgent,deliveryRiskAgent,taskDeadlineAgent,taskOwnershipAgent,pipelineQualityAgent,portfolioAgent,knowledgeAgent];
 const countInputs=(records,types)=>Object.fromEntries(types.map(type=>[type,Array.isArray(records[type])?records[type].length:0]));
 const snapshot=(records,types)=>JSON.stringify(Object.fromEntries(types.map(type=>[type,records[type]||[]])));
-function hash(value){let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,"0");}
-function assignTask(agent,records,now){
+async function hash(value){
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+ return[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+async function assignTask(agent,records,now){
  const taskId=crypto.randomUUID(),inputTypes=agent.input_types||[],allowedCategories=agent.categories||[];
  const inputSnapshot=snapshot(records,inputTypes);
  return{task_id:taskId,assigned_by:"central-supervisory-intelligence",assigned_to:agent.id,objective:agent.objective,
   micro_task:agent.objective,
   input_types:inputTypes,allowed_categories:allowedCategories,input_record_counts:countInputs(records,inputTypes),
-  input_snapshot_hash:hash(inputSnapshot),assigned_at:now,
+  input_snapshot_hash:await hash(inputSnapshot),assigned_at:now,
   acceptance_criteria:["Agent execution completed without exception","Output categories belong to the assigned specialist contract","Every finding cites one or more current source fields","Independent evidence verification completed for every finding","Central challenge/review completed before publication"]};
 }
 function validateTaskOutput(agent,result){
@@ -41,7 +44,7 @@ const fallbackOrder=items=>[...items].sort((a,b)=>Number(b.priority_score||0)-Nu
 
 export async function orchestrateBusinessIntelligence(records={},now=new Date().toISOString(),ai=null){
  const startedAt=new Date().toISOString();
- const assignments=AGENTS.map(agent=>({agent,task:assignTask(agent,records,now)}));
+ const assignments=await Promise.all(AGENTS.map(async agent=>({agent,task:await assignTask(agent,records,now)})));
  const executions=await Promise.all(assignments.map(async({agent,task})=>{
   const startedAtAgent=new Date().toISOString(),started=Date.now();
   try{
@@ -53,13 +56,13 @@ export async function orchestrateBusinessIntelligence(records={},now=new Date().
    return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:contract.passed?"completed":"failed",
     duration_ms:Date.now()-started,findings,metrics:result.metrics||{},task:{...task,started_at:startedAtAgent,completed_at:new Date().toISOString(),
      execution_status:contract.passed?"completed":"failed",execution_reason:contract.reason,findings_generated:findings.length,
-     output_snapshot_hash:hash(JSON.stringify(findings)),output_categories:[...new Set(findings.map(x=>x.category))],
+     output_snapshot_hash:await hash(JSON.stringify(findings)),output_categories:[...new Set(findings.map(x=>x.category))],
      checks:{agent_ran:true,task_contract:contract.passed,evidence_attached:findings.every(x=>Array.isArray(x.evidence)&&x.evidence.length>0),independent_verification:"pending",cross_check:"pending",publishable:false}}};
   }catch(error){
    return{agent_id:agent.id,version:agent.version,domain:agent.domain,status:"failed",duration_ms:Date.now()-started,findings:[],metrics:{},
     error:String(error?.message||"Agent execution failed").slice(0,240),
     task:{...task,started_at:startedAtAgent,completed_at:new Date().toISOString(),execution_status:"failed",
-     execution_reason:"Agent execution threw an exception.",findings_generated:0,output_snapshot_hash:hash("[]"),output_categories:[],
+     execution_reason:"Agent execution threw an exception.",findings_generated:0,output_snapshot_hash:await hash("[]"),output_categories:[],
      checks:{agent_ran:true,task_contract:false,evidence_attached:false,independent_verification:"not-run",cross_check:"not-run",publishable:false}}};
   }
  }));
