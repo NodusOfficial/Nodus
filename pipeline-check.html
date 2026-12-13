@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c0d0b">
-<meta name="description" content="A private, browser-based sales pipeline check. Identify overdue follow-ups, stalled opportunities, missing owners and next steps without uploading your file.">
+<meta name="description" content="A private, browser-based sales pipeline check. Review overdue follow-ups, missing contact dates, missing owner fields and incomplete next steps without uploading your file.">
 <title>Free pipeline check — NODUS</title>
 <link rel="icon" href="/nodus-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@ h1,h2,h3{color:#eeeade!important}.intro,.hint,.status,.trustline{color:#a5a392!i
 <main class="wrap">
 <div class="eyebrow">NODUS / FREE PIPELINE CHECK</div>
 <h1>Find the deals that need <em>attention.</em></h1>
-<p class="intro">A private review of follow-up gaps, stalled opportunities and incomplete records. See what needs attention before another week passes.</p>
+<p class="intro">A private review of overdue follow-up records, missing contact dates and incomplete pipeline fields. See what needs attention before another week passes.</p>
 <div class="trustline"><span>Your file stays in this browser</span><span>No account required</span><span>Sample data available</span></div>
 <div class="layout">
 <section class="panel" aria-labelledby="import-title">
@@ -41,14 +41,14 @@ h1,h2,h3{color:#eeeade!important}.intro,.hint,.status,.trustline{color:#a5a392!i
 <p class="hint">Expected columns: company or deal, stage, last contact date. Value, owner, next step and next follow-up date improve the assessment. Column names are detected where possible.</p>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </section>
-<aside class="side"><div class="label">HOW THE CHECK WORKS</div><h2>A clear view of what is being left unattended.</h2><p>The check uses recorded dates and fields. It does not predict that a deal will close or claim revenue is at risk unless a value is present in your file.</p><ul><li>Ranks overdue follow-ups and quiet deals.</li><li>Flags opportunities without an owner or next step.</li><li>Shows missing and unrecognised data instead of guessing.</li><li>Provides editable starting points for follow-up messages.</li></ul><p><strong>It is an operational check, not a revenue forecast.</strong></p></aside>
+<aside class="side"><div class="label">HOW THE CHECK WORKS</div><h2>A clear view of what is being left unattended.</h2><p>The check uses only the dates and fields supplied in your file. It does not predict deal outcomes or claim flagged pipeline value is lost revenue. Any displayed value comes from your file.</p><ul><li>Ranks overdue follow-ups and records with no recent contact date.</li><li>Flags missing owner fields (when supplied) and missing next steps.</li><li>Shows missing and unrecognised data instead of guessing.</li><li>Provides internal review prompts, not customer-facing message copy.</li></ul><p><strong>It is an operational check, not a revenue forecast.</strong></p></aside>
 </div>
 <section class="results" id="results" aria-live="polite">
 <div class="result-head"><div><div class="eyebrow">YOUR PIPELINE / LOCAL ANALYSIS</div><h2>Where attention is needed.</h2><p id="result-caption" class="hint"></p></div><div class="actions"><button class="btn secondary" id="download">Download report</button><button class="btn secondary" id="reset">Clear results</button></div></div>
 <div class="metrics" id="metrics"></div>
 <div id="report-insights" class="report-insights" aria-label="Pipeline findings and data quality"></div>
 <div class="table-wrap"><table><thead><tr><th>PRIORITY</th><th>OPPORTUNITY</th><th>STAGE</th><th>VALUE</th><th>WHY IT WAS FLAGGED</th><th>OWNER</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="label" style="margin-top:28px">FOLLOW-UP STARTING POINTS</div><div class="templates" id="templates"></div>
+<div class="label" style="margin-top:28px">INTERNAL REVIEW PROMPTS</div><div class="templates" id="templates"></div>
 <div class="conversion"><div><h3>Make follow-through a daily discipline.</h3><p>Discuss a scoped pilot for a recurring sales workflow. Share aggregate findings only; do not send customer records.</p></div><a class="btn" href="/contact.html">Discuss a pilot ↗</a></div>
 <div class="privacy"><strong>Privacy boundary.</strong> Analysis runs in your browser. NODUS does not receive the CSV or its contents. If you choose to contact the team, submit only aggregate findings and do not attach customer records.</div>
 </section>
