@@ -1,5 +1,3 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-
 const headers = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "apikey, content-type",
@@ -17,9 +15,13 @@ Deno.serve(async (req: Request) => {
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     if (!url || !anonKey) throw new Error("Supabase public API configuration is unavailable.");
-    const client = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
-    const { data, error } = await client.rpc("get_nodus_demo_payload");
-    if (error || !data) throw new Error("Demonstration workspace is unavailable.");
+    const response = await fetch(url + "/rest/v1/rpc/get_nodus_demo_payload", {
+      method: "POST",
+      headers: { apikey: anonKey, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data) throw new Error("Demonstration workspace is unavailable.");
     return json(data);
   } catch (error) {
     console.error("NODUS demo read failed:", error instanceof Error ? error.message : "unknown error");
