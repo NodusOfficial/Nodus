@@ -119,3 +119,15 @@ body{background:var(--desk-bg);color:var(--desk-ink)}
  .nodus-chat-composer,.nodus-chat-suggestions button{transition:none}
  .nodus-chat-loading i{animation:none}
 }
+
+.nodus-chat-assets{display:grid;gap:10px;margin-top:12px}
+.nodus-chat-asset{min-width:0;padding:13px;border:1px solid #ffffff18;border-radius:12px;background:#191a15}
+.nodus-chat-asset-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nodus-chat-asset-head .nodus-chat-meta{margin:0}
+.nodus-chat-asset-status{flex:0 0 auto;color:#d6c398;font:8px 'DM Mono',monospace;letter-spacing:.08em}
+.nodus-chat-asset-title{margin:10px 0 7px;color:#e9e5d8;font-size:13px;font-weight:600}
+.nodus-chat-asset-content{margin:0;color:#c1beaf;font:11px/1.8 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.nodus-chat-asset-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.nodus-chat-asset-action{min-height:28px;padding:0 10px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff08;color:#d4d0c2;font:9px 'DM Sans',sans-serif;cursor:pointer}
+.nodus-chat-asset-action:hover{border-color:#c6aa7275;background:#c6aa7210}
+.nodus-chat-asset-action:disabled{opacity:.45;cursor:wait}
