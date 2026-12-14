@@ -48,23 +48,24 @@ function safeText(value, limit=5000) {
   return typeof value === "string" ? value.trim().slice(0,limit) : "";
 }
 
-function validateSpecialistOutput(agent, output, leadIds) {
+function validateSpecialistOutput(agent, output, leadFields) {
   const validRefs = refs => Array.isArray(refs) ? refs.slice(0,12).filter(ref =>
-    ref && typeof ref === "object" && leadIds.has(String(ref.lead_id||"")) &&
-    FIELD_ALLOWLIST.has(String(ref.field||""))
+    ref && typeof ref === "object" && leadFields.has(String(ref.lead_id||"")) &&
+    FIELD_ALLOWLIST.has(String(ref.field||"")) &&
+    leadFields.get(String(ref.lead_id)).has(String(ref.field))
   ).map(ref=>({lead_id:String(ref.lead_id),field:String(ref.field)})) : [];
   const findings = Array.isArray(output.findings) ? output.findings.slice(0,8).map(item=>({
     title:safeText(item?.title,160),
     detail:safeText(item?.detail,1200),
     priority:["urgent","high","normal","low"].includes(item?.priority)?item.priority:"normal",
-    lead_id:leadIds.has(String(item?.lead_id||""))?String(item.lead_id):null,
+    lead_id:leadFields.has(String(item?.lead_id||""))?String(item.lead_id):null,
     source_refs:validRefs(item?.source_refs)
   })).filter(item=>item.title && item.detail && item.source_refs.length) : [];
   const assets = Array.isArray(output.assets) ? output.assets.slice(0,8).map(item=>({
     asset_type:String(item?.asset_type||""),
     title:safeText(item?.title,180),
     content_markdown:safeText(item?.content_markdown,6000),
-    lead_id:leadIds.has(String(item?.lead_id||""))?String(item.lead_id):null,
+    lead_id:leadFields.has(String(item?.lead_id||""))?String(item.lead_id):null,
     source_refs:validRefs(item?.source_refs)
   })).filter(item=>agent.assetTypes.includes(item.asset_type) && item.title && item.content_markdown && item.source_refs.length) : [];
   return {
@@ -98,9 +99,11 @@ export async function runSpecialistTeam({AI, objective, workspaceId, leads=[], a
   if (!workspaceId) throw new Error("Authenticated workspace is required");
   if (!Array.isArray(leads) || !Array.isArray(activities) || !Array.isArray(outcomes)) throw new Error("Invalid specialist input");
   const scopedLeads=leads.slice(0,MAX_LEADS).map(({id,name,company,role,need,stage,deal_value,currency,next_follow_up_at,last_contacted_at,next_action,created_at})=>({id,name,company,role,need,stage,deal_value,currency,next_follow_up_at,last_contacted_at,next_action,created_at}));
-  const leadIds=new Set(scopedLeads.map(x=>String(x.id)));
+  const leadFields=new Map(scopedLeads.map(x=>[String(x.id),new Set(Object.keys(x).filter(key=>FIELD_ALLOWLIST.has(key)))]));
   const activityRows=activities.slice(0,MAX_ACTIVITY).map(({lead_id,activity_type,body,created_at})=>({lead_id,activity_type,activity_body:safeText(body,500),activity_created_at:created_at}));
+  for(const row of activityRows){const fields=leadFields.get(String(row.lead_id));if(fields){fields.add("activity_type");fields.add("activity_body");fields.add("activity_created_at")}}
   const outcomeRows=outcomes.slice(0,100).map(({lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status})=>({lead_id,outcome_type,recorded_value,currency,outcome_occurred_at:occurred_at,verification_status}));
+  for(const row of outcomeRows){const fields=leadFields.get(String(row.lead_id));if(fields){fields.add("outcome_type");fields.add("recorded_value");fields.add("currency");fields.add("outcome_occurred_at");fields.add("verification_status")}}
   const input={
     objective:safeText(objective,1200),
     workspace:{company:safeText(businessProfile?.company,120),industry:safeText(businessProfile?.industry,120),revenue_model:safeText(businessProfile?.revenue_model,120),products_services:safeText(businessProfile?.products_services,800),target_customers:safeText(businessProfile?.target_customers,500),sales_process:safeText(businessProfile?.sales_process,800)},
@@ -119,7 +122,7 @@ export async function runSpecialistTeam({AI, objective, workspaceId, leads=[], a
         {role:"user",content:JSON.stringify(input)}
       ],response_format:{type:"json_object"},max_tokens:1800,temperature:0.15});
       const parsed=parseModelJson(result);
-      const validated=validateSpecialistOutput(agent,parsed,leadIds);
+      const validated=validateSpecialistOutput(agent,parsed,leadFields);
       return {agent_key:agent.key,title:agent.title,status:"completed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),output:validated};
     }catch(error){
       return {agent_key:agent.key,title:agent.title,status:"failed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),error:safeText(error?.message||"Specialist failed",300),output:{summary:"Specialist did not complete. No deliverable was fabricated.",findings:[],assets:[]}};
