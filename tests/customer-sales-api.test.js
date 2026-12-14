@@ -90,3 +90,28 @@ test("customer cannot update a lead owned by another workspace", async () => {
   const lookup = queries.find((entry) => entry.sql.includes("FROM customer_sales_leads WHERE id=? AND workspace_id=?"));
   assert.deepEqual(lookup.values, ["lead-b", "workspace-a"]);
 });
+
+
+test("customer can set an objective for Central Intelligence within the authenticated workspace", async () => {
+  const { db } = customerDatabase();
+  const objective = "Find overdue follow-ups and identify the highest-priority revenue risks.";
+  const response = await worker.fetch(request("/api/customer/sales/agent/run", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ objective })
+  }), { LEADS_DB: db });
+  assert.equal(response.status, 201);
+  const body = await response.json();
+  assert.equal(body.report.deterministic_review.central_intelligence.objective.text, objective);
+  assert.equal(body.report.deterministic_review.central_intelligence.guardrails.external_communications, false);
+});
+
+test("customer Central Intelligence rejects objectives over the configured limit", async () => {
+  const { db } = customerDatabase();
+  const response = await worker.fetch(request("/api/customer/sales/agent/run", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ objective: "x".repeat(1201) })
+  }), { LEADS_DB: db });
+  assert.equal(response.status, 400);
+});
