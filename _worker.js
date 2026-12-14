@@ -226,7 +226,9 @@ async function handleApi(request, env) {
     try{
       const review=buildCustomerSalesReview({workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,now,staleAfterDays:7,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products."});
       const team=await runSpecialistTeam({AI:env.AI,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products.",workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
-      return json({ok:team.job_status!=="failed",demo:true,notice:"Synthetic example data only. Outputs are AI-generated drafts with source-reference checks; they are not customer results and no external action is executed.",status:team.job_status,completed_agents:team.completed_agents,failed_agents:team.failed_agents,assets:team.assets,steps:team.steps.map(x=>({agent_key:x.agent_key,title:x.title,status:x.status,summary:x.output?.summary||"",error:x.error||null})),supervisor:team.supervisor},team.job_status==="failed"?502:200);
+      const responseBody={ok:team.job_status!=="failed",demo:true,notice:"Synthetic example data only. Outputs are AI-generated drafts with source-reference checks; they are not customer results and no external action is executed.",status:team.job_status,completed_agents:team.completed_agents,failed_agents:team.failed_agents,assets:team.assets,steps:team.steps.map(x=>({agent_key:x.agent_key,title:x.title,status:x.status,summary:x.output?.summary||"",error:x.error||null})),supervisor:team.supervisor};
+      if(team.job_status==="failed")responseBody.error="All specialist calls failed. No deliverables were produced.";
+      return json(responseBody,team.job_status==="failed"?502:200);
     }catch{return json({error:"Live specialist demonstration failed. No successful run is being claimed."},503)}
   }
 
