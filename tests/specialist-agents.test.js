@@ -27,11 +27,11 @@ test("NODUS operating cycle activates only evidence-relevant workstreams and ret
  const AI={async run(model,request){
   calls.push({model,request});
   const prompt=request.messages[0].content;
-  const assetType=assetTypeFor(prompt);
+  const assetType=assetTypeFor(prompt),revenue=assetType==="revenue_operations_memo",field=revenue?"outcome_type":"next_action";
   return {response:JSON.stringify({
    summary:"Evidence-led internal summary.",
-   findings:[{title:"Recorded next step",detail:"The source record contains a next action.",priority:"high",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}],
-   assets:[{asset_type:assetType,title:"Operator work product",content_markdown:"Review the recorded next action before acting.",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}]
+   findings:[{title:"Recorded next step",detail:"The source record contains a next action.",priority:"high",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field}]}],
+   assets:[{asset_type:assetType,title:"Operator work product",content_markdown:"Review the recorded evidence before acting.",lead_id:revenue?null:"lead-a",source_refs:[{lead_id:"lead-a",field}]}]
   })};
  }};
  const input=fullEvidence();
@@ -42,6 +42,7 @@ test("NODUS operating cycle activates only evidence-relevant workstreams and ret
  assert.equal(result.completed_workstreams,4);
  assert.equal(result.assets.length,4);
  assert.ok(result.assets.every(x=>x.provenance.source_refs[0].lead_id==="lead-a"));
+ assert.equal(result.assets.find(x=>x.asset_type==="revenue_operations_memo").lead_id,null);
  assert.ok(calls.every(x=>x.request.messages[0].content.includes("Do not write customer-facing messages")));
  assert.ok(result.supervisor.checks.some(x=>x.includes("canonical workspace state")));
 });
@@ -113,4 +114,28 @@ test("NODUS accepts a structured Workers AI JSON response without reparsing text
  });
  assert.equal(result.job_status,"completed");
  assert.equal(result.completed_workstreams,1);
+});
+
+test("portfolio-wide revenue memo cites real opportunities and uses a null lead id",async()=>{
+ const AI={async run(model,request){
+  const prompt=request.messages[0].content;
+  const assets=prompt.includes("Produce an executive revenue-operations memo")?[{
+   asset_type:"revenue_operations_memo",title:"Portfolio review",content_markdown:"Compare the recorded outcomes across both supplied opportunities.",
+   lead_id:null,source_refs:[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]
+  }]:[];
+  return {response:JSON.stringify({summary:"Portfolio review",findings:[],assets})};
+ }};
+ const result=await runNodusOperatingCycle({
+  AI,workspaceId:"workspace-a",objective:"Review recorded revenue outcomes",
+  leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}],
+  outcomes:[
+   {lead_id:"lead-a",outcome_type:"won",recorded_value:1000,currency:"USD",occurred_at:"2026-12-01T00:00:00.000Z"},
+   {lead_id:"lead-b",outcome_type:"lost",recorded_value:0,currency:"USD",occurred_at:"2026-12-02T00:00:00.000Z"}
+  ],
+  deterministicReview:{proposals:[]}
+ });
+ const memo=result.assets.find(asset=>asset.asset_type==="revenue_operations_memo");
+ assert.ok(memo);
+ assert.equal(memo.lead_id,null);
+ assert.deepEqual(memo.provenance.source_refs,[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]);
 });
