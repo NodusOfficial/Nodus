@@ -29,7 +29,7 @@ const AGENTS = [
   {
     key:"revenue_review",
     title:"Revenue review",
-    purpose:"Produce an executive revenue-operations memo using only the supplied deterministic metrics and recorded outcomes. Clearly label unknowns and operator-reported outcomes.",
+    purpose:"Produce exactly one executive revenue-operations memo whenever at least one opportunity record exists. Use only supplied deterministic metrics and recorded outcomes. Clearly label unknowns and operator-reported outcomes.",
     assetTypes:["revenue_operations_memo"]
   }
 ];
@@ -94,6 +94,7 @@ function makePrompt(agent, context) {
     'findings: [{"title":"...","detail":"...","priority":"high","lead_id":"lead-123","source_refs":[{"lead_id":"lead-123","field":"next_action"}]}].',
     'assets: [{"asset_type":"...","title":"...","content_markdown":"...","lead_id":"lead-123","source_refs":[{"lead_id":"lead-123","field":"need"}]}].',
     "Allowed asset types: "+agent.assetTypes.join(", ")+".",
+    ...(agent.key === "revenue_review" ? ["When at least one opportunity exists, you MUST return exactly one revenue_operations_memo asset. Cite real opportunity IDs and exact source fields in source_refs. Set lead_id to null for this portfolio-wide memo."] : []),
     "Do not return markdown fences or extra keys."
   ].join("\n");
 }
