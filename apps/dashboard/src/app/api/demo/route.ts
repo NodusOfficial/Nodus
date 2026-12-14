@@ -23,7 +23,7 @@ export async function POST(){
    const rows={clients,projects,tasks,opportunities};
    return rows[table as keyof typeof rows]?.find(row=>row.id===id)??null;
   });
-  if(result.accepted)recommendations.push({...candidate,confidence:result.confidence,confidenceBasis:result.confidenceBasis,evidence:{sourceTable:candidate.sourceTable,sourceId:candidate.sourceId,sourceField:candidate.sourceField,observedValue:candidate.observedValue}});
+  if(result.accepted)recommendations.push({...candidate,confidence:result.confidence,confidenceBasis:result.confidenceBasis,verificationReason:result.reason,alternativeExplanation:result.alternativeExplanation,evidence:{sourceTable:candidate.sourceTable,sourceId:candidate.sourceId,sourceField:candidate.sourceField,observedValue:candidate.observedValue}});
  }
  return NextResponse.json({
   illustrative:true,
