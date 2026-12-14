@@ -40,7 +40,11 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] AI-assisted advisory analysis with known-workspace lead-ID filtering.
 - [x] Customer-facing message drafts suppressed in deterministic and AI-assisted workflows.
 - [x] Unknown and administrative activity types do not reset customer-contact recency.
-- [x] Historical conversion calculations are labelled as historical baselines, not revenue forecasts or promises.\n- [x] Tenant-scoped revenue outcome ledger with idempotent writes and explicit operator-recorded verification status.\n- [x] Customer data export includes business profile, sales records, activities, tasks, agent reports, outcomes, settings and lifecycle events.\n- [x] Customer-facing commercial outcome capture and history are wired to the tenant-scoped outcome API; writes are idempotent and explicitly operator-recorded.\n- [x] SQLite-backed Worker integration test covers invitation activation/replay, login, password reset/session revocation, two-tenant isolation, outcome idempotency/conflict handling, suspension/reactivation, export and account deletion.
+- [x] Historical conversion calculations are labelled as historical baselines, not revenue forecasts or promises.
+- [x] Tenant-scoped revenue outcome ledger with idempotent writes and explicit operator-recorded verification status.
+- [x] Customer data export includes business profile, sales records, activities, tasks, agent reports, outcomes, settings and lifecycle events.
+- [x] Customer-facing commercial outcome capture and history are wired to the tenant-scoped outcome API; writes are idempotent and explicitly operator-recorded.
+- [x] SQLite-backed Worker integration test covers invitation activation/replay, login, password reset/session revocation, two-tenant isolation, outcome idempotency/conflict handling, suspension/reactivation, export and account deletion.
 - [ ] Run the equivalent customer lifecycle acceptance against a synthetic workspace in the deployed Cloudflare environment after founder authentication is configured.
 - [ ] Verify task creation, idempotency, read-after-write checks and failure recovery in the deployed environment.
 
