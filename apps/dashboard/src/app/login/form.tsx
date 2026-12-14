@@ -1,13 +1,14 @@
 "use client";
 import {useState} from "react";
 import {createBrowserClient} from "@supabase/ssr";
+import {track} from "@/lib/analytics";
 export function LoginForm(){
  const[email,setEmail]=useState("");const[error,setError]=useState("");const[busy,setBusy]=useState(false);const[sent,setSent]=useState(false);
  async function submit(e:React.FormEvent){
   e.preventDefault();setBusy(true);setError("");setSent(false);
   try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase is not configured.");const supabase=createBrowserClient(url,key);
    const{error}=await supabase.auth.signInWithOtp({email:email.trim().toLowerCase(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+"/auth/confirm"}});
-   if(error)throw error;setSent(true);
+   if(error)throw error;track("magic_link_requested",{flow:"sign_in"});setSent(true);
   }catch(err){setError(err instanceof Error?err.message:"The sign-in link could not be sent.");}
   finally{setBusy(false);}
  }
