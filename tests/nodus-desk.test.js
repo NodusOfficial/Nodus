@@ -16,7 +16,7 @@ test("NODUS Operations Desk is wired to live, workspace-scoped operations", asyn
   assert.ok(builder.includes('"nodus-desk.js"'));
   assert.match(js, /\/api\/customer\/sales\/leads/);
   assert.match(js, /\/api\/customer\/sales\/tasks/);
-  assert.match(js, /\/api\/customer\/sales\/agent\/run/);
+  assert.match(js, /\/api\/customer\/sales\/agent\/orchestrate/);\n  assert.match(js, /\/api\/customer\/sales\/agent\/assets/);
   assert.match(js, /JSON\.stringify\(\{objective\}\)/);
   assert.match(js, /central\.executive_summary/);
   assert.match(js, /Conversation history is not saved/);
