@@ -12,7 +12,9 @@ The current release:
 - Reads workspace-scoped sales records and customer-entered activity.
 - Detects overdue follow-ups, missing next steps, incomplete fields and gaps in recorded customer activity.
 - Uses deterministic rules for operational priorities; those scores are not close probabilities.
-- Provides optional AI interpretation that remains advisory and must be checked against source records.
+- Provides optional AI interpretation through evidence-selected internal workstreams; Central Intelligence remains the authority for the canonical state and priorities.
+- Selects pipeline diagnostics, opportunity strategy, customer continuity and revenue review only when the corresponding workspace evidence exists.
+- Validates work-product citations against actual fields in the authenticated workspace before saving.
 - Creates and tracks internal tasks for the authorised operator.
 - Provides a browser-local CSV assessment that does not upload the file.
 
@@ -24,7 +26,8 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] Cloudflare Pages project connected to NodusOfficial/Nodus, production branch main.
 - [x] Public company and product site deployed.
-- [x] Interactive product preview clearly labelled illustrative and non-operational.\n- [x] Public live specialist demonstration uses fixed synthetic data, source-reference validation, per-network throttling and a global daily AI usage budget.
+- [x] Interactive product preview clearly labelled illustrative and non-operational.
+- [x] Public live NODUS operating demonstration uses fixed synthetic data, evidence-selected workstreams, source-field validation, per-network throttling and a shared global AI usage budget.
 - [x] Browser-local CSV pipeline assessment; the CSV remains in the browser.
 - [x] Public pages explain that customer-facing message generation, employee assignment and revenue guarantees are not part of the current release.
 - [x] Public access page explains direct engagement; no fixed public prices or checkout.
@@ -44,7 +47,15 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Tenant-scoped revenue outcome ledger with idempotent writes and explicit operator-recorded verification status.
 - [x] Customer data export includes business profile, sales records, activities, tasks, agent reports, outcomes, settings and lifecycle events.
 - [x] Customer-facing commercial outcome capture and history are wired to the tenant-scoped outcome API; writes are idempotent and explicitly operator-recorded.
-- [x] Four task-specific AI specialists are dispatched by a tenant-scoped orchestrator; structured outputs are source-reference validated and persisted as reviewable business assets.\n- [x] Specialist jobs, per-agent execution traces and deliverables are stored under the authenticated workspace; assets can be accepted or rejected by the operator.\n- [ ] Exercise all four live Workers AI specialists against synthetic tenant data and verify non-empty, useful source-linked deliverables.\n- [ ] Complete adversarial two-tenant testing for specialist job, trace and asset endpoints.\n- [x] Scheduled task lifecycle automation refreshes active NODUS tasks, resolves obsolete NODUS-generated tasks only against complete input windows, and reopens only tasks NODUS previously auto-resolved when the condition returns.
+- [x] One Central Intelligence controller selects evidence-relevant workstreams; no fixed bundle runs and no workstream can override deterministic priorities.
+- [x] Workstream outputs are source-field validated and persisted as reviewable business assets.
+- [x] Customer continuity produces internal contact-readiness and meeting briefs only; customer-facing follow-up drafts are not generated.
+- [x] Operating-cycle jobs, per-workstream execution traces and deliverables are stored under the authenticated workspace; assets can be accepted or rejected by the operator.
+- [x] Empty or incomplete pipeline input returns an explicit insufficient-data state; no work product is fabricated.
+- [x] Public and customer workbenches invoke the same evidence-selected operating-cycle engine; the legacy specialist route remains only as a compatibility alias.
+- [ ] Exercise the live NODUS operating cycle against synthetic tenant data and verify selected workstreams, skipped-workstream reasons and useful source-linked deliverables.
+- [ ] Complete adversarial two-tenant testing for operating-cycle job, trace and asset endpoints.
+- [x] Scheduled task lifecycle automation refreshes active NODUS tasks, resolves obsolete NODUS-generated tasks only against complete input windows, and reopens only tasks NODUS previously auto-resolved when the condition returns.
 - [x] Business Memory profile is loaded by both interactive and scheduled Central Intelligence reviews and included in the tenant-scoped Business Twin context graph.
 - [x] Customer workspace exposes a history of NODUS automatic task resolutions; account exports include the resolution timestamp and reason.
 - [x] Automatic task resolution records timestamp and reason; D1 read-after-write verification is required before a scheduled run is marked complete.
@@ -73,6 +84,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Verify the Worker entry point, D1 binding, Workers AI binding and retained 15-minute Cron Trigger after deployment.
 - [ ] Configure CLOUDFLARE_API_TOKEN in GitHub Actions secrets to restore automated deployment on future source changes. This is an automation requirement, not a blocker to the already-deployed Worker revision.
 - [x] Apply D1 migration `0019_customer_sales_task_automation.sql` to production (14 December 2026).
+- [x] Apply D1 migration `0020_specialist_agent_runtime.sql` to production for tenant-scoped operating-cycle jobs, traces and work products.
 - [x] Deploy Worker version `dee2ac91-7bc3-4309-aa66-b05f82fbed65` with the automated task lifecycle (14 December 2026); D1 and Workers AI bindings retained, Cron Trigger remains `*/15 * * * *`, persistent logs/traces enabled.
 - [x] Main-branch CI and production route/health monitor passed after merge of PR #46.
 - [ ] Verify at least one successful invocation against a synthetic entitled test workspace.
