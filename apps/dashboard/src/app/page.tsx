@@ -33,8 +33,13 @@ export default async function Home(){
       <div className="eyebrow">NODUS · FIRST SETUP</div><h1 style={{fontSize:34}}>Establish your business.</h1>
       <p className="muted">Central Intelligence needs a reliable business context before it can identify opportunities, risks or actions.</p>
       <form action="/api/organizations" method="post" style={{display:"grid",gap:12,marginTop:22}}>
-        <input className="field" name="name" placeholder="Business name" required/>
-        <select className="field" name="industry"><option value="recruitment">Recruitment agency</option><option value="marketing_agency">Marketing agency</option><option value="web_agency">Web agency</option><option value="consulting">Consulting</option><option value="service_business">Other service business</option></select>
+        <label className="eyebrow" htmlFor="business-name">BUSINESS NAME</label><input id="business-name" className="field" name="name" placeholder="Business name" maxLength={100} required/>
+        <label className="eyebrow" htmlFor="business-industry">BUSINESS TYPE</label><select id="business-industry" className="field" name="industry"><option value="recruitment">Recruitment agency</option><option value="marketing_agency">Marketing agency</option><option value="web_agency">Web agency</option><option value="consulting">Consulting</option><option value="service_business">Other service business</option></select>
+        <label className="eyebrow" htmlFor="business-services">SERVICES</label><textarea id="business-services" className="field" name="services" rows={2} placeholder="One service per line. Example: Executive search, paid media, web development."/>
+        <label className="eyebrow" htmlFor="business-clients">CURRENT CLIENTS</label><textarea id="business-clients" className="field" name="initial_clients" rows={3} placeholder="One client or company per line."/>
+        <label className="eyebrow" htmlFor="business-projects">CURRENT PROJECTS</label><textarea id="business-projects" className="field" name="initial_projects" rows={3} placeholder="One active engagement per line."/>
+        <label className="eyebrow" htmlFor="business-challenges">CURRENT OPERATIONAL CHALLENGES</label><textarea id="business-challenges" className="field" name="current_challenges" rows={3} placeholder="Missed follow-ups, delayed delivery, neglected accounts…"/>
+        <p className="muted" style={{fontSize:11}}>This information becomes your first Business Memory snapshot. NODUS uses only the records you provide.</p>
         <button className="button primary">Create business workspace</button>
       </form>
     </section>:<>
