@@ -54,7 +54,7 @@ PostgreSQL models are in place for integration connections and external signals.
 
 ## Access model
 
-Evaluation workspaces have limited manual operating capacity. Private access is approved and activated by the NODUS operator. The activation code is a server-side secret; it is never committed to the repository or stored in the browser. There is no public fixed-price checkout or payment-provider integration in this access model.
+Evaluation workspaces have limited manual operating capacity. Paid access uses direct PayPal.me payment. Starter is $99/month and Growth is $299/month. The customer pays the configured PayPal.me destination, then submits the payer email and transaction reference. An authorized operator checks the PayPal receipt and approves or rejects the request in private supervision. Approval activates the requested tier and scheduled intelligence. The PayPal.me destination is configured through the server-side PAYPAL_ME_URL environment variable; never commit a live payment destination or payment credentials to source control. No card details are collected by NODUS.
 
 The private operator area can suspend or reactivate a manually activated workspace. Activation, settings changes and access-state changes are recorded in the audit trail.
 
