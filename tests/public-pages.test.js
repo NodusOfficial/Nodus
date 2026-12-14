@@ -103,3 +103,13 @@ test("operating-cycle proof invokes the same deterministic engine as the custome
  assert.match(js,/from "\.\/sales-engine\.js"/);
  assert.match(js,/analyzeSalesPipeline/);
 });
+
+
+test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
+ const privacy=await readFile(resolve(root,"privacy.html"),"utf8");
+ const terms=await readFile(resolve(root,"terms.html"),"utf8");
+ for(const [name,html] of [["privacy",privacy],["terms",terms]]){
+  assert.match(html,/DRAFT — NOT LEGALLY REVIEWED/,name+" draft disclosure");
+  assert.match(html,/must be reviewed|must be completed|working draft/i,name+" review requirement");
+ }
+});
