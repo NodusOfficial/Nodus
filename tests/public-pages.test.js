@@ -129,12 +129,12 @@ test("privacy and terms pages remain clearly marked as unreviewed drafts",async(
 });
 
 
-test("public agent page exposes a live synthetic specialist demonstration",async()=>{
+test("public agent page exposes a live synthetic NODUS operating demonstration",async()=>{
  const page=await readFile(resolve(root,"agent.html"),"utf8");
  const worker=await readFile(resolve(root,"_worker.js"),"utf8");
  assert.match(page,/id="live-specialist-demo"/);
  assert.match(page,/id="run-live-specialists"/);
- assert.match(page,/\/api\/demo\/specialists/);
+ assert.match(page,/\/api\/demo\/operating-cycle/);
  assert.match(page,/Synthetic example only/);
  assert.match(worker,/path==="\/api\/demo\/specialists"/);
  assert.match(worker,/public-specialist-demo/);
@@ -142,5 +142,5 @@ test("public agent page exposes a live synthetic specialist demonstration",async
  assert.match(worker,/global-demo-budget/);
  assert.match(worker,/Aster Wholesale/);
  const specialists=await readFile(resolve(root,"engine/specialist-agents.js"),"utf8");
- assert.match(specialists,/No external action was executed/);
+ assert.match(specialists,/Customer-facing messages and external actions were not generated or executed/);
 });

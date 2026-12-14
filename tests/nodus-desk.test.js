@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Script } from "node:vm";
 
-test("NODUS Operations Desk delegates to specialist agents and renders reviewable deliverables", async () => {
+test("NODUS Operations Desk invokes the evidence-led operating cycle and renders reviewable work products", async () => {
   const html = await readFile(new URL("../customer-sales.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../nodus-desk.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../nodus-desk.css", import.meta.url), "utf8");
@@ -16,14 +16,16 @@ test("NODUS Operations Desk delegates to specialist agents and renders reviewabl
   assert.ok(builder.includes('"nodus-desk.js"'));
   assert.ok(js.includes("/api/customer/sales/leads"));
   assert.ok(js.includes("/api/customer/sales/tasks"));
-  assert.ok(js.includes("/api/customer/sales/agent/orchestrate"));
+  assert.ok(js.includes("/api/customer/sales/agent/operate"));
   assert.ok(js.includes("/api/customer/sales/agent/assets"));
-  assert.ok(js.includes("data.completed_agents"));
+  assert.ok(js.includes("data.completed_workstreams"));
   assert.ok(js.includes("detail.assets"));
-  assert.ok(js.includes("Run the specialist team"));
+  assert.ok(js.includes("Run NODUS operating cycle"));
   assert.ok(js.includes("Accept draft"));
   assert.ok(js.includes("Conversation history is not saved"));
-  assert.ok(js.includes("does not perform external customer communications"));
+  assert.ok(js.includes("does not generate customer messages or change external systems"));
+  assert.ok(js.includes("run nodus|operating cycle|workstream"));
+  assert.doesNotMatch(js,/sales_enablement|follow_up_draft|four specialist agents/);
   assert.ok(js.includes("does not combine unlike currencies"));
   assert.doesNotMatch(js, /Northstar|Meridian|84K/);
   assert.ok(css.includes(".nodus-sidebar"));
