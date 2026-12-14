@@ -103,7 +103,7 @@ The customer operations console can list workspaces, suspend or close access, is
 
 The scheduled agent is a separate Worker:
 
-- Source: `workers/sales-agent.js`
+- Source: `workers/sales-agent.js` plus the integrated `engine/central-intelligence.js` specialist pipeline
 - Config: `wrangler.sales-agent.toml`
 - Worker name: `nodus-sales-agent`
 - Cron: every 15 minutes
@@ -111,7 +111,7 @@ The scheduled agent is a separate Worker:
 
 Pages deployment does not deploy this Worker. Automated deployment is handled by `.github/workflows/deploy-sales-agent.yml` and requires the `CLOUDFLARE_API_TOKEN` GitHub Actions secret. The workflow fails closed when that secret is absent. Never place the token in source code, commit history or chat.
 
-**Deployment record (14 December 2026):** The Worker was uploaded directly through the authorised Cloudflare API connection from the nine source modules fetched from repository `main` at commit `997f5e2bc39ebada3944bb76a68f72cb490b39b5`. Cloudflare returned deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`. Post-upload inspection confirmed the `workers/sales-agent.js` entry point, `LEADS_DB` D1 binding, `AI` binding and retained `*/15 * * * *` Cron Trigger. This direct deployment avoids the missing GitHub Actions secret for this revision only; configure the secret to restore automated future deployments.
+**Deployment record (14 December 2026):** A source-parity audit found that the initial direct deployment did not include the latest Central Intelligence integration in `engine/customer-sales.js`. The Worker was then uploaded again with the current ten-module dependency set from repository `main`, including `engine/central-intelligence.js`. Cloudflare returned deployment ID `dbb1cef88f1643e49370486da41cc811`, version tag `995c725817384476bdd230c98ffda5c7`. Post-upload inspection confirmed the `workers/sales-agent.js` entry point, `LEADS_DB` D1 binding, `AI` binding and retained `*/15 * * * *` Cron Trigger. This direct deployment avoids the missing GitHub Actions secret for this revision only; configure the secret to restore automated future deployments.
 
 A successful upload is not proof of a successful scheduled analysis. Before relying on the agent, confirm at least one successful invocation and a persisted run report against a synthetic entitled workspace, including task read-after-write verification. The production Worker is a separate deployment and can become stale if its deployment workflow is not run successfully.
 
