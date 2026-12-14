@@ -13,7 +13,7 @@ permissions:
 jobs:
   live-demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 7
     steps:
       - name: Invoke production specialist team on synthetic data
         shell: bash
@@ -39,6 +39,7 @@ jobs:
           }
           if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("Specialist registry mismatch: " + actual.join(","));
           if (!Array.isArray(data.assets) || data.assets.length < 1) throw new Error("No validated deliverable assets were produced");
+          if (!data.assets.some(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo")) throw new Error("Revenue specialist did not produce its required memo");
           for (const asset of data.assets) {
             if (!asset.title || !asset.content_markdown) throw new Error("Incomplete asset");
             if (!Array.isArray(asset.provenance?.source_refs) || asset.provenance.source_refs.length < 1) {
