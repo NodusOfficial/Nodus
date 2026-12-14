@@ -1,15 +1,6 @@
 name: Deploy NODUS scheduled sales agent
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "workers/**"
-      - "engine/customer-sales.js"
-      - "engine/sales-agent.js"
-      - "engine/sales-agent-output.js"
-      - "wrangler.sales-agent.toml"
-      - ".github/workflows/deploy-sales-agent.yml"
   workflow_dispatch:
 
 permissions:
