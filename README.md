@@ -9,7 +9,8 @@
 - **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions and customer entitlements.
 - **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
 - **Scheduled sales agent:** `workers/sales-agent.js` is a separate Cloudflare Worker configured by `wrangler.sales-agent.toml`. Its 15-minute Cron Trigger reviews active paid workspaces, applies deterministic follow-up rules, and creates idempotent internal tasks. It uses optional Workers AI for advisory strategy; external communication remains disabled.
-- **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).\n- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
+- **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).
+- **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
 - **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. The founder sales desk remains at `/sales.html` and is not a public marketing page.
 - **Customer portal:** `/customer.html` supports one-time invitation activation, login, password reset, workspace updates, customer requests and JSON data export.
@@ -59,7 +60,8 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 13. `schema/0013_customer_sales_agent.sql`
 14. `schema/0015_manual_payments.sql`
 15. `schema/0016_prospect_intelligence.sql`
-16. `schema/0017_customer_business_memory.sql`\n17. `schema/0018_customer_sales_outcomes.sql`
+16. `schema/0017_customer_business_memory.sql`
+17. `schema/0018_customer_sales_outcomes.sql`
 
 `docs/future/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
 
