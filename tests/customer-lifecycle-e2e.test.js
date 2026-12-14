@@ -212,8 +212,8 @@ test("specialist orchestration persists reviewable assets and enforces tenant is
   try{
     const alpha=await createCustomer(env,"alpha-specialists@example.com","Alpha Owner","Alpha Ltd","Alpha-password-2026!");
     const beta=await createCustomer(env,"beta-specialists@example.com","Beta Owner","Beta Ltd","Beta-password-2026!");
-    const alphaLead=await call(env,"/api/customer/sales/leads",{method:"POST",token:alpha.token,body:{name:"Alpha Buyer",company:"Alpha Buyer Co",stage:"qualified"}});
-    const betaLead=await call(env,"/api/customer/sales/leads",{method:"POST",token:beta.token,body:{name:"Beta Buyer",company:"Beta Buyer Co",stage:"new"}});
+    const alphaLead=await call(env,"/api/customer/sales/leads",{method:"POST",token:alpha.token,body:{name:"Alpha Buyer",company:"Alpha Buyer Co",need:"Wholesale supply",stage:"qualified"}});
+    const betaLead=await call(env,"/api/customer/sales/leads",{method:"POST",token:beta.token,body:{name:"Beta Buyer",company:"Beta Buyer Co",need:"Distribution services",stage:"new"}});
     assert.equal(alphaLead.response.status,201);
     assert.equal(betaLead.response.status,201);
 
