@@ -4,16 +4,16 @@ import {WorkspaceNav} from "@/components/workspace-nav";
 const when=(value:string|null)=>value?new Date(value).toLocaleString():"Not recorded";
 export default async function MemoryPage(){
  const db=await createClient();const{data:{user}}=await db.auth.getUser();if(!user)return <main className="shell"><a href="/login">Sign in</a></main>;
- const{data:membership}=await db.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();if(!membership)return <main className="shell"><WorkspaceNav active="memory"/>Create a workspace first.</main>;
- const org=membership.organization_id;
+ const{data:membership}=await db.from("organization_members").select("organization_id,organizations(access_tier)").eq("user_id",user.id).limit(1).maybeSingle();if(!membership)return <main className="shell"><WorkspaceNav active="memory"/>Create a workspace first.</main>;
+ const org=membership.organization_id;const growth=(membership as any).organizations?.access_tier==="growth";const clientLimit=growth?1000:250;const projectLimit=growth?5000:500;const taskLimit=growth?10000:1000;const opportunityLimit=growth?5000:500;const eventLimit=growth?500:60;const communicationLimit=growth?5000:250;
  const [settings,clients,projects,tasks,opportunities,events,communications,snapshot]=await Promise.all([
   db.from("organization_settings").select("services,current_challenges").eq("organization_id",org).maybeSingle(),
-  db.from("clients").select("id,name,company,status,last_interaction_at,notes,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(250),
-  db.from("projects").select("id,client_id,name,status,due_at,last_progress_at,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(500),
-  db.from("tasks").select("id,client_id,project_id,title,status,priority,due_at,completed_at,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(1000),
-  db.from("opportunities").select("id,client_id,project_id,title,stage,opportunity_type,estimated_value,currency,next_follow_up_at,last_activity_at,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(500),
-  db.from("events").select("id,entity_type,entity_id,event_type,payload,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(60),
-  db.from("communications").select("id,client_id,project_id,opportunity_id,channel,direction,subject,provider,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(250),
+  db.from("clients").select("id,name,company,status,last_interaction_at,notes,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(clientLimit),
+  db.from("projects").select("id,client_id,name,status,due_at,last_progress_at,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(projectLimit),
+  db.from("tasks").select("id,client_id,project_id,title,status,priority,due_at,completed_at,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(taskLimit),
+  db.from("opportunities").select("id,client_id,project_id,title,stage,opportunity_type,estimated_value,currency,next_follow_up_at,last_activity_at,created_at,updated_at").eq("organization_id",org).order("updated_at",{ascending:false}).limit(opportunityLimit),
+  db.from("events").select("id,entity_type,entity_id,event_type,payload,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(eventLimit),
+  db.from("communications").select("id,client_id,project_id,opportunity_id,channel,direction,subject,provider,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(communicationLimit),
   db.from("business_memory_snapshots").select("snapshot,snapshot_hash,source_counts,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
  const cs=clients.data??[],ps=projects.data??[],ts=tasks.data??[],os=opportunities.data??[],es=events.data??[],ms=communications.data??[];const graph=(snapshot.data?.snapshot??{}) as any;
