@@ -1,4 +1,21 @@
-"use client";import {useState} from "react";import {createBrowserClient} from "@supabase/ssr";
-export function LoginForm(){const[email,setEmail]=useState("");const[password,setPassword]=useState("");const[error,setError]=useState("");const[busy,setBusy]=useState(false);
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase is not configured.");const supabase=createBrowserClient(url,key);const{error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;window.location.href="/";}catch(err){setError(err instanceof Error?err.message:"Sign in failed.");}finally{setBusy(false);}}
- return <form onSubmit={submit} style={{display:"grid",gap:12}}><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" required/><input className="field" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" required/>{error&&<p style={{color:"#e4a19b"}}>{error}</p>}<button className="button primary" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form>}
+"use client";
+import {useState} from "react";
+import {createBrowserClient} from "@supabase/ssr";
+export function LoginForm(){
+ const[email,setEmail]=useState("");const[error,setError]=useState("");const[busy,setBusy]=useState(false);const[sent,setSent]=useState(false);
+ async function submit(e:React.FormEvent){
+  e.preventDefault();setBusy(true);setError("");setSent(false);
+  try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase is not configured.");const supabase=createBrowserClient(url,key);
+   const{error}=await supabase.auth.signInWithOtp({email:email.trim().toLowerCase(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+"/auth/confirm"}});
+   if(error)throw error;setSent(true);
+  }catch(err){setError(err instanceof Error?err.message:"The sign-in link could not be sent.");}
+  finally{setBusy(false);}
+ }
+ return <form onSubmit={submit} style={{display:"grid",gap:12}}>
+  <label className="eyebrow" htmlFor="login-email">WORK EMAIL</label><input id="login-email" className="field" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@company.com" required/>
+  {error&&<p className="error-text" role="alert">{error}</p>}
+  {sent&&<div className="panel" role="status" style={{padding:14}}><strong>Check your inbox.</strong><p className="muted" style={{fontSize:12}}>A secure sign-in link was sent to {email}. Open it on this device to continue.</p></div>}
+  <button className="button primary" disabled={busy||sent}>{busy?"Sending secure link…":sent?"Link sent":"Email me a sign-in link"}</button>
+  <p className="muted" style={{fontSize:11}}>Passwordless access. The link expires and can be used once.</p>
+ </form>;
+}
