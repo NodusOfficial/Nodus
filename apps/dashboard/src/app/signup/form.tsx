@@ -1,13 +1,14 @@
 "use client";
 import {useState} from "react";
 import {createBrowserClient} from "@supabase/ssr";
+import {track} from "@/lib/analytics";
 export function SignupForm(){
  const[email,setEmail]=useState("");const[name,setName]=useState("");const[message,setMessage]=useState("");const[busy,setBusy]=useState(false);const[sent,setSent]=useState(false);
  async function submit(e:React.FormEvent){
   e.preventDefault();setBusy(true);setMessage("");setSent(false);
   try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase is not configured.");const db=createBrowserClient(url,key);
    const{error}=await db.auth.signInWithOtp({email:email.trim().toLowerCase(),options:{shouldCreateUser:true,data:{full_name:name.trim()},emailRedirectTo:window.location.origin+"/auth/confirm"}});
-   if(error)throw error;setSent(true);setMessage("A secure sign-in link has been sent. Open it to verify your email and create your workspace.");
+   if(error)throw error;track("magic_link_requested",{flow:"sign_up"});setSent(true);setMessage("A secure sign-in link has been sent. Open it to verify your email and create your workspace.");
   }catch(e){setMessage(e instanceof Error?e.message:"The account link could not be sent.");}
   finally{setBusy(false);}
  }
