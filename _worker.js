@@ -1177,7 +1177,7 @@ async function handleApi(request, env) {
       ]);
       const session=await createCustomerSession(db,accountId);
       return json({ok:true,token:session.token,expires_at:session.expires_at,workspace:{id:workspaceId,email:invitation.email,name:displayName,company}},201);
-    }catch{return json({error:"Account could not be created. Verify customer workspace migration 0010."},503)}
+    }catch(error){console.error("NODUS invitation activation failed",String(error?.message||error).slice(0,160));return json({error:"Account could not be created. Verify customer workspace migration 0010."},503)}
   }
 
   if(path==="/api/customer/login"&&method==="POST"){
@@ -1687,7 +1687,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       try { return await handleApi(request, env); }
-      catch { return json({ error: "Unexpected server error" }, 500); }
+      catch (error) { console.error("NODUS API request failed", url.pathname, String(error?.message||error).slice(0,160)); return json({ error: "Unexpected server error" }, 500); }
     }
     const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html" };
     const assetPath = routeAssets[url.pathname] || (url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\/+/, "")));
