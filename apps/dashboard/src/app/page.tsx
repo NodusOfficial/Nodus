@@ -39,7 +39,7 @@ export default async function Home(){
       </form>
     </section>:<>
       <section style={{display:"flex",justifyContent:"space-between",alignItems:"end",gap:20,flexWrap:"wrap",marginTop:16}}>
-        <div><div className="eyebrow">YOUR BUSINESS · CENTRAL INTELLIGENCE</div><h1 style={{fontSize:36,margin:"8px 0 4px"}}>{organization.name}</h1><p className="muted" style={{margin:0}}>Your business, understood. Work, coordinated. Outcomes, verified.</p></div>
+        <div><div className="eyebrow">YOUR BUSINESS · CENTRAL INTELLIGENCE</div><h1 style={{fontSize:36,margin:"8px 0 4px"}}>Operational briefing</h1><p className="muted" style={{margin:0}}>{organization.name} · What matters now, what changed, and what should happen next.</p></div>
         <div className="eyebrow">{organization.access_status==="active"?(String(organization.plan).toUpperCase()+" SUBSCRIPTION ACTIVE"):organization.access_status==="free"?"FREE WORKSPACE":"INTELLIGENCE ACCESS INACTIVE"}</div>
       </section>
       {error&&<p className="error-text">{error}</p>}
