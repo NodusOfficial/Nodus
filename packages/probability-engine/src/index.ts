@@ -76,8 +76,7 @@ export function calculateBusinessHealth(memory:BusinessMemorySnapshot,now=new Da
 export type ProbabilityEstimateRecord={id:string;organization_id:string;entity_type:string;entity_id:string;metric:string;updated_probability:number|string;created_at:string};
 export type ProbabilityOutcomeRecord={organization_id:string;probability_estimate_id:string;entity_type:string;entity_id:string;metric:string;predicted_probability:number;observed_outcome:boolean;brier_score:number;evaluation_method:string;source_status:string|null;observed_at:string;evaluated_at:string};
 export function evaluateProbabilityOutcomes(estimates:ProbabilityEstimateRecord[],memory:unknown,now=new Date()):ProbabilityOutcomeRecord[]{
- const snapshot=memory as Record<string,unknown>;const byType:Record<string,Map<string,Record<string,unknown>>>={client:new Map(),project:new Map(),task:new Map(),opportunity:new Map()};
- for(const type of Object.keys(byType))for(const entity of rows(snapshot[type]))byType[type]!.set(String(entity.id),entity);
+ const snapshot=memory as Record<string,unknown>;const byType:Record<string,Map<string,Record<string,unknown>>>={client:new Map(rows(snapshot.clients).map(entity=>[String(entity.id),entity])),project:new Map(rows(snapshot.projects).map(entity=>[String(entity.id),entity])),task:new Map(rows(snapshot.tasks).map(entity=>[String(entity.id),entity])),opportunity:new Map(rows(snapshot.opportunities).map(entity=>[String(entity.id),entity]))};
  const nowMs=now.getTime(),evaluatedAt=now.toISOString(),results:ProbabilityOutcomeRecord[]=[];
  for(const estimate of estimates){
   const entityType=String(estimate.entity_type),metric=String(estimate.metric),entity=byType[entityType]?.get(String(estimate.entity_id));
