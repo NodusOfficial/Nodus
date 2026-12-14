@@ -2,10 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runScheduledSalesAgent } from "../workers/sales-agent.js";
 
-function databaseFixture() {
+function databaseFixture({ existingTasks = [], leads = null, activities = [] } = {}) {
   const calls = [];
   const batchSizes = [];
   const insertedTasks = [];
+  const persistedTasks = existingTasks.map(task => ({ ...task }));
+  const defaultLeads = [{
+    id: "lead-a", name: "Buyer", company: "Acme", need: "Reduce fulfilment cost",
+    stage: "qualified", next_follow_up_at: "2026-12-01T00:00:00.000Z",
+    deal_value: null, currency: "USD"
+  }];
   const db = {
     prepare(sql) {
       const statement = {
@@ -14,16 +20,17 @@ function databaseFixture() {
         async all() {
           calls.push({ sql: this.sql, args: this.args });
           if (this.sql.includes("SELECT DISTINCT w.id AS workspace_id")) return { results: [{ workspace_id: "workspace-a" }] };
-          if (this.sql.includes("FROM customer_sales_tasks")) return { results: insertedTasks.map(args => ({
-            idempotency_key: args[3], lead_id: args[2], title: args[4], description: args[5],
+          if (this.sql.includes("FROM customer_sales_tasks") && this.sql.includes("idempotency_key IN")) return { results: insertedTasks.map(args => ({
+            id: args[0], idempotency_key: args[3], lead_id: args[2], title: args[4], description: args[5],
             priority: args[6], requires_approval: 1, status: "open"
           })) };
-          if (this.sql.includes("FROM customer_sales_leads")) return { results: [{
-            id: "lead-a", name: "Buyer", company: "Acme", need: "Reduce fulfilment cost",
-            stage: "qualified", next_follow_up_at: "2026-12-01T00:00:00.000Z",
-            deal_value: null, currency: "USD"
-          }] };
-          if (this.sql.includes("FROM customer_sales_activities")) return { results: [] };
+          if (this.sql.includes("FROM customer_sales_tasks") && this.sql.includes("id IN")) return { results: persistedTasks.filter(task => this.args.slice(1).includes(task.id)) };
+          if (this.sql.includes("FROM customer_sales_tasks") && this.sql.includes("status IN")) return { results: [
+            ...persistedTasks.filter(task => ["open", "in_progress"].includes(task.status)),
+            ...insertedTasks.map(args => ({ id: args[0], idempotency_key: args[3], lead_id: args[2], status: "open" }))
+          ] };
+          if (this.sql.includes("FROM customer_sales_leads")) return { results: leads || defaultLeads };
+          if (this.sql.includes("FROM customer_sales_activities")) return { results: activities };
           return { results: [] };
         },
         async first() { return null; },
@@ -33,11 +40,22 @@ function databaseFixture() {
     },
     async batch(statements) {
       batchSizes.push(statements.length);
-      for (const statement of statements) { calls.push({ sql: statement.sql, args: statement.args }); insertedTasks.push(statement.args); }
+      for (const statement of statements) {
+        calls.push({ sql: statement.sql, args: statement.args });
+        if (statement.sql.includes("UPDATE customer_sales_tasks SET status='done'")) {
+          const task = persistedTasks.find(item => item.id === statement.args[4]);
+          if (task) Object.assign(task, { status: "done", auto_resolved_at: statement.args[1], auto_resolution_reason: statement.args[2] });
+        } else if (statement.sql.includes("INSERT INTO customer_sales_tasks")) {
+          const existing = persistedTasks.find(item => item.idempotency_key === statement.args[3]);
+          if (existing && existing.status === "done" && existing.auto_resolved_at) {
+            Object.assign(existing, { status: "open", auto_resolved_at: "", auto_resolution_reason: "" });
+          } else if (!existing) insertedTasks.push(statement.args);
+        }
+      }
       return statements.map(() => ({ meta: { changes: 1 } }));
     }
   };
-  return { db, calls, batchSizes };
+  return { db, calls, batchSizes, persistedTasks, insertedTasks };
 }
 
 test("scheduled agent reviews only active paid workspaces and creates idempotent internal tasks", async () => {
@@ -62,10 +80,47 @@ test("scheduled agent reviews only active paid workspaces and creates idempotent
   assert.match(workspaceQuery.sql, /ORDER BY COALESCE\(r\.last_run_at,''\)/);
   assert.deepEqual(workspaceQuery.args, [now.toISOString(), now.toISOString(), 50]);
 
-  const taskWrite = calls.find(call => call.sql.includes("INSERT OR IGNORE INTO customer_sales_tasks"));
+  const taskWrite = calls.find(call => call.sql.includes("INSERT INTO customer_sales_tasks"));
   assert.ok(taskWrite);
   assert.equal(taskWrite.args[1], "workspace-a");
   assert.ok(taskWrite.args[3]);
+});
+
+test("scheduled agent automatically resolves only obsolete NODUS tasks and verifies the write", async () => {
+  const { db, calls, persistedTasks } = databaseFixture({
+    existingTasks: [{
+      id: "task-obsolete", workspace_id: "workspace-a", lead_id: "lead-a",
+      idempotency_key: "workspace-a:lead-a:no_recent_customer_activity:2026-11-01",
+      status: "in_progress", auto_resolved_at: "", auto_resolution_reason: ""
+    }]
+  });
+  const result = await runScheduledSalesAgent({ LEADS_DB: db }, new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.completed, 1);
+  assert.equal(result.results[0].tasks_auto_resolved, 1);
+  assert.equal(result.results[0].verified_auto_resolutions, 1);
+  assert.equal(result.results[0].verification_passed, true);
+  assert.equal(persistedTasks[0].status, "done");
+  assert.equal(persistedTasks[0].auto_resolution_reason, "condition_no_longer_detected");
+  assert.ok(calls.some(call => call.sql.includes("UPDATE customer_sales_tasks SET status='done'")));
+});
+
+test("scheduled agent does not auto-resolve when the input window may be truncated", async () => {
+  const fullLeadWindow = Array.from({ length: 150 }, (_, index) => ({
+    id: "lead-" + index, name: "Buyer " + index, company: "Company " + index,
+    stage: "qualified", next_follow_up_at: "2026-12-01T00:00:00.000Z", currency: "USD"
+  }));
+  const { db, persistedTasks } = databaseFixture({
+    leads: fullLeadWindow,
+    existingTasks: [{
+      id: "task-obsolete", workspace_id: "workspace-a", lead_id: "lead-a",
+      idempotency_key: "workspace-a:lead-a:no_recent_customer_activity:2026-11-01",
+      status: "open", auto_resolved_at: "", auto_resolution_reason: ""
+    }]
+  });
+  const result = await runScheduledSalesAgent({ LEADS_DB: db }, new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.completed, 1);
+  assert.equal(result.results[0].tasks_auto_resolved, 0);
+  assert.equal(persistedTasks[0].status, "open");
 });
 
 test("scheduled agent persists per-workspace failures so broken tenants do not monopolise dispatch", async () => {
