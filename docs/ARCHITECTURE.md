@@ -1,9 +1,19 @@
-# Technical Architecture
+# NODUS Technical Architecture
 
-## Approved toolkit
-Frontend: React, Next.js, TypeScript, Tailwind CSS, shadcn/ui. Backend: Next.js API routes and TypeScript. Database: Supabase PostgreSQL. Auth: Supabase Auth. AI: OpenAI API for bounded synthesis over verified facts; deterministic rules remain authoritative. Contact: dhairytopia@gmail.com. Payments: PayPal.me with manual verification. Hosting: Vercel.
+## Runtime stack
+
+- Next.js App Router, TypeScript and Tailwind CSS.
+- Shared shadcn-style UI primitives and Framer Motion transitions.
+- Supabase Auth with passwordless magic links.
+- Supabase PostgreSQL with Row Level Security and organization-scoped composite constraints.
+- Cloudflare Workers through Vinext for application runtime and scheduled execution.
+- Resend for server-side contact delivery.
+- Sentry for error monitoring and PostHog for privacy-conscious product analytics.
+
+Optional model-assisted planning is disabled by default. Deterministic rules, source reloads, state transitions and verification remain authoritative.
 
 ## Monorepo
+
 ```
 apps/website
 apps/dashboard
@@ -11,21 +21,49 @@ apps/api
 packages/memory-engine
 packages/opportunity-engine
 packages/risk-engine
+packages/probability-engine
 packages/recommendation-engine
 packages/verification-engine
 packages/orchestration-engine
-database
+database/migrations
+scripts
 docs
 ```
 
-## Data flow
-Business records and events are persisted in Supabase. Central Intelligence creates a durable cycle and scoped agent tasks. Memory Agent creates a validated snapshot. Opportunity and Risk Agents analyze independently. Recommendation Agent converts findings into action candidates. Verification Agent reloads source rows and checks each candidate. Central Intelligence publishes only accepted recommendations into the operations feed.
+## Operating data flow
 
-## Separation of concerns
-Specialist packages contain bounded domain logic and no customer-facing UI. Orchestration owns assignment, execution order, retries, dependencies, cycle state and synthesis. API routes enforce auth, organization membership, validation and rate limits. Supabase RLS protects tenant data. Service-role credentials are server-only. OpenAI receives minimum necessary verified context and cannot create evidence or override verification.
+```
+Business signals
+  → tenant-scoped business graph
+  → evolving memory snapshot
+  → opportunity and risk inference
+  → probability estimates
+  → independent verification
+  → multi-factor priority ranking
+  → operations feed
+  → recorded outcomes
+  → feedback and forecast evaluation
+```
 
-## Scheduling and events
-Event-driven record changes enqueue idempotent analysis. Scheduled monitoring scans eligible organizations. Cycles must be tenant-scoped, bounded, observable and recoverable after interruption.
+## Core data model
 
-## Security
-Every tenant row carries organization_id. API handlers derive tenant identity from authenticated membership, not an untrusted request body. CSV imports validate headers, row counts, types and tenant ownership. Audit logs record actor, operation, source, result and timestamp.
+Every customer-owned record includes `organization_id`. Composite foreign keys keep relationships inside the same organization. RLS separates tenant access. The graph connects clients, projects, tasks, opportunities, communications and events.
+
+Integration connection records store provider metadata and credential references only. Provider secrets remain in server-side secret storage. External signal ingestion is restricted to trusted server-side execution.
+
+## Continuous execution
+
+Cloudflare Cron checks active, manually activated organizations. Each organization runs at its configured analysis interval. A cycle loads business records and communications, builds memory, calculates probabilities, verifies candidates against current source rows, publishes only verified recommendations and records outcomes.
+
+## Trust boundaries
+
+- Model output is never published as evidence.
+- A recommendation requires a resolvable source, tenant match, rule match and predicate match.
+- Confidence is evidence confidence, not a calibrated success probability.
+- Probability estimates use explicit priors and likelihood ratios. Observed outcomes are evaluated with Brier scores.
+- External integrations and consequential actions require explicit authorization and an execution record.
+- The public demonstration uses synthetic records only.
+
+## Runtime configuration
+
+See `.env.example`. Service-role keys, access codes, Resend keys and operator allowlists are server-side secrets. Public analytics keys and the dashboard origin are runtime public configuration.
