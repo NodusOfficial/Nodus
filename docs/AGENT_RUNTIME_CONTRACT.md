@@ -15,6 +15,21 @@ The NODUS sales agent is a bounded, scheduled sales-operations worker designed t
 - The customer sales workspace supports tenant-scoped, customer-entered interaction records for calls, emails, meetings, messages, demos and replies. The API validates that the lead belongs to the authenticated workspace, stores the interaction in `customer_sales_activities`, and updates `last_contacted_at`. These are user-entered records, not provider-verified delivery receipts. The current workspace supports one authorised operator; employee identities, individual task assignment, notifications and team-level permissions are not implemented.
 - This is scheduled sales analysis and internal task generation, not autonomous prospect outreach or deal closing. External email, WhatsApp, calendar and CRM write actions are not connected. The runtime must not be described as a fully autonomous sales manager until connector, approval, delivery-receipt and tenant-isolation acceptance gates pass.
 
+## Implemented specialist orchestration layer (14 December 2026)
+
+The customer sales workspace now exposes a separate specialist-team run at `POST /api/customer/sales/agent/orchestrate`. It is distinct from the deterministic scheduled task generator.
+
+- **Central orchestrator:** loads the authenticated workspace's opportunities, activity, outcomes and business profile; computes the deterministic review; dispatches four bounded specialists in parallel; persists the job, per-agent trace and validated deliverables.
+- **Pipeline Diagnostics:** produces evidence-linked exception reports and data-quality checklists.
+- **Opportunity Strategy:** produces opportunity-specific internal action briefs.
+- **Sales Enablement:** produces editable follow-up drafts or meeting briefs only where the supplied records support them. Drafts require operator review and are never sent.
+- **Revenue Review:** produces an executive revenue-operations memo using deterministic metrics and recorded outcome provenance.
+- **Supervisor:** validates the specialist asset type, known opportunity IDs and allowed source-field references; drops unreferenced output; records partial or total specialist failure without claiming success.
+- **Durability:** migration `0020_specialist_agent_runtime.sql` stores tenant-scoped jobs, agent steps and reviewable assets. The customer can accept or reject a draft asset. The assets API rechecks workspace scope.
+- **Authority:** the specialist team creates deliverables, not external side effects. It does not send messages, change CRM records, alter commercial terms or autonomously complete customer work.
+
+The runtime is not considered operationally accepted until the production AI calls, saved assets, two-tenant access boundaries, failure paths and customer UI are exercised against synthetic workspaces in the deployed environment.
+
 ## Runtime architecture to complete
 
 1. **Tenant identity:** derive `tenant_id` only from the authenticated server-side session. Never accept a tenant/workspace ID from a request body as authority. Every read, write, job, memory record, connector credential and audit event must be scoped by tenant.
