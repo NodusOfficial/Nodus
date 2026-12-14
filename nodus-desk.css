@@ -1,0 +1,121 @@
+/* NODUS Operations Desk — Claude-like workspace interaction, original NODUS identity. */
+:root{--desk-bg:#11120f;--desk-side:#171813;--desk-panel:#1c1d18;--desk-line:#34352d;--desk-ink:#eeeade;--desk-muted:#a7a493;--desk-accent:#c6aa72}
+html{scroll-padding-top:88px}
+body{background:var(--desk-bg);color:var(--desk-ink)}
+.shell.nodus-app-shell{display:block;max-width:none;width:100%;min-height:100vh;margin:0;padding:0}
+.nodus-sidebar{position:fixed;inset:0 auto 0 0;z-index:50;width:258px;display:flex;flex-direction:column;gap:20px;padding:22px 14px 15px;background:var(--desk-side);border-right:1px solid var(--desk-line)}
+.nodus-sidebar-brand{display:flex;align-items:center;gap:10px;padding:0 8px;color:var(--desk-ink)}
+.nodus-sidebar-brand img{width:28px;height:28px;object-fit:contain}
+.nodus-sidebar-brand strong{font:700 13px Manrope,system-ui,sans-serif;letter-spacing:.2em}
+.nodus-sidebar-brand small{display:block;margin-top:3px;color:var(--desk-muted);font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.nodus-new-chat{width:100%;min-height:42px;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 12px;border:1px solid #ffffff24;border-radius:9px;background:#ffffff08;color:var(--desk-ink);font:500 11px 'DM Sans',sans-serif;cursor:pointer}
+.nodus-new-chat:hover{background:#ffffff10;border-color:#c6aa7270}
+.nodus-new-chat span{font-size:17px;color:var(--desk-accent)}
+.nodus-sidebar-label{padding:0 10px;color:#858575;font:8px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.nodus-sidebar-links{display:grid;gap:3px;min-height:0;overflow-y:auto}
+.nodus-sidebar-links .workspace-nav-link{display:flex;align-items:center;justify-content:flex-start;min-height:37px;padding:0 11px;border-radius:8px;color:#b6b4a8;font-size:11px;text-align:left}
+.nodus-sidebar-links .workspace-nav-link:hover{background:#ffffff0a;color:var(--desk-ink)}
+.nodus-sidebar-links .workspace-nav-link[aria-current=location]{background:#c6aa7219;color:#e8d3a6;font-weight:600}
+.nodus-sidebar-tools{margin-top:auto;display:grid;gap:8px}
+.nodus-sidebar-tools .workspace-command-trigger{width:100%;justify-content:space-between;min-height:38px;border-radius:8px;background:transparent;color:var(--desk-muted)}
+.nodus-sidebar-tools .workspace-command-trigger span{display:inline}
+.nodus-sidebar-footer{display:grid;gap:5px;padding:14px 9px 0;border-top:1px solid #ffffff12;color:var(--desk-muted);font:9px 'DM Mono',monospace;letter-spacing:.05em}
+.nodus-sidebar-footer a{color:#c9b789;font:10px 'DM Sans',sans-serif}
+.nodus-main{min-width:0;margin-left:258px}
+.nodus-main>.top{position:sticky;top:0;z-index:35;min-height:64px;margin:0;padding:11px clamp(18px,3.2vw,42px);border:0;border-bottom:1px solid #ffffff12;border-radius:0;background:#11120fd9;backdrop-filter:blur(22px);box-shadow:none}
+.nodus-main>.top .brand{font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.18em}
+.nodus-main>.top .brand img{width:26px;height:26px}
+.nodus-main>.top .muted{font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.nodus-main>.top>div{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.nodus-content{width:100%;max-width:1320px;margin:0 auto;padding:22px clamp(18px,3.2vw,46px) 90px}
+.nodus-chat{width:100%;max-width:900px;margin:34px auto 58px}
+.nodus-chat-welcome{text-align:center;padding:25px 16px 23px}
+.nodus-chat-kicker{display:flex;align-items:center;justify-content:center;gap:8px;color:#c6aa72;font:9px 'DM Mono',monospace;letter-spacing:.14em}
+.nodus-chat-kicker i{width:6px;height:6px;border-radius:50%;background:#b1bd93;box-shadow:0 0 10px #b1bd9350}
+.nodus-chat-welcome h1{margin:18px 0 10px;color:var(--desk-ink);font:500 clamp(32px,4vw,48px)/1.12 Manrope,system-ui,sans-serif;letter-spacing:-.055em}
+.nodus-chat-welcome p{max-width:620px;margin:0 auto;color:var(--desk-muted);font-size:13px;line-height:1.8}
+.nodus-chat-thread{display:grid;gap:22px;margin:0 auto 20px;max-width:790px}
+.nodus-chat-message{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.nodus-chat-message.user{grid-template-columns:minmax(0,1fr);justify-items:end}
+.nodus-chat-avatar{width:28px;height:28px;display:grid;place-items:center;border:1px solid #c6aa7245;border-radius:9px;color:#d7c18e;font:700 9px Manrope,sans-serif;letter-spacing:.06em}
+.nodus-chat-content{min-width:0;padding-top:3px}
+.nodus-chat-name{margin:0 0 7px;color:#d5c59f;font:8px 'DM Mono',monospace;letter-spacing:.12em}
+.nodus-chat-text{color:#e4e1d7;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.nodus-chat-message.user .nodus-chat-text{max-width:min(680px,100%);padding:11px 15px;border:1px solid #ffffff12;border-radius:16px 16px 4px 16px;background:#20211c;color:#f0eee5}
+.nodus-chat-response{margin-top:10px;padding:15px 16px;border:1px solid #ffffff13;border-radius:12px;background:#171813}
+.nodus-chat-response p{margin:0;color:var(--desk-muted);font-size:11px;line-height:1.75}
+.nodus-chat-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.nodus-chat-stat{padding:10px 11px;border:1px solid #ffffff13;border-radius:9px;background:#11120f}
+.nodus-chat-stat small{display:block;color:#969484;font:8px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.nodus-chat-stat strong{display:block;margin-top:5px;color:var(--desk-ink);font:500 20px Manrope,sans-serif}
+.nodus-chat-items{display:grid;gap:0;margin-top:8px}
+.nodus-chat-item{padding:10px 0;border-top:1px solid #ffffff12}
+.nodus-chat-item strong{display:block;color:#e5e1d4;font-size:11px;font-weight:600}
+.nodus-chat-item span{display:block;margin-top:3px;color:var(--desk-muted);font-size:10px;line-height:1.65}
+.nodus-chat-meta{margin-top:10px;color:#8f8d7d;font:8px 'DM Mono',monospace;letter-spacing:.04em}
+.nodus-chat-composer-wrap{position:relative;max-width:790px;margin:0 auto}
+.nodus-chat-composer{padding:11px 12px 10px;border:1px solid #ffffff25;border-radius:16px;background:#1b1c17;box-shadow:0 16px 45px #0003;transition:border-color .2s,box-shadow .2s}
+.nodus-chat-composer:focus-within{border-color:#c6aa7275;box-shadow:0 0 0 3px #c6aa7210,0 16px 45px #0003}
+.nodus-chat-input{display:block;width:100%;min-height:54px;max-height:180px;resize:vertical;padding:9px 8px;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--desk-ink);font:13px/1.7 'DM Sans',sans-serif}
+.nodus-chat-input::placeholder{color:#888777}
+.nodus-chat-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 0}
+.nodus-chat-boundary{color:#8f8d7d;font:8px 'DM Mono',monospace;letter-spacing:.03em}
+.nodus-chat-send{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:#c6aa72;color:#171812;font-size:19px;font-weight:700;cursor:pointer}
+.nodus-chat-send:disabled{opacity:.45;cursor:wait}
+.nodus-chat-suggestions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:13px auto 0;max-width:790px}
+.nodus-chat-suggestions button{min-height:32px;padding:0 11px;border:1px solid #ffffff19;border-radius:999px;background:transparent;color:#b7b4a6;font-size:10px;cursor:pointer}
+.nodus-chat-suggestions button:hover{border-color:#c6aa7266;background:#c6aa720c;color:var(--desk-ink)}
+.nodus-chat-footnote{max-width:790px;margin:11px auto 0;color:#858474;text-align:center;font:8px/1.6 'DM Mono',monospace}
+.nodus-chat-loading{display:inline-flex;align-items:center;gap:8px;color:var(--desk-muted);font-size:11px}
+.nodus-chat-loading i{width:5px;height:5px;border-radius:50%;background:var(--desk-accent);animation:nd-pulse 1s ease-in-out infinite alternate}
+@keyframes nd-pulse{to{opacity:.25;transform:scale(.7)}}
+.nodus-content>.eyebrow,.nodus-content>.heading,.nodus-content>.intro{display:none}
+.nodus-content .panel[aria-label="Workspace onboarding"]{margin-top:12px}
+.nodus-content .metrics{scroll-margin-top:90px}
+.nodus-content .panel,.nodus-content .metric{scroll-margin-top:90px}
+.nodus-content .layout{margin-top:18px}
+@media(max-width:900px){
+ .nodus-sidebar{width:220px;padding-inline:10px}
+ .nodus-main{margin-left:220px}
+ .nodus-chat{margin-top:22px}
+}
+@media(max-width:700px){
+ .shell.nodus-app-shell{display:block}
+ .nodus-sidebar{position:sticky;inset:auto;width:100%;height:auto;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;border-right:0;border-bottom:1px solid var(--desk-line);overflow-x:auto}
+ .nodus-sidebar-brand{flex:0 0 auto;padding:0 3px}
+ .nodus-sidebar-brand img{width:24px;height:24px}
+ .nodus-sidebar-brand small,.nodus-sidebar-label,.nodus-sidebar-footer{display:none}
+ .nodus-new-chat{width:auto;min-height:34px;flex:0 0 auto;padding:0 10px;font-size:10px}
+ .nodus-new-chat span{font-size:14px}
+ .nodus-sidebar-links{display:flex;flex:1;overflow-x:auto;overflow-y:hidden}
+ .nodus-sidebar-links .workspace-nav-link{min-height:32px;padding:0 9px;font-size:9px}
+ .nodus-sidebar-tools{margin:0;flex:0 0 auto}
+ .nodus-sidebar-tools .workspace-command-trigger{width:36px;min-height:34px;justify-content:center;padding:0}
+ .nodus-sidebar-tools .workspace-command-trigger span,.nodus-sidebar-tools .workspace-command-trigger kbd{display:none}
+ .nodus-main{margin:0}
+ .nodus-main>.top{min-height:54px;padding:9px 14px}
+ .nodus-main>.top>div{gap:9px}
+ .nodus-main>.top .muted{display:none}
+ .nodus-content{padding:14px 13px 60px}
+ .nodus-chat{margin:10px auto 38px}
+ .nodus-chat-welcome{padding:25px 6px 20px}
+ .nodus-chat-welcome h1{font-size:32px}
+ .nodus-chat-welcome p{font-size:12px}
+ .nodus-chat-thread{gap:18px}
+ .nodus-chat-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nodus-chat-composer{border-radius:13px}
+ .nodus-chat-boundary{max-width:230px;line-height:1.5}
+}
+@media(max-width:420px){
+ .nodus-sidebar{gap:7px;padding-inline:8px}
+ .nodus-sidebar-brand strong{font-size:11px}
+ .nodus-new-chat{font-size:0;gap:0;width:34px;justify-content:center}
+ .nodus-new-chat span{font-size:18px}
+ .nodus-sidebar-links .workspace-nav-link{padding-inline:7px}
+ .nodus-chat-stat{padding:9px}
+ .nodus-chat-stat strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .nodus-chat-composer,.nodus-chat-suggestions button{transition:none}
+ .nodus-chat-loading i{animation:none}
+}
