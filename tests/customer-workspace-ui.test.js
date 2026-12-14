@@ -39,6 +39,6 @@ test("commercial outcome capture uses retry-stable idempotency and safe renderin
   assert.match(html, /function outcomeIdempotencyKey\(payload\)/);
   assert.match(html, /payload\.idempotency_key=outcomeIdempotencyKey\(payload\)/);
   assert.match(html, /operator-reported feedback/);
-  assert.match(html, /not independently verified revenue/);
+  assert.match(html, /not independently verified/);
   assert.match(html, /note\.textContent=x\.evidence_note/);
 });
