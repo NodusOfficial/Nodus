@@ -23,6 +23,8 @@ jobs:
         run: npm run build
       - name: Syntax and interface checks
         run: npm run check
+      - name: Live Supabase demo integration test
+        run: npm run test:demo
       - name: Unit tests
         shell: bash
         run: |
