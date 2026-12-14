@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../_worker.js";
+import { webcrypto } from "node:crypto";
+if (!globalThis.crypto) Object.defineProperty(globalThis, "crypto", { value: webcrypto });
 function database(){
  const writes=[];
  return{writes,prepare(sql){let values=[];return{sql,get values(){return values},bind(...args){values=args;return this},async all(){return{results:[]}},async first(){return null},async run(){writes.push({sql,values});return{success:true,meta:{changes:1}}}}},async batch(statements){for(const statement of statements)writes.push({sql:statement.sql,values:statement.values});return statements.map(()=>({success:true,meta:{changes:1}}))}};
