@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {buildBusinessMemory} from "@nodus/memory-engine";
 import {analyzeOpportunities} from "@nodus/opportunity-engine";
 import {analyzeRisks} from "@nodus/risk-engine";
-import {buildRecommendations} from "@nodus/recommendation-engine";
+import {buildRecommendations,scoreVerifiedCandidate} from "@nodus/recommendation-engine";
 import {verifyCandidate} from "@nodus/verification-engine";
 
 export async function POST(){
@@ -23,7 +23,7 @@ export async function POST(){
    const rows={clients,projects,tasks,opportunities};
    return rows[table as keyof typeof rows]?.find(row=>row.id===id)??null;
   });
-  if(result.accepted)recommendations.push({...candidate,confidence:result.confidence,confidenceBasis:result.confidenceBasis,verificationReason:result.reason,alternativeExplanation:result.alternativeExplanation,evidence:{sourceTable:candidate.sourceTable,sourceId:candidate.sourceId,sourceField:candidate.sourceField,observedValue:candidate.observedValue}});
+  if(result.accepted){const scored=scoreVerifiedCandidate(candidate,result,now);recommendations.push({...scored,priorityScore:scored.priorityScore,priorityBreakdown:scored.priorityBreakdown,confidence:result.confidence,confidenceBasis:result.confidenceBasis,verificationReason:result.reason,alternativeExplanation:result.alternativeExplanation,evidence:{sourceTable:candidate.sourceTable,sourceId:candidate.sourceId,sourceField:candidate.sourceField,observedValue:candidate.observedValue}});}
  }
  return NextResponse.json({
   illustrative:true,
