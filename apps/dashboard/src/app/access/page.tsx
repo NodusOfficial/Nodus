@@ -1,6 +1,5 @@
 import {createClient} from "@/lib/supabase/server";
 import {WorkspaceNav} from "@/components/workspace-nav";
-import {ActivationForm} from "./activation-form";
 import {ManualPaymentForm} from "./manual-payment-form";
 export const dynamic="force-dynamic";
 function paypalLink(plan:"starter"|"growth"){
@@ -23,7 +22,7 @@ export default async function AccessPage({searchParams}:{searchParams:Promise<{p
    <div className="eyebrow">CURRENT WORKSPACE</div><h2 style={{fontSize:24,margin:"8px 0"}}>{org?.name}</h2><div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center"}}><span className="eyebrow">ACCESS · {org?.access_status??"unknown"}</span><span className="eyebrow">TIER · {org?.access_tier??"free"}</span></div>
    {active?<div style={{marginTop:18,borderTop:"1px solid var(--line)",paddingTop:16}}><strong>Paid access is active.</strong><p className="muted" style={{fontSize:12}}>Tier: {(org?.access_tier??"starter").toUpperCase()} · Activated {activation?.activated_at?new Date(activation.activated_at).toLocaleString():"on record"}.</p><p className="muted" style={{fontSize:12}}>Paid access runs until {org?.access_expires_at?new Date(org.access_expires_at).toLocaleString():"expiry not recorded"}. Monthly renewal is manual through PayPal.me.</p><p className="muted" style={{fontSize:12}}>Scheduled intelligence is enabled for this workspace.</p>{["owner","admin"].includes(member.role)&&<ManualPaymentForm paypalLinks={paypalLinks} pendingRequest={payment?.status==="pending"?payment:null} defaultPlan={defaultPlan}/>}</div>:<div style={{marginTop:18,borderTop:"1px solid var(--line)",paddingTop:16}}>
     {["owner","admin"].includes(member.role)?<ManualPaymentForm paypalLinks={paypalLinks} pendingRequest={payment?.status==="pending"?payment:null} defaultPlan={defaultPlan}/>:<p className="muted" style={{fontSize:12}}>Only the workspace owner or an admin can submit payment confirmation.</p>}
-    <div style={{marginTop:22,paddingTop:18,borderTop:"1px solid var(--line)"}}><div className="eyebrow">OPERATOR ACTIVATION</div><p className="muted" style={{fontSize:12,lineHeight:1.7}}>If NODUS has already confirmed your payment and issued an activation code, enter it below. Codes are checked server-side and are never stored in browser storage.</p>{["owner","admin"].includes(member.role)?<ActivationForm/>:<p className="muted" style={{fontSize:12}}>Ask your workspace owner to activate access.</p>}</div>
+
    </div>}
   </section>
  </main>;
