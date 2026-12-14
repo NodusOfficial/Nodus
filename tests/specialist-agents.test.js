@@ -58,3 +58,29 @@ test("structured response objects from Workers AI are accepted",async()=>{
  assert.equal(result.completed_agents,4);
  assert.equal(result.assets.length,1);
 });
+
+
+test("portfolio-wide specialist assets cite real opportunities across the workspace",async()=>{
+ const AI={async run(model,request){
+  const prompt=request.messages[0].content;
+  const assets=prompt.includes("Produce exactly one executive revenue-operations memo")?[{asset_type:"revenue_operations_memo",title:"Portfolio review",content_markdown:"Compare the supplied opportunities.",lead_id:null,source_refs:[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]}]:[];
+  return {response:JSON.stringify({summary:"Portfolio review",findings:[],assets})};
+ }};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review the portfolio",leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}]});
+ assert.equal(result.assets.length,1);
+ assert.equal(result.assets[0].lead_id,null);
+ assert.deepEqual(result.assets[0].provenance.source_refs,[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]);
+});
+
+test("specialist outputs cannot cite a field absent from the supplied lead",async()=>{
+ const AI={async run(){return {response:JSON.stringify({summary:"Unsupported source",findings:[{title:"Missing field",detail:"This field was not supplied.",priority:"normal",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}],assets:[{asset_type:"pipeline_exception_report",title:"Unsupported",content_markdown:"No evidence.",lead_id:null,source_refs:[{lead_id:"lead-a",field:"next_action"}]}]})}}};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",company:"A"}]});
+ assert.equal(result.assets.length,0);
+ assert.equal(result.steps.reduce((n,x)=>n+x.output.findings.length,0),0);
+});
+
+test("lead-specific specialist assets cannot cite another lead's fields",async()=>{
+ const AI={async run(){return {response:JSON.stringify({summary:"Mismatched",findings:[],assets:[{asset_type:"opportunity_action_brief",title:"Wrong lead",content_markdown:"No",lead_id:"lead-b",source_refs:[{lead_id:"lead-a",field:"company"}]}]})}}};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}]});
+ assert.equal(result.assets.length,0);
+});
