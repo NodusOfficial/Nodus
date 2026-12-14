@@ -7,6 +7,7 @@ import {buildRecommendations,type Candidate} from "@nodus/recommendation-engine"
 import {verifyCandidate} from "@nodus/verification-engine";
 import {synthesizeVerifiedSummary} from "./synthesis";
 import {planIntelligenceWork} from "./intelligence";
+import {calculateBusinessHealth} from "@nodus/probability-engine";
 
 type DB=SupabaseClient<any>;
 type Finding=OpportunityFinding|RiskFinding;
@@ -78,6 +79,11 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
   const memoryUnits=[["clients",clients],["projects",projects],["tasks",tasks],["opportunities",opportunities],["events",events]] as const;
   const memoryReceipts=await Promise.all(memoryUnits.map(async([table,records])=>{const id=await assign(db,organizationId,cycleId,"memory",assignmentPurpose("memory",`Validate and index the ${table} records in the approved tenant snapshot.`),{snapshotHash,table,count:records.length},records.slice(0,100).map(row=>({table,id:row.id})),objectiveContext);return runMicrotask(db,organizationId,cycleId,id,"memory",()=>({table,recordsValidated:records.length,sourceIds:records.map(row=>row.id)}),result=>({snapshotHash,recordCount:records.length,objective:objectiveContext}));}));
   const{error:snapshotError}=await db.from("business_memory_snapshots").insert({organization_id:organizationId,cycle_id:cycleId,snapshot:memory,snapshot_hash:snapshotHash,source_counts:memory.counts});if(snapshotError)throw new Error("Persist business memory: "+snapshotError.message);
+  const health=calculateBusinessHealth(memory,new Date(),{neglectedClientDays:Number(settings.data?.neglected_client_days??14),stalledProjectDays:Number(settings.data?.stalled_project_days??10)});
+  const probabilityRows=health.probabilities.map(p=>({organization_id:organizationId,cycle_id:cycleId,entity_type:p.entityType,entity_id:p.entityId,metric:p.metric,prior_probability:p.prior,updated_probability:p.updated,evidence:p.evidence,evidence_strength:p.evidenceStrength,model_version:p.modelVersion,calibration_status:"heuristic_unvalidated",snapshot_hash:snapshotHash}));
+  for(const batch of chunks(probabilityRows,250)){const{error}=await db.from("entity_probability_estimates").insert(batch);if(error)throw new Error("Persist probability estimates: "+error.message);}
+  const{error:healthError}=await db.from("business_health_snapshots").insert({organization_id:organizationId,cycle_id:cycleId,overall_score:health.overall,dimensions:health.dimensions,probability_summary:{count:health.probabilities.length,byMetric:Object.fromEntries(["client_churn","project_delay","opportunity_conversion","relationship_strength","task_completion"].map(metric=>[metric,health.probabilities.filter(p=>p.metric===metric).length]))},model_version:health.modelVersion,calibration_status:"heuristic_unvalidated"});
+  if(healthError)throw new Error("Persist business health snapshot: "+healthError.message);
   await updateCycle(db,cycleId,{current_stage:"opportunity_and_risk"});
   const oppBatches=chunks(opportunities,25);
   const riskUnits=[...tasks.map(row=>({table:"tasks",row})),...clients.map(row=>({table:"clients",row})),...projects.map(row=>({table:"projects",row}))];const riskBatches=chunks(riskUnits,25);
@@ -104,8 +110,8 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
   const summary=await synthesizeVerifiedSummary(verified.filter(x=>x.result.accepted).map(({candidate,result})=>({title:candidate.title,rationale:candidate.rationale,suggestedAction:candidate.suggestedAction,priority:candidate.priority,confidence:result.confidence})),workMode==="advanced"&&process.env.NODUS_ENABLE_MODEL_PLANNING==="true");
   await updateCycle(db,cycleId,{status,current_stage:"completed",completed_at:new Date().toISOString(),executive_summary:summary.summary});
   if((directives.data??[]).length)await db.from("business_directives").update({last_run_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("organization_id",organizationId).eq("status","active");
-  const{error:logError}=await db.from("activity_logs").insert({organization_id:organizationId,actor_type:"central_intelligence",action:"orchestration_cycle_completed",entity_type:"orchestration_cycle",entity_id:cycleId,details:{published,rejected,triggerType,objective:objectiveContext,workMode,recordLimit,counts:memory.counts,memoryMicrotasks:memoryReceipts.length,opportunityMicrotasks:Math.max(oppBatches.length,1),riskMicrotasks:Math.max(riskBatches.length,1),recommendationMicrotasks:Math.max(recommendationBatches.length,1),verificationMicrotasks:Math.max(verificationBatches.length,1),executive_summary:summary.summary,synthesis_model:summary.model}});
+  const{error:logError}=await db.from("activity_logs").insert({organization_id:organizationId,actor_type:"central_intelligence",action:"orchestration_cycle_completed",entity_type:"orchestration_cycle",entity_id:cycleId,details:{published,rejected,triggerType,objective:objectiveContext,workMode,recordLimit,counts:memory.counts,businessHealth:health.overall,probabilityEstimates:health.probabilities.length,memoryMicrotasks:memoryReceipts.length,opportunityMicrotasks:Math.max(oppBatches.length,1),riskMicrotasks:Math.max(riskBatches.length,1),recommendationMicrotasks:Math.max(recommendationBatches.length,1),verificationMicrotasks:Math.max(verificationBatches.length,1),executive_summary:summary.summary,synthesis_model:summary.model}});
   if(logError)throw new Error("Persist central intelligence activity: "+logError.message);
-  return{cycleId,status,published,rejected,counts:memory.counts,summary:summary.summary,objective:objectiveContext,plan:planContext,workMode};
+  return{cycleId,status,published,rejected,counts:memory.counts,summary:summary.summary,objective:objectiveContext,plan:planContext,workMode,businessHealth:health};
  }catch(error){await db.from("orchestration_cycles").update({status:"failed",current_stage:"failed",completed_at:new Date().toISOString(),error:{message:error instanceof Error?error.message:"Unknown error"}}).eq("id",cycleId);throw error;}
 }
