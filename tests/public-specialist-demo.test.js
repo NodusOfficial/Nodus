@@ -27,7 +27,8 @@ async function environment(){
   const revenue=type==="revenue_operations_memo";
   const leadId=revenue?"demo-opportunity-harbor":"demo-opportunity-northstar";
   const field=revenue?"outcome_type":"need";
-  return {response:JSON.stringify({summary:"Synthetic evidence reviewed.",findings:[{title:"Review next step",detail:"Confirm the recorded action.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field}]}],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the recorded evidence and confirm the next internal step.",lead_id:leadId,source_refs:[{lead_id:leadId,field}]}]})};
+  const assetLeadId=revenue?null:leadId;
+  return {response:JSON.stringify({summary:"Synthetic evidence reviewed.",findings:[{title:"Review next step",detail:"Confirm the recorded action.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field}]}],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the recorded evidence and confirm the next internal step.",lead_id:assetLeadId,source_refs:[{lead_id:leadId,field}]}]})};
  }}};
  return {sqlite,env};
 }
@@ -50,6 +51,7 @@ test("public live demo selects evidence-relevant NODUS workstreams on synthetic 
   assert.ok(first.data.assets.every(asset=>asset.provenance.source_refs.length>0));
   const revenueMemo=first.data.assets.find(asset=>asset.agent_key==="revenue_review"&&asset.asset_type==="revenue_operations_memo");
   assert.ok(revenueMemo);
+  assert.equal(revenueMemo.lead_id,null);
   assert.ok(revenueMemo.provenance.source_refs.some(ref=>ref.lead_id==="demo-opportunity-harbor"&&ref.field==="outcome_type"));
   assert.equal(first.data.supervisor.human_review_required,true);
   assert.ok(first.data.notice.includes("Synthetic example data only"));
