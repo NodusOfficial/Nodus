@@ -72,3 +72,42 @@ export function calculateBusinessHealth(memory:BusinessMemorySnapshot,now=new Da
  const available=Object.values(dimensions).filter(x=>x.score!==null).map(x=>x.score as number);
  return{overall:available.length?Math.round(available.reduce((a,b)=>a+b,0)/available.length):null,dimensions,probabilities,modelVersion:"bayes-rules-v1",calibration:"heuristic-priors-and-likelihood-ratios"};
 }
+
+export type ProbabilityEstimateRecord={id:string;organization_id:string;entity_type:string;entity_id:string;metric:string;updated_probability:number|string;created_at:string};
+export type ProbabilityOutcomeRecord={organization_id:string;probability_estimate_id:string;entity_type:string;entity_id:string;metric:string;predicted_probability:number;observed_outcome:boolean;brier_score:number;evaluation_method:string;source_status:string|null;observed_at:string;evaluated_at:string};
+export function evaluateProbabilityOutcomes(estimates:ProbabilityEstimateRecord[],memory:unknown,now=new Date()):ProbabilityOutcomeRecord[]{
+ const snapshot=memory as Record<string,unknown>;const byType:Record<string,Map<string,Record<string,unknown>>>={client:new Map(),project:new Map(),task:new Map(),opportunity:new Map()};
+ for(const type of Object.keys(byType))for(const entity of rows(snapshot[type]))byType[type].set(String(entity.id),entity);
+ const nowMs=now.getTime(),evaluatedAt=now.toISOString(),results:ProbabilityOutcomeRecord[]=[];
+ for(const estimate of estimates){
+  const entityType=String(estimate.entity_type),metric=String(estimate.metric),entity=byType[entityType]?.get(String(estimate.entity_id));
+  if(!entity)continue;
+  const predicted=Number(estimate.updated_probability),predictedAt=time(estimate.created_at);
+  if(!Number.isFinite(predicted)||predictedAt<=0)continue;
+  const status=String(entity.status??entity.stage??"").toLowerCase().replace(/[\\s-]+/g,"_");
+  const updatedAt=time(entity.updated_at),dueAt=time(entity.due_at);
+  let observed:boolean|null=null,observedAt:number|null=null,method="";
+  if(metric==="task_completion"){
+   const horizon=predictedAt+14*86400000;
+   if(status==="completed"){const completedAt=time(entity.completed_at??entity.updated_at);if(completedAt>predictedAt){observed=completedAt<=horizon;observedAt=completedAt;method="completed_within_14d";}}
+   else if(["cancelled","canceled"].includes(status)&&updatedAt>predictedAt){observed=false;observedAt=updatedAt;method="task_cancelled";}
+   else if(nowMs>=horizon){observed=false;observedAt=horizon;method="not_completed_within_14d";}
+  }else if(metric==="project_delay"){
+   if(Number.isFinite(dueAt)&&dueAt>predictedAt){
+    if(["delayed","blocked"].includes(status)&&updatedAt>predictedAt){observed=true;observedAt=updatedAt;method="explicit_project_delay";}
+    else if(["completed","done","closed"].includes(status)&&updatedAt>predictedAt){observed=updatedAt>dueAt;observedAt=updatedAt;method="completion_vs_due_date";}
+    else if(nowMs>=dueAt+14*86400000&&!["completed","done","closed","cancelled","canceled"].includes(status)){observed=true;observedAt=dueAt+14*86400000;method="still_open_14d_after_due_date";}
+   }
+  }else if(metric==="opportunity_conversion"){
+   if(["won","closed_won","closedwon"].includes(status)&&updatedAt>predictedAt){observed=true;observedAt=updatedAt;method="opportunity_won";}
+   else if(["lost","closed_lost","closedlost"].includes(status)&&updatedAt>predictedAt){observed=false;observedAt=updatedAt;method="opportunity_lost";}
+  }else if(metric==="client_churn"){
+   if(["inactive","churned","lost"].includes(status)&&updatedAt>predictedAt){observed=true;observedAt=updatedAt;method="client_churned";}
+   else if(["active","current","retained"].includes(status)&&nowMs>=predictedAt+30*86400000){observed=false;observedAt:undefined;method="retained_30d";}
+  }
+  if(observed===null||observedAt===null)continue;
+  const actual=observed?1:0;
+  results.push({organization_id:estimate.organization_id,probability_estimate_id:estimate.id,entity_type:entityType,entity_id:estimate.entity_id,metric,predicted_probability:predicted,observed_outcome:observed,brier_score:Number(((predicted-actual)**2).toFixed(6)),evaluation_method:method,source_status:status||null,observed_at:new Date(observedAt).toISOString(),evaluated_at:evaluatedAt});
+ }
+ return results;
+}
