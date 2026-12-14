@@ -20,7 +20,7 @@ export async function onRequestPost({request,env}){
   const summary={dataset:source.name,row_count:rows.length,column_count:columns.length,profile};
   let interpretation=null;
   if(env.AI&&typeof env.AI.run==="function"){
-   try{const generated=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[
+   try{const generated=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[
     {role:"system",content:"You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Clearly distinguish observations from hypotheses. Return concise JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps."},
     {role:"user",content:JSON.stringify(summary)}],max_tokens:1000,temperature:0.15});
     const raw=typeof generated?.response==="string"?generated.response:"";
