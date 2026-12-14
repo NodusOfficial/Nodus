@@ -7,10 +7,13 @@ test("NODUS Operations Desk is wired to live, workspace-scoped operations", asyn
   const html = await readFile(new URL("../customer-sales.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../nodus-desk.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../nodus-desk.css", import.meta.url), "utf8");
+  const builder = await readFile(new URL("../scripts/build-worker.mjs", import.meta.url), "utf8");
 
   assert.match(html, /nodus-desk\.css/);
   assert.match(html, /nodus-desk\.js/);
   assert.match(js, /nodus_customer_token/);
+  assert.ok(builder.includes('"nodus-desk.css"'));
+  assert.ok(builder.includes('"nodus-desk.js"'));
   assert.match(js, /\/api\/customer\/sales\/leads/);
   assert.match(js, /\/api\/customer\/sales\/tasks/);
   assert.match(js, /\/api\/customer\/sales\/agent\/run/);
