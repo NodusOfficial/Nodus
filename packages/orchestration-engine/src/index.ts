@@ -53,7 +53,9 @@ function superviseFindings(findings:Finding[],memory:BusinessMemorySnapshot){
 }
 export async function runOrganizationCycle(db:DB,organizationId:string,triggerType:"event"|"scheduled"|"manual"|"demo"="manual",objective?:string,workMode:"free"|"advanced"="free"){
  let objectiveContext=objective?.trim().slice(0,4000)??"";
- const recordLimit=workMode==="advanced"?2000:500;
+ const{data:workspacePlan,error:workspacePlanError}=await db.from("organizations").select("plan,access_tier").eq("id",organizationId).single();
+ if(workspacePlanError||!workspacePlan)throw new Error("Load workspace plan: "+(workspacePlanError?.message??"workspace not found"));
+ const recordLimit=workMode==="advanced"?(workspacePlan.access_tier==="growth"?5000:2000):500;
  const{data:active,error:activeError}=await db.from("orchestration_cycles").select("id").eq("organization_id",organizationId).eq("status","running").limit(1).maybeSingle();
  if(activeError)throw new Error("Check active orchestration cycle: "+activeError.message);
  if(active)return{cycleId:active.id as string,status:"running",published:0,rejected:0,counts:{}};
@@ -102,8 +104,6 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
   const candidates=applyOutcomeLearning(recommendationResults.flat(),outcomeSignals);await updateCycle(db,cycleId,{current_stage:"verification"});
   const verificationBatches=chunks(candidates,20);const verificationResults=await Promise.all((verificationBatches.length?verificationBatches:[[]]).map(async(batch,index)=>{const id=await assign(db,organizationId,cycleId,"verification",assignmentPurpose("verification",`Independently reload evidence and verify recommendation micro-batch ${index+1} before publication.`),{findingIds:batch.map(x=>x.findingId)},batch.map(x=>({table:x.sourceTable,id:x.sourceId,field:x.sourceField})),objectiveContext);return runMicrotask(db,organizationId,cycleId,id,"verification",()=>Promise.all(batch.map(async candidate=>{const result=await verifyCandidate(candidate,organizationId,async(table,sourceId,org)=>{const{data,error}=await db.from(table).select("*").eq("id",sourceId).eq("organization_id",org).maybeSingle();if(error)throw new Error("Evidence reload: "+error.message);return data as EntityRow|null;});return{candidate,result};})),checks=>({checked:checks.length,accepted:checks.filter(x=>x.result.accepted).length,rejected:checks.filter(x=>!x.result.accepted).length}));}));
   const verified=verificationResults.flat().map(({candidate,result})=>({candidate:result.accepted?scoreVerifiedCandidate(candidate,result):candidate,result}));await updateCycle(db,cycleId,{current_stage:"publish"});
-  const{data:workspacePlan,error:workspacePlanError}=await db.from("organizations").select("plan,access_tier").eq("id",organizationId).single();
-  if(workspacePlanError||!workspacePlan)throw new Error("Load recommendation allowance: "+(workspacePlanError?.message??"workspace not found"));
   const monthStart=new Date();monthStart.setUTCDate(1);monthStart.setUTCHours(0,0,0,0);
   const monthlyLimit=workspacePlan.plan==="free"?50:Number.POSITIVE_INFINITY;
   const{count:monthlyUsedCount,error:usageError}=await db.from("recommendations").select("id",{count:"exact",head:true}).eq("organization_id",organizationId).eq("status","published").gte("published_at",monthStart.toISOString());
