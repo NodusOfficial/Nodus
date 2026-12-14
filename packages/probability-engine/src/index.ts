@@ -84,7 +84,7 @@ export function evaluateProbabilityOutcomes(estimates:ProbabilityEstimateRecord[
   if(!entity)continue;
   const predicted=Number(estimate.updated_probability),predictedAt=time(estimate.created_at);
   if(!Number.isFinite(predicted)||!Number.isFinite(predictedAt)||predictedAt<=0)continue;
-  const status=String(entity.status??entity.stage??"").toLowerCase().replace(/[\\s-]+/g,"_");
+  const status=String(entity.status??entity.stage??"").toLowerCase().replace(/[\s-]+/g,"_");
   const updatedAt=time(entity.updated_at),dueAt=time(entity.due_at);
   let observed:boolean|null=null,observedAt:number|null=null,method="";
   if(metric==="task_completion"){
