@@ -17,7 +17,7 @@ export async function PATCH(request:Request){
  if(scheduled&&(access.plan!=="manual"||access.access_status!=="active"))return NextResponse.json({error:"Continuous scheduling requires active private access."},{status:409});
  const db=createAdminClient();const{error:orgError}=await db.from("organizations").update({name,industry,updated_at:new Date().toISOString()}).eq("id",member.organization_id);
  if(orgError)return NextResponse.json({error:"Organization details could not be saved."},{status:503});
- const{error:settingsError}=await db.from("organization_settings").update({services:lines(body.services),current_challenges:lines(body.currentChallenges),analysis_interval_hours:interval,scheduled_analysis_enabled:scheduled,auto_create_internal_tasks:body.autoCreateInternalTasks===true,neglected_client_days:neglected,stalled_project_days:stalled,updated_at:new Date().toISOString()}).eq("organization_id",member.organization_id);
+ const{error:settingsError}=await db.from("organization_settings").update({services:lines(body.services),current_challenges:lines(body.currentChallenges),analysis_interval_hours:interval,scheduled_analysis_enabled:scheduled,neglected_client_days:neglected,stalled_project_days:stalled,updated_at:new Date().toISOString()}).eq("organization_id",member.organization_id);
  if(settingsError)return NextResponse.json({error:"Intelligence settings could not be saved."},{status:503});
  await db.from("activity_logs").insert({organization_id:member.organization_id,actor_user_id:user.id,actor_type:"user",action:"workspace_settings_updated",entity_type:"organization",entity_id:member.organization_id,details:{industry,analysis_interval_hours:interval,scheduled_analysis_enabled:scheduled}});
  return NextResponse.json({ok:true});
