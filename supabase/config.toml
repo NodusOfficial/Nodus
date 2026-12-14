@@ -2,3 +2,6 @@ project_id = "hyglhbnkzzeizvovtrcd"
 
 [functions.nodus-billing]
 verify_jwt = false
+
+[functions.nodus-demo]
+verify_jwt = false
