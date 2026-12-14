@@ -109,9 +109,11 @@ The scheduled agent is a separate Worker:
 - Cron: every 15 minutes
 - Bindings: `LEADS_DB`, optional `AI`
 
-Pages deployment does not deploy this Worker. Automated deployment is handled by `.github/workflows/deploy-sales-agent.yml` and requires the `CLOUDFLARE_API_TOKEN` GitHub Actions secret. The workflow now fails closed when that secret is absent; a successful source-validation step is not proof of deployment. Never place the token in source code, commit history or chat.
+Pages deployment does not deploy this Worker. Automated deployment is handled by `.github/workflows/deploy-sales-agent.yml` and requires the `CLOUDFLARE_API_TOKEN` GitHub Actions secret. The workflow fails closed when that secret is absent. Never place the token in source code, commit history or chat.
 
-Verify the Worker deployment revision, D1 binding, optional AI binding and active Cron Trigger separately. Confirm at least one successful invocation and a persisted run report against a test workspace before relying on scheduled execution. The production Worker is a separate deployment and can become stale if its deployment workflow is not run successfully.
+**Deployment record (14 December 2026):** The Worker was uploaded directly through the authorised Cloudflare API connection from the nine source modules fetched from repository `main` at commit `997f5e2bc39ebada3944bb76a68f72cb490b39b5`. Cloudflare returned deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`. Post-upload inspection confirmed the `workers/sales-agent.js` entry point, `LEADS_DB` D1 binding, `AI` binding and retained `*/15 * * * *` Cron Trigger. This direct deployment avoids the missing GitHub Actions secret for this revision only; configure the secret to restore automated future deployments.
+
+A successful upload is not proof of a successful scheduled analysis. Before relying on the agent, confirm at least one successful invocation and a persisted run report against a synthetic entitled workspace, including task read-after-write verification. The production Worker is a separate deployment and can become stale if its deployment workflow is not run successfully.
 
 The current agent reviews tenant-scoped sales records, counts only explicit customer-interaction event types for recency, flags overdue follow-ups and missing next steps, uses AI only for bounded advisory interpretation and creates idempotent internal tasks for the authorised workspace operator. It does not predict buyer intent, generate or send customer-facing messages, assign work to employees, send email or calls, write to third-party CRMs or calendars, negotiate, change prices or make commercial commitments. Verify task writes before reporting them as complete.
 
