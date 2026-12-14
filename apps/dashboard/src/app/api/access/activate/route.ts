@@ -1,7 +1,7 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
-async function equalSecret(candidate:string,expected:string){const encoder=new TextEncoder();const[a,b]=await Promise.all([crypto.subtle.digest("SHA-256",encoder.encode(candidate)),crypto.subtle.digest("SHA-256",encoder.encode(expected))]);const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;}
+async function equalSecret(candidate:string,expected:string){const encoder=new TextEncoder();const[a,b]=await Promise.all([crypto.subtle.digest("SHA-256",encoder.encode(candidate)),crypto.subtle.digest("SHA-256",encoder.encode(expected))]);const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=(x[i]??0)^(y[i]??0);return diff===0;}
 export const runtime="edge";
 export async function POST(request:Request){
  const session=await createClient();const{data:{user}}=await session.auth.getUser();if(!user)return NextResponse.json({error:"Sign in first."},{status:401});
