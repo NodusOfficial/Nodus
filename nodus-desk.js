@@ -175,7 +175,7 @@ async function searchAnswer(prompt){
 async function answer(prompt){
  const q=prompt.toLowerCase();
  if(/\\b(help|what can you do|capabilit)/.test(q))return {text:"I can dispatch four specialist agents against the current workspace: pipeline diagnostics, opportunity strategy, sales enablement and revenue review. They produce source-linked reports, action briefs, meeting briefs and editable follow-up drafts for operator review. I can also inspect overdue follow-ups, open tasks and pipeline values.",detail:{description:"NODUS does not send messages, contact customers, change prices, negotiate, close deals or modify external systems. Every generated asset remains a draft until you review it.",items:[{title:"Run the specialist team",description:"Dispatch all four specialists and produce a source-linked work pack."},{title:"Review my pipeline",description:"Analyse current opportunities and produce evidence-backed actions."},{title:"Prepare opportunity briefs",description:"Create internal next-step briefs for active opportunities."},{title:"Show overdue follow-ups",description:"List open records with past follow-up dates."}]}};
- if(/\b(review|analyse|analyze|priorit|revenue review|run the agent)\b/.test(q))return reviewAnswer(prompt);
+ if(/\b(review|analyse|analyze|priorit|revenue review|run the agent|specialist|agent team|opportunity briefs|delegate)\b/.test(q))return reviewAnswer(prompt);
  if(/\b(overdue|follow.?ups? due|past due)\b/.test(q))return overdueAnswer();
  if(/\b(tasks?|task queue|work queue)\b/.test(q))return tasksAnswer();
  if(/\b(find|search|look up)\b/.test(q))return searchAnswer(prompt);
