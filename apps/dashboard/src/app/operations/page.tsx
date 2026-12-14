@@ -15,6 +15,14 @@ export default async function OperationsPage(){
     <h1 style={{fontSize:38,margin:"8px 0"}}>Operations</h1>
     <p className="muted" style={{maxWidth:760,lineHeight:1.7}}>This is the customer-facing record of what Central Intelligence understood, planned, coordinated and delivered. Internal specialist execution stays inside the factory.</p>
     <section className="panel" style={{padding:22,marginTop:24}}>
+      <div className="eyebrow">DIRECT THE OPERATING SYSTEM</div><h2 style={{fontSize:22,margin:"8px 0"}}>Set a business objective.</h2>
+      <p className="muted" style={{fontSize:12,lineHeight:1.7}}>NODUS will inspect the connected business graph, build a verified execution plan and return only findings supported by current records.</p>
+      <form action="/api/analyze" method="post" style={{display:"grid",gap:10,marginTop:14}}>
+       <textarea className="field" name="objective" rows={3} minLength={10} maxLength={1200} required placeholder="Example: Identify the client relationships and active opportunities that need attention this week. Explain the evidence and rank the next actions."/>
+       <button className="button primary" style={{justifySelf:"start"}}>Run objective through Central Intelligence</button>
+      </form>
+    </section>
+    <section className="panel" style={{padding:22,marginTop:24}}>
       <div className="eyebrow">OBJECTIVES AND WORK RECORDS</div>
       {(requests.data??[]).length?(requests.data??[]).map((w:any)=><article key={w.id} style={{borderTop:"1px solid var(--line)",padding:"18px 0"}}>
         <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><strong style={{fontSize:16}}>{w.objective}</strong><span className="eyebrow">{w.status.replace("_"," ")}</span></div>
