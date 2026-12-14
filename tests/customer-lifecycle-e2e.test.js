@@ -85,6 +85,32 @@ test("customer lifecycle is complete and tenant-isolated across activation, reco
     assert.equal(alphaLead.response.status,201,JSON.stringify(alphaLead.data));
     assert.equal(betaLead.response.status,201,JSON.stringify(betaLead.data));
 
+    const outcomePayload={
+      lead_id:alphaLead.data.id,outcome_type:"won",recorded_value:12000,currency:"USD",
+      occurred_at:new Date().toISOString(),evidence_note:"Operator recorded customer-confirmed purchase order.",
+      idempotency_key:"alpha-outcome-0001"
+    };
+    const outcome=await call(env,"/api/customer/sales/outcomes",{
+      method:"POST",token:alpha.token,body:outcomePayload
+    });
+    assert.equal(outcome.response.status,201,JSON.stringify(outcome.data));
+    assert.equal(outcome.data.outcome.verification_status,"operator_recorded");
+    const duplicateOutcome=await call(env,"/api/customer/sales/outcomes",{
+      method:"POST",token:alpha.token,body:outcomePayload
+    });
+    assert.equal(duplicateOutcome.response.status,200);
+    assert.equal(duplicateOutcome.data.idempotent,true);
+    const conflictingOutcome=await call(env,"/api/customer/sales/outcomes",{
+      method:"POST",token:alpha.token,body:{...outcomePayload,outcome_type:"lost"}
+    });
+    assert.equal(conflictingOutcome.response.status,409);
+    const crossTenantOutcome=await call(env,"/api/customer/sales/outcomes",{
+      method:"POST",token:beta.token,body:{...outcomePayload,idempotency_key:"beta-outcome-0001"}
+    });
+    assert.equal(crossTenantOutcome.response.status,404);
+    const betaOutcomes=await call(env,"/api/customer/sales/outcomes",{token:beta.token});
+    assert.deepEqual(betaOutcomes.data.outcomes,[]);
+
     const betaLeads=await call(env,"/api/customer/sales/leads",{token:beta.token});
     assert.deepEqual(betaLeads.data.leads.map(x=>x.id),[betaLead.data.id]);
 
@@ -101,6 +127,8 @@ test("customer lifecycle is complete and tenant-isolated across activation, reco
     const alphaExport=await call(env,"/api/customer/export",{token:alpha.token});
     assert.equal(alphaExport.response.status,200);
     assert.deepEqual(alphaExport.data.sales.opportunities.map(x=>x.id),[alphaLead.data.id]);
+    assert.deepEqual(alphaExport.data.sales.outcomes.map(x=>x.id),[outcome.data.outcome.id]);
+    assert.equal(alphaExport.data.sales.outcomes[0].verification_status,"operator_recorded");
     assert.equal(JSON.stringify(alphaExport.data).includes("Beta Buyer"),false);
 
     const resetGrant=await call(env,"/api/admin/customer-password-resets",{
