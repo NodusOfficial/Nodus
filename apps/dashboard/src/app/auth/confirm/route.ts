@@ -1,10 +1,21 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
+import {createAdminClient} from "@/lib/supabase/admin";
 import type {EmailOtpType} from "@supabase/supabase-js";
 const allowedTypes=new Set<EmailOtpType>(["signup","invite","magiclink","recovery","email_change","email"]);
 const industryMap:Record<string,string>={agency:"marketing_agency",consulting:"consulting",recruitment:"recruitment",service_business:"service_business"};
 async function continueAssessment(request:Request,db:Awaited<ReturnType<typeof createClient>>){
  const{data:{user}}=await db.auth.getUser();if(!user)return NextResponse.redirect(new URL("/login?error=confirmation_failed",request.url));
+ const invitationId=typeof user.user_metadata?.nodus_invitation_id==="string"?user.user_metadata.nodus_invitation_id:"";
+ if(invitationId){
+  if(!user.email)return NextResponse.redirect(new URL("/login?error=invitation_email_missing",request.url));
+  const admin=createAdminClient();
+  const{data:invitation}=await admin.from("workspace_invitations").select("id,status,expires_at,email").eq("id",invitationId).maybeSingle();
+  if(!invitation||invitation.status!=="pending"||Date.parse(invitation.expires_at)<=Date.now()||invitation.email.toLowerCase()!==user.email.toLowerCase())return NextResponse.redirect(new URL("/login?error=invitation_invalid",request.url));
+  const{data:accepted,error:acceptError}=await admin.rpc("accept_workspace_invitation",{p_invitation_id:invitationId,p_user_id:user.id,p_email:user.email});
+  if(acceptError||!accepted)return NextResponse.redirect(new URL("/login?error=invitation_accept_failed",request.url));
+  return NextResponse.redirect(new URL("/",request.url));
+ }
  const{data:membership,error:membershipError}=await db.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();
  if(membershipError)return NextResponse.redirect(new URL("/login?error=workspace_lookup_failed",request.url));
  if(membership)return NextResponse.redirect(new URL("/",request.url));
