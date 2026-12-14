@@ -218,10 +218,11 @@ async function handleApi(request, env) {
     const now=new Date();
     const leads=[
       {id:"demo-opportunity-northstar",name:"Ravi",company:"Northstar Retail",role:"Purchasing Manager",need:"Quarterly replenishment of packaging supplies",stage:"proposal",deal_value:18000,currency:"USD",next_follow_up_at:"2026-12-10T10:00:00.000Z",last_contacted_at:"2026-12-01T10:00:00.000Z",next_action:"Confirm revised quantity",created_at:"2026-11-20T10:00:00.000Z"},
-      {id:"demo-opportunity-meridian",name:"Mina",company:"Meridian Stores",role:"Operations Lead",need:"Evaluate a new regional distribution partner",stage:"qualified",deal_value:9000,currency:"USD",next_follow_up_at:"",last_contacted_at:"",next_action:"",created_at:"2026-12-05T10:00:00.000Z"}
+      {id:"demo-opportunity-meridian",name:"Mina",company:"Meridian Stores",role:"Operations Lead",need:"Evaluate a new regional distribution partner",stage:"qualified",deal_value:9000,currency:"USD",next_follow_up_at:"",last_contacted_at:"",next_action:"",created_at:"2026-12-05T10:00:00.000Z"},
+      {id:"demo-opportunity-harbor",name:"Omar",company:"Harbor Foods",role:"Procurement Director",need:"Recurring packaging supply",stage:"won",deal_value:12000,currency:"USD",next_follow_up_at:"",last_contacted_at:"2026-12-08T10:00:00.000Z",next_action:"",created_at:"2026-11-18T10:00:00.000Z"}
     ];
     const activities=[{lead_id:leads[0].id,activity_type:"customer_call",body:"Buyer asked for revised quantity before confirming.",created_at:"2026-12-01T10:00:00.000Z"}];
-    const outcomes=[];
+    const outcomes=[{lead_id:"demo-opportunity-harbor",outcome_type:"won",recorded_value:12000,currency:"USD",occurred_at:"2026-12-08T10:00:00.000Z",verification_status:"operator_recorded"}];
     const businessProfile={company:"Aster Wholesale",industry:"Wholesale distribution",revenue_model:"B2B distribution",products_services:"Packaging supplies and regional distribution",target_customers:"Retail purchasing and operations teams",sales_process:"Qualification, proposal, quantity confirmation"};
     try{
       const review=buildCustomerSalesReview({workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,now,staleAfterDays:7,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products."});
