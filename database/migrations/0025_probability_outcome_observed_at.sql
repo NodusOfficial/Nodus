@@ -1,0 +1,1 @@
+alter table public.probability_outcomes add column if not exists observed_at timestamptz;
