@@ -89,7 +89,7 @@ export function evaluateProbabilityOutcomes(estimates:ProbabilityEstimateRecord[
   let observed:boolean|null=null,observedAt:number|null=null,method="";
   if(metric==="task_completion"){
    const horizon=predictedAt+14*86400000;
-   if(status==="completed"){const completedAt=time(entity.completed_at??entity.updated_at);if(completedAt>predictedAt){observed=completedAt<=horizon;observedAt=completedAt;method="completed_within_14d";}}
+   if(status==="completed"){const completedAt=time(entity.completed_at??entity.updated_at);if(completedAt>predictedAt){observed=completedAt<=horizon;observedAt=completedAt;method=observed?"completed_within_14d":"completed_after_14d";}}
    else if(["cancelled","canceled"].includes(status)&&updatedAt>predictedAt){observed=false;observedAt=updatedAt;method="task_cancelled";}
    else if(nowMs>=horizon){observed=false;observedAt=horizon;method="not_completed_within_14d";}
   }else if(metric==="project_delay"){
