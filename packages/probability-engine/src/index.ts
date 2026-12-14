@@ -77,13 +77,13 @@ export type ProbabilityEstimateRecord={id:string;organization_id:string;entity_t
 export type ProbabilityOutcomeRecord={organization_id:string;probability_estimate_id:string;entity_type:string;entity_id:string;metric:string;predicted_probability:number;observed_outcome:boolean;brier_score:number;evaluation_method:string;source_status:string|null;observed_at:string;evaluated_at:string};
 export function evaluateProbabilityOutcomes(estimates:ProbabilityEstimateRecord[],memory:unknown,now=new Date()):ProbabilityOutcomeRecord[]{
  const snapshot=memory as Record<string,unknown>;const byType:Record<string,Map<string,Record<string,unknown>>>={client:new Map(),project:new Map(),task:new Map(),opportunity:new Map()};
- for(const type of Object.keys(byType))for(const entity of rows(snapshot[type]))byType[type].set(String(entity.id),entity);
+ for(const type of Object.keys(byType))for(const entity of rows(snapshot[type]))byType[type]!.set(String(entity.id),entity);
  const nowMs=now.getTime(),evaluatedAt=now.toISOString(),results:ProbabilityOutcomeRecord[]=[];
  for(const estimate of estimates){
   const entityType=String(estimate.entity_type),metric=String(estimate.metric),entity=byType[entityType]?.get(String(estimate.entity_id));
   if(!entity)continue;
   const predicted=Number(estimate.updated_probability),predictedAt=time(estimate.created_at);
-  if(!Number.isFinite(predicted)||predictedAt<=0)continue;
+  if(!Number.isFinite(predicted)||!Number.isFinite(predictedAt)||predictedAt<=0)continue;
   const status=String(entity.status??entity.stage??"").toLowerCase().replace(/[\\s-]+/g,"_");
   const updatedAt=time(entity.updated_at),dueAt=time(entity.due_at);
   let observed:boolean|null=null,observedAt:number|null=null,method="";
@@ -103,7 +103,7 @@ export function evaluateProbabilityOutcomes(estimates:ProbabilityEstimateRecord[
    else if(["lost","closed_lost","closedlost"].includes(status)&&updatedAt>predictedAt){observed=false;observedAt=updatedAt;method="opportunity_lost";}
   }else if(metric==="client_churn"){
    if(["inactive","churned","lost"].includes(status)&&updatedAt>predictedAt){observed=true;observedAt=updatedAt;method="client_churned";}
-   else if(["active","current","retained"].includes(status)&&nowMs>=predictedAt+30*86400000){observed=false;observedAt:undefined;method="retained_30d";}
+   else if(["active","current","retained"].includes(status)&&nowMs>=predictedAt+30*86400000){observed=false;observedAt=predictedAt+30*86400000;method="retained_30d";}
   }
   if(observed===null||observedAt===null)continue;
   const actual=observed?1:0;
