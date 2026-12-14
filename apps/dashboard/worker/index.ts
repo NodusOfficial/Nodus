@@ -33,7 +33,7 @@ async function runDueOrganizations(env:WorkerEnv,scheduledTime:number){
 }
 
 export default {
- fetch(request:Request,env:WorkerEnv,ctx:ExecutionContext){return handler.fetch(request,env,ctx);},
+ fetch(request:Request,env:any,ctx:any){return handler.fetch(request,env,ctx);},
  scheduled(event:ScheduledEvent,env:WorkerEnv,ctx:WorkerContext){
   ctx.waitUntil(runDueOrganizations(env,event.scheduledTime).then(result=>console.log("NODUS scheduled intelligence completed",result)).catch(error=>console.error("NODUS scheduled intelligence failed",error)));
  }
