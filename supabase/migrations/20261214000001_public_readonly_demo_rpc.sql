@@ -34,9 +34,12 @@ as $$ select private.get_nodus_demo_payload(); $$;
 revoke all on function public.get_nodus_demo_payload() from public;
 grant execute on function public.get_nodus_demo_payload() to anon, authenticated;
 -- Internal orchestration entry points must never be callable by browser roles.
-revoke execute on function private.run_nodus_cycle(uuid,text) from anon, authenticated;
-revoke execute on function private.run_all_nodus_cycles() from anon, authenticated;
-revoke execute on function private.capture_nodus_change() from anon, authenticated;
-revoke execute on function private.enrich_business_memory_snapshot() from anon, authenticated;
-revoke execute on function private.specialize_agent_receipt() from anon, authenticated;
+revoke execute on function private.run_nodus_cycle(uuid,text) from public, anon, authenticated;
+revoke execute on function private.run_all_nodus_cycles() from public, anon, authenticated;
+revoke execute on function private.capture_nodus_change() from public, anon, authenticated;
+revoke execute on function private.enrich_business_memory_snapshot() from public, anon, authenticated;
+revoke execute on function private.specialize_agent_receipt() from public, anon, authenticated;
+revoke execute on function private.run_nodus_cycle_for_member(uuid) from public, anon;
+grant execute on function private.run_nodus_cycle_for_member(uuid) to authenticated;
+revoke execute on function private.get_nodus_demo_payload() from public;
 grant execute on function private.get_nodus_demo_payload() to anon, authenticated;
