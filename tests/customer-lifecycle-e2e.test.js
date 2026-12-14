@@ -231,6 +231,7 @@ test("specialist orchestration persists reviewable assets and enforces tenant is
     const alphaAssets=await call(env,"/api/customer/sales/agent/assets",{token:alpha.token});
     const betaAssets=await call(env,"/api/customer/sales/agent/assets",{token:beta.token});
     assert.equal(alphaAssets.data.assets.length,4);
+    assert.ok(alphaAssets.data.assets.some(asset=>asset.asset_type==="revenue_operations_memo"&&asset.lead_id===null));
     assert.deepEqual(betaAssets.data.assets,[]);
     const ownedAsset=alphaAssets.data.assets.find(asset=>asset.lead_id===alphaLead.data.id);
     const foreignReview=await call(env,"/api/customer/sales/agent/assets",{method:"PATCH",token:beta.token,body:{id:ownedAsset.id,review_status:"accepted"}});
