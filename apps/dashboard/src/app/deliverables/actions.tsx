@@ -13,8 +13,10 @@ export function DeliverableActions({id,status}:{id:string;status:string}){
   if(status!=="published")return <p className="muted">Current status: {status}</p>;
   return <div style={{display:"grid",gap:10,marginTop:14}}>
     <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-      <button className="button" disabled={busy} onClick={()=>act({status:"completed",message:message.trim()})}>Confirm outcome</button>
-      <button className="button" disabled={busy} onClick={()=>act({status:"dismissed",message:message.trim()})}>Dismiss finding</button>
+      <button className="button" disabled={busy} onClick={()=>act({status:"accepted",message:message.trim()})}>Accept</button>
+      <button className="button" disabled={busy} onClick={()=>act({status:"ignored",message:message.trim()})}>Ignore</button>
+      <button className="button" disabled={busy} onClick={()=>act({status:"rejected",message:message.trim()})}>Reject</button>
+      <button className="button primary" disabled={busy} onClick={()=>act({status:"completed",message:message.trim()})}>Complete</button>
     </div>
     <div style={{display:"grid",gridTemplateColumns:"minmax(150px,.35fr) minmax(220px,1fr)",gap:8}}>
       <select className="field" value={feedbackType} onChange={e=>setFeedbackType(e.target.value)}>
