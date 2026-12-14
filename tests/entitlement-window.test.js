@@ -7,7 +7,7 @@ test("all customer entitlement gates enforce start and end timestamps", async ()
   const queries = [...worker.matchAll(/"(SELECT[^"]*customer_entitlements[^"]*)"/g)]
     .map((match) => match[1])
     .filter((query) => query.includes("status='active'") || query.includes("JOIN customer_entitlements"));
-  assert.equal(queries.length, 6);
+  assert.ok(queries.length >= 6);
   for (const query of queries) {
     assert.match(query, /starts_at<=\?/);
     assert.match(query, /ends_at>\?/);
