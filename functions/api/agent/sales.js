@@ -1,6 +1,6 @@
 import { isAdmin, json } from "../../_lib/admin.js";
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const STAGES = ["new", "qualified", "contacted", "pilot", "won", "lost"];
 
 export async function onRequestPost({ request, env }) {
