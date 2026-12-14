@@ -1,4 +1,4 @@
-name: NODUS live specialist smoke
+name: NODUS live operating-cycle smoke
 
 on:
   workflow_run:
@@ -42,13 +42,13 @@ jobs:
             --data '{}')"
           if [ "$status" != "200" ]; then
             cat /tmp/nodus-live-specialist-demo.json
-            echo "Live specialist demo returned HTTP $status"
+            echo "Live NODUS operating demo returned HTTP $status"
             exit 1
           fi
           node - <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("/tmp/nodus-live-specialist-demo.json", "utf8"));
-          const expected = ["opportunity_strategy", "pipeline_diagnostics", "revenue_review", "sales_enablement"];
+          const expected = ["customer_continuity", "opportunity_strategy", "pipeline_diagnostics", "revenue_review"];
           const actual = (data.steps || []).map(step => step.workstream_key || step.agent_key).sort();
           if (data.demo !== true) throw new Error("Response is not marked as synthetic demo data");
           if (data.status !== "completed" || data.completed_workstreams !== 4 || data.failed_workstreams !== 0) {
@@ -61,14 +61,14 @@ jobs:
           const revenueMemo = data.assets.find(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo");
           if (!revenueMemo) throw new Error("Revenue workstream did not produce its source-linked memo.");
           if (revenueMemo.lead_id !== null || !revenueMemo.provenance.source_refs.some(ref => ref.lead_id === "demo-opportunity-harbor" && ref.field === "outcome_type")) throw new Error("Revenue memo must be portfolio-wide and cite the recorded win.");
-          if (!data.assets.some(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo")) throw new Error("Revenue specialist did not produce its required memo");
+          
           for (const asset of data.assets) {
             if (!asset.title || !asset.content_markdown) throw new Error("Incomplete asset");
             if (!Array.isArray(asset.provenance?.source_refs) || asset.provenance.source_refs.length < 1) {
               throw new Error("Asset lacks source references: " + asset.title);
             }
             for (const ref of asset.provenance.source_refs) {
-              if (!["demo-opportunity-northstar", "demo-opportunity-meridian"].includes(ref.lead_id)) {
+              if (!["demo-opportunity-northstar", "demo-opportunity-meridian", "demo-opportunity-harbor"].includes(ref.lead_id)) {
                 throw new Error("Unexpected source record: " + ref.lead_id);
               }
             }
@@ -83,6 +83,6 @@ jobs:
             synthetic_only: data.demo
           }, null, 2));
           NODE
-      - name: Skip when specialist runtime is unchanged
+      - name: Skip when NODUS operating runtime is unchanged
         if: steps.scope.outputs.run != 'true'
         run: echo "No specialist runtime changes in the deployed commit."
