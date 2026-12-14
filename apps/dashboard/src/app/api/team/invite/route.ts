@@ -6,8 +6,8 @@ export async function POST(request:Request){
  const session=await createClient();const{data:{user}}=await session.auth.getUser();if(!user)return NextResponse.json({error:"Sign in first."},{status:401});
  const{data:member}=await session.from("organization_members").select("organization_id,role").eq("user_id",user.id).limit(1).maybeSingle();
  if(!member||!["owner","admin"].includes(member.role))return NextResponse.json({error:"Workspace owner or admin access is required."},{status:403});
- const{data:org}=await session.from("organizations").select("plan,access_tier,access_status").eq("id",member.organization_id).maybeSingle();
- if(org?.plan!=="manual"||org?.access_status!=="active"||org?.access_tier!=="growth")return NextResponse.json({error:"Team invitations are included with active Growth access."},{status:402});
+ const{data:org}=await session.from("organizations").select("plan,access_tier,access_status,access_expires_at").eq("id",member.organization_id).maybeSingle();
+ if(org?.plan!=="manual"||org?.access_status!=="active"||org?.access_tier!=="growth"||(org.access_expires_at&&Date.parse(org.access_expires_at)<=Date.now()))return NextResponse.json({error:"Team invitations are included with active Growth access."},{status:402});
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
  const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";const role=body.role==="viewer"?"viewer":"member";
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return NextResponse.json({error:"Enter a valid work email."},{status:400});
