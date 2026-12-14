@@ -38,7 +38,7 @@ The rebuild is not considered production-launched until all of the following are
 
 1. Configure Supabase Auth email delivery and dashboard redirect allow-list.
 2. Set production Cloudflare secrets and public runtime bindings.
-3. Verify the operator access code and operator email allowlist are configured.
+3. Verify PAYPAL_ME_URL, the operator email allowlist and private payment-review controls are configured.
 4. Configure Resend sender and recipient details for the contact route.
 5. Configure Sentry and PostHog project keys if those services are to be used.
 6. Deploy both applications to their production Cloudflare targets.
