@@ -158,7 +158,7 @@ NODUS remains platform-independent. Shopify and other business systems are optio
 
 ## Production deployment target
 
-Cloudflare Pages, Workers, D1 and Workers AI are the supported production infrastructure for NODUS. Vercel is not part of the commercial deployment path. Legacy Vercel configuration files are retained for historical reference only and must not be used for production releases.
+Cloudflare Pages, Workers, D1 and Workers AI are the only supported production infrastructure for NODUS. The repository contains no Vercel deployment configuration.
 
 
 ## NODUS core interface
