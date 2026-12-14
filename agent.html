@@ -32,7 +32,7 @@
    const response=await fetch("/api/demo/operating-cycle",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"The live demonstration failed.");
-   status.textContent=data.status+" · "+data.completed_agents+"/4 workstreams completed · "+data.assets.length+" validated assets.";
+   status.textContent=data.status+" · "+data.completed_workstreams+"/"+data.workstream_count+" evidence-selected workstreams completed · "+data.assets.length+" validated work products · "+(data.skipped_workstreams||[]).length+" workstreams skipped.";
    for(const item of data.steps||[]){const card=node("article","content-card");card.append(node("div","eyebrow",(item.workstream_key||item.agent_key).replaceAll("_"," ").toUpperCase()),node("h3","",item.title),node("p","",item.summary||item.error||item.status));steps.append(card)}
    for(const item of data.assets||[]){const card=node("article","content-card");card.append(node("div","eyebrow",(item.workstream_title||item.agent_key)+" / "+item.asset_type.replaceAll("_"," ").toUpperCase()),node("h3","",item.title),node("p","",item.content_markdown),node("small","", "Source: "+item.provenance.source_refs.map(x=>x.lead_id+" · "+x.field).join(" / ")));assets.append(card)}
    if(!data.assets?.length)assets.append(node("article","content-card","No assets passed source validation in this run."));
