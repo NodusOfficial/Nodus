@@ -15,10 +15,7 @@ export async function PATCH(request:Request){
  if(![1,2,4,6,12,24].includes(interval)||!Number.isInteger(neglected)||neglected<3||neglected>180||!Number.isInteger(stalled)||stalled<3||stalled>90)return NextResponse.json({error:"Analysis interval or risk thresholds are outside the allowed range."},{status:400});
  const scheduled=body.scheduledAnalysisEnabled===true;const access=(member as any).organizations;
  if(scheduled&&(access.plan!=="manual"||access.access_status!=="active"))return NextResponse.json({error:"Continuous scheduling requires active private access."},{status:409});
- const db=createAdminClient();const{error:orgError}=await db.from("organizations").update({name,industry,updated_at:new Date().toISOString()}).eq("id",member.organization_id);
- if(orgError)return NextResponse.json({error:"Organization details could not be saved."},{status:503});
- const{error:settingsError}=await db.from("organization_settings").update({services:lines(body.services),current_challenges:lines(body.currentChallenges),analysis_interval_hours:interval,scheduled_analysis_enabled:scheduled,neglected_client_days:neglected,stalled_project_days:stalled,updated_at:new Date().toISOString()}).eq("organization_id",member.organization_id);
- if(settingsError)return NextResponse.json({error:"Intelligence settings could not be saved."},{status:503});
- await db.from("activity_logs").insert({organization_id:member.organization_id,actor_user_id:user.id,actor_type:"user",action:"workspace_settings_updated",entity_type:"organization",entity_id:member.organization_id,details:{industry,analysis_interval_hours:interval,scheduled_analysis_enabled:scheduled}});
+ const db=createAdminClient();const{data:saved,error:saveError}=await db.rpc("update_workspace_settings",{p_org_id:member.organization_id,p_user_id:user.id,p_name:name,p_industry:industry,p_services:lines(body.services),p_current_challenges:lines(body.currentChallenges),p_analysis_interval_hours:interval,p_scheduled_analysis_enabled:scheduled,p_neglected_client_days:neglected,p_stalled_project_days:stalled});
+ if(saveError||!saved)return NextResponse.json({error:"Settings could not be saved atomically: "+(saveError?.message??"missing save receipt")},{status:503});
  return NextResponse.json({ok:true});
 }
