@@ -29,10 +29,12 @@ test("specialist supervisor discards unknown tenant records and unreferenced ass
  const AI={async run(){
   return {response:JSON.stringify({summary:"Summary",findings:[
    {title:"Fake",detail:"Invented",lead_id:"other-tenant-lead",source_refs:[{lead_id:"other-tenant-lead",field:"name"}]},
-   {title:"Unsupported",detail:"No evidence",lead_id:"lead-a",source_refs:[]}
+   {title:"Unsupported",detail:"No evidence",lead_id:"lead-a",source_refs:[]},
+   {title:"Unknown source field",detail:"Field was not supplied",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"invented_field"}]}
   ],assets:[
    {asset_type:"opportunity_action_brief",title:"Cross-tenant",content_markdown:"Do this",lead_id:"other-tenant-lead",source_refs:[{lead_id:"other-tenant-lead",field:"name"}]},
-   {asset_type:"unknown_asset",title:"Unknown",content_markdown:"No",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"name"}]}
+   {asset_type:"unknown_asset",title:"Unknown",content_markdown:"No",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"name"}]},
+   {asset_type:"opportunity_action_brief",title:"Unknown field",content_markdown:"No",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"invented_field"}]}
   ]})};
  }};
  const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",name:"A"}]});
@@ -45,4 +47,14 @@ test("failed specialists are reported as failures without fabricating deliverabl
  assert.equal(result.job_status,"failed");
  assert.equal(result.failed_agents,4);
  assert.equal(result.assets.length,0);
+});
+
+
+test("structured response objects from Workers AI are accepted",async()=>{
+ const AI={async run(){
+  return {response:{summary:"Structured output",findings:[],assets:[{asset_type:"opportunity_action_brief",title:"Source-linked brief",content_markdown:"Review the recorded need.",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"need"}]}]}};
+ }};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",need:"Wholesale supply"}]});
+ assert.equal(result.completed_agents,4);
+ assert.equal(result.assets.length,4);
 });
