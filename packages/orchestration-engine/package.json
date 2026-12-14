@@ -18,6 +18,7 @@
     "@nodus/risk-engine": "workspace:*",
     "@nodus/recommendation-engine": "workspace:*",
     "@nodus/verification-engine": "workspace:*",
-    "@supabase/supabase-js": "^2.49.1"
+    "@supabase/supabase-js": "^2.49.1",
+    "@nodus/probability-engine": "workspace:*"
   }
 }
