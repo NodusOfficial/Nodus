@@ -17,7 +17,7 @@ The NODUS sales agent is a bounded, scheduled sales-operations worker designed t
 
 ## Implemented specialist orchestration layer (14 December 2026)
 
-The customer sales workspace now exposes a separate specialist-team run at `POST /api/customer/sales/agent/orchestrate`. It is distinct from the deterministic scheduled task generator.
+The customer sales workspace now exposes a separate specialist-team run at `POST /api/customer/sales/agent/orchestrate`. The public `/api/demo/specialists` endpoint exposes the same bounded team against fixed synthetic data only, with per-network hourly throttling and a global daily request budget. It accepts no customer records. Both are distinct from the deterministic scheduled task generator.
 
 - **Central orchestrator:** loads the authenticated workspace's opportunities, activity, outcomes and business profile; computes the deterministic review; dispatches four bounded specialists in parallel; persists the job, per-agent trace and validated deliverables.
 - **Pipeline Diagnostics:** produces evidence-linked exception reports and data-quality checklists.
