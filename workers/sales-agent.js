@@ -31,12 +31,15 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     db.prepare("SELECT id,name,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY CASE WHEN next_follow_up_at<>'' AND next_follow_up_at<=? THEN 0 ELSE 1 END, CASE WHEN next_follow_up_at='' THEN 1 ELSE 0 END, next_follow_up_at ASC, CASE WHEN last_contacted_at='' THEN 0 ELSE 1 END, last_contacted_at ASC, updated_at ASC LIMIT ?")
       .bind(workspaceId, now.toISOString(), LEAD_LIMIT).all(),
     db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT ?")
-      .bind(workspaceId, ACTIVITY_LIMIT).all()
+      .bind(workspaceId, ACTIVITY_LIMIT).all(),
+    db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 500")
+      .bind(workspaceId).all()
   ]);
   const leads = leadResult.results || [];
   const activities = activityResult.results || [];
+  const outcomes = outcomeResult.results || [];
   const review = buildCustomerSalesReview({
-    workspaceId, leads, activities, now,
+    workspaceId, leads, activities, outcomes, now,
     staleAfterDays: settings?.stale_after_days || 7
   });
   const createdAt = now.toISOString();
