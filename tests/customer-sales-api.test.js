@@ -127,3 +127,20 @@ test("outcome writes are bound to the authenticated workspace and a tenant-owned
 test("outcome writes reject foreign lead IDs and invalid amounts",async()=>{const{db,queries}=customerDatabase();const r=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-b",outcome_type:"won",currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-002"})}),{LEADS_DB:db});assert.equal(r.status,404);assert.deepEqual(queries.find(x=>x.sql.includes("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?")).values,["lead-b","workspace-a"]);const bad=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-a",outcome_type:"won",currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-003",recorded_value:-2})}),{LEADS_DB:db});assert.equal(bad.status,400)});
 
 test("customer task history exposes only workspace-scoped automatic resolutions",async()=>{const{db,queries}=customerDatabase();const r=await worker.fetch(request("/api/customer/sales/tasks"),{LEADS_DB:db});assert.equal(r.status,200);const body=await r.json();assert.equal(body.auto_resolved_tasks[0].id,"task-resolved-a");assert.ok(queries.some(q=>q.sql.includes("auto_resolved_at<>''")&&q.values[0]==="workspace-a"))});
+
+test("NODUS operating cycle persists evidence-selected work in the authenticated tenant",async()=>{
+ const{db,queries}=customerDatabase();let modelCalls=0;
+ const response=await worker.fetch(request("/api/customer/sales/agent/operate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({objective:"Review current pipeline integrity"})}),{
+  LEADS_DB:db,
+  AI:{async run(){modelCalls++;return{response:JSON.stringify({summary:"Evidence review complete.",findings:[],assets:[]})}}}
+ });
+ assert.equal(response.status,201);
+ const body=await response.json();
+ assert.equal(body.ok,true);
+ assert.ok(body.workstream_count>=1);
+ assert.equal(body.assets.length,0);
+ assert.ok(modelCalls>=1);
+ assert.ok(queries.some(q=>q.sql.includes("FROM customer_sales_leads WHERE workspace_id=?")&&q.values[0]==="workspace-a"));
+ assert.ok(queries.some(q=>q.sql.includes("FROM customer_business_profiles WHERE workspace_id=?")&&q.values[0]==="workspace-a"));
+ assert.ok(queries.some(q=>q.sql.includes("INSERT INTO customer_agent_jobs")&&q.values[1]==="workspace-a"));
+});
