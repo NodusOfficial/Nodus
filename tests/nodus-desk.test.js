@@ -12,8 +12,8 @@ test("NODUS Operations Desk is wired to live, workspace-scoped operations", asyn
   assert.match(html, /nodus-desk\.css/);
   assert.match(html, /nodus-desk\.js/);
   assert.match(js, /nodus_customer_token/);
-  assert.match(builder, /"nodus-desk\\.css"/);
-  assert.match(builder, /"nodus-desk\\.js"/);
+  assert.ok(builder.includes('"nodus-desk.css"'));
+  assert.ok(builder.includes('"nodus-desk.js"'));
   assert.match(js, /\/api\/customer\/sales\/leads/);
   assert.match(js, /\/api\/customer\/sales\/tasks/);
   assert.match(js, /\/api\/customer\/sales\/agent\/run/);
