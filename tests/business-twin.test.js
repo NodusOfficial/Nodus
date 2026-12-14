@@ -85,3 +85,15 @@ test("unknown activity types do not reset Business Twin customer-touch recency",
  const twin=buildBusinessTwin({workspaceId:"tenant-a",now,staleAfterDays:2,leads:[{id:"lead-unknown",stage:"qualified",created_at:"2026-12-01T00:00:00.000Z"}],activities:[{id:"internal-1",lead_id:"lead-unknown",activity_type:"internal_note",created_at:"2026-12-09T11:00:00.000Z"}]});
  assert.equal(twin.metrics.stale_opportunities,1);
 });
+
+test("Business Twin integrates customer-entered Business Memory into the operating context graph", () => {
+  const twin=buildBusinessTwin({
+    workspaceId:"tenant-a",now,leads:[{id:"lead-1",company:"Buyer Co",stage:"qualified",created_at:"2026-12-08T00:00:00.000Z"}],
+    businessProfile:{company:"Northstar Supply",industry:"Wholesale distribution",revenue_model:"B2B recurring supply",target_customers:"Regional retailers",sales_process:"Qualification → sample → proposal",profile_status:"complete"}
+  });
+  assert.equal(twin.business_context.source,"customer_entered_business_profile");
+  assert.equal(twin.business_context.industry,"Wholesale distribution");
+  assert.equal(twin.business_context.profile_status,"complete");
+  assert.ok(twin.graph.nodes.some(node=>node.type==="business"&&node.label==="Northstar Supply"));
+  assert.ok(twin.graph.edges.some(edge=>edge.type==="tracks_opportunity"&&edge.to==="lead:lead-1"));
+});

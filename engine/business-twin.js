@@ -26,7 +26,7 @@ function add(map, key, amount) {
  * Inputs must already have been loaded with workspace-scoped SQL predicates.
  * @returns {object} snapshot, graph, metrics, evidence_quality and anomalies.
  */
-export function buildBusinessTwin({ workspaceId, leads = [], activities = [], now = new Date(), staleAfterDays = 7 } = {}) {
+export function buildBusinessTwin({ workspaceId, leads = [], activities = [], businessProfile = null, now = new Date(), staleAfterDays = 7 } = {}) {
   if (typeof workspaceId !== "string" || !workspaceId.trim()) throw new Error("workspaceId is required");
   if (!Array.isArray(leads) || !Array.isArray(activities)) throw new Error("leads and activities must be arrays");
   const at = now instanceof Date ? now : new Date(now);
@@ -34,11 +34,41 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
 
   const staleDays = Number.isInteger(Number(staleAfterDays)) ? Math.max(1, Math.min(90, Number(staleAfterDays))) : 7;
   const anomalies = [];
+  const profile = businessProfile && typeof businessProfile === "object" && !Array.isArray(businessProfile) ? businessProfile : {};
+  const profileFields = ["company","website","industry","revenue_model","products_services","target_customers","lead_sources","sales_process","average_deal_value","monthly_lead_volume","monthly_revenue_range","pain_points"];
+  const businessContext = {
+    source: Object.keys(profile).length ? "customer_entered_business_profile" : "not_provided",
+    profile_status: String(profile.profile_status || "incomplete"),
+    company: String(profile.company || "").slice(0, 140),
+    website: String(profile.website || "").slice(0, 240),
+    industry: String(profile.industry || "").slice(0, 120),
+    revenue_model: String(profile.revenue_model || "").slice(0, 120),
+    products_services: String(profile.products_services || "").slice(0, 2000),
+    target_customers: String(profile.target_customers || "").slice(0, 1500),
+    lead_sources: String(profile.lead_sources || "").slice(0, 1500),
+    sales_process: String(profile.sales_process || "").slice(0, 2500),
+    average_deal_value: String(profile.average_deal_value || "").slice(0, 120),
+    monthly_lead_volume: String(profile.monthly_lead_volume || "").slice(0, 80),
+    monthly_revenue_range: String(profile.monthly_revenue_range || "").slice(0, 120),
+    pain_points: String(profile.pain_points || "").slice(0, 2000),
+    populated_fields: profileFields.filter(key => String(profile[key] || "").trim()).length
+  };
+  const hasBusinessContext = businessContext.populated_fields > 0;
   const seenLeadIds = new Set();
   const leadById = new Map();
   const activityByLead = new Map();
   const nodes = [];
   const edges = [];
+  if (hasBusinessContext) {
+    const businessNodeId = "business:" + workspaceId;
+    nodes.push({
+      id: businessNodeId, type: "business",
+      label: businessContext.company || "Customer business",
+      industry: businessContext.industry || null,
+      revenue_model: businessContext.revenue_model || null,
+      profile_status: businessContext.profile_status
+    });
+  }
   const pipelineByCurrency = {};
   const wonByCurrency = {};
   const stageCounts = {};
@@ -104,6 +134,7 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
       deal_value: validAmount ? amount : null, currency: validAmount ? currency : null,
       source: String(lead.source || "unknown").slice(0, 80)
     });
+    if (hasBusinessContext) edges.push({ from: "business:" + workspaceId, to: "lead:" + id, type: "tracks_opportunity" });
   }
 
   for (const activity of activities) {
@@ -129,6 +160,7 @@ export function buildBusinessTwin({ workspaceId, leads = [], activities = [], no
   ));
   return {
     workspace_id: workspaceId,
+    business_context: businessContext,
     generated_at: at.toISOString(),
     version: 1,
     entities: { companies: companies.size, opportunities: seenLeadIds.size, activities: activities.length - anomalies.filter(a => a.code === "orphan_activity").length },

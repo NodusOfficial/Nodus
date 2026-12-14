@@ -1407,13 +1407,14 @@ async function handleApi(request, env) {
       if(settings&&Number(settings.enabled)!==1)return json({error:"Sales agent is paused for this workspace"},403);
       try{
         const reviewAt=new Date().toISOString();
-        const [leadResult,activityResult,outcomeResult]=await Promise.all([
+        const [leadResult,activityResult,outcomeResult,profileResult]=await Promise.all([
           db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY CASE WHEN next_follow_up_at<>'' AND next_follow_up_at<=? THEN 0 ELSE 1 END,CASE WHEN next_follow_up_at='' THEN 1 ELSE 0 END,next_follow_up_at ASC,CASE WHEN last_contacted_at='' THEN 0 ELSE 1 END,last_contacted_at ASC,updated_at ASC LIMIT 200").bind(customer.workspace_id,reviewAt).all(),
           db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 500").bind(customer.workspace_id).all(),
-          db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 500").bind(customer.workspace_id).all()
+          db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 500").bind(customer.workspace_id).all(),
+          db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status FROM customer_business_profiles WHERE workspace_id=?").bind(customer.workspace_id).first()
         ]);
-        const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[];
-        const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,staleAfterDays:settings?.stale_after_days||7,objective:operatingObjective});
+        const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[],businessProfile=profileResult||null;
+        const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective:operatingObjective});
         const now=reviewAt,id=globalThis.crypto.randomUUID();
         const taskStatements=review.proposals.map(p=>db.prepare("INSERT OR IGNORE INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',1,?,?)")
           .bind(globalThis.crypto.randomUUID(),customer.workspace_id,p.lead_id,p.idempotency_key,p.title,p.description,taskPriority(p.priority_score),now,now));

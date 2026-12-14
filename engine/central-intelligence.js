@@ -31,6 +31,7 @@ export function buildCentralIntelligenceReview({
   leads = [],
   activities = [],
   outcomes = [],
+  businessProfile = null,
   now = new Date(),
   staleAfterDays = 7
 } = {}) {
@@ -43,7 +44,7 @@ export function buildCentralIntelligenceReview({
   const timestamp = now instanceof Date ? now : new Date(now);
   if (!Number.isFinite(timestamp.getTime())) throw new Error("A valid analysis timestamp is required");
 
-  const businessTwin = buildBusinessTwin({ workspaceId, leads, activities, now: timestamp, staleAfterDays });
+  const businessTwin = buildBusinessTwin({ workspaceId, leads, activities, businessProfile, now: timestamp, staleAfterDays });
   const commercial = analyzeCommercialSystem({ workspaceId, leads, activities, now: timestamp, staleAfterDays });
   const sales = analyzeSalesPipeline({
     tenantId: workspaceId, leads, activities, now: timestamp,
@@ -79,7 +80,7 @@ export function buildCentralIntelligenceReview({
   }
 
   const trace = [
-    { stage: "business_memory", status: "complete", records: leads.length + activities.length, detail: "Built a workspace-scoped business snapshot from supplied records." },
+    { stage: "business_memory", status: "complete", records: leads.length + activities.length, detail: "Built a workspace-scoped business snapshot from the customer-entered operating profile, pipeline and activity history." },
     { stage: "opportunity_and_risk", status: "complete", findings: flaggedCount, detail: "Evaluated pipeline activity, follow-up integrity, missing next steps and data-quality signals." },
     { stage: "recommendation", status: "complete", proposed: sales.proposals.length, detail: "Generated deterministic internal-action proposals; no customer message drafts were created." },
     { stage: "independent_verification", status: "complete", verified: verifiedCount, rejected: rejectedCount, detail: "Rechecked candidate recommendations against the supplied source records." },
@@ -96,8 +97,12 @@ export function buildCentralIntelligenceReview({
 
   const central = {
     version: "1.0.0", generated_at: timestamp.toISOString(), status,
-    objective: { text: requestedObjective, focus }, executive_summary: executiveSummary,
+    objective: { text: requestedObjective, focus },
+    business_context: businessTwin.business_context,
+    executive_summary: executiveSummary,
     metrics: {
+      business_profile_status: businessTwin.business_context.profile_status,
+      business_profile_fields_populated: businessTwin.business_context.populated_fields,
       records_received: leads.length, customer_activities_received: activities.length,
       active_opportunities: activeCount, flagged_opportunities: flaggedCount,
       candidate_actions: sales.proposals.length, verified_actions: verifiedCount,
