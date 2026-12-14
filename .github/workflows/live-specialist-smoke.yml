@@ -58,6 +58,8 @@ jobs:
           if ((data.skipped_workstreams || []).length !== 0) throw new Error("All four workstreams have supporting synthetic evidence.");
           if (!Array.isArray(data.assets) || data.assets.length < 1) throw new Error("No validated deliverable assets were produced");
           if (data.assets.some(asset => asset.asset_type === "follow_up_draft")) throw new Error("Customer-facing follow-up drafts are outside the NODUS operating boundary.");
+          const revenueStep = (data.steps || []).find(step => step.workstream_key === "revenue_review");
+          if (!revenueStep || revenueStep.model !== "deterministic") throw new Error("Revenue review must use deterministic outcome processing.");
           const revenueMemo = data.assets.find(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo");
           if (!revenueMemo) throw new Error("Revenue workstream did not produce its source-linked memo.");
           if (revenueMemo.lead_id !== null || !revenueMemo.provenance.source_refs.some(ref => ref.lead_id === "demo-opportunity-harbor" && ref.field === "outcome_type")) throw new Error("Revenue memo must be portfolio-wide and cite the recorded win.");
@@ -76,7 +78,7 @@ jobs:
           if (data.supervisor?.human_review_required !== true) throw new Error("Human review boundary missing");
           console.log(JSON.stringify({
             status: data.status,
-            specialists_completed: data.completed_agents,
+            workstreams_completed: data.completed_workstreams,
             assets_produced: data.assets.length,
             asset_types: [...new Set(data.assets.map(asset => asset.asset_type))],
             supervisor: data.supervisor.status,
