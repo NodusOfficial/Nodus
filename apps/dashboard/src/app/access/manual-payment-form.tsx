@@ -1,8 +1,8 @@
 "use client";
 import {useState} from "react";
-type Props={paypalLinks:{starter:string|null;growth:string|null};pendingRequest:{requested_plan:string;status:string;created_at:string}|null};
-export function ManualPaymentForm({paypalLinks,pendingRequest}:Props){
- const[plan,setPlan]=useState<"starter"|"growth">("starter");const[payerEmail,setPayerEmail]=useState("");const[transactionReference,setTransactionReference]=useState("");const[note,setNote]=useState("");const[busy,setBusy]=useState(false);const[message,setMessage]=useState("");const[submitted,setSubmitted]=useState(!!pendingRequest);
+type Props={paypalLinks:{starter:string|null;growth:string|null};pendingRequest:{requested_plan:string;status:string;created_at:string}|null;defaultPlan?:"starter"|"growth"};
+export function ManualPaymentForm({paypalLinks,pendingRequest,defaultPlan="starter"}:Props){
+ const[plan,setPlan]=useState<"starter"|"growth">(defaultPlan);const[payerEmail,setPayerEmail]=useState("");const[transactionReference,setTransactionReference]=useState("");const[note,setNote]=useState("");const[busy,setBusy]=useState(false);const[message,setMessage]=useState("");const[submitted,setSubmitted]=useState(!!pendingRequest);
  const link=paypalLinks[plan];const amount=plan==="starter"?"$99":"$299";
  async function submit(event:React.FormEvent){event.preventDefault();setBusy(true);setMessage("");try{const response=await fetch("/api/payments/request",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plan,payerEmail,transactionReference,note})});const result=await response.json();if(!response.ok)throw new Error(result.error??"Payment confirmation could not be submitted.");setSubmitted(true);setMessage("Payment confirmation submitted. NODUS will review the transaction and activate the selected tier after verification.");}catch(error){setMessage(error instanceof Error?error.message:"Payment confirmation could not be submitted.");}finally{setBusy(false);}}
  if(submitted)return <div className="payment-request-state" role="status"><strong>Payment confirmation is awaiting review.</strong><p className="muted">Requested tier: {pendingRequest?.requested_plan?.toUpperCase()??plan.toUpperCase()}. Access remains unchanged until an authorized operator verifies the PayPal transaction.</p>{message&&<p>{message}</p>}</div>;
