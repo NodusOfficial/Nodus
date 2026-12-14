@@ -127,3 +127,17 @@ test("privacy and terms pages remain clearly marked as unreviewed drafts",async(
   assert.match(html,/must be reviewed|must be completed|working draft/i,name+" review requirement");
  }
 });
+
+
+test("public agent page exposes a live synthetic specialist demonstration",async()=>{
+ const page=await readFile(resolve(root,"agent.html"),"utf8");
+ const worker=await readFile(resolve(root,"_worker.js"),"utf8");
+ assert.match(page,/id="live-specialist-demo"/);
+ assert.match(page,/id="run-live-specialists"/);
+ assert.match(page,/\/api\/demo\/specialists/);
+ assert.match(page,/Synthetic example only/);
+ assert.match(worker,/path==="\/api\/demo\/specialists"/);
+ assert.match(worker,/public-specialist-demo/);
+ assert.match(worker,/Aster Wholesale/);
+ assert.match(worker,/No external action is executed/);
+});
