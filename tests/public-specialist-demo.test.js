@@ -45,6 +45,7 @@ test("public live demo runs four specialists on synthetic data and enforces per-
   assert.ok(first.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id==="demo-opportunity-northstar"));
   assert.equal(first.data.supervisor.human_review_required,true);
   assert.ok(first.data.notice.includes("Synthetic example data only"));
+  assert.ok(first.data.notice.includes("internal work products"));
   const replay=await call(env,"198.51.100.11");
   assert.equal(replay.response.status,429);
   const buckets=sqlite.prepare("SELECT COUNT(*) AS n, SUM(request_count) AS total FROM request_rate_limits").get();
