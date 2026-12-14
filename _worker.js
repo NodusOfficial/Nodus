@@ -1504,7 +1504,7 @@ async function handleApi(request, env) {
           ...steps,...assets
         ]);
         const saved=await db.prepare("SELECT id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? AND job_id=? ORDER BY created_at,agent_key").bind(customer.workspace_id,jobId).all();
-        const savedAssets=(saved.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
+        const savedAssets=(saved.results||[]).map(x=>({...x,lead_id:x.lead_id||null,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
         return json({ok:true,job_id:jobId,status:finalStatus,model:team.model,completed_agents:team.completed_agents,failed_agents:team.failed_agents,input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary},team.job_status==="failed"?502:201);
       }catch(error){
         try{await db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(JSON.stringify({error:String(error?.message||"orchestration failed").slice(0,300)}),new Date().toISOString(),jobId,customer.workspace_id).run()}catch{}
@@ -1515,7 +1515,7 @@ async function handleApi(request, env) {
       if(method==="GET"){
         try{
           const rows=await db.prepare("SELECT id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
-          return json({assets:(rows.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}))});
+          return json({assets:(rows.results||[]).map(x=>({...x,lead_id:x.lead_id||null,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}))});
         }catch{return json({error:"Specialist asset store is not ready. Apply migration 0020."},503)}
       }
       let body;try{body=await readJson(request,1000)}catch(error){return json({error:error.message},400)}
