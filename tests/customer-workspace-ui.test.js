@@ -7,10 +7,10 @@ test("customer workspace exposes persistent section navigation and command searc
   const html = await readFile(new URL("../customer-sales.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../customer-workspace-ui.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../customer-workspace.css", import.meta.url), "utf8");
-  assert.match(html, /customer-workspace-ui\\.js/);
+  assert.match(html, /customer-workspace-ui\.js/);
   assert.match(js, /Workspace sections/);
   assert.match(js, /IntersectionObserver/);
-  assert.match(js, /event\\.metaKey/);
+  assert.match(js, /event\.metaKey/);
   assert.match(js, /Run revenue review/);
   assert.match(js, /Refresh pipeline/);
   assert.match(css, /workspace-command-dialog/);
