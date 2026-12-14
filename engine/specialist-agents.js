@@ -23,8 +23,8 @@ const AGENTS = [
   {
     key:"sales_enablement",
     title:"Sales enablement",
-    purpose:"Create editable, operator-reviewed follow-up drafts only when the supplied record supports the context. Never invent a prior conversation, promise, price, delivery date or customer commitment. Drafts are not sent.",
-    assetTypes:["follow_up_draft","meeting_brief"]
+    purpose:"Prepare internal follow-up context, call agendas and questions for the operator to verify. Never write customer-facing messages, emails, scripts or promises.",
+    assetTypes:["follow_up_preparation_brief","meeting_brief"]
   },
   {
     key:"revenue_review",
@@ -47,10 +47,11 @@ function safeText(value, limit=5000) {
   return typeof value === "string" ? value.trim().slice(0,limit) : "";
 }
 
-function validateSpecialistOutput(agent, output, leadIds) {
+function validateSpecialistOutput(agent, output, leadIds, sourceFields) {
   const validRefs = refs => Array.isArray(refs) ? refs.slice(0,12).filter(ref =>
     ref && typeof ref === "object" && leadIds.has(String(ref.lead_id||"")) &&
-    FIELD_ALLOWLIST.has(String(ref.field||""))
+    FIELD_ALLOWLIST.has(String(ref.field||"")) &&
+    sourceFields.get(String(ref.lead_id))?.has(String(ref.field))
   ).map(ref=>({lead_id:String(ref.lead_id),field:String(ref.field)})) : [];
   const findings = Array.isArray(output.findings) ? output.findings.slice(0,8).map(item=>({
     title:safeText(item?.title,160),
@@ -58,14 +59,17 @@ function validateSpecialistOutput(agent, output, leadIds) {
     priority:["urgent","high","normal","low"].includes(item?.priority)?item.priority:"normal",
     lead_id:leadIds.has(String(item?.lead_id||""))?String(item.lead_id):null,
     source_refs:validRefs(item?.source_refs)
-  })).filter(item=>item.title && item.detail && item.source_refs.length) : [];
+  })).filter(item=>item.title && item.detail && item.lead_id &&
+    item.source_refs.length && item.source_refs.every(ref=>ref.lead_id===item.lead_id)) : [];
   const assets = Array.isArray(output.assets) ? output.assets.slice(0,8).map(item=>({
     asset_type:String(item?.asset_type||""),
     title:safeText(item?.title,180),
     content_markdown:safeText(item?.content_markdown,6000),
     lead_id:leadIds.has(String(item?.lead_id||""))?String(item.lead_id):null,
     source_refs:validRefs(item?.source_refs)
-  })).filter(item=>agent.assetTypes.includes(item.asset_type) && item.title && item.content_markdown && item.source_refs.length) : [];
+  })).filter(item=>agent.assetTypes.includes(item.asset_type) && item.title &&
+    item.content_markdown && item.lead_id && item.source_refs.length &&
+    item.source_refs.every(ref=>ref.lead_id===item.lead_id)) : [];
   return {
     summary:safeText(output.summary,1600),
     findings,
@@ -82,7 +86,7 @@ function makePrompt(agent, context) {
     "Use only facts present in the supplied evidence. Do not invent events, buyer intent, budgets, authority, timelines, conversion probabilities, revenue or outcomes.",
     "Every finding and every asset must include source_refs: an array of {lead_id,field} references to exact supplied source records. Use only real lead IDs and field names present in the input. If evidence is insufficient, return no asset.",
     "Keep facts, hypotheses and unknowns distinct. Use deterministic metrics as given; do not recalculate them.",
-    "Drafts are internal work products for human review. Do not send messages, modify records, make commitments or claim that work was executed.",
+    "All assets are internal operator work products. Never draft customer-facing messages, emails, texts, scripts or promises. Do not send messages, modify records, make commitments or claim that work was executed.",
     "Return valid JSON only, with keys summary, findings, assets.",
     "findings: [{title,detail,priority,lead_id,source_refs}].",
     "assets: [{asset_type,title,content_markdown,lead_id,source_refs}].",
@@ -99,6 +103,13 @@ export async function runSpecialistTeam({AI, objective, workspaceId, leads=[], a
   const leadIds=new Set(scopedLeads.map(x=>String(x.id)));
   const activityRows=activities.slice(0,MAX_ACTIVITY).map(({lead_id,activity_type,body,created_at})=>({lead_id,activity_type,activity_body:safeText(body,500),activity_created_at:created_at}));
   const outcomeRows=outcomes.slice(0,100).map(({lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status})=>({lead_id,outcome_type,recorded_value,currency,outcome_occurred_at:occurred_at,verification_status}));
+  const sourceFields=new Map(scopedLeads.map(lead=>[String(lead.id),new Set(
+    Object.entries(lead).filter(([,value])=>value!==undefined&&value!==null).map(([field])=>field)
+  )]));
+  for(const row of [...activityRows,...outcomeRows]){
+    const fields=sourceFields.get(String(row.lead_id));
+    if(fields)for(const [field,value] of Object.entries(row))if(value!==undefined&&value!==null)fields.add(field);
+  }
   const input={
     objective:safeText(objective,1200),
     workspace:{company:safeText(businessProfile?.company,120),industry:safeText(businessProfile?.industry,120),revenue_model:safeText(businessProfile?.revenue_model,120),products_services:safeText(businessProfile?.products_services,800),target_customers:safeText(businessProfile?.target_customers,500),sales_process:safeText(businessProfile?.sales_process,800)},
@@ -117,7 +128,7 @@ export async function runSpecialistTeam({AI, objective, workspaceId, leads=[], a
         {role:"user",content:JSON.stringify(input)}
       ],max_tokens:1500,temperature:0.15});
       const parsed=parseModelJson(result);
-      const validated=validateSpecialistOutput(agent,parsed,leadIds);
+      const validated=validateSpecialistOutput(agent,parsed,leadIds,sourceFields);
       return {agent_key:agent.key,title:agent.title,status:"completed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),output:validated};
     }catch(error){
       return {agent_key:agent.key,title:agent.title,status:"failed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),error:safeText(error?.message||"Specialist failed",300),output:{summary:"Specialist did not complete. No deliverable was fabricated.",findings:[],assets:[]}};
