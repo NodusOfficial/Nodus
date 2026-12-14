@@ -26,7 +26,7 @@ test("Central Intelligence traces specialist stages and verifies evidence before
   const result = runCentralIntelligence({
     workspaceId: "workspace-a",
     objective: "Find overdue follow-ups and pipeline risk",
-    now, leads: [overdueLead]
+    now, leads: [overdueLead], outcomes: [{ outcome_type: "won", recorded_value: 5000, currency: "USD" }]
   });
   assert.equal(result.status, "review_ready");
   assert.equal(result.objective.focus, "follow_up_integrity");
