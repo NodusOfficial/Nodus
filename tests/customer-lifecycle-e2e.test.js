@@ -193,3 +193,54 @@ test("customer lifecycle is complete and tenant-isolated across activation, reco
     assert.deepEqual(betaStillHasLead.data.leads.map(x=>x.id),[betaLead.data.id]);
   }finally{sqlite.close();}
 });
+
+
+test("specialist orchestration persists reviewable assets and enforces tenant isolation",async()=>{
+  const {sqlite,env}=await createEnvironment();
+  env.AI={async run(model,request){
+    const prompt=request.messages[0].content;
+    const assetType=prompt.includes("Diagnose operational")?"pipeline_exception_report":
+      prompt.includes("Create specific opportunity")?"opportunity_action_brief":
+      prompt.includes("Prepare internal follow-up")?"follow_up_preparation_brief":"revenue_operations_memo";
+    const leadId=JSON.parse(request.messages[1].content).leads[0]?.id;
+    return {response:JSON.stringify({
+      summary:"Evidence-linked internal review.",
+      findings:[{title:"Review recorded opportunity",detail:"Verify the source record before acting.",priority:"normal",lead_id:leadId,source_refs:[{lead_id:leadId,field:"company"}]}],
+      assets:[{asset_type:assetType,title:"Operator review brief",content_markdown:"Review the recorded company context and decide the next internal step.",lead_id:leadId,source_refs:[{lead_id:leadId,field:"company"}]}]
+    })};
+  }};
+  try{
+    const alpha=await createCustomer(env,"alpha-specialists@example.com","Alpha Owner","Alpha Ltd","Alpha-password-2026!");
+    const beta=await createCustomer(env,"beta-specialists@example.com","Beta Owner","Beta Ltd","Beta-password-2026!");
+    const alphaLead=await call(env,"/api/customer/sales/leads",{method:"POST",token:alpha.token,body:{name:"Alpha Buyer",company:"Alpha Buyer Co",need:"Wholesale supply",stage:"qualified"}});
+    const betaLead=await call(env,"/api/customer/sales/leads",{method:"POST",token:beta.token,body:{name:"Beta Buyer",company:"Beta Buyer Co",need:"Distribution services",stage:"new"}});
+    assert.equal(alphaLead.response.status,201,JSON.stringify(alphaLead.data));
+    assert.equal(betaLead.response.status,201,JSON.stringify(betaLead.data));
+    const run=await call(env,"/api/customer/sales/agent/orchestrate",{method:"POST",token:alpha.token,body:{objective:"Prepare the most useful internal review work for the active opportunity."}});
+    assert.equal(run.response.status,201,JSON.stringify(run.data));
+    assert.equal(run.data.status,"completed");
+    assert.equal(run.data.completed_agents,4);
+    assert.equal(run.data.assets.length,4);
+    assert.ok(run.data.assets.every(asset=>asset.lead_id===alphaLead.data.id&&asset.review_status==="draft"));
+    assert.ok(run.data.assets.every(asset=>asset.provenance.source_refs.every(ref=>ref.lead_id===alphaLead.data.id)));
+    const alphaJobs=await call(env,"/api/customer/sales/agent/jobs",{token:alpha.token});
+    const betaJobs=await call(env,"/api/customer/sales/agent/jobs",{token:beta.token});
+    assert.equal(alphaJobs.data.jobs.length,1);
+    assert.deepEqual(betaJobs.data.jobs,[]);
+    const alphaAssets=await call(env,"/api/customer/sales/agent/assets",{token:alpha.token});
+    const betaAssets=await call(env,"/api/customer/sales/agent/assets",{token:beta.token});
+    assert.equal(alphaAssets.data.assets.length,4);
+    assert.deepEqual(betaAssets.data.assets,[]);
+    const foreignReview=await call(env,"/api/customer/sales/agent/assets",{method:"PATCH",token:beta.token,body:{id:alphaAssets.data.assets[0].id,review_status:"accepted"}});
+    assert.equal(foreignReview.response.status,404);
+    const accepted=await call(env,"/api/customer/sales/agent/assets",{method:"PATCH",token:alpha.token,body:{id:alphaAssets.data.assets[0].id,review_status:"accepted"}});
+    assert.equal(accepted.response.status,200);
+    assert.equal(accepted.data.review_status,"accepted");
+    const persisted=sqlite.prepare("SELECT status FROM customer_agent_jobs WHERE workspace_id=?").get(alpha.workspace.id);
+    const stepCount=sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_steps WHERE workspace_id=?").get(alpha.workspace.id).n;
+    const assetCount=sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_assets WHERE workspace_id=?").get(alpha.workspace.id).n;
+    assert.equal(persisted.status,"completed");
+    assert.equal(stepCount,4);
+    assert.equal(assetCount,4);
+  }finally{sqlite.close();}
+});
