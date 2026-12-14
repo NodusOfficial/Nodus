@@ -7,7 +7,7 @@ const paths = [
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
   "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg","customer.html","customer-sales.html",
   "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css","customer-workspace-ui.js","nodus-desk.css","nodus-desk.js",
-  "access.html","workspace.html","workspace.js","workspace.css","supabase-config.js"
+  "access.html","access.js","workspace.html","workspace.js","workspace.css","supabase-config.js"
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
