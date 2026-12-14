@@ -5,7 +5,7 @@ import {IntelligenceChat} from "./intelligence-chat";
 import {createClient} from "@/lib/supabase/server";
 
 export default async function Home(){
-  let user:any=null, organization:any=null, feed:any[] = [], cycles:any[] = [], error="";
+  let user:any=null, organization:any=null, feed:any[] = [], cycles:any[] = [], health:any=null, error="";
   try{
     const supabase=await createClient();
     const auth=await supabase.auth.getUser(); user=auth.data.user;
@@ -13,11 +13,12 @@ export default async function Home(){
       const membership=await supabase.from("organization_members").select("organization_id,role,organizations(id,name,industry,plan,access_status)").eq("user_id",user.id).limit(1).maybeSingle();
       organization=(membership.data as any)?.organizations??null;
       if(organization){
-        const [f,c]=await Promise.all([
+        const [f,c,h]=await Promise.all([
           supabase.from("operations_feed").select("published_at,recommendations(id,title,rationale,suggested_action,priority,priority_score,confidence,status,source_finding_type,published_at,recommendation_evidence(source_table,source_id,source_field,observed_value,explanation))").eq("organization_id",organization.id).order("published_at",{ascending:false}).limit(100),
-          supabase.from("orchestration_cycles").select("id,status,current_stage,executive_summary,created_at,trigger_type").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(5)
+          supabase.from("orchestration_cycles").select("id,status,current_stage,executive_summary,created_at,trigger_type").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(5),
+          supabase.from("business_health_snapshots").select("id,cycle_id,overall_score,dimensions,probability_summary,model_version,calibration_status,created_at").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
         ]);
-        feed=(f.data??[]).map((x:any)=>x.recommendations).filter((r:any)=>r&&r.status==="published").sort((a:any,b:any)=>(b.priority_score??0)-(a.priority_score??0)); cycles=c.data??[];
+        feed=(f.data??[]).map((x:any)=>x.recommendations).filter((r:any)=>r&&r.status==="published").sort((a:any,b:any)=>(b.priority_score??0)-(a.priority_score??0)); cycles=c.data??[]; health=h.data??null;
       }
     }
   }catch(e){error=e instanceof Error?e.message:"The workspace could not be loaded."}
@@ -45,6 +46,11 @@ export default async function Home(){
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginTop:24}}>
         {[[ "PRIORITIES",String(priorityCount),"High and urgent findings"],["OPPORTUNITIES",String(opportunityCount),"Verified commercial signals"],["RISKS",String(riskCount),"Verified operational exposure"],["RECOMMENDED ACTIONS",String(feed.length),"Published after verification"]].map(([k,v,d])=><div className="panel" key={k} style={{padding:18}}><div className="eyebrow">{k}</div><div style={{fontSize:30,marginTop:10}}>{v}</div><p className="muted" style={{fontSize:11,margin:"6px 0 0"}}>{d}</p></div>)}
       </section>
+      {health&&<section className="panel" style={{padding:22,marginTop:16}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}><div><div className="eyebrow">BUSINESS HEALTH · MODEL ESTIMATE</div><h2 style={{fontSize:22,margin:"7px 0"}}>Operating condition</h2></div><div style={{fontSize:36,fontWeight:650}}>{health.overall_score===null?"—":health.overall_score}<span className="muted" style={{fontSize:13}}>/100</span></div></div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:10,marginTop:12}}>{Object.entries(health.dimensions??{}).map(([key,value]:[string,any])=><div key={key} style={{borderTop:"1px solid var(--line)",paddingTop:10}}><div className="eyebrow">{key.replaceAll("_"," ")}</div><strong style={{fontSize:22}}>{value.score===null?"—":value.score}</strong><div className="muted" style={{fontSize:10}}>{value.sampleSize} records</div></div>)}</div>
+        <p className="muted" style={{fontSize:10,lineHeight:1.6,marginTop:14}}>Transparent Bayesian-style estimates using explicit heuristic priors and likelihood ratios. Not yet empirically calibrated. <Link href="/health" style={{color:"var(--gold)"}}>Inspect probabilities and evidence →</Link></p>
+      </section>}
       <section style={{display:"grid",gridTemplateColumns:"minmax(0,1.2fr) minmax(260px,.8fr)",gap:16,marginTop:16}}>
         <div className="panel" style={{padding:22}}>
           <div className="eyebrow">VERIFIED BUSINESS INTELLIGENCE</div><h2 style={{fontSize:23,margin:"8px 0 16px"}}>What deserves your attention</h2>
