@@ -67,7 +67,8 @@ function validateSpecialistOutput(agent, output, leadFields) {
     content_markdown:safeText(item?.content_markdown,6000),
     lead_id:leadFields.has(String(item?.lead_id||""))?String(item.lead_id):null,
     source_refs:validRefs(item?.source_refs)
-  })).filter(item=>agent.assetTypes.includes(item.asset_type) && item.title && item.content_markdown && item.source_refs.length) : [];
+  })).filter(item=>agent.assetTypes.includes(item.asset_type) && item.title && item.content_markdown && item.source_refs.length &&
+    (!["opportunity_action_brief","follow_up_draft","meeting_brief"].includes(item.asset_type) || item.lead_id)) : [];
   return {
     summary:safeText(output.summary,1600),
     findings,
