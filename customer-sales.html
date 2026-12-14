@@ -241,7 +241,7 @@ $('run-specialists').addEventListener('click',async()=>{
  const button=$('run-specialists');button.disabled=true;$('specialist-status').textContent='NODUS is evaluating the canonical workspace state and selecting only the workstreams justified by recorded evidence…';
  try{
   const d=await api('/api/customer/sales/agent/operate',{method:'POST',body:JSON.stringify({objective:$('specialist-objective').value.trim()})});
-  $('specialist-status').textContent='Operating cycle '+d.status+' · '+d.completed_workstreams+'/'+d.workstream_count+' evidence-selected workstreams completed · '+d.assets.length+' validated work products saved · '+(d.skipped_workstreams||[]).length+' workstreams skipped. All assets require operator review.';
+  $('specialist-status').textContent=d.readiness==='insufficient_data'?'No pipeline records are available. NODUS did not fabricate work products.':'Operating cycle '+d.status+' · '+d.completed_workstreams+'/'+d.workstream_count+' evidence-selected workstreams completed · '+d.assets.length+' validated work products saved · '+(d.skipped_workstreams||[]).length+' workstreams skipped. All assets require operator review.';
   renderSpecialistAssets(d.assets||[]);renderSpecialistSteps(d.steps||[]);
  }catch(error){$('specialist-status').textContent=error.message}
  finally{button.disabled=false}
