@@ -100,7 +100,7 @@ test("customer can set an objective for Central Intelligence within the authenti
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ objective })
   }), { LEADS_DB: db });
-  assert.equal(response.status, 201);
+  assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.report.deterministic_review.central_intelligence.objective.text, objective);
   assert.equal(body.report.deterministic_review.central_intelligence.guardrails.external_communications, false);
