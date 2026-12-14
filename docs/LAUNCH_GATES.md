@@ -60,12 +60,13 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] The nodus-sales-agent Worker exists in Cloudflare with a 15-minute Cron Trigger, D1 binding and optional Workers AI binding.
 - [x] The scheduled Worker has separate source and deployment configuration.
 - [x] The deployment workflow now fails closed if its credential is missing; source validation is not treated as deployment.
-- [ ] Configure CLOUDFLARE_API_TOKEN in GitHub Actions secrets.
-- [ ] Run the scheduled Worker deployment successfully and verify its deployed revision matches the repository.
-- [ ] Verify D1 and AI bindings, active Cron Trigger and at least one successful invocation against a synthetic entitled test workspace.
+- [x] Deploy the scheduled Worker directly through the authorised Cloudflare API connection from the current `main` source (14 December 2026; Worker deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`).
+- [x] Verify the Worker entry point, D1 binding, Workers AI binding and retained 15-minute Cron Trigger after deployment.
+- [ ] Configure CLOUDFLARE_API_TOKEN in GitHub Actions secrets to restore automated deployment on future source changes. This is an automation requirement, not a blocker to the already-deployed Worker revision.
+- [ ] Verify at least one successful invocation against a synthetic entitled test workspace.
 - [ ] Confirm a persisted run report and internal task write, then verify the read-after-write result.
 
-**Live status:** The Worker and Cron Trigger exist, but the latest repository change was not deployed to that Worker. The deployment workflow failed at its credential gate because CLOUDFLARE_API_TOKEN is absent. The Worker must not be treated as current until a successful deployment is confirmed.
+**Live status (14 December 2026):** The scheduled Worker was uploaded directly through the authorised Cloudflare connection from the nine current source modules fetched from `main` at commit `997f5e2bc39ebada3944bb76a68f72cb490b39b5`. Cloudflare accepted the upload and returned deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`; its settings show the expected D1 and AI bindings, and its Cron Trigger remains `*/15 * * * *`. A synthetic entitled workspace has not yet been created, so successful analysis execution and task persistence remain unverified. The GitHub Actions workflow still fails closed until its deployment secret is configured.
 
 ## Gate 5 — Data protection and operational controls
 
