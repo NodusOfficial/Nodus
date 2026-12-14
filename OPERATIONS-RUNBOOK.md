@@ -12,6 +12,18 @@ The Pages project and D1 database are connected. The live health endpoint has re
 
 The live database has no customer accounts, workspaces, entitlements, payment submissions, customer opportunity records or customer agent runs. No customer delivery or revenue is established. On 14 December 2026, the existing `customer_sales_outcomes` table and both indexes were verified against migration 0018, its idempotent DDL was applied, and `0018_customer_revenue_outcomes.sql` was recorded in `d1_migrations`. A D1 Time Travel bookmark was captured before reconciliation. The latest Pages production deployment (commit `d7e5904a3cca24e0dc2d3c7c47f05ea845c90802`) completed successfully. The customer sales workspace now exposes commercial outcome capture and history; the API records outcomes as operator-reported feedback with idempotent conflict checks. The live `/api/health` endpoint still reports `not-configured` because the production `NODUS_ADMIN_TOKEN` secret is empty; founder-controlled sales operations remain unavailable until that secret is configured securely.
 
+## Required founder configuration before customer onboarding
+
+The current production health response is intentionally `not-configured` because `NODUS_ADMIN_TOKEN` is empty. This is the remaining account-owner configuration step; do not send the token through chat or commit it.
+
+1. Open Cloudflare Dashboard → Workers & Pages → `nodus-official` → Settings → Variables and Secrets.
+2. Add `NODUS_ADMIN_TOKEN` as a **Production secret**. Use a long, randomly generated value and keep it in the owner's password manager.
+3. Redeploy the Pages project so the production Worker receives the secret.
+4. Recheck `/api/health`. Confirm `founderTokenConfigured` is `true` and review every capability before using founder operations.
+5. Keep the legacy `NODUS_ACCESS_CODE` unset unless the activation model is deliberately changed. The current customer flow uses a one-time, email-bound invitation, not a shared activation code.
+
+The separate `CLOUDFLARE_API_TOKEN` GitHub Actions secret enables automatic deployment of future scheduled-Worker changes. The scheduled Worker is already deployed; this secret is an automation requirement, not a prerequisite for its current Cron Trigger.
+
 Check the current state before any customer onboarding:
 
 - `https://nodus-official.pages.dev/api/health`
