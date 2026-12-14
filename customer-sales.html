@@ -72,6 +72,15 @@
 <aside>
 <div class="panel"><div class="row"><h2>Revenue review</h2><span class="tag">SUPERVISED</span></div><p class="small">NODUS reviews recorded pipeline evidence, flags overdue follow-ups, missing next steps, gaps in recorded customer activity and unreliable deal values. It ranks operational attention, not sales potential or probability of closing. Optional model analysis is advisory; deterministic rules remain authoritative.</p><div class="field full" style="margin:10px 0"><label for="agent-objective">Objective for Central Intelligence</label><textarea id="agent-objective" rows="2" maxlength="1200" placeholder="Identify the most important revenue opportunities and next actions."></textarea></div><button class="btn primary" id="run">Run Central Intelligence</button><div id="agent-status" class="status">Ready when your workspace has pipeline data.</div><div class="divider"></div><div id="report-panel"><div class="row report-toolbar"><h2>Operating brief</h2><button class="btn" id="print-report" type="button">Print / save PDF</button></div><div id="report" class="small">No analysis run yet.</div></div></div>
 <div class="panel"><h2>Customer communication</h2><p class="small">NODUS does not generate or send customer-facing messages. It creates internal, evidence-backed action briefs. The authorised operator verifies the context, decides whether contact is appropriate and controls what is communicated.</p><div id="drafts" class="list"><div class="empty">Run an analysis to review internal action briefs.</div></div></div>
+<div class="panel" id="specialist-team-panel">
+<div class="row"><div><span class="tag">CENTRAL ORCHESTRATION / 04 SPECIALISTS</span><h2 style="margin-top:10px">Specialist workbench</h2><p class="small">Central Intelligence delegates bounded work to four specialist agents. Each produces source-linked business deliverables. The supervisor filters unsupported references. Nothing is sent externally.</p></div><span class="tag">HUMAN REVIEW</span></div>
+<div class="field full" style="margin:12px 0"><label for="specialist-objective">Team objective</label><textarea id="specialist-objective" rows="2" maxlength="1200" placeholder="Example: Identify the highest-priority opportunities, prepare action briefs and draft follow-up material supported by recorded activity."></textarea></div>
+<button class="btn primary" id="run-specialists" type="button">Run specialist team ↗</button>
+<div id="specialist-status" class="status">Ready. Requires workspace records and an available Workers AI binding.</div>
+<div class="divider"></div><div class="row"><h2>Produced assets</h2><span class="small" id="specialist-count">0 assets</span></div>
+<div id="specialist-assets" class="list"><div class="empty">No specialist assets yet. Run the team to create evidence-linked work products.</div></div>
+<div class="divider"></div><h2>Agent execution trace</h2><div id="specialist-steps" class="list"><div class="empty">No specialist run yet.</div></div>
+</div>
 <div class="panel"><h2>Review settings</h2><div class="fields"><div class="field"><label for="agent-enabled">Scheduled review</label><select id="agent-enabled"><option value="1">Enabled</option><option value="0">Paused</option></select></div><div class="field"><label for="stale-days">No recorded customer interaction after (days)</label><input id="stale-days" type="number" min="1" max="90" value="7"></div><div class="field full"><button class="btn" id="save-settings">Save agent settings</button></div></div><div id="settings-status" class="status">Loading workspace settings…</div></div>
 <div class="panel"><h2>Internal task queue</h2><div id="tasks" class="list"><div class="empty">No tasks yet.</div></div><div class="divider"></div><h3>Recently auto-resolved by NODUS</h3><p class="small">NODUS closes its own tasks only when the underlying condition is absent from a complete review window. These transitions are recorded and remain visible here.</p><div id="auto-resolved-tasks" class="list"><div class="empty">No automatic resolutions recorded.</div></div></div>
 <div class="panel"><h2>Execution policy</h2><p class="small">The agent can analyse records and create idempotent internal tasks for the authorised workspace operator. Employee accounts, individual task assignment and notifications are not enabled. Customer-facing message generation, sending email, messaging, changing prices, offering discounts, accepting terms and closing deals are disabled. The operator remains responsible for deciding whether and how to contact a prospect.</p></div>
@@ -199,9 +208,48 @@ async function loadAgentHistory(){const d=await api('/api/customer/sales/agent/r
 $('print-report').addEventListener('click',()=>{if(!$('report').children.length||$('report').textContent.includes('No saved analysis report.')){$('agent-status').textContent='Run a revenue review before exporting the operating brief.';return}document.title='NODUS — Operating Brief';window.print()});
 async function loadAgentSettings(){const d=await api('/api/customer/sales/agent/settings');$('agent-enabled').value=String(d.settings?.enabled??1);$('stale-days').value=String(d.settings?.stale_after_days??7);$('settings-status').textContent='Workspace settings loaded.'}
 $('save-settings').addEventListener('click',async()=>{const b=$('save-settings');b.disabled=true;$('settings-status').textContent='Saving…';try{const d=await api('/api/customer/sales/agent/settings',{method:'PUT',body:JSON.stringify({enabled:Number($('agent-enabled').value),stale_after_days:Number($('stale-days').value)})});$('settings-status').textContent=d.settings.enabled?'Scheduled review enabled.':'Scheduled review paused.'}catch(e){$('settings-status').textContent=e.message}finally{b.disabled=false}});
+function renderSpecialistAssets(items){
+ const root=$('specialist-assets');root.replaceChildren();$('specialist-count').textContent=items.length+' assets';
+ if(!items.length){root.append(reportNode('div','empty','No validated assets were produced. Check the execution trace.'));return}
+ for(const asset of items){
+  const card=reportNode('article','item');card.style.gridTemplateColumns='1fr';
+  const head=reportNode('div','row');head.append(reportNode('strong','',asset.title),reportNode('span','tag',String(asset.asset_type||'asset').replaceAll('_',' ')));
+  const meta=reportNode('div','small',asset.agent_key+' · '+asset.review_status.toUpperCase()+' · '+(asset.lead_id?'Opportunity '+asset.lead_id:'Portfolio-wide'));
+  const content=reportNode('div','report-row',asset.content_markdown);content.style.whiteSpace='pre-wrap';content.style.overflowWrap='anywhere';
+  const refs=Array.isArray(asset.provenance?.source_refs)?asset.provenance.source_refs:[];
+  const evidence=reportNode('div','report-meta','SOURCE REFERENCES · '+refs.map(x=>x.lead_id+':'+x.field).join(' · '));
+  card.append(head,meta,content,evidence);
+  if(asset.review_status==='draft'){
+   const actions=reportNode('div','row');
+   const copy=reportNode('button','btn','Copy asset');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(asset.content_markdown);$('specialist-status').textContent='Asset copied.'}catch{$('specialist-status').textContent='Clipboard unavailable in this browser.'}});
+   const accept=reportNode('button','btn','Accept draft');accept.type='button';accept.addEventListener('click',async()=>{accept.disabled=true;try{await api('/api/customer/sales/agent/assets',{method:'PATCH',body:JSON.stringify({id:asset.id,review_status:'accepted'})});asset.review_status='accepted';renderSpecialistAssets(items)}catch(e){$('specialist-status').textContent=e.message;accept.disabled=false}});
+   const reject=reportNode('button','btn','Reject');reject.type='button';reject.addEventListener('click',async()=>{reject.disabled=true;try{await api('/api/customer/sales/agent/assets',{method:'PATCH',body:JSON.stringify({id:asset.id,review_status:'rejected'})});asset.review_status='rejected';renderSpecialistAssets(items)}catch(e){$('specialist-status').textContent=e.message;reject.disabled=false}});
+   actions.append(copy,accept,reject);card.append(actions);
+  }else card.append(reportNode('div','small','Reviewed by workspace operator: '+asset.review_status));
+  root.append(card);
+ }
+}
+function renderSpecialistSteps(steps){
+ const root=$('specialist-steps');root.replaceChildren();
+ if(!steps.length){root.append(reportNode('div','empty','No agent execution trace.'));return}
+ for(const step of steps){const card=reportNode('article','item');card.style.gridTemplateColumns='1fr';card.append(reportNode('strong','',step.title||step.agent_key),reportNode('span','tag',step.status));if(step.summary)card.append(reportNode('p','',step.summary));if(step.error)card.append(reportNode('p','small',step.error));root.append(card)}
+}
+async function loadSpecialistAssets(){
+ const d=await api('/api/customer/sales/agent/assets');renderSpecialistAssets(d.assets||[]);
+}
+$('run-specialists').addEventListener('click',async()=>{
+ const button=$('run-specialists');button.disabled=true;$('specialist-status').textContent='Central Intelligence is dispatching four specialists. Each is processing the same authenticated business context within its bounded role…';
+ try{
+  const d=await api('/api/customer/sales/agent/orchestrate',{method:'POST',body:JSON.stringify({objective:$('specialist-objective').value.trim()})});
+  $('specialist-status').textContent='Run '+d.status+' · '+d.completed_agents+'/4 specialists completed · '+d.assets.length+' validated assets saved. All assets require operator review.';
+  renderSpecialistAssets(d.assets||[]);renderSpecialistSteps(d.steps||[]);
+ }catch(error){$('specialist-status').textContent=error.message}
+ finally{button.disabled=false}
+});
 $('run').addEventListener('click',async()=>{const b=$('run');b.disabled=true;$('agent-status').textContent='Reviewing workspace evidence…';try{const d=await api('/api/customer/sales/agent/run',{method:'POST',body:JSON.stringify({objective:$('agent-objective').value.trim()})});$('agent-status').textContent='Review completed · '+d.evidence_count+' opportunities reviewed · '+d.task_count+' internal tasks created.';renderReport(d.report);renderDrafts(d.report);await refresh()}catch(e){$('agent-status').textContent=e.message}finally{b.disabled=false}});
 $('refresh').addEventListener('click',()=>refresh().catch(e=>alert(e.message)));
 if(!token)location.replace('/customer.html');else Promise.all([refresh(),loadAgentSettings(),loadAgentHistory(),loadBusinessProfile()]).catch(e=>{if(/session|required|active/i.test(e.message)){sessionStorage.removeItem('nodus_customer_token');location.replace('/customer.html')}else $('agent-status').textContent=e.message});
+if(token)loadSpecialistAssets().catch(e=>$('specialist-status').textContent=e.message);
 </script><script src="/customer-workspace-ui.js" defer></script><script src="/nodus-desk.js" defer></script>
 <script src="/nodus-system.js" defer></script>
 </body></html>
