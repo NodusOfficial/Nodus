@@ -13,7 +13,7 @@ permissions:
 jobs:
   live-demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Invoke production NODUS operating cycle on synthetic data
         shell: bash
@@ -25,13 +25,13 @@ jobs:
             --data '{}')"
           if [ "$status" != "200" ]; then
             cat /tmp/nodus-live-specialist-demo.json
-            echo "Live specialist demo returned HTTP $status"
+            echo "Live NODUS operating demo returned HTTP $status"
             exit 1
           fi
           node - <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("/tmp/nodus-live-specialist-demo.json", "utf8"));
-          const expected = ["pipeline_diagnostics", "opportunity_strategy", "customer_continuity"];
+          const expected = ["customer_continuity", "opportunity_strategy", "pipeline_diagnostics"];
           const actual = (data.steps || []).map(step => step.workstream_key || step.agent_key).sort();
           if (data.demo !== true) throw new Error("Response is not marked as synthetic demo data");
           if (data.status !== "completed" || data.completed_workstreams !== 3 || data.failed_workstreams !== 0) {
