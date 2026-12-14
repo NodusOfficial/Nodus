@@ -7,7 +7,7 @@ const paths = [
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
   "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg","customer.html","customer-sales.html",
   "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css","customer-workspace-ui.js","nodus-desk.css","nodus-desk.js",
-  "access.html","access.js","workspace.html","workspace.js","workspace.css","supabase-config.js","billing-complete.html","billing-complete.js"
+  "access.html","access.js","workspace.html","workspace.js","workspace.css","supabase-config.js","billing-complete.html","billing-complete.js","how-it-works.html","pricing.html","demo.html"
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
@@ -27,7 +27,7 @@ const firstLineEnd = worker.indexOf("\n");
 if (firstLineEnd < 0) throw new Error("STATIC_ASSETS declaration must occupy one line");
 worker = marker + JSON.stringify(assets) + ";\n" + worker.slice(firstLineEnd + 1);
 const oldRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html" };';
-const newRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"access.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/settings":"workspace.html", "/billing/complete":"billing-complete.html" };';
+const newRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"access.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/settings":"workspace.html", "/billing/complete":"billing-complete.html", "/how-it-works":"how-it-works.html", "/pricing":"pricing.html", "/demo":"demo.html" };';
 if (!worker.includes(oldRoutes)) throw new Error("Expected static route map was not found");
 worker = worker.replace(oldRoutes, newRoutes);
 await writeFile(workerPath, worker);
