@@ -19,11 +19,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          response="$(curl --silent --show-error --fail-with-body --max-time 120 \
+          status="$(curl --silent --show-error --max-time 120 -o /tmp/nodus-live-specialist-demo.json -w "%{http_code}" \
             -X POST "https://nodus-official.pages.dev/api/demo/specialists" \
             -H "Content-Type: application/json" \
             --data '{}')"
-          printf '%s' "$response" > /tmp/nodus-live-specialist-demo.json
+          if [ "$status" != "200" ]; then
+            cat /tmp/nodus-live-specialist-demo.json
+            echo "Live specialist demo returned HTTP $status"
+            exit 1
+          fi
           node - <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("/tmp/nodus-live-specialist-demo.json", "utf8"));
