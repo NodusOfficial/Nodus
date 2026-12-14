@@ -63,7 +63,7 @@ test("structured response objects from Workers AI are accepted",async()=>{
 test("portfolio-wide specialist assets cite real opportunities across the workspace",async()=>{
  const AI={async run(model,request){
   const prompt=request.messages[0].content;
-  const assets=prompt.includes("Produce an executive revenue-operations memo")?[{asset_type:"revenue_operations_memo",title:"Portfolio review",content_markdown:"Compare the supplied opportunities.",lead_id:null,source_refs:[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]}]:[];
+  const assets=prompt.includes("Produce exactly one executive revenue-operations memo")?[{asset_type:"revenue_operations_memo",title:"Portfolio review",content_markdown:"Compare the supplied opportunities.",lead_id:null,source_refs:[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]}]:[];
   return {response:JSON.stringify({summary:"Portfolio review",findings:[],assets})};
  }};
  const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review the portfolio",leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}]});
