@@ -19,4 +19,4 @@ Confidence is evidence completeness, not statistical probability of success. Der
 No evidence means no publication. Timeouts preserve receipts and retry within budget. Schema violations are rejected. Conflicts become needs_review. Duplicate events are idempotent. Interrupted cycles resume from durable task state.
 
 ## Authority
-Consequential actions require approval. Internal task creation may be automatic only if organization policy explicitly enables it. External communication, financial changes, candidate rejection and client commitments require approval and a real integration.
+Consequential actions require explicit approval. NODUS records recommendations and user outcomes; task creation and external execution are not represented as complete until a validated execution path and durable receipt exist. External communication, financial changes, candidate rejection and client commitments require approval and a real integration.
