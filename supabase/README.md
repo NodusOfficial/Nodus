@@ -48,3 +48,7 @@ A legally authorized adult/account owner must configure and control the PayPal b
 ## Cloudflare Pages
 
 The advanced-mode worker serves static assets from `_worker.js`. `npm run build` embeds the workspace, access, billing-return and public product pages and adds their route mappings. The browser receives only the Supabase publishable key; all database access remains subject to PostgreSQL RLS.
+
+## Public demonstration workspace
+
+The `nodus-demo` Edge Function is read-only and exposes only the fixed synthetic organization with slug `nodus-public-demo`. It does not accept organization IDs or return customer workspace data. The public `/demo` page fetches its current PostgreSQL records, evidence and verified recommendations.
