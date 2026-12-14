@@ -71,12 +71,7 @@ function validateSpecialistOutput(agent, output, leadFields) {
   })).filter(item=>agent.assetTypes.includes(item.asset_type) && item.title &&
     item.content_markdown && item.lead_id && item.source_refs.length &&
     item.source_refs.every(ref=>ref.lead_id===item.lead_id)) : [];
-  return {
-    summary:safeText(output.summary,1600),
-    findings,
-    assets,
-    discarded_unreferenced_items:true
-  };
+  return {summary:safeText(output.summary,1600),findings,assets,discarded_unreferenced_items:true};
 }
 
 function makePrompt(agent, context) {
