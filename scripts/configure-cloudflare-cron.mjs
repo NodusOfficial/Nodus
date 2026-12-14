@@ -21,6 +21,7 @@ const runtimeBindings=[
  ['NODUS_CONTACT_INBOX','bindings.text(process.env.NODUS_CONTACT_INBOX ?? "")'],
  ['NODUS_FROM_EMAIL','bindings.text(process.env.NODUS_FROM_EMAIL ?? "")'],
  ['NODUS_ADMIN_EMAIL','bindings.secret()'],
+ ['PAYPAL_ME_URL','bindings.text(process.env.PAYPAL_ME_URL ?? "")'],
  ['OPENAI_API_KEY','bindings.secret()'],
  ['NODUS_ENABLE_MODEL_PLANNING','bindings.text(process.env.NODUS_ENABLE_MODEL_PLANNING ?? "false")']
 ];
