@@ -44,7 +44,7 @@ Visitor → understand the operating problem → experience the synthetic demons
 
 ## Access model
 
-Evaluation workspaces have limited manual operating capacity. Private access is approved and activated by the NODUS operator. The access code is a server-side secret. Public fixed-price checkout and payment-provider subscriptions are not part of the current access model.
+Free workspaces include 10 clients, 20 projects, daily intelligence and 50 published recommendations per month. Starter ($99/month) and Growth ($299/month) are paid through manual PayPal.me transfers. Customers submit the payer email and transaction reference; the operator verifies payment and approves one month of access. Renewals are separate manual payments, not automatic subscriptions. Growth adds team invitations and extended history.
 
 ## Product trust
 
