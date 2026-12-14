@@ -16,7 +16,7 @@ export default async function InsightsPage(){
  const ps=estimates.data??[],po=outcomes.data??[],ro=recommendations.data??[];
  const overallBrier=po.length?po.reduce((sum,x)=>sum+Number(x.brier_score),0)/po.length:null;
  const metricStats=metrics.map(metric=>{const rows=po.filter(x=>x.metric===metric);return{metric,count:rows.length,brier:rows.length?rows.reduce((sum,x)=>sum+Number(x.brier_score),0)/rows.length:null};});
- const outcomeCounts=Object.fromEntries(["accepted","completed","rejected","ignored"].map(k=>[k,ro.filter(x=>x.outcome===k).length]));
+ const outcomeCounts={accepted:ro.filter(x=>x.outcome==="accepted").length,completed:ro.filter(x=>x.outcome==="completed").length,rejected:ro.filter(x=>x.outcome==="rejected").length,ignored:ro.filter(x=>x.outcome==="ignored").length};
  const total=ro.length,actioned=outcomeCounts.accepted+outcomeCounts.completed;
  const completedRate=actioned?outcomeCounts.completed/actioned:null,positiveRate=total?actioned/total:null;
  return <main className="shell"><WorkspaceNav active="insights"/>
