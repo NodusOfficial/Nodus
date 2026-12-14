@@ -13,7 +13,7 @@ permissions:
 jobs:
   live-demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 7
     steps:
       - name: Invoke production NODUS operating cycle on synthetic data
         shell: bash
@@ -31,16 +31,17 @@ jobs:
           node - <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("/tmp/nodus-live-specialist-demo.json", "utf8"));
-          const expected = ["customer_continuity", "opportunity_strategy", "pipeline_diagnostics"];
+          const expected = ["customer_continuity", "opportunity_strategy", "pipeline_diagnostics", "revenue_review"];
           const actual = (data.steps || []).map(step => step.workstream_key || step.agent_key).sort();
           if (data.demo !== true) throw new Error("Response is not marked as synthetic demo data");
-          if (data.status !== "completed" || data.completed_workstreams !== 3 || data.failed_workstreams !== 0) {
+          if (data.status !== "completed" || data.completed_workstreams !== 4 || data.failed_workstreams !== 0) {
             throw new Error("Evidence-selected workstreams did not complete: " + JSON.stringify(data.steps));
           }
           if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("Selected workstream mismatch: " + actual.join(","));
-          if (data.skipped_workstreams?.[0]?.workstream_key !== "revenue_review") throw new Error("Revenue review should be skipped without recorded outcomes.");
+          if ((data.skipped_workstreams || []).length !== 0) throw new Error("All four workstreams have supporting synthetic evidence.");
           if (!Array.isArray(data.assets) || data.assets.length < 1) throw new Error("No validated deliverable assets were produced");
           if (data.assets.some(asset => asset.asset_type === "follow_up_draft")) throw new Error("Customer-facing follow-up drafts are outside the NODUS operating boundary.");
+          if (!data.assets.some(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo")) throw new Error("Revenue workstream did not produce its source-linked memo.");
           for (const asset of data.assets) {
             if (!asset.title || !asset.content_markdown) throw new Error("Incomplete asset");
             if (!Array.isArray(asset.provenance?.source_refs) || asset.provenance.source_refs.length < 1) {
