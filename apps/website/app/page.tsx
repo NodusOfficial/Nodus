@@ -1,3 +1,4 @@
+export const dynamic="force-dynamic";
 import {DemoConsole} from "./demo-console";
 const appUrl=process.env.NEXT_PUBLIC_DASHBOARD_URL;
 const stages=["Understand the business","Maintain connected business memory","Identify opportunities and risks","Rank what matters now","Verify every recommendation","Deliver the next best action"];
