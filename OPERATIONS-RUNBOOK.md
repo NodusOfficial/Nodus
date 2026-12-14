@@ -70,7 +70,7 @@ The production database currently records these migrations:
 12. `0013_customer_sales_agent.sql`
 13. `0015_manual_payments.sql`
 14. `0016_prospect_intelligence.sql`
-15. `0017_customer_business_memory.sql`\n16. `0018_customer_sales_outcomes.sql`
+15. `0017_customer_business_memory.sql`\n16. `0018_customer_revenue_outcomes.sql`
 
 Migration 0014 under `docs/future/` is reserved and is not part of the active production migration set. Do not apply it without migrating the application to its matching schema.
 
