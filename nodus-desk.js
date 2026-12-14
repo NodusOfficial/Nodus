@@ -111,28 +111,32 @@ async function tasksAnswer(){
  const items=tasks.slice(0,12).map(x=>({title:x.title||"Untitled task",description:[x.priority||"priority not set",x.status||"status not set",x.due_at?"Due "+fmtDate(x.due_at):"No due date"].join(" · ")}));
  return {text:tasks.length?"These are the open internal tasks currently recorded.":"No open internal tasks are currently recorded.",detail:{description:"Tasks are internal review work. Their presence does not mean a customer-facing action has been completed.",stats:[{label:"Open tasks returned",value:tasks.length}],items,meta:"Source: customer workspace task queue."}};
 }
-async function reviewAnswer(){
- const data=await request("/api/customer/sales/agent/run",{method:"POST",body:JSON.stringify({})});
- const report=data.report||{},review=report.deterministic_review||{},summary=review.summary||report.summary||{};
+async function reviewAnswer(prompt){
+ const objective=String(prompt||"Review revenue operations and identify the most important evidence-backed next actions.").trim().slice(0,1200);
+ const data=await request("/api/customer/sales/agent/run",{method:"POST",body:JSON.stringify({objective})});
+ const report=data.report||{},review=report.deterministic_review||{},summary=review.summary||report.summary||{},central=review.central_intelligence||{};
  const stats=[
-  {label:"Opportunities reviewed",value:data.evidence_count??summary.active_leads_reviewed??"—"},
-  {label:"Internal tasks created",value:data.task_count??"—"},
-  {label:"Follow-ups overdue",value:summary.overdue_follow_ups??"—"},
-  {label:"Missing next steps",value:summary.missing_next_steps??"—"}
+  {label:"Records reviewed",value:central.metrics?.records_received??data.evidence_count??"—"},
+  {label:"Active opportunities",value:central.metrics?.active_opportunities??"—"},
+  {label:"Verified priorities",value:central.metrics?.verified_actions??review.proposals?.length??"—"},
+  {label:"Internal tasks created",value:data.task_count??"—"}
  ];
  const items=(review.proposals||[]).slice(0,8).map(x=>({title:x.title||"Priority for review",description:x.description||"Review the linked source record."}));
- return {text:"The workspace revenue review has completed.",detail:{description:"The analysis uses the current workspace records. Deterministic checks establish operational signals; any model interpretation is advisory. Tasks created by the review remain internal and require human action.",stats,items,meta:"Analysis timestamp: "+(review.generated_at||data.created_at||"not returned")+" · execution: internal tasks only."}};
+ const executive=central.executive_summary||"The review used the current workspace records. Inspect each verified priority and its source evidence before approving internal work.";
+ const objectiveLabel=central.objective?.text||objective;
+ return {text:"NODUS completed a review for: "+objectiveLabel,detail:{description:executive+" Deterministic checks remain authoritative; any model interpretation is advisory. Tasks are internal work only and require human action.",stats,items,meta:"Analysis timestamp: "+(review.generated_at||data.created_at||"not returned")+" · follow-ups overdue: "+(summary.overdue_follow_ups??"not reported")+" · external actions: disabled."}};
 }
 async function searchAnswer(prompt){
  const data=await request("/api/customer/sales/leads");
  const q=prompt.toLowerCase().replace(/^(find|search|show|look up)\s+(for\s+)?/,"").trim();
+ if(!q)return {text:"Add a company, contact, stage or keyword to search.",detail:{description:"No records were queried because the search term was empty."}};
  const matches=(data.leads||[]).filter(x=>[x.name,x.company,x.email,x.role,x.need,x.stage].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,12);
  return {text:matches.length?"I found matching opportunity records.":"No matching opportunity records were found in this workspace.",detail:{description:"Matches are based on text in the current workspace records; they are not an assessment of customer intent.",stats:[{label:"Matching records",value:matches.length}],items:matches.map(x=>({title:x.company||x.name||"Unnamed opportunity",description:[x.name,x.stage,x.email].filter(Boolean).join(" · ")||"No additional contact details recorded"})),meta:"Source: customer workspace sales records."}};
 }
 async function answer(prompt){
  const q=prompt.toLowerCase();
  if(/\b(help|what can you do|capabilit)/.test(q))return {text:"I can inspect the current workspace pipeline, identify overdue recorded follow-ups, list open internal tasks, group recorded pipeline value by currency, search opportunity records, and run the supervised revenue review.",detail:{description:"I cannot send emails or messages, change prices, negotiate, contact customers, close deals, or verify events outside the connected workspace.",items:[{title:"Review my pipeline",description:"Run the current evidence-based revenue review."},{title:"Show overdue follow-ups",description:"List open records with past follow-up dates."},{title:"Summarise open tasks",description:"Inspect internal tasks and their recorded status."},{title:"Show pipeline by currency",description:"Count open opportunities and group recorded values without currency conversion."}]}};
- if(/\b(review|analyse|analyze|priorit|revenue review|run the agent)\b/.test(q))return reviewAnswer();
+ if(/\b(review|analyse|analyze|priorit|revenue review|run the agent)\b/.test(q))return reviewAnswer(prompt);
  if(/\b(overdue|follow.?ups? due|past due)\b/.test(q))return overdueAnswer();
  if(/\b(tasks?|task queue|work queue)\b/.test(q))return tasksAnswer();
  if(/\b(find|search|look up)\b/.test(q))return searchAnswer(prompt);
