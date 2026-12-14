@@ -148,6 +148,7 @@ async function handleApi(request, env) {
       customerSalesReady,
       customerOutcomeReady,
       customerBusinessMemoryReady,
+      customerAgentRuntimeReady,
       billingSchemaReady,
       manualPaymentSchemaReady
     ] = await Promise.all([
@@ -157,6 +158,7 @@ async function handleApi(request, env) {
       hasTables(["customer_sales_leads", "customer_sales_activities", "customer_sales_agent_settings", "customer_sales_agent_runs", "customer_sales_tasks"]),
       hasTables(["customer_sales_outcomes"]),
       hasTables(["customer_business_profiles"]),
+      hasTables(["customer_agent_jobs","customer_agent_steps","customer_agent_assets"]),
       hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"]),
       hasTables(["manual_payment_submissions", "customer_entitlements"])
     ]);
@@ -176,6 +178,8 @@ async function handleApi(request, env) {
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady),
       revenueOutcomeFeedback: Boolean(customerSchemaReady && customerSalesReady && customerOutcomeReady),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.AI),
+      customerSpecialistAgents: Boolean(customerSchemaReady && customerSalesReady && customerAgentRuntimeReady && env.AI),
+      customerAgentAssets: Boolean(customerSchemaReady && customerAgentRuntimeReady),
       billing: false,
       manualPaymentIntake: false,
       paypalMeConfigured: false,
