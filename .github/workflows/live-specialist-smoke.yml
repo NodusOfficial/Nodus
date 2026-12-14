@@ -61,7 +61,7 @@ jobs:
           const revenueMemo = data.assets.find(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo");
           if (!revenueMemo) throw new Error("Revenue workstream did not produce its source-linked memo.");
           if (revenueMemo.lead_id !== null || !revenueMemo.provenance.source_refs.some(ref => ref.lead_id === "demo-opportunity-harbor" && ref.field === "outcome_type")) throw new Error("Revenue memo must be portfolio-wide and cite the recorded win.");
-          
+          if (!data.assets.some(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo")) throw new Error("Revenue specialist did not produce its required memo");
           for (const asset of data.assets) {
             if (!asset.title || !asset.content_markdown) throw new Error("Incomplete asset");
             if (!Array.isArray(asset.provenance?.source_refs) || asset.provenance.source_refs.length < 1) {
@@ -76,7 +76,7 @@ jobs:
           if (data.supervisor?.human_review_required !== true) throw new Error("Human review boundary missing");
           console.log(JSON.stringify({
             status: data.status,
-            workstreams_completed: data.completed_workstreams,
+            specialists_completed: data.completed_agents,
             assets_produced: data.assets.length,
             asset_types: [...new Set(data.assets.map(asset => asset.asset_type))],
             supervisor: data.supervisor.status,
