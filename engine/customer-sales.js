@@ -1,8 +1,8 @@
 import { buildCentralIntelligenceReview } from "./central-intelligence.js";
 
-export function buildCustomerSalesReview({workspaceId,leads,activities=[],now=new Date(),staleAfterDays=7,objective}={}) {
- const review=buildCentralIntelligenceReview({workspaceId,leads,activities,now,staleAfterDays,objective});
- const {central,businessTwin,commercial,sales,verification,forecast}=review;
+export function buildCustomerSalesReview({workspaceId,leads,activities=[],outcomes=[],now=new Date(),staleAfterDays=7,objective}={}) {
+ const review=buildCentralIntelligenceReview({workspaceId,leads,activities,outcomes,now,staleAfterDays,objective});
+ const {central,businessTwin,commercial,sales,verification,forecast,outcomeSummary}=review;
  return {
   generated_at:sales.generated_at,
   summary:sales.summary,

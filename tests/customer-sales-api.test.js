@@ -23,7 +23,7 @@ function customerDatabase() {
               session_id: "session-a"
             };
           }
-          if (this.sql.includes("FROM customer_sales_leads WHERE id=? AND workspace_id=?")) {
+          if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=? AND idempotency_key=?")) return null;\n          if (this.sql.includes("FROM customer_sales_leads WHERE id=? AND workspace_id=?")) {
             return this.values[0] === "lead-a" && this.values[1] === "workspace-a"
               ? { id: "lead-a", stage: "new" }
               : null;
@@ -35,7 +35,7 @@ function customerDatabase() {
           if (this.sql.includes("FROM customer_sales_leads WHERE workspace_id=?")) {
             return { results: [{ id: "lead-a", name: "Buyer A" }] };
           }
-          if (this.sql.includes("FROM customer_sales_tasks WHERE workspace_id=?")) {
+          if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=?")) return { results: [] };\n          if (this.sql.includes("FROM customer_sales_tasks WHERE workspace_id=?")) {
             return { results: [] };
           }
           return { results: [] };
@@ -115,3 +115,7 @@ test("customer Central Intelligence rejects objectives over the configured limit
   }), { LEADS_DB: db });
   assert.equal(response.status, 400);
 });
+
+
+test("outcome writes are bound to the authenticated workspace and a tenant-owned lead",async()=>{const{db,queries}=customerDatabase();const r=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-a",outcome_type:"won",recorded_value:12500,currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-001"})}),{LEADS_DB:db});assert.equal(r.status,201);assert.equal((await r.json()).outcome.lead_id,"lead-a");assert.deepEqual(queries.find(x=>x.sql.includes("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?")).values,["lead-a","workspace-a"]);assert.equal(queries.find(x=>x.sql.includes("INSERT OR IGNORE INTO customer_sales_outcomes")).values[1],"workspace-a")});
+test("outcome writes reject foreign lead IDs and invalid amounts",async()=>{const{db,queries}=customerDatabase();const r=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-b",outcome_type:"won",currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-002"})}),{LEADS_DB:db});assert.equal(r.status,404);assert.deepEqual(queries.find(x=>x.sql.includes("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?")).values,["lead-b","workspace-a"]);const bad=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-a",outcome_type:"won",currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-003",recorded_value:-2})}),{LEADS_DB:db});assert.equal(bad.status,400)});

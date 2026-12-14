@@ -27,7 +27,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
 
   // Prioritise overdue work and records with the oldest known activity. A newest-first
   // query silently starved older opportunities once a workspace exceeded LEAD_LIMIT.
-  const [leadResult, activityResult] = await Promise.all([
+  const [leadResult, activityResult, outcomeResult] = await Promise.all([
     db.prepare("SELECT id,name,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY CASE WHEN next_follow_up_at<>'' AND next_follow_up_at<=? THEN 0 ELSE 1 END, CASE WHEN next_follow_up_at='' THEN 1 ELSE 0 END, next_follow_up_at ASC, CASE WHEN last_contacted_at='' THEN 0 ELSE 1 END, last_contacted_at ASC, updated_at ASC LIMIT ?")
       .bind(workspaceId, now.toISOString(), LEAD_LIMIT).all(),
     db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT ?")
