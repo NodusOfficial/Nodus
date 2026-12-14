@@ -24,7 +24,7 @@ test("reserved workspace schema stays outside the active migration directory", a
 
 
 test("revenue outcome ledger migration is tracked and tenant-safe", async () => {
-  const sql = await readFile(new URL("../schema/0018_customer_sales_outcomes.sql", import.meta.url), "utf8");
+  const sql = await readFile(new URL("../schema/0018_customer_revenue_outcomes.sql", import.meta.url), "utf8");
   assert.match(sql, /workspace_id TEXT NOT NULL REFERENCES customer_workspaces\(id\) ON DELETE CASCADE/);
   assert.match(sql, /lead_id TEXT NOT NULL REFERENCES customer_sales_leads\(id\) ON DELETE CASCADE/);
   assert.match(sql, /UNIQUE\(workspace_id,idempotency_key\)/);
