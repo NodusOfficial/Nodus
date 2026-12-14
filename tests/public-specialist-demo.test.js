@@ -29,19 +29,22 @@ async function environment(){
  return {sqlite,env};
 }
 async function call(env,ip){
- const response=await worker.fetch(new Request("https://nodus.test/api/demo/specialists",{method:"POST",headers:{"CF-Connecting-IP":ip,"Content-Type":"application/json"},body:"{}"}),env);
+ const response=await worker.fetch(new Request("https://nodus.test/api/demo/operating-cycle",{method:"POST",headers:{"CF-Connecting-IP":ip,"Content-Type":"application/json"},body:"{}"}),env);
  let data={};try{data=await response.json()}catch{}
  return {response,data};
 }
 
-test("public live demo runs four specialists on synthetic data and enforces per-network limits",async()=>{
+test("public live demo selects evidence-relevant NODUS workstreams on synthetic data and enforces shared rate limits",async()=>{
  const {sqlite,env}=await environment();
  try{
   const first=await call(env,"198.51.100.11");
   assert.equal(first.response.status,200,JSON.stringify(first.data));
   assert.equal(first.data.demo,true);
-  assert.equal(first.data.completed_agents,4);
-  assert.equal(first.data.assets.length,4);
+  assert.equal(first.data.completed_workstreams,3);
+  assert.equal(first.data.workstream_count,3);
+  assert.equal(first.data.assets.length,3);
+  assert.equal(first.data.skipped_workstreams.length,1);
+  assert.equal(first.data.skipped_workstreams[0].workstream_key,"revenue_review");
   assert.ok(first.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id==="demo-opportunity-northstar"));
   assert.equal(first.data.supervisor.human_review_required,true);
   assert.ok(first.data.notice.includes("Synthetic example data only"));
