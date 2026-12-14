@@ -206,6 +206,26 @@ async function handleApi(request, env) {
     });
   }
 
+  if(path==="/api/demo/specialists"&&method==="POST"){
+    if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
+    const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
+    if(rate.unavailable)return json({error:"Demo protection is unavailable"},503);
+    if(!rate.allowed)return json({error:"This network has used its live demo run. Try again in an hour."},429,{"retry-after":String(rate.retryAfter)});
+    const now=new Date();
+    const leads=[
+      {id:"demo-opportunity-northstar",name:"Ravi",company:"Northstar Retail",role:"Purchasing Manager",need:"Quarterly replenishment of packaging supplies",stage:"proposal",deal_value:18000,currency:"USD",next_follow_up_at:"2026-12-10T10:00:00.000Z",last_contacted_at:"2026-12-01T10:00:00.000Z",next_action:"Confirm revised quantity",created_at:"2026-11-20T10:00:00.000Z"},
+      {id:"demo-opportunity-meridian",name:"Mina",company:"Meridian Stores",role:"Operations Lead",need:"Evaluate a new regional distribution partner",stage:"qualified",deal_value:9000,currency:"USD",next_follow_up_at:"",last_contacted_at:"",next_action:"",created_at:"2026-12-05T10:00:00.000Z"}
+    ];
+    const activities=[{lead_id:leads[0].id,activity_type:"customer_call",body:"Buyer asked for revised quantity before confirming.",created_at:"2026-12-01T10:00:00.000Z"}];
+    const outcomes=[];
+    const businessProfile={company:"Aster Wholesale",industry:"Wholesale distribution",revenue_model:"B2B distribution",products_services:"Packaging supplies and regional distribution",target_customers:"Retail purchasing and operations teams",sales_process:"Qualification, proposal, quantity confirmation"};
+    try{
+      const review=buildCustomerSalesReview({workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,now,staleAfterDays:7,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products."});
+      const team=await runSpecialistTeam({AI:env.AI,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products.",workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
+      return json({ok:team.job_status!=="failed",demo:true,notice:"Synthetic example data only. Outputs are AI-generated drafts with source-reference checks; they are not customer results and no external action is executed.",status:team.job_status,completed_agents:team.completed_agents,failed_agents:team.failed_agents,assets:team.assets,steps:team.steps.map(x=>({agent_key:x.agent_key,title:x.title,status:x.status,summary:x.output?.summary||"",error:x.error||null})),supervisor:team.supervisor},team.job_status==="failed"?502:200);
+    }catch{return json({error:"Live specialist demonstration failed. No successful run is being claimed."},503)}
+  }
+
   if (path === "/api/leads" && method === "POST") {
     const rate = await enforceRateLimit(request, db, env, "lead-intake", 8, 10 * 60 * 1000);
     if (rate.unavailable) return json({ error: "Enquiry protection is not configured. Contact the site operator." }, 503);
