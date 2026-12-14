@@ -16,7 +16,7 @@ export async function POST(req:Request,{params}:{params:Promise<{resource:string
  }
  const{data,error}=await c.supabase.from(resource).insert(clean).select("*").single();if(error)return NextResponse.json({error:error.message},{status:400});
  await c.supabase.from("events").insert({organization_id:c.org,actor_user_id:c.user.id,entity_type:resource,entity_id:data.id,event_type:resource+"_created",payload:{record_id:data.id}});
- after(async()=>{const admin=createAdminClient();const{data:org}=await admin.from("organizations").select("access_status,plan").eq("id",c.org).maybeSingle();if(!org||!["active","free"].includes(org.access_status))return;
+ after(async()=>{const admin=createAdminClient();const{data:org}=await admin.from("organizations").select("access_status,plan,access_expires_at").eq("id",c.org).maybeSingle();if(!org||!["active","free"].includes(org.access_status)||(org.plan==="manual"&&org.access_expires_at&&Date.parse(org.access_expires_at)<=Date.now()))return;
  if(org.plan==="free"){const{data:last}=await admin.from("orchestration_cycles").select("created_at").eq("organization_id",c.org).in("status",["completed","partial"]).order("created_at",{ascending:false}).limit(1).maybeSingle();if(last&&Date.now()-Date.parse(last.created_at)<24*3600000)return;}
  try{await runOrganizationCycle(admin,c.org,"event",undefined,org.plan==="manual"?"advanced":"free");}catch(err){await admin.from("activity_logs").insert({organization_id:c.org,actor_type:"system",action:"event_analysis_failed",entity_type:resource,entity_id:data.id,details:{message:err instanceof Error?err.message:"Unknown failure"}});}});
  return NextResponse.json({data,analysis:"queued"}, {status:201});
