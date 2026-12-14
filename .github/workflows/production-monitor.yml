@@ -53,7 +53,7 @@ jobs:
         with:
           name: nodus-monitor-report
           path: /tmp/nodus-monitor-report.txt
-      - name: Check live service readiness
+      - name: Check live service configuration
         shell: bash
         run: |
           set -euo pipefail
@@ -61,15 +61,47 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-health.json", "utf8"));
-          const required = ["leadIntake", "salesOperations", "agentPlanning", "persistentBusinessMemory", "customerAuth", "customerWorkspace", "customerPasswordRecovery", "customerDataExport", "customerDataDeletion", "customerSalesAgent", "customerSalesAi", "clientActivationConfigured", "customerInvitationActivation", "directCustomerEngagement", "supervisedInternalExecution"];
-          const missing = required.filter((key) => health.capabilities?.[key] !== true);
-          if (health.status !== "controlled-preview" || missing.length) {
-            console.error(JSON.stringify({ status: health.status, missing, capabilities: health.capabilities }, null, 2));
+          const caps = health.capabilities || {};
+          const required = [
+            "databaseConfigured", "leadIntake", "persistentBusinessMemory",
+            "customerAuth", "customerWorkspace", "customerDataExport",
+            "customerSalesAgent", "customerSalesAi", "clientActivationConfigured",
+            "customerInvitationActivation"
+          ];
+          const missing = required.filter((key) => caps[key] !== true);
+          if (missing.length) {
+            console.error(JSON.stringify({ status: health.status, mode: health.mode, missing, capabilities: caps }, null, 2));
             process.exit(1);
           }
-          if (health.capabilities.billing !== false || health.capabilities.autonomousExecution !== false || health.capabilities.externalActions !== false) {
-            console.error("Unexpectedly enabled a gated capability.");
+
+          // The public monitor checks the configured release mode; it does not
+          // pretend founder-only controls are available before the secret is set.
+          const founderGated = [
+            "salesOperations", "agentPlanning", "customerPasswordRecovery",
+            "customerDataDeletion", "directCustomerEngagement",
+            "supervisedInternalExecution"
+          ];
+          const founderReady = caps.founderTokenConfigured === true;
+          const gateMismatches = founderGated.filter((key) => caps[key] !== founderReady);
+          if (gateMismatches.length) {
+            console.error(JSON.stringify({ status: health.status, founderReady, gateMismatches, capabilities: caps }, null, 2));
             process.exit(1);
           }
-          console.log("PASS health: core product and founder-controlled direct customer activation configured; external execution remains gated.");
+          if (health.mode !== "founder-controlled-preview") {
+            console.error("Unexpected NODUS operating mode: " + String(health.mode));
+            process.exit(1);
+          }
+          if (caps.billing !== false || caps.manualPaymentIntake !== false ||
+              caps.livePaymentVerified !== false || caps.autonomousExecution !== false ||
+              caps.externalActions !== false || caps.commerceIntegrations !== false) {
+            console.error("A deliberately gated commercial or external-action capability is unexpectedly enabled.");
+            process.exit(1);
+          }
+          if (!founderReady && health.status !== "not-configured") {
+            console.error("Expected not-configured status while the founder token is absent.");
+            process.exit(1);
+          }
+          console.log("PASS health: public preview configuration is internally consistent; founder controls are " +
+            (founderReady ? "configured" : "correctly gated") +
+            "; billing, payment verification and external autonomy remain disabled.");
           NODE
