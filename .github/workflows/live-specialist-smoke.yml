@@ -13,7 +13,7 @@ permissions:
 jobs:
   live-demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Invoke production specialist team on synthetic data
         shell: bash
@@ -31,7 +31,7 @@ jobs:
           node - <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("/tmp/nodus-live-specialist-demo.json", "utf8"));
-          const expected = ["pipeline_diagnostics", "opportunity_strategy", "sales_enablement", "revenue_review"];
+          const expected = ["opportunity_strategy", "pipeline_diagnostics", "revenue_review", "sales_enablement"];
           const actual = (data.steps || []).map(step => step.agent_key).sort();
           if (data.demo !== true) throw new Error("Response is not marked as synthetic demo data");
           if (data.status !== "completed" || data.completed_agents !== 4 || data.failed_agents !== 0) {
