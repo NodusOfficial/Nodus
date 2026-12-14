@@ -1,0 +1,1 @@
+alter table public.recommendations add column if not exists priority_breakdown jsonb not null default '{}'::jsonb;
