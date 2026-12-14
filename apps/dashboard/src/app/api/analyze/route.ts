@@ -10,9 +10,9 @@ export async function POST(request:Request){
   if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});
   const {data:membership,error:membershipError}=await session.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();
   if(membershipError||!membership)return NextResponse.json({error:"No organization membership found."},{status:403});
-  const {data:organization}=await session.from("organizations").select("access_status,plan").eq("id",membership.organization_id).maybeSingle();
+  const {data:organization}=await session.from("organizations").select("access_status,plan,access_expires_at").eq("id",membership.organization_id).maybeSingle();
   const freeAccess=organization?.plan==="free"&&["free","active"].includes(organization?.access_status??"");
-  const advancedAccess=organization?.access_status==="active"&&organization?.plan!=="free";
+  const advancedAccess=organization?.access_status==="active"&&organization?.plan!=="free"&&(!organization?.access_expires_at||Date.parse(organization.access_expires_at)>Date.now());
   if(!freeAccess&&!advancedAccess)return NextResponse.json({error:"Workspace intelligence access is not active."},{status:402});
   const workMode=advancedAccess?"advanced":"free";
   let objective="";try{const form=await request.formData();objective=String(form.get("objective")??"").trim();}catch{}
