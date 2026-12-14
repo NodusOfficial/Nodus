@@ -88,9 +88,9 @@ test("experiment: model-like prompt injection in CRM notes cannot change determi
 });
 
 test("experiment: empty workspace withholds decisions and revenue baseline", () => {
-  const result = runCentralIntelligence({ workspaceId: "tenant-a", now, leads: [], activities: [] });
-  assert.equal(result.status, "insufficient_data");
-  assert.equal(result.priority_actions.length, 0);
+  const result = buildCentralIntelligenceReview({ workspaceId: "tenant-a", now, leads: [], activities: [] });
+  assert.equal(result.central.status, "insufficient_data");
+  assert.equal(result.central.priority_actions.length, 0);
   assert.equal(result.forecast.status, "withheld");
 });
 
