@@ -198,10 +198,10 @@ test("customer lifecycle is complete and tenant-isolated across activation, reco
 test("specialist orchestration persists reviewable assets and enforces tenant isolation",async()=>{
   const {sqlite,env}=await createEnvironment();
   env.AI={async run(model,request){
-    const role=request.messages[0].content.match(/Your role: ([^\\n]+)/)?.[1]||"";
-    const assetType=role.includes("Diagnose")?"pipeline_exception_report":
-      role.includes("Create specific")?"opportunity_action_brief":
-      role.includes("Prepare internal")?"follow_up_preparation_brief":"revenue_operations_memo";
+    const prompt=request.messages[0].content;
+    const assetType=prompt.includes("Diagnose operational")?"pipeline_exception_report":
+      prompt.includes("Create specific opportunity")?"opportunity_action_brief":
+      prompt.includes("Prepare internal follow-up")?"follow_up_preparation_brief":"revenue_operations_memo";
     const leadId=JSON.parse(request.messages[1].content).leads[0]?.id;
     return {response:JSON.stringify({
       summary:"Evidence-linked internal review.",
