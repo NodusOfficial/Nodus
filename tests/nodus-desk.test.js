@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Script } from "node:vm";
+
+test("NODUS Operations Desk is wired to live, workspace-scoped operations", async () => {
+  const html = await readFile(new URL("../customer-sales.html", import.meta.url), "utf8");
+  const js = await readFile(new URL("../nodus-desk.js", import.meta.url), "utf8");
+  const css = await readFile(new URL("../nodus-desk.css", import.meta.url), "utf8");
+
+  assert.match(html, /nodus-desk\.css/);
+  assert.match(html, /nodus-desk\.js/);
+  assert.match(js, /nodus_customer_token/);
+  assert.match(js, /\/api\/customer\/sales\/leads/);
+  assert.match(js, /\/api\/customer\/sales\/tasks/);
+  assert.match(js, /\/api\/customer\/sales\/agent\/run/);
+  assert.match(js, /Conversation history is not saved/);
+  assert.match(js, /does not perform external customer communications/);
+  assert.match(js, /does not combine unlike currencies/);
+  assert.doesNotMatch(js, /Northstar|Meridian|84K/);
+  assert.match(css, /\.nodus-sidebar/);
+  assert.match(css, /\.nodus-chat-composer/);
+  assert.match(css, /@media\(max-width:700px\)/);
+  new Script(js, { filename: "nodus-desk.js" });
+});
