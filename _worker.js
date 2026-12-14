@@ -209,12 +209,12 @@ async function handleApi(request, env) {
 
   if(path==="/api/demo/specialists"&&method==="POST"){
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
-    const [rate,globalRate]=await Promise.all([
-      enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000),
-      enforceRateLimit(request,db,env,"public-specialist-demo-global",20,24*60*60*1000,"global-demo-budget")
-    ]);
-    if(rate.unavailable||globalRate.unavailable)return json({error:"Demo protection is unavailable"},503);
-    if(!rate.allowed||!globalRate.allowed)return json({error:"The live demo limit has been reached. Try again later."},429,{"retry-after":String(Math.max(rate.retryAfter||0,globalRate.retryAfter||0))});
+    const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
+    if(rate.unavailable)return json({error:"Demo protection is unavailable"},503);
+    if(!rate.allowed)return json({error:"This network has used its live demo run. Try again in an hour."},429,{"retry-after":String(rate.retryAfter)});
+    const globalRate=await enforceRateLimit(request,db,env,"public-specialist-demo-global",20,24*60*60*1000,"global-demo-budget");
+    if(globalRate.unavailable)return json({error:"Demo protection is unavailable"},503);
+    if(!globalRate.allowed)return json({error:"The live demo daily usage budget has been reached. Try again tomorrow."},429,{"retry-after":String(globalRate.retryAfter)});
     const now=new Date();
     const leads=[
       {id:"demo-opportunity-northstar",name:"Ravi",company:"Northstar Retail",role:"Purchasing Manager",need:"Quarterly replenishment of packaging supplies",stage:"proposal",deal_value:18000,currency:"USD",next_follow_up_at:"2026-12-10T10:00:00.000Z",last_contacted_at:"2026-12-01T10:00:00.000Z",next_action:"Confirm revised quantity",created_at:"2026-11-20T10:00:00.000Z"},
