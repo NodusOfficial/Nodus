@@ -10,7 +10,7 @@ This runbook reflects the current invitation-based customer access flow. Do not 
 
 The Pages project and D1 database are connected. The live health endpoint has reported `not-configured` because the production founder token is absent. The production Pages configuration currently has empty values for the founder/admin and legacy access-code secrets.
 
-The live database has the expected application tables and migrations through 0017. It currently has no customer accounts, workspaces, entitlements, payment submissions, customer opportunity records or customer agent runs. Therefore no customer delivery or revenue is established.
+The live database has no customer accounts, workspaces, entitlements, payment submissions, customer opportunity records or customer agent runs. No customer delivery or revenue is established. The `customer_sales_outcomes` table and its two indexes are present in production, but `d1_migrations` records only through 0017. Migration 0018 now tracks that existing schema using idempotent `IF NOT EXISTS` statements; back up production and apply 0018 before treating outcome-ledger schema management as reconciled.
 
 Check the current state before any customer onboarding:
 
@@ -70,7 +70,7 @@ The production database currently records these migrations:
 12. `0013_customer_sales_agent.sql`
 13. `0015_manual_payments.sql`
 14. `0016_prospect_intelligence.sql`
-15. `0017_customer_business_memory.sql`
+15. `0017_customer_business_memory.sql`\n16. `0018_customer_sales_outcomes.sql`
 
 Migration 0014 under `docs/future/` is reserved and is not part of the active production migration set. Do not apply it without migrating the application to its matching schema.
 
