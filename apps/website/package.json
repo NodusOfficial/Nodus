@@ -17,7 +17,10 @@
     "@nodus/risk-engine": "workspace:*",
     "@nodus/recommendation-engine": "workspace:*",
     "@nodus/verification-engine": "workspace:*",
-    "resend": "^6.44.0"
+    "resend": "^6.44.0",
+    "@sentry/nextjs": "^11.27.0",
+    "posthog-js": "^1.456.7",
+    "framer-motion": "^15.0.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.9",
