@@ -11,7 +11,7 @@ export async function GET(request:Request){
  if(!url||!key)return NextResponse.json({error:"Database service is not configured."},{status:503});
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  await db.from("orchestration_cycles").update({status:"failed",current_stage:"recovered_after_timeout",completed_at:new Date().toISOString(),error:{message:"Cycle exceeded the 10-minute execution lease."}}).eq("status","running").lt("started_at",new Date(Date.now()-10*60*1000).toISOString());
- const{data:activeOrganizations,error:activeError}=await db.from("organizations").select("id").eq("access_status","active").limit(25);
+ const{data:activeOrganizations,error:activeError}=await db.from("organizations").select("id,plan").eq("access_status","active").limit(25);
  if(activeError)return NextResponse.json({error:activeError.message},{status:500});
  const activeIds=(activeOrganizations??[]).map(x=>x.id);
  if(!activeIds.length)return NextResponse.json({ok:true,processed:0,results:[]});
@@ -22,7 +22,7 @@ export async function GET(request:Request){
   const{data:latest}=await db.from("orchestration_cycles").select("created_at").eq("organization_id",org.organization_id).in("status",["completed","partial"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
   const due=!latest||Date.now()-Date.parse(latest.created_at)>=org.analysis_interval_hours*3600000;
   if(!due)continue;
-  try{results.push(await runOrganizationCycle(db,org.organization_id,"scheduled"));}
+  try{results.push(await runOrganizationCycle(db,org.organization_id,"scheduled",undefined,activeOrganizations?.find(x=>x.id===org.organization_id)?.plan==="manual"?"advanced":"free"));}
   catch(error){results.push({organizationId:org.organization_id,error:error instanceof Error?error.message:"Cycle failed"});}
  }
  return NextResponse.json({ok:true,processed:results.length,results});
