@@ -37,6 +37,7 @@ jobs:
           if (data.skipped_workstreams?.[0]?.workstream_key !== "revenue_review") throw new Error("Revenue review should be skipped without recorded outcomes.");
           if (!Array.isArray(data.assets) || data.assets.length < 1) throw new Error("No validated deliverable assets were produced");
           if (data.assets.some(asset => asset.asset_type === "follow_up_draft")) throw new Error("Customer-facing follow-up drafts are outside the NODUS operating boundary.");
+          if (data.assets.some(asset => asset.asset_type === "follow_up_draft")) throw new Error("Customer-facing follow-up drafts are outside the NODUS operating boundary.");
           for (const asset of data.assets) {
             if (!asset.title || !asset.content_markdown) throw new Error("Incomplete asset");
             if (!Array.isArray(asset.provenance?.source_refs) || asset.provenance.source_refs.length < 1) {
