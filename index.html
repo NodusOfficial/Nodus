@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101113">
 <title>NODUS — Revenue Operations Intelligence</title>
-<meta name="description" content="NODUS monitors sales-pipeline integrity, identifies recorded process gaps and creates reviewable internal tasks. It does not predict buyer intent or guarantee revenue.">
+<meta name="description" content="NODUS turns recorded business activity into evidence-linked operational briefings, opportunity and risk intelligence, client and project health signals, and feedback-informed priorities. Estimates are shown only when the available outcome history supports them.">
 <link rel="icon" href="/assets/nodus-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
     <a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="/how-it-works">How it works</a><a href="/pricing">Pricing</a><a href="/demo">Demo</a>
       <div class="nav-disclosure"><button class="nav-trigger" aria-expanded="false" aria-controls="menu-products">Products <span>⌄</span></button><div class="nav-panel nav-panel-wide" id="menu-products" hidden>
-        <div class="nav-panel-group"><p>REVENUE INTELLIGENCE</p><a href="#capabilities"><b>Lead intelligence</b><small>Source, completeness and recorded need</small></a><a href="#capabilities"><b>Opportunity intelligence</b><small>Activity gaps and overdue commitments</small></a><a href="#capabilities"><b>Customer intelligence</b><small>History, relationships and context</small></a></div>
+        <div class="nav-panel-group"><p>REVENUE INTELLIGENCE</p><a href="#capabilities"><b>Lead intelligence</b><small>Source, completeness and recorded need</small></a><a href="#capabilities"><b>Opportunity intelligence</b><small>Activity gaps and overdue commitments</small></a><a href="#capabilities"><b>Customer intelligence</b><small>History, relationships and context</small></a><a href="#intelligence"><b>Operational briefing</b><small>What changed, what matters, what happens next</small></a></div>
         <div class="nav-panel-group"><p>OPERATING SYSTEM</p><a href="#workspace"><b>Operations desk</b><small>Priorities, signals and actions</small></a><a href="#how-it-works"><b>Decision engine</b><small>Evidence-led recommendations</small></a><a href="/customer-sales.html"><b>Sales workspace</b><small>Private, business-scoped operations</small></a></div>
         <div class="nav-panel-feature"><span class="mono">NODUS / 01</span><b>See the work behind the revenue number.</b><a href="#workspace">Explore the product preview ↗</a></div>
       </div></div>
@@ -46,7 +46,7 @@
   <div class="hero-copy">
     <div class="eyebrow"><span class="live-dot"></span> REVENUE OPERATIONS INTELLIGENCE</div>
     <h1>Revenue Operations<br><em>Intelligence.</em></h1>
-    <p class="hero-lede">NODUS coordinates specialist agents that analyse recorded sales activity, identify operational exceptions and produce evidence-linked reports, opportunity briefs and operator-reviewed follow-up drafts. It does not predict which buyer will purchase or promise revenue.</p>
+    <p class="hero-lede">NODUS connects business memory, opportunity and risk intelligence, client and project signals, and a verified recommendation loop. It turns recorded activity into an operational briefing: what changed, what matters, what should happen next, and how strong the evidence is.</p>
     <div class="hero-composer" aria-label="NODUS interactive product preview"><div class="composer-top"><span class="composer-dot"></span><b>ILLUSTRATIVE PREVIEW</b><span class="composer-context">ILLUSTRATIVE WORKSPACE</span></div><div class="composer-main"><span class="composer-prompt">↳</span><input id="nodus-command" type="text" value="Review pipeline records needing attention" readonly aria-label="Illustrative NODUS preview prompt"><button id="nodus-run" class="button">Show demo result ↗</button></div><div class="composer-bottom"><span>TRY A WORKFLOW</span><button data-command="Find records with overdue follow-ups">Activity gaps</button><button data-command="Review overdue follow-ups and missing next steps">Overdue follow-ups</button><button data-command="Review account records">Account review</button></div><div class="composer-result" id="nodus-result" hidden><div class="result-head"><span><i></i> ANALYSIS COMPLETE</span><small>DEMO DATA · NOT A LIVE CUSTOMER ACCOUNT</small></div><div class="result-stats"><div><small>RECORDS REVIEWED</small><b>36</b></div><div><small>NEED REVIEW</small><b>04</b></div><div><small>FLAGGED RECORDED VALUE</small><b>$173K</b></div></div><div class="result-row"><b>Northstar Distributors</b><span>No customer interaction recorded in 9 days</span><strong>$84K</strong><em>Verify activity record ↗</em></div><div class="result-row"><b>Meridian Retail Group</b><span>Next action not recorded</span><strong>$52K</strong><em>Record next action ↗</em></div></div></div>
     <div class="hero-actions"><a class="button" href="/contact.html">Get access <span>↗</span></a><a class="button button-secondary" href="/agent.html#live-specialist-demo">See the live specialist team <span>↗</span></a><a class="button button-secondary" href="/pipeline-check.html">Run a free pipeline check <span>↗</span></a></div><p class="hero-privacy">No signup. Your CSV stays in your browser. No customer data is uploaded.</p>
     <div class="hero-proof"><span><i></i> Evidence-led decisions</span><span><i></i> Human-controlled actions</span><span><i></i> Persistent business context</span></div>
@@ -140,25 +140,39 @@
   <p class="integration-disclaimer">Current entry point: CSV import and workspace records. Additional integrations are not represented as available until implemented and verified.</p>
 </section>
 
+<section class="section usecase-section" id="intelligence">
+  <div class="section-topline"><span>06 / WHAT NODUS DELIVERS</span><span class="topline-rule"></span><span>ONE OPERATING PICTURE</span></div>
+  <div class="section-intro"><h2>Every signal in context.<br><em>Every decision accountable.</em></h2><p>NODUS turns the records of a business into a connected operating picture. Each output separates observed evidence from estimates, and each recommendation can be reviewed against its source.</p></div>
+  <div class="usecase-grid">
+    <article><span>01</span><div><h3>Operational briefing</h3><p>What changed. What matters. What should happen next. A concise account of the current operating state.</p></div><b>↗</b></article>
+    <article><span>02</span><div><h3>Opportunity intelligence</h3><p>Opportunity, evidence, recorded commercial impact and recommended action. Close probability is shown only when outcome history supports calibration.</p></div><b>↗</b></article>
+    <article><span>03</span><div><h3>Risk intelligence</h3><p>Operational exposure, severity, source evidence and a practical response. Missing information is never treated as proof of failure.</p></div><b>↗</b></article>
+    <article><span>04</span><div><h3>Client intelligence</h3><p>Client health, relationship status, recorded growth signals and risk signals in one account view.</p></div><b>↗</b></article>
+    <article><span>05</span><div><h3>Project intelligence</h3><p>Delivery health, delay signals, linked work and dependencies. Progress is grounded in updates the business has recorded.</p></div><b>↗</b></article>
+    <article><span>06</span><div><h3>Continuous feedback</h3><p>Accepted, completed, ignored or wrong. Every response is attached to its recommendation and informs future prioritisation.</p></div><b>↗</b></article>
+  </div>
+  <div class="method-note"><span class="live-dot"></span><p><b>Evidence before certainty.</b> Operational confidence is not a deal-win probability. Forecasting and probability estimates remain bounded by the quality and volume of recorded outcomes.</p><a href="/trust.html">Evidence and control ↗</a></div>
+</section>
+
 <section class="section access-section" id="access">
-  <div class="section-topline"><span>06 / PRIVATE WORKSPACE</span><span class="topline-rule"></span><span>BUILT AROUND YOUR BUSINESS</span></div>
+  <div class="section-topline"><span>07 / PRIVATE WORKSPACE</span><span class="topline-rule"></span><span>BUILT AROUND YOUR BUSINESS</span></div>
   <div class="access-layout"><div><h2>Your operation.<br><em>Your NODUS workspace.</em></h2><p>Each engagement is configured around the business context, operating requirements and access boundaries of the customer. The authorised operator works in a private environment to review records, recommendations and internal tasks.</p><div class="access-actions"><a class="button" href="/contact.html">Discuss your operation ↗</a><a class="text-link" href="/customer.html">Client workspace login</a></div></div>
     <div class="access-steps"><div><span>01</span><b>Define the operating scope</b><small>Agree on the revenue process and outcomes to improve.</small></div><div><span>02</span><b>Configure business context</b><small>Set up the records, rules and workspace boundaries.</small></div><div><span>03</span><b>Activate the workspace</b><small>Give the authorised operator a private workspace to review records and internal tasks.</small></div><div><span>04</span><b>Review and improve</b><small>Track recorded interactions, internal tasks and pipeline changes.</small></div></div>
   </div>
 </section>
 
 <section class="section commercial-section" id="commercial">
-  <div class="section-topline"><span>07 / COMMERCIAL MODEL</span><span class="topline-rule"></span><span>START WITH A REAL PIPELINE</span></div>
+  <div class="section-topline"><span>08 / COMMERCIAL MODEL</span><span class="topline-rule"></span><span>START WITH A REAL PIPELINE</span></div>
   <div class="section-intro"><h2>Start with evidence.<br><em>Scale when it works.</em></h2><p>See the operating gaps first. Then agree a defined software engagement around pipeline records and recurring review work.</p></div>
   <div class="commercial-grid">
     <article class="commercial-card"><span>01 / OPEN</span><h3>Free pipeline check</h3><p>Upload a CSV and inspect overdue follow-ups, missing contact dates, missing owner fields (if supplied) and incomplete next steps. The file stays in your browser.</p><a href="/pipeline-check.html">Run the free check ↗</a></article>
     <article class="commercial-card commercial-featured"><span>02 / PROVE VALUE</span><h3>Scoped operating pilot</h3><p>Establish a baseline, produce an evidence-linked priority register, organise internal follow-up work and review what changes.</p><a href="/contact.html">Discuss a pilot ↗</a></article>
     <article class="commercial-card"><span>03 / CONTINUE</span><h3>Recurring operations</h3><p>Continue with a private workspace, recurring pipeline reviews, business context and internal task tracking.</p><a href="/contact.html">Request an engagement ↗</a></article>
   </div>
-  <div class="commercial-note"><span>COMMERCIAL TERMS</span><p>Engagement scope and payment are agreed directly. All commercial proposals are quoted in <b>USD</b>. No public subscription price or automatic checkout is implied.</p><a class="button" href="/contact.html">Request a USD proposal ↗</a></div>
+  <div class="commercial-note"><span>COMMERCIAL TERMS</span><p>Published plans show monthly prices and operating limits. Payment confirmation and workspace activation are arranged directly with NODUS; this page does not imply automatic checkout.</p><a class="button" href="/contact.html">Request a USD proposal ↗</a></div>
 </section>
 <section class="section faq-section">
-  <div class="section-topline"><span>08 / QUESTIONS</span><span class="topline-rule"></span><span>STRAIGHT ANSWERS</span></div>
+  <div class="section-topline"><span>09 / QUESTIONS</span><span class="topline-rule"></span><span>STRAIGHT ANSWERS</span></div>
   <div class="faq-layout"><div><h2>Good questions.<br><em>Clear answers.</em></h2><p>What NODUS does, where it fits and how it stays under control.</p><a class="text-link" href="/contact.html">Ask about your use case ↗</a></div><div class="faq-list">
     <details><summary>What is NODUS?</summary><p>NODUS is a Revenue Operations Intelligence System for reviewing pipeline integrity, identifying recorded process gaps and creating reviewable internal tasks. It does not predict buyer intent or guarantee revenue.</p></details>
     <details><summary>Is it just another AI chatbot?</summary><p>No. It is a persistent, evidence-led workspace that monitors sales records, flags operational exceptions, maintains business context and creates reviewable internal tasks.</p></details>
