@@ -36,7 +36,7 @@ test("NODUS operating cycle activates only evidence-relevant workstreams and ret
  }};
  const input=fullEvidence();
  const result=await runNodusOperatingCycle({AI,workspaceId:"workspace-a",objective:"Improve revenue operations",...input,businessProfile:{company:"Northstar",industry:"Wholesale"},now:"2026-12-14T00:00:00.000Z"});
- assert.equal(calls.length,4);
+ assert.equal(calls.length,3);
  assert.equal(nodusWorkstreamRegistry.length,4);
  assert.equal(result.job_status,"completed");
  assert.equal(result.completed_workstreams,4);
@@ -116,26 +116,22 @@ test("NODUS accepts a structured Workers AI JSON response without reparsing text
  assert.equal(result.completed_workstreams,1);
 });
 
-test("portfolio-wide revenue memo cites real opportunities and uses a null lead id",async()=>{
- const AI={async run(model,request){
-  const prompt=request.messages[0].content;
-  const assets=prompt.includes("Produce an executive revenue-operations memo")?[{
-   asset_type:"revenue_operations_memo",title:"Portfolio review",content_markdown:"Compare the recorded outcomes across both supplied opportunities.",
-   lead_id:null,source_refs:[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]
-  }]:[];
-  return {response:JSON.stringify({summary:"Portfolio review",findings:[],assets})};
- }};
+test("revenue review compiles a deterministic portfolio memo from recorded outcomes",async()=>{
+ const AI={async run(){return {response:JSON.stringify({summary:"Pipeline diagnostics complete.",findings:[],assets:[]})}}};
  const result=await runNodusOperatingCycle({
   AI,workspaceId:"workspace-a",objective:"Review recorded revenue outcomes",
   leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}],
   outcomes:[
-   {lead_id:"lead-a",outcome_type:"won",recorded_value:1000,currency:"USD",occurred_at:"2026-12-01T00:00:00.000Z"},
-   {lead_id:"lead-b",outcome_type:"lost",recorded_value:0,currency:"USD",occurred_at:"2026-12-02T00:00:00.000Z"}
+   {lead_id:"lead-a",outcome_type:"won",recorded_value:1000,currency:"USD",occurred_at:"2026-12-01T00:00:00.000Z",verification_status:"operator_recorded"},
+   {lead_id:"lead-b",outcome_type:"lost",recorded_value:0,currency:"USD",occurred_at:"2026-12-02T00:00:00.000Z",verification_status:"operator_recorded"}
   ],
   deterministicReview:{proposals:[]}
  });
  const memo=result.assets.find(asset=>asset.asset_type==="revenue_operations_memo");
  assert.ok(memo);
  assert.equal(memo.lead_id,null);
- assert.deepEqual(memo.provenance.source_refs,[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]);
+ assert.equal(result.steps.find(step=>step.workstream_key==="revenue_review").model,"deterministic");
+ assert.ok(memo.provenance.source_refs.some(ref=>ref.lead_id==="lead-a"&&ref.field==="outcome_type"));
+ assert.ok(memo.provenance.source_refs.some(ref=>ref.lead_id==="lead-b"&&ref.field==="outcome_type"));
+ assert.ok(memo.content_markdown.includes("operator_recorded"));
 });
