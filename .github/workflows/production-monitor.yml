@@ -18,12 +18,31 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
+      - name: Wait for Pages to serve this exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://nodus-official.pages.dev"
+          expected="$GITHUB_SHA"
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-health-deployment.json; then
+              deployed_branch="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health-deployment.json","utf8")).deployment?.branch || ""')"
+              deployed_commit="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health-deployment.json","utf8")).deployment?.commit || ""')"
+              if [ "$deployed_branch" = "main" ] && [ "$deployed_commit" = "$expected" ]; then
+                echo "PASS production Pages serves main commit $expected"
+                exit 0
+              fi
+              echo "Waiting for production commit: expected $expected; observed $deployed_branch/$deployed_commit"
+            fi
+            sleep 10
+          done
+          echo "::error::Production Pages did not serve expected commit $expected within 10 minutes."
+          exit 1
       - name: Check public product routes
         shell: bash
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
-          sleep 30
           : > /tmp/nodus-monitor-report.txt
           for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js" "/nodus-spicrawl.css" "/nodus-reference.css" "/nodus-reference.js" "/operating-cycle.html" "/operating-cycle.js"; do
             code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
