@@ -22,11 +22,14 @@ async function environment(){
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
  return {sqlite,env:{LEADS_DB:new LocalD1(sqlite),NODUS_DB:new LocalD1(sqlite),AI:{async run(model,request){
+  if(request.messages[0].content.includes("rigorous sales operations analyst")){
+    return {response:JSON.stringify({executive_summary:"Review the recorded workspace opportunities.",qualification_gaps:[],priority_actions:[],risks:[],metrics:{}})};
+  }
   const role=request.messages[0].content.split("\n").find(line=>line.startsWith("Your role: "))||"";
   const input=JSON.parse(request.messages[1].content);
   const leadId=input.leads[0].id;
   const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Create editable")?"follow_up_draft":"revenue_operations_memo";
-  return {response:JSON.stringify({summary:"Evidence-backed synthetic workspace review.",findings:[{title:"Review recorded need",detail:"Confirm the next operator step against the source record.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}],assets:[{asset_type:type,title:"Workspace operator deliverable",content_markdown:"Review the recorded need and confirm the next internal action.",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}]})};
+  return {response:JSON.stringify({summary:"Evidence-backed synthetic workspace review.",findings:[{title:"Review recorded need",detail:"Confirm the next operator step against the source record.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}],assets:[{asset_type:type,title:"Workspace operator deliverable",content_markdown:"Review the recorded need and confirm the next internal action.",lead_id:type==="revenue_operations_memo"?null:leadId,source_refs:[{lead_id:leadId,field:"need"}]}]})};
  }}}};
 }
 function seedTenant(sqlite,suffix){
@@ -55,18 +58,30 @@ test("authenticated specialist orchestration persists deliverables and enforces 
  const {sqlite,env}=await environment();
  try{
   const alpha=seedTenant(sqlite,"alpha"),beta=seedTenant(sqlite,"beta");
+  const salesRun=await call(env,"/api/customer/sales/agent/run",{method:"POST",token:alpha.token,body:{objective:"Review the recorded workspace opportunities."},ip:"198.51.100.10"});
+  assert.equal(salesRun.response.status,200,JSON.stringify(salesRun.data));
+  assert.equal(salesRun.data.model,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+  assert.equal(salesRun.data.report.ai_status,"completed");
+  assert.equal(salesRun.data.report.strategic_analysis.communication_policy,"customer_facing_drafts_disabled");
+  assert.deepEqual(salesRun.data.report.strategic_analysis.draft_follow_ups,[]);
   const alphaRun=await call(env,"/api/customer/sales/agent/orchestrate",{method:"POST",token:alpha.token,body:{objective:"Prepare evidence-backed opportunity work products."},ip:"198.51.100.11"});
   assert.equal(alphaRun.response.status,201,JSON.stringify(alphaRun.data));
   assert.equal(alphaRun.data.status,"completed");
   assert.equal(alphaRun.data.completed_agents,4);
   assert.equal(alphaRun.data.assets.length,4);
   assert.ok(alphaRun.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id===alpha.leadId));
+  assert.ok(alphaRun.data.assets.some(asset=>asset.asset_type==="revenue_operations_memo"&&asset.lead_id===null));
   const alphaAssets=await call(env,"/api/customer/sales/agent/assets",{token:alpha.token});
   const betaAssetsBefore=await call(env,"/api/customer/sales/agent/assets",{token:beta.token});
   assert.equal(alphaAssets.data.assets.length,4);
+  assert.ok(alphaAssets.data.assets.some(asset=>asset.asset_type==="revenue_operations_memo"&&asset.lead_id===null));
   assert.deepEqual(betaAssetsBefore.data.assets,[]);
-  const crossTenantReview=await call(env,"/api/customer/sales/agent/assets",{method:"PATCH",token:beta.token,body:{id:alphaAssets.data.assets[0].id,review_status:"accepted"}});
+  const ownedAsset=alphaAssets.data.assets.find(asset=>asset.lead_id===alpha.leadId);
+  const crossTenantReview=await call(env,"/api/customer/sales/agent/assets",{method:"PATCH",token:beta.token,body:{id:ownedAsset.id,review_status:"accepted"}});
   assert.equal(crossTenantReview.response.status,404);
+  const ownerReview=await call(env,"/api/customer/sales/agent/assets",{method:"PATCH",token:alpha.token,body:{id:ownedAsset.id,review_status:"accepted"}});
+  assert.equal(ownerReview.response.status,200);
+  assert.equal(ownerReview.data.review_status,"accepted");
   const betaRun=await call(env,"/api/customer/sales/agent/orchestrate",{method:"POST",token:beta.token,body:{objective:"Prepare evidence-backed opportunity work products."},ip:"198.51.100.12"});
   assert.equal(betaRun.response.status,201,JSON.stringify(betaRun.data));
   const betaAssets=await call(env,"/api/customer/sales/agent/assets",{token:beta.token});
@@ -75,6 +90,7 @@ test("authenticated specialist orchestration persists deliverables and enforces 
   assert.ok(betaAssets.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id===beta.leadId));
   assert.ok(alphaAssetsAfter.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id===alpha.leadId));
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_jobs WHERE workspace_id=?").get(alpha.workspaceId).n,1);
+  assert.equal(sqlite.prepare("SELECT model FROM customer_agent_jobs WHERE workspace_id=?").get(alpha.workspaceId).model,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_steps WHERE workspace_id=?").get(alpha.workspaceId).n,4);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_assets WHERE workspace_id=?").get(alpha.workspaceId).n,4);
  }finally{sqlite.close()}
