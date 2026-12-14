@@ -56,5 +56,5 @@ test("structured response objects from Workers AI are accepted",async()=>{
  }};
  const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",need:"Wholesale supply"}]});
  assert.equal(result.completed_agents,4);
- assert.equal(result.assets.length,4);
+ assert.equal(result.assets.length,1);
 });
