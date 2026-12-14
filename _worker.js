@@ -1485,11 +1485,36 @@ async function handleApi(request, env) {
     }
 
     if(path==="/api/customer/export"&&method==="GET"){
-      const [requests,updates]=await Promise.all([
-        db.prepare("SELECT subject,body,status,created_at,updated_at FROM customer_requests WHERE workspace_id=? ORDER BY created_at").bind(customer.workspace_id).all(),
-        db.prepare("SELECT title,body,update_type,created_at FROM customer_updates WHERE workspace_id=? ORDER BY created_at").bind(customer.workspace_id).all()
+      const workspaceId=customer.workspace_id;
+      const [requests,updates,profile,leads,activities,tasks,runs,outcomes,settings,accountEvents]=await Promise.all([
+        db.prepare("SELECT subject,body,status,created_at,updated_at FROM customer_requests WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
+        db.prepare("SELECT title,body,update_type,created_at FROM customer_updates WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
+        db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status,created_at,updated_at FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
+        db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,source,notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
+        db.prepare("SELECT id,lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
+        db.prepare("SELECT id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at FROM customer_sales_tasks WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
+        db.prepare("SELECT id,status,model,input_count,output_json,created_at FROM customer_sales_agent_runs WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
+        db.prepare("SELECT id,lead_id,idempotency_key,outcome_type,recorded_value,currency,occurred_at,evidence_note,verification_status,created_at FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at").bind(workspaceId).all(),
+        db.prepare("SELECT enabled,stale_after_days,updated_at FROM customer_sales_agent_settings WHERE workspace_id=?").bind(workspaceId).first(),
+        db.prepare("SELECT event_type,reason,created_at FROM customer_account_events WHERE workspace_ref=? ORDER BY created_at").bind(workspaceId).all()
       ]);
-      return json({exported_at:new Date().toISOString(),workspace:{id:customer.workspace_id,email:customer.email,name:customer.display_name,company:customer.company},requests:requests.results||[],updates:updates.results||[]});
+      return json({
+        exported_at:new Date().toISOString(),
+        workspace:{id:workspaceId,email:customer.email,name:customer.display_name,company:customer.company},
+        business_profile:profile||null,
+        requests:requests.results||[],
+        updates:updates.results||[],
+        sales:{
+          opportunities:leads.results||[],
+          activities:activities.results||[],
+          tasks:tasks.results||[],
+          agent_runs:runs.results||[],
+          outcomes:outcomes.results||[],
+          agent_settings:settings||null
+        },
+        account_events:accountEvents.results||[],
+        export_scope:"All customer workspace records available in the active schema. Outcome verification_status is preserved; operator_recorded outcomes are not independently verified revenue."
+      });
     }
     if(path==="/api/customer/requests"&&method==="GET"){
       const result=await db.prepare("SELECT id,subject,body,status,created_at,updated_at FROM customer_requests WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
