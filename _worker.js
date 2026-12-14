@@ -1654,6 +1654,7 @@ async function handleApi(request, env) {
       const now=new Date().toISOString();
       await db.batch([
         db.prepare("INSERT INTO customer_account_events (id,workspace_ref,event_type,reason,created_at) VALUES (?,?, 'account_deleted',?,?)").bind(globalThis.crypto.randomUUID(),workspaceId,reason,now),
+        db.prepare("DELETE FROM customer_invitations WHERE lower(email)=lower(?)").bind(row.email),
         db.prepare("DELETE FROM customer_accounts WHERE id=?").bind(row.account_id)
       ]);
       return json({ok:true,workspace_id:workspaceId,deleted:true,billing_records_retained:true});
