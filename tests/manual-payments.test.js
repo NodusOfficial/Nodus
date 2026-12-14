@@ -24,7 +24,7 @@ test("founder access provisioning requires authentication",async()=>{
 test("founder grants time-bounded access and receives a unique one-time activation link without a shared secret",async()=>{
  const db=database();
  const r=await worker.fetch(new Request("https://nodus.example/api/admin/customer-access",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer founder-secret"},body:JSON.stringify({email:" Client@Example.com ",days:45,note:"Agreed engagement"})}),{LEADS_DB:db,NODUS_ADMIN_TOKEN:"founder-secret"});
- assert.equal(r.status,201);const d=await r.json();assert.equal(d.email,"client@example.com");assert.equal(d.access_days,45);assert.match(d.activation_url,/customer\.html\?invite=/);assert.ok(Date.parse(d.activation_expires_at)>Date.now());assert.ok(db.writes.some(x=>x.sql.includes("INSERT INTO customer_entitlements")));assert.ok(db.writes.some(x=>x.sql.includes("INSERT INTO customer_invitations")));
+ const responseBody=await r.text();assert.equal(r.status,201,responseBody);const d=JSON.parse(responseBody);assert.equal(d.email,"client@example.com");assert.equal(d.access_days,45);assert.match(d.activation_url,/customer\.html\?invite=/);assert.ok(Date.parse(d.activation_expires_at)>Date.now());assert.ok(db.writes.some(x=>x.sql.includes("INSERT INTO customer_entitlements")));assert.ok(db.writes.some(x=>x.sql.includes("INSERT INTO customer_invitations")));
 });
 test("founder access provisioning validates email and duration",async()=>{
  for(const body of [{email:"not-an-email",days:30},{email:"client@example.com",days:0},{email:"client@example.com",days:3651}]){const r=await worker.fetch(new Request("https://nodus.example/api/admin/customer-access",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer founder-secret"},body:JSON.stringify(body)}),{LEADS_DB:database(),NODUS_ADMIN_TOKEN:"founder-secret"});assert.equal(r.status,400)}
@@ -33,7 +33,7 @@ test("valid one-time invitation creates an isolated workspace with Business Memo
  const invitation={id:"invite-1",email:"client@example.com",expires_at:new Date(Date.now()+3600000).toISOString(),accepted_at:""};
  const db=invitationDatabase(invitation);
  const r=await worker.fetch(new Request("https://nodus.example/api/customer/accept-invite",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({invite_token:"a".repeat(48),name:"Client Owner",company:"Client Co",password:"long-secure-password"})}),{LEADS_DB:db});
- assert.equal(r.status,201);const d=await r.json();assert.equal(d.workspace.email,"client@example.com");assert.ok(d.token);
+ const responseBody=await r.text();assert.equal(r.status,201,responseBody);const d=JSON.parse(responseBody);assert.equal(d.workspace.email,"client@example.com");assert.ok(d.token);
  assert.ok(db.writes.some(x=>x.sql.includes("INSERT INTO customer_business_profiles")));
  assert.ok(db.writes.some(x=>x.sql.includes("INSERT INTO customer_sales_agent_settings")));
  assert.ok(db.writes.some(x=>x.sql.includes("UPDATE customer_invitations")));
