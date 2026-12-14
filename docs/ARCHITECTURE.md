@@ -66,4 +66,4 @@ Cloudflare Cron checks active, manually activated organizations. Each organizati
 
 ## Runtime configuration
 
-See `.env.example`. Service-role keys, access codes, Resend keys and operator allowlists are server-side secrets. Public analytics keys and the dashboard origin are runtime public configuration.
+See `.env.example`. Service-role keys, Resend keys and operator allowlists are server-side secrets. PAYPAL_ME_URL is a server-side payment destination setting; public analytics keys and the dashboard origin are runtime configuration.
