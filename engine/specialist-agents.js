@@ -35,9 +35,10 @@ const AGENTS = [
 ];
 
 function parseModelJson(value) {
+  if (value?.response && typeof value.response === "object" && !Array.isArray(value.response)) return value.response;
   const raw = typeof value?.response === "string" ? value.response : typeof value === "string" ? value : "";
   if (!raw || raw.length > 18000) throw new Error("Model response was empty or exceeded the output limit");
-  const cleaned = raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  const cleaned = raw.replace(/^\\s*```(?:json)?/i, "").replace(/```\\s*$/, "").trim();
   const parsed = JSON.parse(cleaned);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Specialist output must be a JSON object");
   return parsed;
