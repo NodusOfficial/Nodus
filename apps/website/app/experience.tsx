@@ -1,4 +1,5 @@
 "use client";
+import "./experience.css";
 import {useState} from "react";
 import {motion,AnimatePresence,useReducedMotion} from "framer-motion";
 
