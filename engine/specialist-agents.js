@@ -139,8 +139,9 @@ function buildDeterministicRevenueMemo({leads,outcomes,sourceIndex}) {
     const type=safeText(outcome.outcome_type,60)||"not recorded";
     counts.set(type,(counts.get(type)||0)+1);
     const currency=safeText(outcome.currency,12).toUpperCase();
-    const value=outcome.recorded_value===null||outcome.recorded_value===undefined?null:Number(outcome.recorded_value);
-    if(currency&&Number.isFinite(value))totals.set(currency,(totals.get(currency)||0)+value);
+    const rawValue=outcome.recorded_value===null||outcome.recorded_value===undefined?NaN:Number(outcome.recorded_value);
+    const value=Number.isFinite(rawValue)?rawValue:null;
+    if(currency&&value!==null)totals.set(currency,(totals.get(currency)||0)+value);
     const label=safeText(lead.company||lead.name,120)||"Recorded opportunity";
     return "- "+label+": "+type+"; recorded value "+(value===null?"not supplied":String(value))+" "+(currency||"currency not supplied")+"; occurred "+(safeText(outcome.outcome_occurred_at,80)||"date not supplied")+"; verification "+(safeText(outcome.verification_status,80)||"not supplied")+".";
   });
