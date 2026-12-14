@@ -1,25 +1,39 @@
-# Interface Specification
+# NODUS Interface Specification
 
 ## Visual direction
-Premium, restrained, high-contrast interface informed by Linear's clarity and Anthropic's editorial restraint, with an original NODUS identity. Dark obsidian/charcoal surfaces, warm ivory text, muted stone metadata and restrained champagne accents. Avoid purple, clutter, gratuitous gradients and generic AI-chat layouts.
 
-## Navigation
-Overview, Intelligence, Operations, Business, Opportunities, Tasks, Deliverables, Settings. Central Intelligence is the primary supervisory presence. Individual agent internals are collapsed by default and expandable from Operations. Agents are never presented as conversational personas.
+Premium, restrained and editorial. Dark obsidian and charcoal surfaces, warm ivory text, muted stone metadata and restrained champagne accents. Avoid purple, clutter, gratuitous gradients and generic AI-chat layouts.
 
-## Overview
-Current business state, highest priorities, new opportunities, active risks, recent changes and Central Intelligence cycle status. Every item explains why it matters.
+## Primary navigation
 
-## Intelligence
-Verified findings with what matters, why, recommended action, evidence/source links, confidence and its basis, verification state, owner, due date and outcome tracking.
+Operational Briefing, Health, Insights, Opportunities, Risks, Clients, Projects, Tasks, Memory, Deliverables, Access and Settings. Private operator supervision is not a customer navigation item.
 
-## Operations
-Inspectable execution timeline: central objective, assigned tasks, dependencies, progress, agent receipts, verification decisions, rejected/retried work, cycle duration and errors. Supervisor-first; agent details secondary.
+## First screen: Operational Briefing
 
-## Business
-Tenant-scoped clients, projects, tasks and opportunities with create/edit/search/filter and CSV import.
+The first authenticated screen must answer:
 
-## Deliverables
-Operations feed for immediate findings plus a persistent, versioned deliverables library with evidence, status and history.
+- What is the current state of the business?
+- Which opportunities matter now?
+- Which risks need attention?
+- What action should happen next?
+- What evidence supports the finding?
+- How confident is the system in the evidence?
+- What changed since the last cycle?
 
-## Demo
-An isolated sample organization with illustrative data. Demo actions never mutate customer organizations. Demo outputs are labeled illustrative and use the same engine code paths.
+Each recommendation exposes rationale, evidence, confidence, alternative explanation, verification state and priority factors.
+
+## Business Memory
+
+Memory is inspectable. It shows clients, projects, tasks, opportunities, communications, history, relationship edges and dependencies. Source records remain accessible.
+
+## Health and Insights
+
+Health displays aggregate business health and prior/evidence/updated probability estimates. Insights displays observed forecast performance and recommendation outcome distribution. Brier scores are labelled as forecast error, not a success percentage.
+
+## Actions and feedback
+
+Users can accept, reject, ignore or complete recommendations. Feedback is recorded and affects future ranking. No action is represented as executed until a durable execution record exists.
+
+## Demonstration
+
+The public demonstration transforms synthetic business signals through memory, inference, verification and ranking. It must clearly label synthetic records and show why a finding passed or failed verification.
