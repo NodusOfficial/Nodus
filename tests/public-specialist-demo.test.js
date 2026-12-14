@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import worker from "../_worker.js";
+
+class LocalStatement{
+ constructor(database,sql){this.database=database;this.sql=sql;this.values=[]}
+ bind(...values){this.values=values;return this}
+ async first(){return this.database.prepare(this.sql).get(...this.values)??null}
+ async all(){return {results:this.database.prepare(this.sql).all(...this.values)}}
+ async run(){const result=this.database.prepare(this.sql).run(...this.values);return {meta:{changes:Number(result.changes),last_row_id:Number(result.lastInsertRowid||0)}}}
+}
+class LocalD1{
+ constructor(database){this.database=database}
+ prepare(sql){return new LocalStatement(this.database,sql)}
+ async batch(statements){this.database.exec("BEGIN");try{const out=[];for(const statement of statements)out.push(await statement.run());this.database.exec("COMMIT");return out}catch(error){this.database.exec("ROLLBACK");throw error}}
+}
+async function environment(){
+ const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
+ const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\\d+_.+\\.sql$/.test(name)).sort();
+ for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
+ const env={LEADS_DB:new LocalD1(sqlite),AI:{async run(model,request){
+  const role=request.messages[0].content.match(/Your role: ([^\\n]+)/)?.[1]||"";
+  const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Create editable")?"follow_up_draft":"revenue_operations_memo";
+  const leadId="demo-opportunity-northstar";
+  return {response:JSON.stringify({summary:"Synthetic evidence reviewed.",findings:[{title:"Review next step",detail:"Confirm the recorded action.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the recorded opportunity need and confirm the next internal step.",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}]})};
+ }}};
+ return {sqlite,env};
+}
+async function call(env,ip){
+ const response=await worker.fetch(new Request("https://nodus.test/api/demo/specialists",{method:"POST",headers:{"CF-Connecting-IP":ip,"Content-Type":"application/json"},body:"{}"}),env);
+ let data={};try{data=await response.json()}catch{}
+ return {response,data};
+}
+
+test("public live demo runs four specialists on synthetic data and enforces per-network limits",async()=>{
+ const {sqlite,env}=await environment();
+ try{
+  const first=await call(env,"198.51.100.11");
+  assert.equal(first.response.status,200,JSON.stringify(first.data));
+  assert.equal(first.data.demo,true);
+  assert.equal(first.data.completed_agents,4);
+  assert.equal(first.data.assets.length,4);
+  assert.ok(first.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id==="demo-opportunity-northstar"));
+  assert.equal(first.data.supervisor.human_review_required,true);
+  assert.ok(first.data.notice.includes("Synthetic example data only"));
+  const replay=await call(env,"198.51.100.11");
+  assert.equal(replay.response.status,429);
+  const globalCount=sqlite.prepare("SELECT request_count FROM request_rate_limits WHERE bucket_key LIKE 'global:public-specialist-demo-global'").get().request_count;
+  assert.equal(globalCount,2);
+ }finally{sqlite.close()}
+});
