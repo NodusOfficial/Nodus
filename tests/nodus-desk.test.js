@@ -24,6 +24,8 @@ test("NODUS Operations Desk invokes the evidence-led operating cycle and renders
   assert.ok(js.includes("Accept draft"));
   assert.ok(js.includes("Conversation history is not saved"));
   assert.ok(js.includes("does not generate customer messages or change external systems"));
+  assert.ok(js.includes("run nodus|operating cycle|workstream"));
+  assert.doesNotMatch(js,/sales_enablement|follow_up_draft|four specialist agents/);
   assert.ok(js.includes("does not combine unlike currencies"));
   assert.doesNotMatch(js, /Northstar|Meridian|84K/);
   assert.ok(css.includes(".nodus-sidebar"));
