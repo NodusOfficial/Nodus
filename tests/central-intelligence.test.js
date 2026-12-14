@@ -60,3 +60,12 @@ test("task priority mapping remains deterministic", () => {
   assert.equal(taskPriority(25), "normal");
   assert.equal(taskPriority(2), "low");
 });
+
+test("Central Intelligence carries Business Memory into its tenant-scoped decision", () => {
+  const profile={company:"Northstar Supply",industry:"Wholesale distribution",revenue_model:"B2B recurring supply",target_customers:"Regional retailers",sales_process:"Qualification → sample → proposal",profile_status:"complete"};
+  const result=runCentralIntelligence({workspaceId:"workspace-a",now,leads:[overdueLead],businessProfile:profile});
+  assert.equal(result.business_context.industry,"Wholesale distribution");
+  assert.equal(result.business_context.profile_status,"complete");
+  assert.equal(result.metrics.business_profile_fields_populated,5);
+  assert.equal(result.guardrails.workspace_scope,"workspace-a");
+});
