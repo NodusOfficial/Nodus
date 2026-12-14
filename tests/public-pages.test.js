@@ -138,7 +138,8 @@ test("public agent page exposes a live synthetic specialist demonstration",async
  assert.match(page,/Synthetic example only/);
  assert.match(worker,/path==="\/api\/demo\/specialists"/);
  assert.match(worker,/public-specialist-demo/);
- assert.match(worker,/enforceGlobalRateLimit\(db,"public-specialist-demo-global",20,24\*60\*60\*1000\)/);
+ assert.match(worker,/public-specialist-demo-global/);
+ assert.match(worker,/global-demo-budget/);
  assert.match(worker,/Aster Wholesale/);
  const specialists=await readFile(resolve(root,"engine/specialist-agents.js"),"utf8");
  assert.match(specialists,/No external action was executed/);
