@@ -1,34 +1,51 @@
 # NODUS Product Specification
 
 ## Positioning
-**NODUS — The AI Operating Layer for Businesses.** Homepage headline: **Stop Losing Track Of What Matters.** Subheadline: NODUS continuously identifies opportunities, risks and next actions across your business.
 
-First product: NODUS Operator. Initial market: recruitment agencies, with a data model extensible to marketing agencies, web agencies, consultants and other service businesses.
+**NODUS — Business Operating Intelligence System.**
+
+NODUS continuously turns business signals into understanding and verified action. It is not a chatbot, CRM, project-management product or generic AI wrapper.
+
+## Initial market
+
+Service businesses: agencies, recruiters, consultancies and professional-services teams. Their work depends on client relationships, active projects, tasks, proposals, follow-ups and delivery outcomes.
 
 ## Customer problem
-Owners cannot reliably see what deserves attention because leads, clients, projects, tasks, opportunities and follow-ups are fragmented. NODUS converts these records into an evidence-backed view of what matters, why it matters, what is at risk, what opportunity exists, what should happen next and what changed after action.
 
-## Exactly five specialist agents
-1. **Memory Agent** — validates, normalizes and maintains structured business context.
-2. **Opportunity Agent** — detects untouched opportunities, follow-up opportunities and supported expansion signals.
-3. **Risk Agent** — detects overdue work, neglected clients and stalled projects.
-4. **Recommendation Agent** — turns accepted findings into specific, prioritized suggested actions.
-5. **Verification Agent** — independently challenges recommendations, reasoning, source existence, freshness and rule compliance.
+Owners and teams lose commercial context across disconnected records. Follow-ups slip, opportunities stall, clients receive inconsistent attention, projects drift and priorities compete without a reliable basis.
 
-Central Intelligence supervises these agents. It plans cycles, assigns scoped microtasks, manages dependencies, compares findings, rejects contradictions, retries bounded failures, synthesizes accepted results and publishes verified deliverables.
+## Product outcome
 
-## Operating model
-- Event-driven analysis after meaningful record changes.
-- Scheduled monitoring for records that become stale or overdue with time.
-- Manual record entry and CSV import at launch; integrations progressively.
-- Mixed autonomy: approval for consequential actions; low-risk internal actions only under explicit organization policy.
-- Customers never prompt or supervise individual agents.
+NODUS gives the business a continuously updated operating picture:
 
-## First sellable scope
-Website, authentication, organization creation, onboarding, clients, projects, opportunities, tasks, CSV import, risk/recommendation/verification engines, Central Intelligence, operations feed, deliverables, demo workspace, manual payment verification.
+- What is happening?
+- What has changed?
+- What matters now?
+- What is at risk?
+- Which opportunity deserves attention?
+- What action should happen next?
+- What evidence supports that action?
+- What happened after the action was taken?
 
-## Pricing
-Starter: $99/month. Growth: $299/month. PayPal.me with manual verification; do not represent this as automated recurring billing.
+## Product surface
 
-## Non-goals
-No general chatbot, agent personas, CRM replacement, autonomous external communications without real integrations, fake activity, fabricated evidence or simulated execution presented as live work.
+- Operational Briefing.
+- Opportunity and Risk Intelligence.
+- Client and Project Health.
+- Business Memory and relationship graph.
+- Evidence-backed recommendations.
+- Probability estimates with priors and evidence.
+- Outcome feedback and learning.
+- Forecast performance evaluation.
+
+## User journey
+
+Visitor → understand the operating problem → experience the synthetic demonstration → create a workspace with magic-link authentication → add business context → receive an Operational Briefing → review evidence and actions → record outcomes → NODUS learns.
+
+## Access model
+
+Evaluation workspaces have limited manual operating capacity. Private access is approved and activated by the NODUS operator. The access code is a server-side secret. Public fixed-price checkout and payment-provider subscriptions are not part of the current access model.
+
+## Product trust
+
+The system withholds unsupported findings. Evidence confidence is distinct from commercial outcome probability. Probability estimates use explicit heuristic priors and likelihood ratios; forecast performance is evaluated against later outcomes. Disconnected external systems are not claimed as observed.
