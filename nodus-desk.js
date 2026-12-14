@@ -67,7 +67,7 @@ function addMessage(role,text){
 }
 function appendDetail(body,detail){
  const panel=create("div","nodus-chat-response");
- if(detail.description)panel.append(create("p","","",detail.description));
+ if(detail.description)panel.append(create("p","",detail.description));
  if(detail.stats?.length){
   const grid=create("div","nodus-chat-stats");
   for(const item of detail.stats){const card=create("div","nodus-chat-stat");card.append(create("small","",item.label),create("strong","",item.value));grid.append(card)}
