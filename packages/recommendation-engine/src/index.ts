@@ -1,5 +1,6 @@
 import type {Finding} from "@nodus/opportunity-engine";import type {RiskFinding} from "@nodus/risk-engine";
-export type PriorityBreakdown={impact:number;urgency:number;confidence:number;evidenceStrength:number;expectedOutcome:number;learningAdjustment:number;total:number};\nexport type Candidate={findingId:string;findingType:string;title:string;rationale:string;suggestedAction:string;priority:"low"|"medium"|"high"|"urgent";priorityScore:number;sourceTable:string;sourceId:string;sourceField:string;observedValue:unknown;observedAt:string;ruleId:string;ruleThresholdDays?:number;businessValue?:number;learningAdjustment?:number;priorityBreakdown?:PriorityBreakdown};
+export type PriorityBreakdown={impact:number;urgency:number;confidence:number;evidenceStrength:number;expectedOutcome:number;learningAdjustment:number;total:number};
+export type Candidate={findingId:string;findingType:string;title:string;rationale:string;suggestedAction:string;priority:"low"|"medium"|"high"|"urgent";priorityScore:number;sourceTable:string;sourceId:string;sourceField:string;observedValue:unknown;observedAt:string;ruleId:string;ruleThresholdDays?:number;businessValue?:number;learningAdjustment?:number;priorityBreakdown?:PriorityBreakdown};
 const baseScore={urgent:88,high:72,medium:54,low:34} as const;
 function scorePriority(f:Finding|RiskFinding,now:Date):number{
  const urgency=baseScore[f.priority]??34;
