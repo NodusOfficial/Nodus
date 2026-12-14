@@ -23,6 +23,7 @@ function customerDatabase() {
               session_id: "session-a"
             };
           }
+          if (this.sql.includes("FROM customer_business_profiles")) return { company:"Northstar Supply", industry:"Wholesale distribution", revenue_model:"B2B recurring supply", target_customers:"Regional retailers", sales_process:"Qualification to proposal", profile_status:"complete" };
           if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=? AND idempotency_key=?")) return { id:"outcome-a", lead_id:"lead-a", outcome_type:"won", recorded_value:12500, currency:"USD", occurred_at:"2026-12-13T12:00:00.000Z", evidence_note:"", verification_status:"operator_recorded" };
           if (this.sql.includes("FROM customer_sales_leads WHERE id=? AND workspace_id=?")) {
             return this.values[0] === "lead-a" && this.values[1] === "workspace-a"
@@ -105,6 +106,8 @@ test("customer can set an objective for Central Intelligence within the authenti
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.report.deterministic_review.central_intelligence.objective.text, objective);
+  assert.equal(body.report.deterministic_review.central_intelligence.business_context.industry, "Wholesale distribution");
+  assert.equal(body.report.deterministic_review.central_intelligence.business_context.profile_status, "complete");
   assert.equal(body.report.deterministic_review.central_intelligence.guardrails.external_communications, false);
 });
 
