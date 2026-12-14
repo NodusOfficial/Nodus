@@ -145,6 +145,7 @@ async function handleApi(request, env) {
       customerRecoveryReady,
       customerLifecycleReady,
       customerSalesReady,
+      customerOutcomeReady,
       customerBusinessMemoryReady,
       billingSchemaReady,
       manualPaymentSchemaReady
@@ -153,6 +154,7 @@ async function handleApi(request, env) {
       hasTables(["customer_password_resets"]),
       hasTables(["customer_account_events"]),
       hasTables(["customer_sales_leads", "customer_sales_activities", "customer_sales_agent_settings", "customer_sales_agent_runs", "customer_sales_tasks"]),
+      hasTables(["customer_sales_outcomes"]),
       hasTables(["customer_business_profiles"]),
       hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"]),
       hasTables(["manual_payment_submissions", "customer_entitlements"])
@@ -171,6 +173,7 @@ async function handleApi(request, env) {
       customerDataExport: Boolean(customerSchemaReady),
       customerDataDeletion: Boolean(customerSchemaReady && customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady),
+      revenueOutcomeFeedback: Boolean(customerSchemaReady && customerSalesReady && customerOutcomeReady),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.AI),
       billing: false,
       manualPaymentIntake: false,
