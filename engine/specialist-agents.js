@@ -1,4 +1,4 @@
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const MAX_LEADS = 80;
 const MAX_ACTIVITY = 160;
 const FIELD_ALLOWLIST = new Set([
