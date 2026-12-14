@@ -10,11 +10,12 @@ export async function POST(request:Request){
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
  const code=typeof body.code==="string"?body.code.trim():"";if(code.length<8||code.length>128)return NextResponse.json({error:"Enter a valid activation code."},{status:400});
  const expected=process.env.NODUS_ACCESS_CODE;if(!expected)return NextResponse.json({error:"Manual activation is not configured. Contact the NODUS operator."},{status:503});
+ const admin=createAdminClient();
  const{data:allowed,error:rateLimitError}=await admin.rpc("consume_manual_access_attempt",{p_org_id:member.organization_id,p_user_id:user.id,p_max:5,p_window_seconds:900});
  if(rateLimitError)return NextResponse.json({error:"Activation attempts could not be checked safely."},{status:503});
  if(!allowed)return NextResponse.json({error:"Too many activation attempts. Try again later."},{status:429});
  if(!await equalSecret(code,expected))return NextResponse.json({error:"That activation code is not valid."},{status:403});
- const admin=createAdminClient();const{data:organization,error:readError}=await admin.from("organizations").select("id,plan,access_status").eq("id",member.organization_id).single();
+ const{data:organization,error:readError}=await admin.from("organizations").select("id,plan,access_status").eq("id",member.organization_id).single();
  if(readError||!organization)return NextResponse.json({error:"Workspace access could not be checked."},{status:503});
  if(organization.plan==="manual"&&organization.access_status==="active")return NextResponse.json({ok:true,alreadyActive:true});
  const{error:updateError}=await admin.from("organizations").update({plan:"manual",access_status:"active"}).eq("id",member.organization_id);
