@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runScheduledSalesAgent } from "../workers/sales-agent.js";
 
-function databaseFixture({ existingTasks = [], leads = null, activities = [] } = {}) {
+function databaseFixture({ existingTasks = [], leads = null, activities = [], businessProfile = null } = {}) {
   const calls = [];
   const batchSizes = [];
   const insertedTasks = [];
@@ -33,7 +33,7 @@ function databaseFixture({ existingTasks = [], leads = null, activities = [] } =
           if (this.sql.includes("FROM customer_sales_activities")) return { results: activities };
           return { results: [] };
         },
-        async first() { return null; },
+        async first() { if (this.sql.includes("FROM customer_business_profiles")) return businessProfile; return null; },
         async run() { calls.push({ sql: this.sql, args: this.args }); return { meta: { changes: 1 } }; }
       };
       return statement;
@@ -84,6 +84,17 @@ test("scheduled agent reviews only active paid workspaces and creates idempotent
   assert.ok(taskWrite);
   assert.equal(taskWrite.args[1], "workspace-a");
   assert.ok(taskWrite.args[3]);
+});
+
+test("scheduled Central Intelligence consumes the workspace Business Memory profile", async () => {
+  const profile={company:"Northstar Supply",industry:"Wholesale distribution",revenue_model:"B2B recurring supply",target_customers:"Regional retailers",sales_process:"Qualification to proposal",profile_status:"complete"};
+  const {db,calls}=databaseFixture({businessProfile:profile});
+  const result=await runScheduledSalesAgent({LEADS_DB:db},new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.completed,1);
+  const run=calls.find(call=>call.sql.includes("INSERT INTO customer_sales_agent_runs")&&call.args?.[2]==="completed");
+  const report=JSON.parse(run.args[5]);
+  assert.equal(report.deterministic_review.central_intelligence.business_context.industry,"Wholesale distribution");
+  assert.equal(report.deterministic_review.central_intelligence.business_context.profile_status,"complete");
 });
 
 test("scheduled agent automatically resolves only obsolete NODUS tasks and verifies the write", async () => {
