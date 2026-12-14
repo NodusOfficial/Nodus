@@ -50,7 +50,7 @@ const boundary=create("span","nodus-chat-boundary","Workspace records only · En
 const send=create("button","nodus-chat-send","↑");send.type="submit";send.setAttribute("aria-label","Send message");
 bottom.append(boundary,send);composer.append(input,bottom);composerWrap.append(composer);
 const suggestions=create("div","nodus-chat-suggestions");
-const prompts=["Run the specialist team","Review my pipeline","Prepare opportunity briefs","Show overdue follow-ups"];
+const prompts=["Run NODUS operating cycle","Review my pipeline","Prepare opportunity briefs","Show overdue follow-ups"];
 let submitPrompt=()=>{};
 for(const prompt of prompts){const button=create("button","",prompt);button.type="button";button.addEventListener("click",()=>{input.value=prompt;submitPrompt()});suggestions.append(button)}
 const footnote=create("p","nodus-chat-footnote","NODUS reports recorded evidence. It does not infer buyer intent, guarantee revenue, send customer messages or make commercial commitments. Conversation history is not saved.");
@@ -79,9 +79,9 @@ function appendDetail(body,detail){
   panel.append(list);
  }
  if(detail.assets?.length){
-  panel.append(create("div","nodus-chat-meta","SPECIALIST DELIVERABLES / "+detail.assets.length));
+  panel.append(create("div","nodus-chat-meta","OPERATIONAL WORK PRODUCTS / "+detail.assets.length));
   const grid=create("div","nodus-chat-assets");
-  const names={pipeline_diagnostics:"Pipeline diagnostics",opportunity_strategy:"Opportunity strategy",sales_enablement:"Sales enablement",revenue_review:"Revenue review"};
+  const names={pipeline_diagnostics:"Pipeline diagnostics",opportunity_strategy:"Opportunity strategy",customer_continuity:"Customer continuity",revenue_review:"Revenue review"};
   for(const asset of detail.assets){
    const card=create("article","nodus-chat-asset");
    const header=create("div","nodus-chat-asset-head");
@@ -146,20 +146,20 @@ async function tasksAnswer(){
  return {text:tasks.length?"These are the open internal tasks currently recorded.":"No open internal tasks are currently recorded.",detail:{description:"Tasks are internal review work. Their presence does not mean a customer-facing action has been completed.",stats:[{label:"Open tasks returned",value:tasks.length}],items,meta:"Source: customer workspace task queue."}};
 }
 async function reviewAnswer(prompt){
- const objective=String(prompt||"Review revenue operations and prepare evidence-backed specialist deliverables.").trim().slice(0,1200);
- const data=await request("/api/customer/sales/agent/orchestrate",{method:"POST",body:JSON.stringify({objective})});
+ const objective=String(prompt||"Review revenue operations and prepare evidence-backed internal work products.").trim().slice(0,1200);
+ const data=await request("/api/customer/sales/agent/operate",{method:"POST",body:JSON.stringify({objective})});
  const assets=data.assets||[];
  const stats=[
-  {label:"Specialists completed",value:String(data.completed_agents??0)+"/4"},
+  {label:"Workstreams completed",value:String(data.completed_workstreams??0)+"/"+String(data.workstream_count??0)},
   {label:"Deliverables produced",value:assets.length},
   {label:"Opportunities reviewed",value:data.input_count??0},
-  {label:"Specialists failed",value:data.failed_agents??0}
+  {label:"Workstreams failed",value:data.failed_workstreams??0}
  ];
  const items=(data.steps||[]).map(step=>({title:step.title||step.agent_key,description:step.summary||step.error||step.status}));
  return {
-  text:"NODUS delegated this objective to "+(data.completed_agents??0)+" of 4 specialists and saved "+assets.length+" source-linked work products.",
+  text:"NODUS completed "+(data.completed_workstreams??0)+" of "+(data.workstream_count??0)+" evidence-selected workstreams and saved "+assets.length+" source-linked work products.",
   detail:{
-   description:"The specialist team worked against this authenticated workspace. Reports, opportunity briefs and drafts are tied to recorded source fields. Review each asset before accepting it. NODUS does not send messages or change external systems.",
+   description:"Central Intelligence built the canonical state and selected only workstreams warranted by this authenticated workspace. Each work product is tied to recorded source fields. Review every asset before accepting it. NODUS does not generate customer messages or change external systems.",
    stats,items,assets,
    meta:"JOB "+data.job_id+" · "+data.model+" · "+data.status.toUpperCase()+" · HUMAN REVIEW REQUIRED"
   }
@@ -174,7 +174,7 @@ async function searchAnswer(prompt){
 }
 async function answer(prompt){
  const q=prompt.toLowerCase();
- if(/\\b(help|what can you do|capabilit)/.test(q))return {text:"I can dispatch four specialist agents against the current workspace: pipeline diagnostics, opportunity strategy, sales enablement and revenue review. They produce source-linked reports, action briefs, meeting briefs and editable follow-up drafts for operator review. I can also inspect overdue follow-ups, open tasks and pipeline values.",detail:{description:"NODUS does not send messages, contact customers, change prices, negotiate, close deals or modify external systems. Every generated asset remains a draft until you review it.",items:[{title:"Run the specialist team",description:"Dispatch all four specialists and produce a source-linked work pack."},{title:"Review my pipeline",description:"Analyse current opportunities and produce evidence-backed actions."},{title:"Prepare opportunity briefs",description:"Create internal next-step briefs for active opportunities."},{title:"Show overdue follow-ups",description:"List open records with past follow-up dates."}]}};
+ if(/\\b(help|what can you do|capabilit)/.test(q))return {text:"I can dispatch four specialist agents against the current workspace: pipeline diagnostics, opportunity strategy, sales enablement and revenue review. They produce source-linked reports, action briefs, meeting briefs and editable follow-up drafts for operator review. I can also inspect overdue follow-ups, open tasks and pipeline values.",detail:{description:"NODUS does not send messages, contact customers, change prices, negotiate, close deals or modify external systems. Every generated asset remains a draft until you review it.",items:[{title:"Run NODUS operating cycle",description:"Evaluate the canonical workspace state and activate only evidence-relevant workstreams."},{title:"Review my pipeline",description:"Analyse current opportunities and produce evidence-backed actions."},{title:"Prepare opportunity briefs",description:"Create internal next-step briefs for active opportunities."},{title:"Show overdue follow-ups",description:"List open records with past follow-up dates."}]}};
  if(/\b(review|analyse|analyze|priorit|revenue review|run the agent|specialist|agent team|opportunity briefs|delegate)\b/.test(q))return reviewAnswer(prompt);
  if(/\b(overdue|follow.?ups? due|past due)\b/.test(q))return overdueAnswer();
  if(/\b(tasks?|task queue|work queue)\b/.test(q))return tasksAnswer();
