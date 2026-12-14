@@ -1,9 +1,8 @@
 import {NextResponse} from "next/server";
 import {Resend} from "resend";
-export const runtime="nodejs";
+export const runtime="edge";
 const recent=new Map<string,{count:number;reset:number}>();
 const clean=(value:unknown,max:number)=>typeof value==="string"?value.trim().slice(0,max):"";
-const escapeText=(value:string)=>value.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]!));
 export async function POST(request:Request){
  const origin=request.headers.get("origin");if(origin&&new URL(origin).host!==new URL(request.url).host)return NextResponse.json({error:"Origin not allowed."},{status:403});
  const ip=request.headers.get("cf-connecting-ip")??request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()??"unknown";
