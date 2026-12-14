@@ -10,7 +10,7 @@ export async function PATCH(request:Request){
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
  const name=typeof body.name==="string"?body.name.trim():"";const industry=String(body.industry??"");
  const interval=Number(body.analysisIntervalHours),neglected=Number(body.neglectedClientDays),stalled=Number(body.stalledProjectDays);
- const allowedIndustries=["service_business","agency","consultancy","recruitment","professional_services","other"];
+ const allowedIndustries=["service_business","marketing_agency","web_agency","consulting","recruitment"];
  if(name.length<2||name.length>100||!allowedIndustries.includes(industry))return NextResponse.json({error:"Enter a valid organization name and business type."},{status:400});
  if(![1,2,4,6,12,24].includes(interval)||!Number.isInteger(neglected)||neglected<3||neglected>180||!Number.isInteger(stalled)||stalled<3||stalled>90)return NextResponse.json({error:"Analysis interval or risk thresholds are outside the allowed range."},{status:400});
  const scheduled=body.scheduledAnalysisEnabled===true;const access=(member as any).organizations;
