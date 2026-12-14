@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
-function entries(value:FormDataEntryValue|null,max:number,maxLength:number){return String(value??"").split(/[\\n,]/).map(x=>x.trim()).filter(Boolean).slice(0,max).map(x=>x.slice(0,maxLength));}
+function entries(value:FormDataEntryValue|null,max:number,maxLength:number){return String(value??"").split(/[\r\n,]/).map(x=>x.trim()).filter(Boolean).slice(0,max).map(x=>x.slice(0,maxLength));}
 export async function POST(request:Request){
  const supabase=await createClient();const{data:{user}}=await supabase.auth.getUser();
  if(!user)return NextResponse.redirect(new URL("/login",request.url));
