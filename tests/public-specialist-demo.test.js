@@ -47,7 +47,8 @@ test("public live demo runs four specialists on synthetic data and enforces per-
   assert.ok(first.data.notice.includes("Synthetic example data only"));
   const replay=await call(env,"198.51.100.11");
   assert.equal(replay.response.status,429);
-  const globalCount=sqlite.prepare("SELECT request_count FROM request_rate_limits WHERE bucket_key LIKE 'global:public-specialist-demo-global'").get().request_count;
-  assert.equal(globalCount,2);
+  const buckets=sqlite.prepare("SELECT COUNT(*) AS n, SUM(request_count) AS total FROM request_rate_limits").get();
+  assert.equal(buckets.n,2);
+  assert.equal(buckets.total,4);
  }finally{sqlite.close()}
 });
