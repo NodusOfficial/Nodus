@@ -74,21 +74,21 @@ function validateWorkstreamOutput(workstream, output, sourceIndex) {
     const field = String(ref?.field || "");
     return FIELD_ALLOWLIST.has(field) && sourceIndex.get(leadId)?.has(field);
   }).map(ref=>({lead_id:String(ref.lead_id),field:String(ref.field)})) : [];
-  const findings = Array.isArray(output.findings) ? output.findings.slice(0,MAX_FINDINGS).map(item=>({
+  const findings = Array.isArray(output.findings) ? output.findings.map(item=>({
     title:safeText(item?.title,160),
     detail:safeText(item?.detail,1200),
     priority:["urgent","high","normal","low"].includes(item?.priority)?item.priority:"normal",
     lead_id:sourceIndex.has(String(item?.lead_id||""))?String(item.lead_id):null,
     source_refs:validRefs(item?.source_refs)
-  })).filter(item=>item.title && item.detail && item.source_refs.length) : [];
-  const assets = Array.isArray(output.assets) ? output.assets.slice(0,MAX_ASSETS).map(item=>({
+  })).filter(item=>item.title && item.detail && item.source_refs.length).slice(0,MAX_FINDINGS) : [];
+  const assets = Array.isArray(output.assets) ? output.assets.map(item=>({
     asset_type:String(item?.asset_type||""),
     title:safeText(item?.title,180),
     content_markdown:safeText(item?.content_markdown,1200),
     lead_id:sourceIndex.has(String(item?.lead_id||""))?String(item.lead_id):null,
     source_refs:validRefs(item?.source_refs)
   })).filter(item=>workstream.assetTypes.includes(item.asset_type) && item.title && item.content_markdown && item.source_refs.length &&
-    (!["opportunity_action_brief","contact_readiness_brief","meeting_brief"].includes(item.asset_type) || item.lead_id)) : [];
+    (!["opportunity_action_brief","contact_readiness_brief","meeting_brief"].includes(item.asset_type) || item.lead_id)).slice(0,MAX_ASSETS) : [];
   return {
     summary:safeText(output.summary,1600).split(/\\s+/).slice(0,60).join(" "),
     findings,
