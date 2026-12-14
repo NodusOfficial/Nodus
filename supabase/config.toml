@@ -1,0 +1,4 @@
+project_id = "hyglhbnkzzeizvovtrcd"
+
+[functions.nodus-billing]
+verify_jwt = false
