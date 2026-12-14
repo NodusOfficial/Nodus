@@ -7,8 +7,7 @@ type Assessment={businessType:string;teamSize:string;primaryProblem:string;works
 const businessTypes=[["agency","Agency"],["consulting","Consulting"],["recruitment","Recruitment"],["service_business","Service business"]];
 const teamSizes=[["solo","Solo"],["2-10","2–10"],["11-50","11–50"],["50+","50+"]];
 const problems=[["opportunities","Invisible opportunities"],["delays","Project delays"],["retention","Client retention"],["scaling","Scaling operations"],["visibility","Team visibility"]];
-export function SignupForm(){
- const initialPlan=typeof window!=="undefined"?new URLSearchParams(window.location.search).get("plan")??"free":"free";
+export function SignupForm({initialPlan="free"}:{initialPlan?:string}){
  const[step,setStep]=useState(1);const[assessment,setAssessment]=useState<Assessment>({businessType:"agency",teamSize:"2-10",primaryProblem:"opportunities",workspaceName:"",services:"",plan:["free","starter","growth"].includes(initialPlan)?initialPlan:"free"});
  const[name,setName]=useState("");const[email,setEmail]=useState("");const[message,setMessage]=useState("");const[busy,setBusy]=useState(false);const[sent,setSent]=useState(false);
  const update=(key:keyof Assessment,value:string)=>setAssessment(a=>({...a,[key]:value}));
