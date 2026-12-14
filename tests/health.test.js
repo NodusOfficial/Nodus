@@ -102,3 +102,34 @@ test("health rejects partially applied customer and billing schemas", async () =
   assert.equal(body.capabilities.revenueOutcomeFeedback, false);
   assert.equal(body.capabilities.billing, false);
 });
+
+
+test("health identifies a production Pages deployment from injected commit metadata", async () => {
+  const commit = "a".repeat(40);
+  const response = await worker.fetch(new Request("https://nodus.example/api/health"), {
+    CF_PAGES: "1",
+    CF_PAGES_BRANCH: "main",
+    CF_PAGES_COMMIT_SHA: commit,
+    CF_PAGES_URL: "https://preview-hash.nodus-official.pages.dev"
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.capabilities.productionDeploymentVerified, true);
+  assert.deepEqual(body.deployment, {
+    platform: "cloudflare-pages",
+    branch: "main",
+    commit,
+    url: "https://preview-hash.nodus-official.pages.dev"
+  });
+});
+
+test("health does not mark a preview branch as a production deployment", async () => {
+  const response = await worker.fetch(new Request("https://nodus.example/api/health"), {
+    CF_PAGES: "1",
+    CF_PAGES_BRANCH: "feature/preview",
+    CF_PAGES_COMMIT_SHA: "b".repeat(40),
+    CF_PAGES_URL: "https://preview-hash.nodus-official.pages.dev"
+  });
+  const body = await response.json();
+  assert.equal(body.capabilities.productionDeploymentVerified, false);
+});
