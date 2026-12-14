@@ -69,13 +69,18 @@ function sourceIndexFor(leads, activities, outcomes) {
   return index;
 }
 
-function validateWorkstreamOutput(workstream, output, sourceIndex) {
+function validateWorkstreamOutput(workstream, output, sourceIndex, outcomeRows=[]) {
   const validRefs = refs => Array.isArray(refs) ? refs.filter(ref => {
     const leadId = String(ref?.lead_id || "");
     const field = String(ref?.field || "");
     return !!ref && typeof ref === "object" && sourceIndex.has(leadId) &&
       FIELD_ALLOWLIST.has(field) && sourceIndex.get(leadId).has(field);
   }).slice(0,12).map(ref=>({lead_id:String(ref.lead_id),field:String(ref.field)})) : [];
+  const outcomeTypeRefs=outcomeRows.map(row=>({lead_id:String(row.lead_id||""),field:"outcome_type"}))
+    .filter(ref=>ref.lead_id && sourceIndex.get(ref.lead_id)?.has(ref.field));
+  const outcomeValueRefs=outcomeRows.map(row=>({lead_id:String(row.lead_id||""),field:"recorded_value"}))
+    .filter(ref=>ref.lead_id && sourceIndex.get(ref.lead_id)?.has(ref.field));
+  const canonicalOutcomeRefs=[...outcomeTypeRefs,...outcomeValueRefs].slice(0,12);
   const findings = Array.isArray(output.findings) ? output.findings.map(item=>({
     title:safeText(item?.title,160),
     detail:safeText(item?.detail,1200),
@@ -87,19 +92,20 @@ function validateWorkstreamOutput(workstream, output, sourceIndex) {
   const assets = Array.isArray(output.assets) ? output.assets.map(item=>{
     const asset_type=String(item?.asset_type||"");
     const rawLeadId=item?.lead_id;
-    const lead_id=typeof rawLeadId==="string"&&sourceIndex.has(rawLeadId)?rawLeadId:null;
-    const portfolio=rawLeadId===null&&PORTFOLIO_ASSET_TYPES.has(asset_type);
+    const canonicalRevenueMemo=workstream.key==="revenue_review"&&asset_type==="revenue_operations_memo";
+    const lead_id=canonicalRevenueMemo?null:typeof rawLeadId==="string"&&sourceIndex.has(rawLeadId)?rawLeadId:null;
+    const portfolio=canonicalRevenueMemo || (rawLeadId===null&&PORTFOLIO_ASSET_TYPES.has(asset_type));
     return {
       asset_type,
       title:safeText(item?.title,180),
       content_markdown:safeText(item?.content_markdown,1200),
       lead_id,
       portfolio,
-      source_refs:validRefs(item?.source_refs)
+      source_refs:canonicalRevenueMemo?canonicalOutcomeRefs:validRefs(item?.source_refs)
     };
   }).filter(item=>workstream.assetTypes.includes(item.asset_type) && item.title && item.content_markdown &&
     item.source_refs.length && (item.portfolio || (item.lead_id && item.source_refs.every(ref=>ref.lead_id===item.lead_id))))
-    .slice(0,MAX_ASSETS).map(({portfolio,...item})=>item) : [];
+    .slice(0,workstream.key==="revenue_review"?1:MAX_ASSETS).map(({portfolio,...item})=>item) : [];
   return {
     summary:safeText(output.summary,1600).split(/\s+/).slice(0,60).join(" "),
     findings,
@@ -209,7 +215,7 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
         {role:"user",content:JSON.stringify(input)}
       ],response_format:{type:"json_object"},max_tokens:1800,temperature:0.15});
       const parsed=parseModelJson(result);
-      const validated=validateWorkstreamOutput(workstream,parsed,sourceIndex);
+      const validated=validateWorkstreamOutput(workstream,parsed,sourceIndex,outcomeRows);
       return {agent_key:workstream.key,workstream_key:workstream.key,title:workstream.title,status:"completed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),output:validated};
     }catch(error){
       return {agent_key:workstream.key,workstream_key:workstream.key,title:workstream.title,status:"failed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),error:safeText(error?.message||"Workstream failed",300),output:{summary:"Workstream did not complete. No deliverable was fabricated.",findings:[],assets:[]}};
@@ -233,7 +239,8 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
         "Central Intelligence selected workstreams from the canonical workspace state; no fixed agent bundle ran.",
         "Every retained source reference points to a field present in the authenticated workspace input.",
         "Unrecognised lead references, unavailable fields and unsupported asset types were discarded.",
-        "Customer-facing messages and external actions were not generated or executed."
+        "Customer-facing messages and external actions were not generated or executed.",
+        "Revenue memo source references are assigned from authenticated recorded-outcome rows by the deterministic system layer."
       ],
       human_review_required:true
     }
