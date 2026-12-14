@@ -49,6 +49,8 @@ jobs:
           curl --silent --show-error --fail "$base/customer-sales.html" -o /tmp/nodus-customer-sales
           grep -q "Record a commercial outcome" /tmp/nodus-customer-sales
           grep -q "Outcome history" /tmp/nodus-customer-sales
+          grep -q "Run specialist team" /tmp/nodus-customer-sales
+          grep -q "Pipeline diagnostics" /tmp/nodus-customer-sales
           curl --silent --show-error --fail "$base/privacy.html" -o /tmp/nodus-privacy
           curl --silent --show-error --fail "$base/terms.html" -o /tmp/nodus-terms
           grep -q "DRAFT — NOT LEGALLY REVIEWED" /tmp/nodus-privacy
@@ -72,7 +74,7 @@ jobs:
           const required = [
             "databaseConfigured", "leadIntake", "persistentBusinessMemory",
             "customerAuth", "customerWorkspace", "customerDataExport",
-            "customerSalesAgent", "customerSalesAi", "revenueOutcomeFeedback", "clientActivationConfigured",
+            "customerSalesAgent", "customerSalesAi", "customerSpecialistAgents", "customerAgentAssets", "revenueOutcomeFeedback", "clientActivationConfigured",
             "customerInvitationActivation"
           ];
           const missing = required.filter((key) => caps[key] !== true);
