@@ -5,7 +5,7 @@ import { validateMemoryEntry, memoryInsertStatement } from "./engine/memory.js";
 import { rateLimitDecision } from "./engine/rate-limit.js";
 import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
-import { runSpecialistTeam } from "./engine/specialist-agents.js";
+import { runNodusOperatingCycle } from "./engine/specialist-agents.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
@@ -207,7 +207,7 @@ async function handleApi(request, env) {
     });
   }
 
-  if(path==="/api/demo/specialists"&&method==="POST"){
+  if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
     const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
     if(rate.unavailable)return json({error:"Demo protection is unavailable",...(env.NODUS_TEST_MODE?{diagnostic:rate.diagnostic}: {})},503);
@@ -218,15 +218,16 @@ async function handleApi(request, env) {
     const now=new Date();
     const leads=[
       {id:"demo-opportunity-northstar",name:"Ravi",company:"Northstar Retail",role:"Purchasing Manager",need:"Quarterly replenishment of packaging supplies",stage:"proposal",deal_value:18000,currency:"USD",next_follow_up_at:"2026-12-10T10:00:00.000Z",last_contacted_at:"2026-12-01T10:00:00.000Z",next_action:"Confirm revised quantity",created_at:"2026-11-20T10:00:00.000Z"},
-      {id:"demo-opportunity-meridian",name:"Mina",company:"Meridian Stores",role:"Operations Lead",need:"Evaluate a new regional distribution partner",stage:"qualified",deal_value:9000,currency:"USD",next_follow_up_at:"",last_contacted_at:"",next_action:"",created_at:"2026-12-05T10:00:00.000Z"}
+      {id:"demo-opportunity-meridian",name:"Mina",company:"Meridian Stores",role:"Operations Lead",need:"Evaluate a new regional distribution partner",stage:"qualified",deal_value:9000,currency:"USD",next_follow_up_at:"",last_contacted_at:"",next_action:"",created_at:"2026-12-05T10:00:00.000Z"},
+      {id:"demo-opportunity-harbor",name:"Omar",company:"Harbor Foods",role:"Procurement Director",need:"Recurring packaging supply",stage:"won",deal_value:12000,currency:"USD",next_follow_up_at:"",last_contacted_at:"2026-12-08T10:00:00.000Z",next_action:"",created_at:"2026-11-18T10:00:00.000Z"}
     ];
     const activities=[{lead_id:leads[0].id,activity_type:"customer_call",body:"Buyer asked for revised quantity before confirming.",created_at:"2026-12-01T10:00:00.000Z"}];
-    const outcomes=[];
+    const outcomes=[{lead_id:"demo-opportunity-harbor",outcome_type:"won",recorded_value:12000,currency:"USD",occurred_at:"2026-12-08T10:00:00.000Z",verification_status:"operator_recorded"}];
     const businessProfile={company:"Aster Wholesale",industry:"Wholesale distribution",revenue_model:"B2B distribution",products_services:"Packaging supplies and regional distribution",target_customers:"Retail purchasing and operations teams",sales_process:"Qualification, proposal, quantity confirmation"};
     try{
       const review=buildCustomerSalesReview({workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,now,staleAfterDays:7,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products."});
-      const team=await runSpecialistTeam({AI:env.AI,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products.",workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
-      const responseBody={ok:team.job_status!=="failed",demo:true,notice:"Synthetic example data only. Outputs are AI-generated drafts with source-reference checks; they are not customer results and no external action is executed.",status:team.job_status,completed_agents:team.completed_agents,failed_agents:team.failed_agents,assets:team.assets,steps:team.steps.map(x=>({agent_key:x.agent_key,title:x.title,status:x.status,summary:x.output?.summary||"",error:x.error||null})),supervisor:team.supervisor};
+      const team=await runNodusOperatingCycle({AI:env.AI,objective:"Review the synthetic wholesale pipeline and create practical, evidence-backed operator work products.",workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
+      const responseBody={ok:team.job_status!=="failed",demo:true,notice:"Synthetic example data only. Outputs are internal work products selected from the deterministic review and checked against supplied source fields. They are not customer results and no external action is executed.",status:team.job_status,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],completed_agents:team.completed_agents,failed_agents:team.failed_agents,assets:team.assets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,summary:x.output?.summary||"",error:x.error||null})),supervisor:team.supervisor};
       if(team.job_status==="failed")responseBody.error="All specialist calls failed. No deliverables were produced.";
       return json(responseBody,team.job_status==="failed"?502:200);
     }catch{return json({error:"Live specialist demonstration failed. No successful run is being claimed."},503)}
@@ -1475,14 +1476,14 @@ async function handleApi(request, env) {
         return json({ok:true,run_id:id,status:"completed",model,evidence_count:leads.length,task_count:taskCount,report,created_at:now});
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
-    if(path==="/api/customer/sales/agent/orchestrate"&&method==="POST"){
-      if(!env.AI||typeof env.AI.run!=="function")return json({error:"Workers AI is unavailable. No specialist work was started."},503);
+    if((path==="/api/customer/sales/agent/operate"||path==="/api/customer/sales/agent/orchestrate")&&method==="POST"){
+      if(!env.AI||typeof env.AI.run!=="function")return json({error:"Workers AI is unavailable. The deterministic review remains available; no AI workstream was started."},503);
       let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const objective=typeof body.objective==="string"?body.objective.trim():"Review revenue operations and create the most useful evidence-backed operator work products.";
       if(!objective||objective.length>1200)return json({error:"A valid objective of up to 1,200 characters is required"},400);
-      const rate=await enforceRateLimit(request,db,env,"customer-specialist-orchestration",3,60*60*1000);
-      if(rate.unavailable)return json({error:"Specialist orchestration rate protection is unavailable"},503);
-      if(!rate.allowed)return json({error:"Specialist team run limit reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+      const rate=await enforceRateLimit(request,db,env,"customer-operating-cycle",3,60*60*1000);
+      if(rate.unavailable)return json({error:"Operating-cycle rate protection is unavailable"},503);
+      if(!rate.allowed)return json({error:"Operating-cycle limit reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
       let settings;
       try{settings=await db.prepare("SELECT enabled,stale_after_days FROM customer_sales_agent_settings WHERE workspace_id=?").bind(customer.workspace_id).first()}catch{return json({error:"Customer sales settings are unavailable"},503)}
       if(settings&&Number(settings.enabled)!==1)return json({error:"The sales agent is paused for this workspace"},403);
@@ -1497,27 +1498,27 @@ async function handleApi(request, env) {
         const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[],businessProfile=profileResult||null;
         const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective});
         await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running','@cf/meta/llama-3.3-70b-instruct-fp8-fast',?,'{}',?,'')").bind(jobId,customer.workspace_id,objective,leads.length,createdAt).run();
-        const team=await runSpecialistTeam({AI:env.AI,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
+        const team=await runNodusOperatingCycle({AI:env.AI,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
         const steps=team.steps.map(step=>db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,step.status,step.model,JSON.stringify(step.output||{}),step.error||"",step.started_at,step.completed_at));
         const assets=team.assets.map(asset=>db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,asset.agent_key,asset.asset_type,asset.title,asset.lead_id||"",asset.content_markdown,JSON.stringify(asset.provenance),createdAt));
         const finalStatus=team.job_status;
         await db.batch([
-          db.prepare("UPDATE customer_agent_jobs SET status=?,output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(finalStatus,JSON.stringify({supervisor:team.supervisor,completed_agents:team.completed_agents,failed_agents:team.failed_agents,asset_count:team.assets.length}),new Date().toISOString(),jobId,customer.workspace_id),
+          db.prepare("UPDATE customer_agent_jobs SET status=?,output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(finalStatus,JSON.stringify({readiness:team.readiness||"ready",supervisor:team.supervisor,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],asset_count:team.assets.length}),new Date().toISOString(),jobId,customer.workspace_id),
           ...steps,...assets
         ]);
         const saved=await db.prepare("SELECT id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? AND job_id=? ORDER BY created_at,agent_key").bind(customer.workspace_id,jobId).all();
-        const savedAssets=(saved.results||[]).map(x=>({...x,lead_id:x.lead_id||null,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
-        return json({ok:true,job_id:jobId,status:finalStatus,model:team.model,completed_agents:team.completed_agents,failed_agents:team.failed_agents,input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary},team.job_status==="failed"?502:201);
+        const savedAssets=(saved.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
+        return json({ok:true,job_id:jobId,status:finalStatus,readiness:team.readiness||"ready",model:team.model,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary},team.job_status==="failed"?502:201);
       }catch(error){
         try{await db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(JSON.stringify({error:String(error?.message||"orchestration failed").slice(0,300)}),new Date().toISOString(),jobId,customer.workspace_id).run()}catch{}
-        return json({error:"Specialist orchestration failed. The run was not reported as completed."},503);
+        return json({error:"NODUS operating cycle failed. The run was not reported as completed."},503);
       }
     }
     if(path==="/api/customer/sales/agent/assets"&&(method==="GET"||method==="PATCH")){
       if(method==="GET"){
         try{
           const rows=await db.prepare("SELECT id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
-          return json({assets:(rows.results||[]).map(x=>({...x,lead_id:x.lead_id||null,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}))});
+          return json({assets:(rows.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}))});
         }catch{return json({error:"Specialist asset store is not ready. Apply migration 0020."},503)}
       }
       let body;try{body=await readJson(request,1000)}catch(error){return json({error:error.message},400)}

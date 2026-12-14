@@ -44,12 +44,12 @@ test("commercial outcome capture uses retry-stable idempotency and safe renderin
 });
 
 
-test("customer sales workspace exposes specialist orchestration and source-linked asset review",async()=>{
+test("customer sales workspace exposes the NODUS operating cycle and source-linked asset review",async()=>{
  const html=await readFile(new URL("../customer-sales.html",import.meta.url),"utf8");
  assert.match(html,/id="specialist-team-panel"/);
- assert.match(html,/CENTRAL ORCHESTRATION \/ 04 SPECIALISTS/);
+ assert.match(html,/NODUS OPERATING SYSTEM \/ EVIDENCE-SELECTED WORKSTREAMS/);
  assert.match(html,/id="run-specialists"/);
- assert.match(html,/\/api\/customer\/sales\/agent\/orchestrate/);
+ assert.match(html,/\/api\/customer\/sales\/agent\/operate/);
  assert.match(html,/\/api\/customer\/sales\/agent\/assets/);
  assert.match(html,/Accept draft/);
  assert.match(html,/Copy asset/);
