@@ -97,7 +97,9 @@ export function buildCentralIntelligenceReview({
 
   const central = {
     version: "1.0.0", generated_at: timestamp.toISOString(), status,
-    objective: { text: requestedObjective, focus }, executive_summary: executiveSummary,
+    objective: { text: requestedObjective, focus },
+    business_context: businessTwin.business_context,
+    executive_summary: executiveSummary,
     metrics: {
       business_profile_status: businessTwin.business_context.profile_status,
       business_profile_fields_populated: businessTwin.business_context.populated_fields,
