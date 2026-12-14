@@ -34,7 +34,7 @@
  #report-panel .report-row p{color:#333!important}
  #report-panel .report-chip{color:#333!important;border-color:#bbb!important}
 }
-</style><link rel="stylesheet" href="/customer-workspace.css"></head><body><main class="shell">
+</style><link rel="stylesheet" href="/customer-workspace.css"><link rel="stylesheet" href="/nodus-desk.css"></head><body><main class="shell">
 <header class="top"><a class="brand" href="/customer.html"><img src="/nodus-mark.svg" alt="">NODUS <span class="muted">/ SALES OPERATIONS</span></a><div style="display:flex;gap:18px;flex-wrap:wrap"><a class="muted" href="/desktop-download.html">Desktop app ↗</a><a class="muted" href="/customer.html">Customer workspace ↗</a></div></header>
 <div class="eyebrow">CUSTOMER WORKSPACE · SALES INTELLIGENCE</div><h1 class="heading">Your sales operation.</h1><p class="intro">A private revenue-operations workspace for pipeline integrity, activity tracking and evidence-backed operational recommendations. Your records remain scoped to your workspace. NODUS identifies recorded process gaps and creates internal work; it does not predict buyer intent, promise revenue, write or send customer messages, or make commercial commitments.</p>
 <section class="panel" aria-label="Workspace onboarding"><h2>Start with your revenue pipeline</h2><p class="small">Import a CSV with contact name and buyer need. Add company, role, stage, value, currency and next follow-up where known. NODUS checks record quality, identifies overdue follow-ups, missing next steps and opportunities with no recent customer interaction recorded. These are workflow signals, not evidence of buyer interest or likelihood to close. Record only interactions that actually occurred and close won or lost opportunities to build an outcome history.</p><div class="row"><span class="tag">01 · IMPORT RECORDS</span><span class="tag">02 · REVIEW PRIORITIES</span><span class="tag">03 · RECORD ACTIVITY</span><span class="tag">04 · MEASURE OUTCOMES</span></div></section>
@@ -130,6 +130,27 @@ function renderReport(report){
  for(const [label,value] of stats){const card=reportNode('div','report-stat');card.append(reportNode('small','',label),reportNode('strong','',value));grid.append(card)}
  root.append(grid);
  const section=(title)=>{const wrap=reportNode('section','report-section');wrap.append(reportNode('h3','',title));root.append(wrap);return wrap};
+ const central=review.central_intelligence||{};
+ if(central.version){
+  const box=section('CENTRAL INTELLIGENCE / OPERATING DECISION');
+  box.append(reportNode('p','report-row',central.executive_summary||'Operating decision unavailable.'));
+  const objective=central.objective||{};
+  box.append(reportNode('p','report-meta','OBJECTIVE FOCUS: '+String(objective.focus||'general_operations').replaceAll('_',' ').toUpperCase()+' · STATUS: '+String(central.status||'unknown').toUpperCase()));
+  for(const step of (central.trace||[])){
+   box.append(reportNode('p','report-row',String(step.stage||'stage').replaceAll('_',' ').toUpperCase()+' · '+String(step.status||'unknown').replaceAll('_',' ')+' · '+(step.detail||'')));
+  }
+  const actions=central.priority_actions||[];
+  if(actions.length){
+   box.append(reportNode('p','report-meta','VERIFIED INTERNAL ACTIONS'));
+   for(const action of actions.slice(0,5)){
+    const row=reportNode('article','report-row');
+    row.append(reportNode('strong','',action.title||'Review action'),reportNode('span','report-chip',String(action.priority||'normal').toUpperCase()));
+    row.append(reportNode('p','',action.next_step||'Review the linked source evidence.'));
+    row.append(reportNode('p','report-meta','Evidence: '+(action.evidence||[]).join(' · ')+' · Human approval required'));
+    box.append(row);
+   }
+  }
+ }
  const forecast=review.forecast||{status:'withheld',reason:'Forecast history is not available.'};
  const forecastBox=section('HISTORICAL OUTCOME BASELINE');
  if(forecast.status==='historical_baseline'){
@@ -173,5 +194,5 @@ $('save-settings').addEventListener('click',async()=>{const b=$('save-settings')
 $('run').addEventListener('click',async()=>{const b=$('run');b.disabled=true;$('agent-status').textContent='Reviewing workspace evidence…';try{const d=await api('/api/customer/sales/agent/run',{method:'POST',body:JSON.stringify({})});$('agent-status').textContent='Review completed · '+d.evidence_count+' opportunities reviewed · '+d.task_count+' internal tasks created.';renderReport(d.report);renderDrafts(d.report);await refresh()}catch(e){$('agent-status').textContent=e.message}finally{b.disabled=false}});
 $('refresh').addEventListener('click',()=>refresh().catch(e=>alert(e.message)));
 if(!token)location.replace('/customer.html');else Promise.all([refresh(),loadAgentSettings(),loadAgentHistory(),loadBusinessProfile()]).catch(e=>{if(/session|required|active/i.test(e.message)){sessionStorage.removeItem('nodus_customer_token');location.replace('/customer.html')}else $('agent-status').textContent=e.message});
-</script><script src="/customer-workspace-ui.js" defer></script>
+</script><script src="/customer-workspace-ui.js" defer></script><script src="/nodus-desk.js" defer></script>
 </body></html>
