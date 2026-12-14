@@ -6,6 +6,7 @@
     "check": "node --check scripts/build-worker.mjs && node --check workspace.js && node --check access.js && node --check billing-complete.js && node --check demo.js && node --check pipeline-check.js && node scripts/check-ui.mjs && node scripts/check-source.mjs && node scripts/check-claims.mjs",
     "test": "node --test tests/*.test.js",
     "build": "node scripts/build-worker.mjs && node --check _worker.js",
-    "smoke": "node --test tests/engine.test.js tests/paypal.test.js"
+    "smoke": "node --test tests/engine.test.js tests/paypal.test.js",
+    "test:demo": "node scripts/check-demo-endpoint.mjs"
   }
 }
