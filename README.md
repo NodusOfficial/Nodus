@@ -61,7 +61,7 @@ Apply these files in numerical order to the D1 database bound as `LEADS_DB`:
 14. `schema/0015_manual_payments.sql`
 15. `schema/0016_prospect_intelligence.sql`
 16. `schema/0017_customer_business_memory.sql`
-17. `schema/0018_customer_sales_outcomes.sql`
+17. `schema/0018_customer_revenue_outcomes.sql`
 
 `docs/future/0014_workspace_sales_operations.sql` is a separate, currently unused schema for the next workspace-sales API iteration. Do not apply it to production until the application is migrated to those `workspace_*` tables; the current customer sales agent uses the `customer_sales_*` tables from migration 0013.
 
