@@ -1,0 +1,231 @@
+import { createAdminClient, verifyCredentials } from "npm:@supabase/server/core";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, paypal-auth-algo, paypal-cert-url, paypal-transmission-id, paypal-transmission-sig, paypal-transmission-time",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+  "Cache-Control": "no-store",
+};
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: cors });
+const required = (key: string) => {
+  const value = Deno.env.get(key);
+  if (!value) throw new Error("Missing server secret: " + key);
+  return value;
+};
+const paypalBase = () =>
+  Deno.env.get("PAYPAL_MODE") === "live"
+    ? "https://api-m.paypal.com"
+    : "https://api-m.sandbox.paypal.com";
+
+async function paypalToken() {
+  const id = required("PAYPAL_CLIENT_ID");
+  const secret = required("PAYPAL_CLIENT_SECRET");
+  const auth = btoa(id + ":" + secret);
+  const response = await fetch(paypalBase() + "/v1/oauth2/token", {
+    method: "POST",
+    headers: { Authorization: "Basic " + auth, "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials",
+  });
+  const body = await response.json();
+  if (!response.ok || !body.access_token) throw new Error("PayPal authentication failed");
+  return body.access_token as string;
+}
+
+async function paypalRequest(path: string, token: string, method = "GET", payload?: unknown) {
+  const response = await fetch(paypalBase() + path, {
+    method,
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    ...(payload ? { body: JSON.stringify(payload) } : {}),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("PayPal request failed (" + response.status + ")");
+  return body;
+}
+
+async function authenticate(req: Request) {
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) throw new Error("Authentication required");
+  const token = auth.slice(7);
+  const { data, error } = await verifyCredentials({ token, apikey: null }, { auth: "user" });
+  if (error || !data?.userClaims?.sub) throw new Error("Invalid or expired session");
+  return data.userClaims as { sub: string; email?: string };
+}
+
+async function checkout(req: Request) {
+  const claims = await authenticate(req);
+  const body = await req.json().catch(() => ({}));
+  const orgId = String(body.organization_id || "");
+  const plan = String(body.plan || "");
+  if (!/^[0-9a-f-]{36}$/i.test(orgId)) return reply({ error: "A valid organization is required." }, 400);
+  const plans: Record<string, { amount: string; env: string }> = {
+    starter: { amount: "99.00", env: "PAYPAL_PLAN_STARTER_ID" },
+    growth: { amount: "299.00", env: "PAYPAL_PLAN_GROWTH_ID" },
+  };
+  const selected = plans[plan];
+  if (!selected) return reply({ error: "Choose Starter or Growth." }, 400);
+  const admin = createAdminClient();
+  const { data: membership, error: memberError } = await admin
+    .from("organization_members")
+    .select("role")
+    .eq("organization_id", orgId)
+    .eq("user_id", claims.sub)
+    .maybeSingle();
+  if (memberError || !membership || !["owner", "admin"].includes(membership.role)) {
+    return reply({ error: "Only a workspace owner or admin can manage billing." }, 403);
+  }
+  const planId = required(selected.env);
+  const token = await paypalToken();
+  const origin = required("NODUS_APP_URL").replace(/\/$/, "");
+  const created = await paypalRequest("/v1/billing/subscriptions", token, "POST", {
+    plan_id: planId,
+    custom_id: orgId,
+    subscriber: claims.email ? { email_address: claims.email } : undefined,
+    application_context: {
+      brand_name: "NODUS",
+      locale: "en-US",
+      user_action: "SUBSCRIBE_NOW",
+      shipping_preference: "NO_SHIPPING",
+      return_url: origin + "/billing/complete",
+      cancel_url: origin + "/settings?billing=cancelled",
+    },
+  });
+  const approval = Array.isArray(created.links)
+    ? created.links.find((link: { rel?: string; href?: string }) => link.rel === "approve")?.href
+    : null;
+  if (!created.id || !approval) throw new Error("PayPal did not return an approval URL.");
+  const { error: insertError } = await admin.from("billing_subscriptions").insert({
+    organization_id: orgId,
+    provider: "paypal",
+    provider_subscription_id: created.id,
+    provider_plan_id: planId,
+    plan,
+    status: "approval_pending",
+    amount: selected.amount,
+    currency: "USD",
+    provider_payload: { status: created.status || "APPROVAL_PENDING" },
+  });
+  if (insertError) throw new Error("Could not persist the subscription request.");
+  await admin.from("organizations").update({ access_status: "pending_payment" }).eq("id", orgId);
+  return reply({ ok: true, approval_url: approval, subscription_id: created.id, plan, amount: selected.amount });
+}
+
+async function confirm(req: Request) {
+  const claims = await authenticate(req);
+  const body = await req.json().catch(() => ({}));
+  const subscriptionId = String(body.subscription_id || "");
+  if (!/^I-[A-Z0-9]{6,40}$/.test(subscriptionId)) return reply({ error: "A valid PayPal subscription ID is required." }, 400);
+  const admin = createAdminClient();
+  const { data: subscription } = await admin.from("billing_subscriptions")
+    .select("id,organization_id,plan,provider_plan_id")
+    .eq("provider", "paypal").eq("provider_subscription_id", subscriptionId).maybeSingle();
+  if (!subscription) return reply({ error: "Subscription request not found." }, 404);
+  const { data: membership } = await admin.from("organization_members")
+    .select("role").eq("organization_id", subscription.organization_id)
+    .eq("user_id", claims.sub).maybeSingle();
+  if (!membership || !["owner", "admin"].includes(membership.role)) return reply({ error: "Workspace access denied." }, 403);
+  const token = await paypalToken();
+  const remote = await paypalRequest("/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId), token);
+  if (remote.custom_id !== subscription.organization_id || remote.plan_id !== subscription.provider_plan_id) {
+    return reply({ error: "PayPal subscription details do not match the workspace purchase." }, 409);
+  }
+  if (remote.status !== "ACTIVE") return reply({ ok: false, status: remote.status || "PENDING", message: "PayPal has not activated the subscription yet. The signed webhook will update access." }, 202);
+  await admin.from("billing_subscriptions").update({
+    status: "active", updated_at: new Date().toISOString(),
+    provider_payload: { status: remote.status, confirmed_at: new Date().toISOString() }
+  }).eq("id", subscription.id);
+  await admin.from("organizations").update({ plan: subscription.plan, access_status: "active" }).eq("id", subscription.organization_id);
+  return reply({ ok: true, status: "active", plan: subscription.plan });
+}
+
+async function verifyWebhook(req: Request, event: unknown, token: string) {
+  const webhookId = required("PAYPAL_WEBHOOK_ID");
+  const headers = {
+    auth_algo: req.headers.get("paypal-auth-algo"),
+    cert_url: req.headers.get("paypal-cert-url"),
+    transmission_id: req.headers.get("paypal-transmission-id"),
+    transmission_sig: req.headers.get("paypal-transmission-sig"),
+    transmission_time: req.headers.get("paypal-transmission-time"),
+  };
+  if (Object.values(headers).some((value) => !value)) return false;
+  const result = await paypalRequest("/v1/notifications/verify-webhook-signature", token, "POST", {
+    ...headers,
+    webhook_id: webhookId,
+    webhook_event: event,
+  });
+  return result.verification_status === "SUCCESS";
+}
+
+async function webhook(req: Request) {
+  const event = await req.json().catch(() => null);
+  if (!event || typeof event !== "object" || !event.id || !event.event_type) {
+    return reply({ error: "Invalid webhook event." }, 400);
+  }
+  const token = await paypalToken();
+  if (!(await verifyWebhook(req, event, token))) return reply({ error: "Webhook signature verification failed." }, 401);
+  const admin = createAdminClient();
+  const { error: eventError } = await admin.from("billing_webhook_events").insert({
+    provider: "paypal",
+    provider_event_id: String(event.id),
+    event_type: String(event.event_type),
+    payload: event,
+    processed_at: new Date().toISOString(),
+  });
+  if (eventError?.code === "23505") return reply({ ok: true, duplicate: true });
+  if (eventError) return reply({ error: "Webhook event could not be recorded." }, 500);
+
+  const resource = event.resource || {};
+  const subscriptionId = String(event.event_type === "PAYMENT.SALE.COMPLETED"
+    ? (resource.billing_agreement_id || resource.id || "")
+    : (resource.id || resource.billing_agreement_id || ""));
+  if (!subscriptionId) return reply({ ok: true, ignored: true });
+  const { data: subscription } = await admin.from("billing_subscriptions")
+    .select("id,organization_id,plan,status,provider_plan_id")
+    .eq("provider", "paypal")
+    .eq("provider_subscription_id", subscriptionId)
+    .maybeSingle();
+  if (!subscription) return reply({ ok: true, unmatched: true });
+
+  const eventType = String(event.event_type);
+  const nextStatus =
+    eventType === "BILLING.SUBSCRIPTION.ACTIVATED" || eventType === "PAYMENT.SALE.COMPLETED" ? "active" :
+    eventType === "BILLING.SUBSCRIPTION.CANCELLED" ? "cancelled" :
+    eventType === "BILLING.SUBSCRIPTION.SUSPENDED" ? "suspended" :
+    eventType === "BILLING.SUBSCRIPTION.EXPIRED" ? "expired" : null;
+  if (!nextStatus) return reply({ ok: true, ignored: true });
+
+  await admin.from("billing_subscriptions").update({
+    status: nextStatus,
+    last_payment_at: eventType === "PAYMENT.SALE.COMPLETED" ? new Date().toISOString() : undefined,
+    provider_payload: { event_type: eventType, provider_status: resource.status || null },
+    updated_at: new Date().toISOString(),
+  }).eq("id", subscription.id);
+
+  if (nextStatus === "active") {
+    await admin.from("organizations").update({ plan: subscription.plan, access_status: "active" }).eq("id", subscription.organization_id);
+  } else if (["cancelled", "suspended", "expired"].includes(nextStatus)) {
+    await admin.from("organizations").update({ plan: "free", access_status: "suspended" }).eq("id", subscription.organization_id);
+  }
+  return reply({ ok: true, status: nextStatus });
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const path = new URL(req.url).pathname.split("/").filter(Boolean).pop() || "";
+  try {
+    if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
+    if (path === "checkout") return await checkout(req);
+    if (path === "confirm") return await confirm(req);
+    if (path === "webhook") return await webhook(req);
+    return reply({ error: "Unknown billing operation." }, 404);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unexpected billing error";
+    console.error("NODUS billing error:", message);
+    return reply({ error: message }, 503);
+  }
+});
