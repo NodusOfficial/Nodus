@@ -10,15 +10,17 @@ test("CSV parser preserves quoted commas, escaped quotes and line breaks",()=>{
 });
 
 test("pipeline analysis flags overdue, quiet, unassigned and incomplete opportunities",()=>{
- const rows=parseCSV('company,stage,value,currency,owner,last_contact_date,next_step,next_follow_up_date\nAcme,proposal,12000,USD,,2000-01-01,,2000-01-02\nCedar,won,5000,USD,Lee,2000-01-01,Closed,2000-01-02');
+ const rows=parseCSV('company,stage,value,currency,owner,last_contact_date,next_step,next_follow_up_date\nAcme,proposal,12000,USD,,2000-01-01,Send proposal,2000-01-02\nBirch,proposal,3000,USD,Lee,2026-12-01,,\nCedar,won,5000,USD,Lee,2000-01-01,Closed,2000-01-02');
  const result=analyse(rows,"iso",14,{},new Date("2026-12-11T00:00:00Z"));
- assert.equal(result.checked,2);
- assert.equal(result.active,1);
+ assert.equal(result.checked,3);
+ assert.equal(result.active,2);
  assert.equal(result.closed,1);
- assert.equal(result.rows.length,1);
- assert.ok(result.rows[0].reasons.some(x=>x.includes("overdue")));
- assert.ok(result.rows[0].reasons.some(x=>x.includes("No owner")));
- assert.ok(result.rows[0].reasons.some(x=>x.includes("No next step")));
+ assert.equal(result.rows.length,2);
+ const acme=result.rows.find(x=>x.company==="Acme");
+ const birch=result.rows.find(x=>x.company==="Birch");
+ assert.ok(acme.reasons.some(x=>x.includes("overdue")));
+ assert.ok(acme.reasons.some(x=>x.includes("No owner")));
+ assert.ok(birch.reasons.some(x=>x.includes("No next step")));
 });
 
 test("unknown date formats are not silently interpreted",()=>{
