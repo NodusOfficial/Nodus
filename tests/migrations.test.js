@@ -33,3 +33,15 @@ test("revenue outcome ledger migration is tracked and tenant-safe", async () => 
   assert.match(sql, /CREATE INDEX IF NOT EXISTS customer_sales_outcomes_workspace_idx/);
   assert.match(sql, /CREATE INDEX IF NOT EXISTS customer_sales_outcomes_lead_idx/);
 });
+
+
+test("specialist runtime stores tenant-scoped jobs, steps and reviewable assets",async()=>{
+ const sql=await readFile(new URL("../schema/0020_specialist_agent_runtime.sql",import.meta.url),"utf8");
+ assert.match(sql,/customer_agent_jobs/);
+ assert.match(sql,/customer_agent_steps/);
+ assert.match(sql,/customer_agent_assets/);
+ assert.match(sql,/workspace_id TEXT NOT NULL/);
+ assert.match(sql,/FOREIGN KEY\(job_id\) REFERENCES customer_agent_jobs\(id\) ON DELETE CASCADE/);
+ assert.match(sql,/review_status IN \('draft','accepted','rejected'\)/);
+ assert.match(sql,/customer_agent_assets_workspace_idx/);
+});
