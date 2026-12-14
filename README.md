@@ -1,84 +1,86 @@
 # NODUS
 
-**Networked Operations, Decision & Understanding System**
+**Business Operating Intelligence System**
 
-An integrated revenue intelligence and operations system that understands commercial environments, identifies opportunities, determines priorities and drives verified execution.
+NODUS turns business activity into verified operational decisions. It is not a chatbot, CRM, project tracker or generic agent collection. Those capabilities are subordinate to one connected operating system.
 
-NODUS helps service businesses stay on top of opportunities, risks, clients, projects and priorities. Customers use one operational workspace and one Central Intelligence interface. They do not prompt or manage internal specialist systems.
+## Operating loop
 
-## Product experience
+`Observe → Remember → Understand → Infer → Verify → Prioritize → Recommend → Track outcomes → Learn`
 
-A customer signs in and sees:
-- Current priorities, opportunities, risks and recommended actions.
-- Clients, projects, tasks and opportunities in one business workspace.
-- Business memory built from source records and operational activity.
-- Recommendations with rationale, evidence, confidence basis and verification status.
-- A persistent conversation with Central Intelligence for questions, corrections and objectives.
-- Work history, deliverables, billing and usage.
+The business generates signals through clients, projects, tasks, opportunities, activities, events and communications. NODUS connects those records in an organization-scoped business graph, maintains evolving memory, evaluates risk and opportunity, verifies findings against source records, then ranks the actions that matter now.
 
-Central Intelligence is the customer's point of contact. It knows NODUS's operating job; the customer supplies business context, goals and corrections. The internal workforce performs bounded analysis behind the interface.
+## What a workspace receives
 
-## Intelligence architecture
+- **Operational Briefing:** business health, priority opportunities, priority risks, recommended actions and recent changes.
+- **Opportunity Intelligence:** follow-ups, stalled deals, conversion estimates and evidence.
+- **Risk Intelligence:** overdue work, neglected relationships and delayed projects.
+- **Client and Project Memory:** history, linked records, dependencies, communications and current understanding.
+- **Probability Estimates:** prior, evidence, updated probability and model version for churn, delay, conversion, relationship strength and task completion.
+- **Verified Recommendations:** rationale, source evidence, confidence, alternative explanation, verification status and a transparent priority breakdown.
+- **Outcome Learning:** accepted, rejected, ignored and completed feedback; recorded outcomes influence future ranking.
+- **Forecast Evaluation:** observable outcomes are compared with earlier estimates using Brier scores. Scores measure forecast error; they do not imply that the heuristic model is already calibrated.
 
-The six packages below follow the requested product skeleton. The five specialist systems remain internal; Central Intelligence supervises them.
+The first authenticated screen is the Operational Briefing. NODUS does not require a conversation prompt to produce its scheduled intelligence.
 
-- `memory-engine`: tenant-scoped business memory and source normalization.
-- `opportunity-engine`: due follow-ups, inactive opportunities and explicit expansion signals.
+## Intelligence system
+
+The packages are bounded, testable systems:
+
+- `memory-engine`: tenant-scoped business memory and graph relationships.
+- `opportunity-engine`: follow-up and commercial opportunity detection.
 - `risk-engine`: overdue tasks, neglected clients and stalled projects.
-- `recommendation-engine`: deterministic action generation and priority scoring.
-- `verification-engine`: independent source reload, tenant check, field/value match and output validation.
-- `orchestration-engine`: Central Intelligence, objective planning, bounded micro-operations, retries, execution receipts, rework supervision and result synthesis.
+- `probability-engine`: Bayesian-style prior and likelihood-ratio updates, plus outcome evaluation.
+- `recommendation-engine`: action generation, multi-factor priority scoring and feedback adjustments.
+- `verification-engine`: independent source reload, tenant validation, rule and predicate checks, and alternative explanations.
+- `orchestration-engine`: scheduled cycles, evidence publication, memory snapshots, probability persistence and operations-feed delivery.
 
-Raw model output is never published directly. The standard operating path is:
+The default reasoning path is deterministic and evidence-bound. Model-assisted planning is disabled unless an operator explicitly enables it. Unverified findings are not published.
 
-`Business records → Memory → Opportunity/Risk analysis → Priority ranking → Recommendations → Independent verification → Operations feed`
+## Business graph and integrations
 
-Model-assisted planning and synthesis are disabled unless the operator explicitly enables them. Deterministic rules, state transitions, source validation and priority scoring remain the default.
+Core records are linked with organization-scoped foreign keys. The memory layer materializes client, project, task, opportunity, event and communication relationships.
+
+PostgreSQL models are in place for integration connections and external signals. They store credential references, not provider secrets. OAuth synchronization adapters for external providers are not represented as active until implemented and tested.
 
 ## Monorepo
 
-- `apps/website`: public product website and isolated demonstration.
-- `apps/dashboard`: authentication, customer workspace, Central Intelligence conversation, operations feed, records and billing.
-- `apps/api`: internal API application.
-- `packages/`: six intelligence and orchestration packages.
-- `database/migrations`: PostgreSQL schema and security policies.
-- `docs/`: operating model, delivery gates and system documentation.
+- `apps/website`: public product site, contact flow and isolated synthetic demonstration.
+- `apps/dashboard`: magic-link authentication, Operational Briefing, business workspace, memory, health, insights, access and private operator supervision.
+- `apps/api`: shared API application.
+- `packages/`: bounded intelligence and orchestration engines.
+- `database/migrations`: PostgreSQL schema, tenant constraints, RLS policies, activation controls and outcome tracking.
+- `scripts/`: Cloudflare runtime configuration and build support.
 
-## Plans
+## Access model
 
-- **Free workspace:** bounded standard intelligence and a small daily request allowance.
-- **Starter — $99/month:** business workspace, memory, client/project/task tracking, opportunity and risk detection, recommendations, verification and operations feed.
-- **Growth — $299/month:** Starter plus expanded team capacity and advanced intelligence.
+Evaluation workspaces have limited manual operating capacity. Private access is approved and activated by the NODUS operator. The activation code is a server-side secret; it is never committed to the repository or stored in the browser. There is no public fixed-price checkout or payment-provider integration in this access model.
 
-The current application enforces daily request caps: Free 5, Starter 10, Growth 30. These are safety limits, not a complete token-credit or overage meter. They are configurable product limits and must be reviewed before public commercial launch.
-
-## Billing
-
-The application now contains a PayPal Subscriptions checkout path, subscription state records, signed-webhook verification, plan entitlements and cancellation handling. Manual PayPal.me payment verification has been retired from the customer application.
-
-Checkout is not live until an eligible merchant account has active subscription plans and the server-side credentials, plan IDs and webhook ID are configured. PayPal's custom Subscriptions REST integration is limited to select partners; verify merchant eligibility before relying on it. NODUS prices are USD. Never expose payment secrets in client code.
+The private operator area can suspend or reactivate a manually activated workspace. Activation, settings changes and access-state changes are recorded in the audit trail.
 
 ## Local development
 
 Requirements: Node.js 20.11+ and pnpm 10+.
 
-1. Configure Supabase URL, publishable/anon key and server-only service-role key.
-2. Apply the migrations in `database/migrations`.
-3. Configure Auth redirect URLs for the dashboard.
-4. Copy `.env.example` into the relevant app environments and set secrets only in the server environment.
+1. Configure Supabase URL, publishable key and server-only service-role key.
+2. Apply the ordered SQL files in `database/migrations`.
+3. Configure Supabase Auth email delivery and redirect allow-list for the dashboard origin.
+4. Set server-side secrets from `.env.example`; never expose service-role, access-code or email-provider secrets to client code.
 5. Run `pnpm install`.
 6. Start `pnpm dev:website` and `pnpm dev:dashboard` in separate terminals.
 
+Cloudflare build configuration is generated by Vinext and completed by the scripts in `scripts/`. Runtime bindings include Supabase, manual access, Resend, Sentry and PostHog.
+
 ## Trust boundaries
 
-- Confidence is an evidence-completeness score, not a calibrated probability of commercial success.
-- Recommendations retain source identifiers, observed values, rule identifiers and verification outcomes.
-- Unsupported, stale or contradictory findings are withheld.
-- Customer data is organization-scoped with Row Level Security.
-- NODUS does not claim to monitor disconnected CRM, ATS, email, calendar or messaging systems.
-- External communications and consequential actions require explicit authorization and an execution receipt.
-- Demo data is fictional and isolated from customer workspaces.
+- Every business record belongs to an organization; RLS and composite foreign keys enforce tenant boundaries.
+- Confidence describes evidence quality, not the probability of commercial success.
+- Probability priors and likelihood ratios are explicit heuristics. Forecast performance is measured as real outcomes arrive; no calibration claim is made without sufficient observations.
+- Unsupported, stale, cross-tenant or contradictory findings are withheld.
+- Communications and external signals are tenant-scoped. NODUS does not claim to monitor disconnected systems.
+- Demo records are synthetic and isolated from customer workspaces.
+- External integrations and consequential actions require explicit authorization and an execution record.
 
-## Release status
+## Release state
 
-The rebuild is under active validation. Passing CI does not equal production readiness. A real tenant, cross-tenant isolation test, browser acceptance test, verified payment checkout and production deployment are still required before NODUS is represented as client-ready.
+The rebuild is on the `rebuild/nodus-operator-next-supabase` branch. Database migrations have been applied and security checks report no warnings. The current CI run is validating the latest implementation. The rebuild has not yet replaced the production deployment; Auth email delivery, redirect allow-list, runtime secrets and production browser acceptance remain deployment gates.
