@@ -98,6 +98,7 @@ test("health rejects partially applied customer and billing schemas", async () =
   });
   const body = await response.json();
   assert.equal(body.capabilities.customerAuth, false);
-  assert.equal(body.capabilities.customerSalesAgent, false);\n  assert.equal(body.capabilities.revenueOutcomeFeedback, false);
+  assert.equal(body.capabilities.customerSalesAgent, false);
+  assert.equal(body.capabilities.revenueOutcomeFeedback, false);
   assert.equal(body.capabilities.billing, false);
 });
