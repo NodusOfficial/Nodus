@@ -101,7 +101,7 @@ function validateWorkstreamOutput(workstream, output, sourceIndex) {
     item.source_refs.length && (item.portfolio || (item.lead_id && item.source_refs.every(ref=>ref.lead_id===item.lead_id))))
     .slice(0,MAX_ASSETS).map(({portfolio,...item})=>item) : [];
   return {
-    summary:safeText(output.summary,1600).split(/\\s+/).slice(0,60).join(" "),
+    summary:safeText(output.summary,1600).split(/\s+/).slice(0,60).join(" "),
     findings,
     assets,
     discarded_unreferenced_items:true
