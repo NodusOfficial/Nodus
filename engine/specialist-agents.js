@@ -35,7 +35,7 @@ const WORKSTREAMS = [
   {
     key:"revenue_review",
     title:"Revenue review",
-    purpose:"Produce an executive revenue-operations memo using deterministic metrics and recorded outcomes. Clearly label unknowns and operator-reported outcomes; never claim causality or guaranteed improvement.",
+    purpose:"Deterministically compile a portfolio-level revenue memo from recorded outcome rows and source-linked metrics. Label operator-reported outcomes; never claim causality or guaranteed improvement.",
     assetTypes:["revenue_operations_memo"]
   }
 ];
@@ -63,9 +63,9 @@ function sourceIndexFor(leads, activities, outcomes) {
     for (const field of fields) if (FIELD_ALLOWLIST.has(field)) set.add(field);
     index.set(id, set);
   };
-  for (const lead of leads) add(lead.id, Object.keys(lead));
-  for (const activity of activities) if (index.has(String(activity.lead_id || ""))) add(activity.lead_id, ["activity_type","activity_body","activity_created_at"]);
-  for (const outcome of outcomes) if (index.has(String(outcome.lead_id || ""))) add(outcome.lead_id, ["outcome_type","recorded_value","currency","outcome_occurred_at","verification_status"]);
+  for (const lead of leads) add(lead.id, Object.entries(lead).filter(([,value])=>value!==undefined).map(([field])=>field));
+  for (const activity of activities) if (index.has(String(activity.lead_id || ""))) add(activity.lead_id, Object.keys(activity).filter(field=>field!=="lead_id"));
+  for (const outcome of outcomes) if (index.has(String(outcome.lead_id || ""))) add(outcome.lead_id, Object.keys(outcome).filter(field=>field!=="lead_id"));
   return index;
 }
 
@@ -98,13 +98,77 @@ function validateWorkstreamOutput(workstream, output, sourceIndex) {
       source_refs:validRefs(item?.source_refs)
     };
   }).filter(item=>workstream.assetTypes.includes(item.asset_type) && item.title && item.content_markdown &&
-    item.source_refs.length && (item.portfolio || (item.lead_id && item.source_refs.every(ref=>ref.lead_id===item.lead_id))))
+    item.source_refs.length && (item.portfolio || (item.lead_id && item.source_refs.every(ref=>ref.lead_id===item.lead_id))) &&
+    (workstream.key!=="revenue_review" || (item.portfolio && item.source_refs.some(ref=>ref.field==="outcome_type"))))
     .slice(0,MAX_ASSETS).map(({portfolio,...item})=>item) : [];
   return {
     summary:safeText(output.summary,1600).split(/\s+/).slice(0,60).join(" "),
     findings,
     assets,
     discarded_unreferenced_items:true
+  };
+}
+
+function buildDeterministicRevenueMemo({leads,outcomes,sourceIndex}) {
+  const leadById=new Map(leads.map(lead=>[String(lead.id),lead]));
+  const linked=outcomes.filter(outcome=>sourceIndex.has(String(outcome.lead_id||"")) &&
+    sourceIndex.get(String(outcome.lead_id||"")).has("outcome_type")).slice(0,2);
+  if(!linked.length)return null;
+  const refs=[];
+  const seen=new Set();
+  for(const outcome of linked){
+    const leadId=String(outcome.lead_id);
+    const available=sourceIndex.get(leadId);
+    const fields=["company","name","outcome_type","recorded_value","currency","outcome_occurred_at","verification_status"];
+    for(const field of fields){
+      if(!available.has(field))continue;
+      const key=leadId+"|"+field;
+      if(seen.has(key))continue;
+      seen.add(key);
+      refs.push({lead_id:leadId,field});
+      if(refs.length>=12)break;
+    }
+    if(refs.length>=12)break;
+  }
+  if(!refs.some(ref=>ref.field==="outcome_type"))return null;
+  const counts=new Map();
+  const totals=new Map();
+  const records=linked.map(outcome=>{
+    const leadId=String(outcome.lead_id);
+    const lead=leadById.get(leadId)||{};
+    const type=safeText(outcome.outcome_type,60)||"not recorded";
+    counts.set(type,(counts.get(type)||0)+1);
+    const currency=safeText(outcome.currency,12).toUpperCase();
+    const rawValue=outcome.recorded_value===null||outcome.recorded_value===undefined?NaN:Number(outcome.recorded_value);
+    const value=Number.isFinite(rawValue)?rawValue:null;
+    if(currency&&value!==null)totals.set(currency,(totals.get(currency)||0)+value);
+    const label=safeText(lead.company||lead.name,120)||"Recorded opportunity";
+    return "- "+label+": "+type+"; recorded value "+(value===null?"not supplied":String(value))+" "+(currency||"currency not supplied")+"; occurred "+(safeText(outcome.outcome_occurred_at,80)||"date not supplied")+"; verification "+(safeText(outcome.verification_status,80)||"not supplied")+".";
+  });
+  const typeSummary=[...counts.entries()].map(([type,count])=>type+": "+count).join("; ");
+  const valueSummary=[...totals.entries()].map(([currency,value])=>currency+" "+String(Math.round((value+Number.EPSILON)*100)/100)).join("; ")||"No numeric values supplied";
+  const content_markdown=[
+    "## Recorded revenue outcomes",
+    "Source-linked outcomes reviewed: "+linked.length+" of "+outcomes.length+".",
+    "Outcome types: "+typeSummary+".",
+    "Recorded value by currency: "+valueSummary+".",
+    "",
+    "## Source records",
+    ...records,
+    "",
+    "## Interpretation limits",
+    "These are operator-recorded outcome signals, not independently verified revenue, causal evidence, or a forecast. A human reviewer must verify the underlying transaction before using these figures externally."
+  ].join("\n");
+  return {
+    summary:"Compiled a deterministic portfolio memo from "+linked.length+" source-linked recorded outcome(s).",
+    findings:[],
+    assets:[{
+      asset_type:"revenue_operations_memo",
+      title:"Recorded revenue outcome review",
+      content_markdown,
+      lead_id:null,
+      source_refs:refs
+    }]
   };
 }
 
@@ -167,14 +231,34 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
   if(!Number.isFinite(timestamp.getTime()))throw new Error("A valid operating-cycle timestamp is required");
   const safeObjective=safeText(objective,1200);
   if(!safeObjective)throw new Error("A non-empty operating objective is required");
-  const scopedLeads=leads.slice(0,MAX_LEADS).map(({id,name,company,role,need,stage,deal_value,currency,sales_notes,notes,next_follow_up_at,last_contacted_at,next_action,created_at})=>({
-    id,name,company,role,need,stage,deal_value,currency,sales_notes:sales_notes||notes||"",next_follow_up_at,last_contacted_at,next_action,created_at
+  const scopedLeads=leads.slice(0,MAX_LEADS).map(lead=>({
+    id:lead.id,
+    ...(lead.name!==undefined?{name:lead.name}:{}),
+    ...(lead.company!==undefined?{company:lead.company}:{}),
+    ...(lead.role!==undefined?{role:lead.role}:{}),
+    ...(lead.need!==undefined?{need:lead.need}:{}),
+    ...(lead.stage!==undefined?{stage:lead.stage}:{}),
+    ...(lead.deal_value!==undefined?{deal_value:lead.deal_value}:{}),
+    ...(lead.currency!==undefined?{currency:lead.currency}:{}),
+    ...(lead.sales_notes!==undefined||lead.notes!==undefined?{sales_notes:safeText(lead.sales_notes||lead.notes,800)}:{}),
+    ...(lead.next_follow_up_at!==undefined?{next_follow_up_at:lead.next_follow_up_at}:{}),
+    ...(lead.last_contacted_at!==undefined?{last_contacted_at:lead.last_contacted_at}:{}),
+    ...(lead.next_action!==undefined?{next_action:lead.next_action}:{}),
+    ...(lead.created_at!==undefined?{created_at:lead.created_at}:{})
   }));
-  const activityRows=activities.slice(0,MAX_ACTIVITY).map(({lead_id,activity_type,body,created_at})=>({
-    lead_id,activity_type,activity_body:safeText(body,500),activity_created_at:created_at
+  const activityRows=activities.slice(0,MAX_ACTIVITY).map(activity=>({
+    lead_id:activity.lead_id,
+    ...(activity.activity_type!==undefined?{activity_type:activity.activity_type}:{}),
+    ...(activity.body!==undefined?{activity_body:safeText(activity.body,500)}:{}),
+    ...(activity.created_at!==undefined?{activity_created_at:activity.created_at}:{})
   }));
-  const outcomeRows=outcomes.slice(0,100).map(({lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status})=>({
-    lead_id,outcome_type,recorded_value,currency,outcome_occurred_at:occurred_at,verification_status
+  const outcomeRows=outcomes.slice(0,100).map(outcome=>({
+    lead_id:outcome.lead_id,
+    ...(outcome.outcome_type!==undefined?{outcome_type:outcome.outcome_type}:{}),
+    ...(outcome.recorded_value!==undefined?{recorded_value:outcome.recorded_value}:{}),
+    ...(outcome.currency!==undefined?{currency:outcome.currency}:{}),
+    ...(outcome.occurred_at!==undefined?{outcome_occurred_at:outcome.occurred_at}:{}),
+    ...(outcome.verification_status!==undefined?{verification_status:outcome.verification_status}:{})
   }));
   if(!scopedLeads.length){
     return {
@@ -184,8 +268,8 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
       supervisor:{status:"completed",checks:["No specialist work was fabricated without source opportunity records."],human_review_required:true}
     };
   }
-  if (!AI || typeof AI.run !== "function") throw new Error("Workers AI binding is unavailable");
   const selection=selectWorkstreams({leads:scopedLeads,activities:activityRows,outcomes:outcomeRows,deterministicReview});
+  if(selection.selected.some(item=>item.key!=="revenue_review") && (!AI || typeof AI.run!=="function")) throw new Error("Workers AI binding is unavailable");
   const sourceIndex=sourceIndexFor(scopedLeads,activityRows,outcomeRows);
   const input={
     objective:safeObjective,
@@ -204,6 +288,13 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
   const outputs=await Promise.all(selection.selected.map(async workstream=>{
     const startedAt=new Date().toISOString();
     try{
+      if(workstream.key==="revenue_review"){
+        const deterministic=buildDeterministicRevenueMemo({leads:scopedLeads,outcomes:outcomeRows,sourceIndex});
+        if(!deterministic)throw new Error("No source-linked recorded outcome is available for the revenue memo");
+        const validated=validateWorkstreamOutput(workstream,deterministic,sourceIndex);
+        if(validated.assets.length!==1 || !validated.assets[0].source_refs.some(ref=>ref.field==="outcome_type"))throw new Error("Revenue memo failed deterministic outcome provenance checks");
+        return {agent_key:workstream.key,workstream_key:workstream.key,title:workstream.title,status:"completed",model:"deterministic",started_at:startedAt,completed_at:new Date().toISOString(),output:validated};
+      }
       const result=await AI.run(MODEL,{messages:[
         {role:"system",content:makePrompt(workstream,input)},
         {role:"user",content:JSON.stringify(input)}
@@ -212,7 +303,7 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
       const validated=validateWorkstreamOutput(workstream,parsed,sourceIndex);
       return {agent_key:workstream.key,workstream_key:workstream.key,title:workstream.title,status:"completed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),output:validated};
     }catch(error){
-      return {agent_key:workstream.key,workstream_key:workstream.key,title:workstream.title,status:"failed",model:MODEL,started_at:startedAt,completed_at:new Date().toISOString(),error:safeText(error?.message||"Workstream failed",300),output:{summary:"Workstream did not complete. No deliverable was fabricated.",findings:[],assets:[]}};
+      return {agent_key:workstream.key,workstream_key:workstream.key,title:workstream.title,status:"failed",model:workstream.key==="revenue_review"?"deterministic":MODEL,started_at:startedAt,completed_at:new Date().toISOString(),error:safeText(error?.message||"Workstream failed",300),output:{summary:"Workstream did not complete. No deliverable was fabricated.",findings:[],assets:[]}};
     }
   }));
   const assets=outputs.flatMap(step=>step.output.assets.map(asset=>({
@@ -233,6 +324,7 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
         "Central Intelligence selected workstreams from the canonical workspace state; no fixed agent bundle ran.",
         "Every retained source reference points to a field present in the authenticated workspace input.",
         "Unrecognised lead references, unavailable fields and unsupported asset types were discarded.",
+        "Revenue outcome memos are compiled deterministically from recorded outcome rows and retain explicit verification limits.",
         "Customer-facing messages and external actions were not generated or executed."
       ],
       human_review_required:true
