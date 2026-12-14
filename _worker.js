@@ -114,8 +114,8 @@ async function enforceRateLimit(request, db, env, scope, limit, windowMs, identi
       .bind(key, now, new Date(now).toISOString(), now - windowMs, now - windowMs, now).run();
     const row = await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
     return rateLimitDecision(row, now, windowMs, limit);
-  } catch {
-    return { allowed: false, unavailable: true, retryAfter: 60 };
+  } catch (error) {
+    return { allowed: false, unavailable: true, retryAfter: 60, diagnostic: String(error?.message||"rate-limit failure").slice(0,200) };
   }
 }
 
@@ -210,10 +210,10 @@ async function handleApi(request, env) {
   if(path==="/api/demo/specialists"&&method==="POST"){
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
     const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
-    if(rate.unavailable)return json({error:"Demo protection is unavailable"},503);
+    if(rate.unavailable)return json({error:"Demo protection is unavailable",...(env.NODUS_TEST_MODE?{diagnostic:rate.diagnostic}: {})},503);
     if(!rate.allowed)return json({error:"This network has used its live demo run. Try again in an hour."},429,{"retry-after":String(rate.retryAfter)});
     const globalRate=await enforceRateLimit(request,db,env,"public-specialist-demo-global",20,24*60*60*1000,"global-demo-budget");
-    if(globalRate.unavailable)return json({error:"Demo protection is unavailable"},503);
+    if(globalRate.unavailable)return json({error:"Demo protection is unavailable",...(env.NODUS_TEST_MODE?{diagnostic:globalRate.diagnostic}: {})},503);
     if(!globalRate.allowed)return json({error:"The live demo daily usage budget has been reached. Try again tomorrow."},429,{"retry-after":String(globalRate.retryAfter)});
     const now=new Date();
     const leads=[
