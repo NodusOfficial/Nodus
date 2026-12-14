@@ -8,7 +8,7 @@ export async function POST(request:Request){
  const{data:member,error:memberError}=await session.from("organization_members").select("organization_id,role").eq("user_id",user.id).limit(1).maybeSingle();
  if(memberError||!member)return NextResponse.json({error:"Create a workspace before requesting access."},{status:403});
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
- const plan=String(body.plan??"");if(!(plan in plans))return NextResponse.json({error:"Choose Starter or Growth."},{status:400});
+ const plan=String(body.plan??"");if(!Object.hasOwn(plans,plan))return NextResponse.json({error:"Choose Starter or Growth."},{status:400});
  const payerEmail=typeof body.payerEmail==="string"?body.payerEmail.trim().toLowerCase():"";
  const transactionReference=typeof body.transactionReference==="string"?body.transactionReference.trim():"";
  const note=typeof body.note==="string"?body.note.trim().slice(0,1000):"";
