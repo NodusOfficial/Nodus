@@ -36,7 +36,8 @@ test("Central Intelligence traces specialist stages and verifies evidence before
   ]);
   assert.equal(result.trace[3].verified, 1);
   assert.equal(result.priority_actions[0].requires_human_approval, true);
-  assert.equal(result.priority_actions[0].execution, "internal_task_only");\n  assert.equal(result.outcome_feedback.counts.won, 1);
+  assert.equal(result.priority_actions[0].execution, "internal_task_only");
+  assert.equal(result.outcome_feedback.counts.won, 1);
 });
 
 test("Central Intelligence withholds actions when no source opportunities exist", () => {
