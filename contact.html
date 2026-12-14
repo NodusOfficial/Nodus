@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/nodus-home.css"><link rel="stylesheet" href="/nodus-spicrawl.css">
+<link rel="stylesheet" href="/nodus-system.css">
 </head>
 <body><div class="announcement"><span class="announcement-beta">NODUS / COMMERCIAL ENQUIRIES</span><span class="announcement-spacer"></span><a class="announcement-right" href="/pipeline-check.html">Run the free pipeline check ↗</a></div>
 <header class="site-header"><div class="nav-inner"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a><nav class="desktop-nav"><a href="/">Platform</a><a href="/pipeline-check.html">Free assessment</a><a href="/architecture.html">Architecture</a></nav><div class="nav-actions"><a class="nav-login" href="/customer.html">Client login</a><a class="button button-small" href="/">Home ↗</a></div></div></header>
@@ -41,4 +42,5 @@
 <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a><p>Revenue operations intelligence.<br>From business context to accountable action.</p></div><div class="footer-group"><b>PRODUCT</b><a href="/#capabilities">Intelligence layer</a><a href="/agent.html">The agent</a><a href="/pipeline-check.html">Free pipeline check</a></div><div class="footer-group"><b>COMPANY</b><a href="/architecture.html">Architecture</a><a href="/trust.html">Trust and control</a><a href="mailto:hello@nodus.ai">Email NODUS</a></div></div><div class="footer-bottom"><span>© 2026 NODUS</span><span>COMMERCIAL PROPOSALS IN USD</span><a href="/">BACK TO HOME ↑</a></div></footer>
 <script>
 (()=>{const form=document.getElementById('lead-form');if(!form)return;form.addEventListener('submit',async event=>{event.preventDefault();const button=document.getElementById('lead-submit');const status=document.getElementById('lead-status');const data=Object.fromEntries(new FormData(form).entries());button.disabled=true;status.textContent='Submitting your brief…';try{const response=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Submission failed.');form.reset();status.textContent='Brief received. NODUS will review it and respond using the email provided.';}catch(error){status.textContent=error.message==='Failed to fetch'?'The enquiry service is unavailable. Please try again shortly.':error.message;}finally{button.disabled=false;}});})();
-</script></body></html>
+</script><script src="/nodus-system.js" defer></script>
+</body></html>
