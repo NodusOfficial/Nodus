@@ -1,5 +1,5 @@
 import type {Finding} from "@nodus/opportunity-engine";import type {RiskFinding} from "@nodus/risk-engine";
-export type Candidate={findingId:string;findingType:string;title:string;rationale:string;suggestedAction:string;priority:"low"|"medium"|"high"|"urgent";priorityScore:number;sourceTable:string;sourceId:string;sourceField:string;observedValue:unknown;observedAt:string;ruleId:string;businessValue?:number};
+export type Candidate={findingId:string;findingType:string;title:string;rationale:string;suggestedAction:string;priority:"low"|"medium"|"high"|"urgent";priorityScore:number;sourceTable:string;sourceId:string;sourceField:string;observedValue:unknown;observedAt:string;ruleId:string;ruleThresholdDays?:number;businessValue?:number};
 const baseScore={urgent:88,high:72,medium:54,low:34} as const;
 function scorePriority(f:Finding|RiskFinding,now:Date):number{
  const urgency=baseScore[f.priority]??34;
