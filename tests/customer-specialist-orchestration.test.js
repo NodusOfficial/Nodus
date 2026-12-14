@@ -19,10 +19,10 @@ class LocalD1{
 }
 async function environment(){
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
- const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\\d+_.+\\.sql$/.test(name)).sort();
+ const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
  return {sqlite,env:{LEADS_DB:new LocalD1(sqlite),NODUS_DB:new LocalD1(sqlite),AI:{async run(model,request){
-  const role=request.messages[0].content.split("\\n").find(line=>line.startsWith("Your role: "))||"";
+  const role=request.messages[0].content.split("\n").find(line=>line.startsWith("Your role: "))||"";
   const input=JSON.parse(request.messages[1].content);
   const leadId=input.leads[0].id;
   const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Create editable")?"follow_up_draft":"revenue_operations_memo";
