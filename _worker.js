@@ -119,6 +119,23 @@ async function enforceRateLimit(request, db, env, scope, limit, windowMs) {
   }
 }
 
+
+async function enforceGlobalRateLimit(db,scope,limit,windowMs){
+  if(!db)return {allowed:false,unavailable:true,retryAfter:60};
+  try{
+    const now=Date.now(),key="global:"+scope,iso=new Date(now).toISOString();
+    await db.prepare(`INSERT INTO request_rate_limits (bucket_key,window_started_at,request_count,updated_at)
+      VALUES (?, ?, 1, ?)
+      ON CONFLICT(bucket_key) DO UPDATE SET
+        request_count=CASE WHEN request_rate_limits.window_started_at<=? THEN 1 ELSE request_rate_limits.request_count+1 END,
+        window_started_at=CASE WHEN request_rate_limits.window_started_at<=? THEN ? ELSE request_rate_limits.window_started_at END,
+        updated_at=excluded.updated_at`)
+      .bind(key,now,iso,now-windowMs,now-windowMs,now).run();
+    const row=await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
+    return rateLimitDecision(row,now,windowMs,limit);
+  }catch{return {allowed:false,unavailable:true,retryAfter:60}}
+}
+
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -208,9 +225,12 @@ async function handleApi(request, env) {
 
   if(path==="/api/demo/specialists"&&method==="POST"){
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
-    const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
-    if(rate.unavailable)return json({error:"Demo protection is unavailable"},503);
-    if(!rate.allowed)return json({error:"This network has used its live demo run. Try again in an hour."},429,{"retry-after":String(rate.retryAfter)});
+    const [rate,globalRate]=await Promise.all([
+      enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000),
+      enforceGlobalRateLimit(db,"public-specialist-demo-global",20,24*60*60*1000)
+    ]);
+    if(rate.unavailable||globalRate.unavailable)return json({error:"Demo protection is unavailable"},503);
+    if(!rate.allowed||!globalRate.allowed)return json({error:"The live demo limit has been reached. Try again later."},429,{"retry-after":String(Math.max(rate.retryAfter||0,globalRate.retryAfter||0))});
     const now=new Date();
     const leads=[
       {id:"demo-opportunity-northstar",name:"Ravi",company:"Northstar Retail",role:"Purchasing Manager",need:"Quarterly replenishment of packaging supplies",stage:"proposal",deal_value:18000,currency:"USD",next_follow_up_at:"2026-12-10T10:00:00.000Z",last_contacted_at:"2026-12-01T10:00:00.000Z",next_action:"Confirm revised quantity",created_at:"2026-11-20T10:00:00.000Z"},
