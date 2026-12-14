@@ -52,6 +52,10 @@ jobs:
           grep -q "Run specialist team" /tmp/nodus-customer-sales
           grep -q "Run live specialist team" <(curl --silent --show-error --fail "$base/agent.html")
           grep -q "CENTRAL ORCHESTRATION / 04 SPECIALISTS" /tmp/nodus-customer-sales
+          curl --silent --show-error --fail "$base/nodus-desk.js" -o /tmp/nodus-desk-js
+          grep -q "/api/customer/sales/agent/orchestrate" /tmp/nodus-desk-js
+          grep -q "SPECIALIST DELIVERABLES" /tmp/nodus-desk-js
+          grep -q "Accept draft" /tmp/nodus-desk-js
           curl --silent --show-error --fail "$base/privacy.html" -o /tmp/nodus-privacy
           curl --silent --show-error --fail "$base/terms.html" -o /tmp/nodus-terms
           grep -q "DRAFT — NOT LEGALLY REVIEWED" /tmp/nodus-privacy
