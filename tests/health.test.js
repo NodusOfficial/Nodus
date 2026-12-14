@@ -35,7 +35,7 @@ test("legacy invitation route is retired and admin workspace endpoints reject un
   const workspaces = await worker.fetch(new Request("https://nodus.example/api/admin/customer-workspaces"), {});
   assert.equal(workspaces.status, 401);
   const payments = await worker.fetch(new Request('https://nodus.example/api/admin/manual-payments'), {});
-  assert.equal(payments.status, 410);
+  assert.equal(payments.status, 401);
 });
 
 test("customer password recovery requires a configured database and admin recovery issuance is protected", async () => {
@@ -49,14 +49,23 @@ test("customer password recovery requires a configured database and admin recove
   assert.equal(issue.status,401);
 });
 
-test("retired payment pages are informational and payment APIs are disabled", async () => {
-  for (const path of ["/billing.html","/billing/return","/billing/cancel"]) {
+test("commercial access pages are informational and public checkout remains disabled", async () => {
+  const billing = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
+  assert.equal(billing.status, 200);
+  assert.match(await billing.text(), /Access begins with a conversation/);
+  for (const path of ["/billing/return", "/billing/cancel"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
-    assert.equal(response.status,200,path);
-    assert.match(await response.text(),/Access is arranged/);
+    assert.equal(response.status, 200, path);
+    assert.match(await response.text(), /Access is arranged/);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
-  assert.equal(config.status,410);
+  assert.equal(config.status, 200);
+  assert.deepEqual(await config.json(), {
+    access_model: "direct_engagement",
+    public_pricing: false,
+    payment_intake: false,
+    checkout_enabled: false
+  });
 });
 
 test("customer data deletion is founder-token protected", async () => {

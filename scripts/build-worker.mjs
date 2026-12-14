@@ -6,13 +6,17 @@ const paths = [
   "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
   "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg","customer.html","customer-sales.html",
-  "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css"
+  "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css","customer-workspace-ui.js"
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
-// Embed the supplied NODUS PNG in the Worker bundle so the mark survives advanced-mode routing.
+// The supplied logo is WebP data stored in a base64 sidecar. Inline it in every HTML
+// asset so advanced-mode routing never depends on an unlisted binary static asset.
 const nodusLogo = (await readFile("assets/nodus-logo.png.b64", "utf8")).replace(/\s+/g, "");
-assets["index.html"] = assets["index.html"].replaceAll("/assets/nodus-logo.png", "data:image/webp;base64," + nodusLogo);
+const logoDataUri = "data:image/webp;base64," + nodusLogo;
+for (const [path, content] of Object.entries(assets)) {
+  if (path.endsWith(".html")) assets[path] = content.replaceAll("/assets/nodus-logo.png", logoDataUri);
+}
 
 const workerPath = "_worker.js";
 let worker = await readFile(workerPath, "utf8");

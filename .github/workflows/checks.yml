@@ -19,15 +19,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build current Cloudflare Worker asset manifest
+        run: npm run build
       - name: Syntax and interface checks
         run: npm run check
       - name: Unit tests
-        run: npm test 2>&1 | tee test-results.log
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-results.log
       - name: Preserve test output
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nodus-test-results
           path: test-results.log
-      - name: Production Worker build
-        run: npm run build

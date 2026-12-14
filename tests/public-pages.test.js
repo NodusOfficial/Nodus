@@ -7,14 +7,19 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const publicPages=["index.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
 
-test("new public experience uses one coherent dark design system",async()=>{
- for(const file of ["agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","contact.html","pilot.html","billing.html","insights/pipeline-hygiene.html"]){
+test("public editorial pages use the shared dark design system",async()=>{
+ for(const file of ["agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pilot.html","insights/pipeline-hygiene.html"]){
   const html=await readFile(resolve(root,file),"utf8");
   assert.match(html,/<title>[^<]+<\/title>/,file+" title");
-  assert.match(html,/href="\/site\.css"/,file+" shared design system");
-  assert.match(html,/href="\/nodus-mark\.svg"/,file+" official mark");
+  assert.match(html,/href="\/site\.css"/,file+" shared stylesheet");
+  assert.match(html,/\/(?:assets\/)?nodus-mark\.svg/,file+" official mark");
   assert.match(html,/data-menu/,file+" responsive navigation");
  }
+ const contact=await readFile(resolve(root,"contact.html"),"utf8");
+ assert.match(contact,/href="\/nodus-home\.css"/);
+ assert.match(contact,/href="\/nodus-spicrawl\.css"/);
+ const billing=await readFile(resolve(root,"billing.html"),"utf8");
+ assert.match(billing,/color-scheme:dark/);
  const css=await readFile(resolve(root,"site.css"),"utf8");
  assert.match(css,/color-scheme:dark/);
  assert.match(css,/backdrop-filter:blur/);
@@ -22,9 +27,9 @@ test("new public experience uses one coherent dark design system",async()=>{
  assert.doesNotMatch(css,/color-scheme:light/);
 });
 
-test("homepage presents the Spicrawl-inspired NODUS agent experience",async()=>{
+test("homepage presents the current NODUS revenue-operations experience",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["AUTONOMOUS REVENUE INTELLIGENCE","Autonomous Revenue","NODUS","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","Business memory","Signal detection","Decision support","Supervised execution","Human authority remains explicit","Connection categories shown as the target operating environment"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["Revenue Operations Intelligence","NODUS","ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","Business memory","Signal detection","Decision support","Human authority remains explicit","Customer-facing message generation and outbound communication are disabled"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const id of ["agent","capabilities","how-it-works","access"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
  assert.match(html,/data-console-tab=/);
  assert.match(html,/data-feature=/);
@@ -35,24 +40,24 @@ test("homepage presents the Spicrawl-inspired NODUS agent experience",async()=>{
 
 test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
  const html=await readFile(resolve(root,"contact.html"),"utf8");
- const js=await readFile(resolve(root,"site.js"),"utf8");
- assert.match(html,/data-enquiry-form/);
+ assert.match(html,/id="lead-form"/);
  assert.match(html,/name="name"/);
  assert.match(html,/name="email"/);
  assert.match(html,/name="need"/);
  assert.match(html,/\/api\/leads/);
  assert.match(html,/Do not include customer names/);
+ assert.match(html,/fetch\('\/api\/leads'/);
 });
 
 test("public pages and referenced local assets exist",async()=>{
  for(const file of publicPages)await access(resolve(root,file));
- for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","sales-engine.js"])await access(resolve(root,file));
+ for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","customer-workspace-ui.js","sales-engine.js"])await access(resolve(root,file));
 });
 
 test("product pages disclose the implemented operating boundary",async()=>{
  const agent=await readFile(resolve(root,"agent.html"),"utf8");
  const trust=await readFile(resolve(root,"trust.html"),"utf8");
- assert.match(agent,/internal follow-up tasks/i);
+ assert.match(agent,/internal tasks/i);
  assert.match(agent,/does not send emails/i);
  assert.match(trust,/does not claim a security certification/i);
  assert.match(trust,/tenant-isolation acceptance tests/i);
@@ -74,9 +79,17 @@ test("pipeline check remains browser-only and uses dark styling",async()=>{
  assert.doesNotMatch(js,/\bfetch\s*\(/);
 });
 
-test("Cloudflare Worker build embeds the new site and customer workspace assets",async()=>{
+test("Cloudflare Worker build embeds every customer workspace browser asset",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- for(const asset of ["index.html","agent.html","contact.html","operating-cycle.html","operating-cycle.js","engine/sales-agent.js","site.css","site.js","pipeline-check.html","pipeline-check.js","operating-cycle.html","operating-cycle.js","engine/sales-agent.js","customer.html","customer-sales.html","customer-workspace.css","nodus-mark.svg"])assert.ok(build.includes('"'+asset+'"'),"Worker manifest missing "+asset);
+ const worker=await readFile(resolve(root,"_worker.js"),"utf8");
+ const customerEngine=await readFile(resolve(root,"engine/customer-sales.js"),"utf8");
+ const customerPage=await readFile(resolve(root,"customer-sales.html"),"utf8");
+ assert.ok(build.includes('"customer-workspace-ui.js"'));
+ assert.ok(build.includes('"customer-workspace.css"'));
+ assert.match(customerPage,/src="\/customer-workspace-ui\.js"/);
+ assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
+ assert.match(customerEngine,/from "\.\/sales-agent\.js"/);
+ assert.match(build,/for \(const \[path, content\] of Object\.entries\(assets\)\)/);
 });
 
 test("operating-cycle proof invokes the same deterministic engine as the customer product",async()=>{

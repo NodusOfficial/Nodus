@@ -36,20 +36,20 @@ async function readJson(request, limit = 12000) {
 function base64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
 function randomSecret(bytes = 32) {
   const value = new Uint8Array(bytes);
-  crypto.getRandomValues(value);
+  globalThis.crypto.getRandomValues(value);
   return base64Url(value);
 }
 async function digestHex(value) {
-  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+  const digest = await globalThis.crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
 }
 async function derivePassword(password,salt) {
-  const material = await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:120000,hash:"SHA-256"},material,256);
+  const material = await globalThis.crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits = await globalThis.crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:120000,hash:"SHA-256"},material,256);
   return base64Url(new Uint8Array(bits));
 }
 function safeEqual(left,right) {
@@ -61,7 +61,7 @@ function safeEqual(left,right) {
 async function createCustomerSession(db,accountId) {
   const token=randomSecret(),now=new Date(),expires=new Date(now.getTime()+7*24*60*60*1000);
   await db.prepare("INSERT INTO customer_sessions (id,account_id,token_hash,expires_at,created_at,last_seen_at) VALUES (?,?,?,?,?,?)")
-    .bind(crypto.randomUUID(),accountId,await digestHex(token),expires.toISOString(),now.toISOString(),now.toISOString()).run();
+    .bind(globalThis.crypto.randomUUID(),accountId,await digestHex(token),expires.toISOString(),now.toISOString(),now.toISOString()).run();
   return {token,expires_at:expires.toISOString()};
 }
 async function customerSession(request,db) {
@@ -100,7 +100,7 @@ async function enforceRateLimit(request, db, env, scope, limit, windowMs) {
     // before persistence; use a dedicated secret when configured, otherwise a fixed scope salt.
     const salt = env.NODUS_RATE_LIMIT_SECRET || env.NODUS_ADMIN_TOKEN || "nodus-public-rate-limit-v1";
     const material = new TextEncoder().encode(salt + ":" + scope + ":" + ip);
-    const digest = await crypto.subtle.digest("SHA-256", material);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", material);
     const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     const now = Date.now();
     await db.prepare(`INSERT INTO request_rate_limits (bucket_key,window_started_at,request_count,updated_at)
@@ -221,7 +221,7 @@ async function handleApi(request, env) {
     if (Object.entries(limits).some(([key,max]) => lead[key].length > max) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return json({ error: "Please check the submitted fields" }, 400);
     if (lead.company_website) { try { const site = new URL(lead.company_website); if (!["http:","https:"].includes(site.protocol)) throw new Error(); } catch { return json({ error: "Company website must be a valid HTTP or HTTPS URL" }, 400); } }
     if (!db) return json({ error: "Lead intake is temporarily unavailable" }, 503);
-    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
     try {
       await db.prepare("INSERT INTO leads (id,name,email,company,role,business_type,need,company_website,industry,current_crm,monthly_lead_volume,monthly_revenue_range,revenue_model,products_services,lead_sources,sales_process,average_deal_value,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(id,lead.name,lead.email,lead.company,lead.role,lead.business_type,lead.need,lead.company_website,lead.industry,lead.current_crm,lead.monthly_lead_volume,lead.monthly_revenue_range,lead.revenue_model,lead.products_services,lead.lead_sources,lead.sales_process,lead.average_deal_value,now,now).run();
@@ -276,7 +276,7 @@ async function handleApi(request, env) {
       ];
       if (status && status !== existing.status) {
         statements.push(db.prepare("INSERT INTO sales_events (id,lead_id,event_type,from_status,to_status,details,created_at) VALUES (?,?, 'status_changed',?,?,?,?)")
-          .bind(crypto.randomUUID(),id,existing.status,status,notes || "",now));
+          .bind(globalThis.crypto.randomUUID(),id,existing.status,status,notes || "",now));
       }
       await db.batch(statements);
       return json({ ok: true, id });
@@ -329,7 +329,7 @@ async function handleApi(request, env) {
     const key = typeof body.key === "string" ? body.key.trim() : "";
     const value = typeof body.value === "string" ? body.value.trim() : "";
     if (!key || key.length > 120 || !value || value.length > 4000) return json({ error: "A key (max 120 chars) and value (max 4000 chars) are required" }, 400);
-    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
     try {
       await db.prepare("INSERT INTO business_memory (id, memory_key, memory_value, source, created_at, updated_at) VALUES (?, ?, ?, 'founder', ?, ?)")
         .bind(id, key, value, now, now).run();
@@ -385,7 +385,7 @@ async function handleApi(request, env) {
       const cleaned = raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
       plan = JSON.parse(cleaned);
     } catch { return json({ error: "The model did not return valid structured JSON" }, 502); }
-    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
     try {
       await db.prepare("INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'business_plan', 'waiting_approval', ?, ?, ?, ?)")
         .bind(id, JSON.stringify({ objective, context }), JSON.stringify({ model, plan }), now, now).run();
@@ -474,7 +474,7 @@ async function handleApi(request, env) {
           .map(([key, item]) => [key, stripCustomerCopy(item)]));
       };
       report = stripCustomerCopy(report);
-      const id = crypto.randomUUID(), now = new Date().toISOString();
+      const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
       await db.prepare("INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'sales_management_review', 'waiting_approval', ?, ?, ?, ?)")
         .bind(id, JSON.stringify({ instruction, lead_count: leads.length }), JSON.stringify({ model, report }), now, now).run();
       return json({ ok: true, run_id: id, status: "waiting_approval", model, evidence_count: leads.length, generated_at: now, report, execution_boundary: "Analysis and drafts only. No messages sent, records changed or external actions executed." }, 201);
@@ -508,7 +508,7 @@ async function handleApi(request, env) {
       if (!title || title.length > 180 || description.length > 2000 || !priorities.has(priority)) return json({ error: "Provide a title, description and valid priority" }, 400);
       if (dueAt && !Number.isFinite(Date.parse(dueAt))) return json({ error: "Invalid due date" }, 400);
       if (leadId && !await db.prepare("SELECT id FROM leads WHERE id=?").bind(leadId).first()) return json({ error: "Linked lead not found" }, 404);
-      const id = crypto.randomUUID(), now = new Date().toISOString();
+      const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
       try {
         await db.prepare("INSERT INTO agent_tasks (id, lead_id, title, description, priority, status, due_at, requires_approval, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'open', ?, 1, 'founder', ?, ?)")
           .bind(id, leadId || null, title, description, priority, dueAt, now, now).run();
@@ -576,10 +576,10 @@ async function handleApi(request, env) {
       }
       normalized.push(row);
     }
-    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
     const statements = [
       db.prepare("INSERT INTO data_sources (id,name,original_filename,source_type,columns_json,row_count,status,created_at,updated_at) VALUES (?,?,?,'csv',?,?,'ready',?,?)").bind(id,name,filename,JSON.stringify(columns),normalized.length,now,now),
-      ...normalized.map((row,index) => db.prepare("INSERT INTO data_records (id,source_id,row_number,record_json,created_at) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,index+1,JSON.stringify(row),now))
+      ...normalized.map((row,index) => db.prepare("INSERT INTO data_records (id,source_id,row_number,record_json,created_at) VALUES (?,?,?,?,?)").bind(globalThis.crypto.randomUUID(),id,index+1,JSON.stringify(row),now))
     ];
     try {
       await db.batch(statements);
@@ -603,7 +603,7 @@ async function handleApi(request, env) {
     const category = typeof body.category === "string" ? body.category.trim().slice(0,80) : "general";
     const sourceRef = typeof body.source_ref === "string" ? body.source_ref.trim().slice(0,180) : "";
     if (!title || title.length > 180 || !noteBody || noteBody.length > 5000) return json({ error: "A title and note body are required" }, 400);
-    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
     try {
       await db.prepare("INSERT INTO operating_notes (id,category,title,body,source_ref,created_at,updated_at) VALUES (?,?,?,?,?,?,?)")
         .bind(id,category,title,noteBody,sourceRef,now,now).run();
@@ -627,7 +627,7 @@ async function handleApi(request, env) {
       const rationale = typeof body.rationale === "string" ? body.rationale.trim().slice(0,2000) : "";
       const payload = body.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : null;
       if (!["create_task","update_task"].includes(actionType) || !payload) return json({ error: "A supported action_type and payload are required" }, 400);
-      const id = crypto.randomUUID(), now = new Date().toISOString();
+      const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
       try {
         await db.prepare("INSERT INTO approval_requests (id,action_type,payload_json,rationale,status,requested_by,created_at) VALUES (?,?,?,?,'pending','founder',?)")
           .bind(id,actionType,JSON.stringify(payload),rationale,now).run();
@@ -658,7 +658,7 @@ async function handleApi(request, env) {
         if (!title || title.length > 180 || !["low","normal","high","urgent"].includes(priority) || (dueAt && !Number.isFinite(Date.parse(dueAt)))) return json({ error: "Approved task payload failed validation" }, 400);
         if (leadId && !await db.prepare("SELECT id FROM leads WHERE id=?").bind(leadId).first()) return json({ error: "Linked lead no longer exists" }, 409);
         actionStatement = db.prepare("INSERT INTO agent_tasks (id,lead_id,title,description,priority,status,due_at,requires_approval,created_by,created_at,updated_at) VALUES (?,?,?, ?,?,'open',?,1,'founder',?,?)")
-          .bind(crypto.randomUUID(),leadId || null,title,description,priority,dueAt,now,now);
+          .bind(globalThis.crypto.randomUUID(),leadId || null,title,description,priority,dueAt,now,now);
       } else {
         const taskId = typeof payload.id === "string" ? payload.id : typeof payload.task_id === "string" ? payload.task_id : "";
         const status = typeof payload.status === "string" ? payload.status : null;
@@ -669,7 +669,7 @@ async function handleApi(request, env) {
         actionStatement = db.prepare("UPDATE agent_tasks SET status=COALESCE(?,status),priority=COALESCE(?,priority),updated_at=? WHERE id=?")
           .bind(status,priority,now,taskId);
       }
-      const eventId = crypto.randomUUID();
+      const eventId = globalThis.crypto.randomUUID();
       const statements = [
         actionStatement,
         db.prepare("UPDATE approval_requests SET status='executed',decided_by='founder',decision_note=?,decided_at=?,executed_at=?,execution_result='Task operation applied' WHERE id=?")
@@ -795,7 +795,7 @@ async function handleApi(request, env) {
         db.prepare("SELECT tenant_id,pause_all,allowed_l2_json,blocked_json,max_l2_per_day,max_daily_spend_minor FROM engine_policies WHERE tenant_id='founder'").first()
       ]);
       const policy = policyRow || { pause_all:1,allowed_l2_json:"[]",blocked_json:"[]",max_l2_per_day:0,max_daily_spend_minor:0 };
-      const decisionId = crypto.randomUUID();
+      const decisionId = globalThis.crypto.randomUUID();
       const result = await runPipeline({
         objective, question,
         context: { tenant_id:"founder", policy },
@@ -810,13 +810,13 @@ async function handleApi(request, env) {
           if (!key) throw new Error("Execution idempotency key is missing.");
           const previous = await db.prepare("SELECT task_id,status FROM engine_execution_log WHERE idempotency_key=?").bind(key).first();
           if (previous?.status === "executed") return { executed:true,results:[{success:true,verified:true,task_id:previous.task_id,idempotent:true}] };
-          const taskId = crypto.randomUUID(), now = new Date().toISOString();
+          const taskId = globalThis.crypto.randomUUID(), now = new Date().toISOString();
           const payload = task.payload || {};
           await db.batch([
             db.prepare("INSERT OR IGNORE INTO agent_tasks (id,lead_id,title,description,priority,status,due_at,requires_approval,created_by,created_at,updated_at,idempotency_key) VALUES (?,?,?,?,'normal','open','',0,'nodus_engine',?,?,?)")
               .bind(taskId,task.lead_id || null,String(payload.title || "NODUS internal follow-up").slice(0,180),String(payload.description || "").slice(0,3000),now,now,key),
             db.prepare("INSERT OR IGNORE INTO engine_execution_log (id,idempotency_key,action_type,task_id,status,result_json,created_at) VALUES (?,?,?,?,'executed',?,?)")
-              .bind(crypto.randomUUID(),key,task.type,taskId,JSON.stringify({task_id:taskId}),now)
+              .bind(globalThis.crypto.randomUUID(),key,task.type,taskId,JSON.stringify({task_id:taskId}),now)
           ]);
           const stored = await db.prepare("SELECT id FROM agent_tasks WHERE idempotency_key=?").bind(key).first();
           if (!stored) throw new Error("Task write could not be verified.");
@@ -831,7 +831,7 @@ async function handleApi(request, env) {
         updateMemory: async ({ record, verification }) => {
           const now = new Date().toISOString();
           const validated = validateMemoryEntry({
-            id:crypto.randomUUID(),kind:"recommendation",subject:objective,
+            id:globalThis.crypto.randomUUID(),kind:"recommendation",subject:objective,
             content:"Decision outcome: "+String(record.outcome_status)+". Selected action: "+JSON.stringify(record.selected_action || {}),
             source_kind:"deterministic",source_ref:decisionId,confidence:verification?.verified === true ? 0.9 : 0.5
           },now);
@@ -870,7 +870,7 @@ async function handleApi(request, env) {
       const now=new Date().toISOString();
       const statements=[db.prepare("UPDATE billing_subscriptions SET status=?,raw_event_json=?,updated_at=? WHERE id=?").bind(status,JSON.stringify(remote),now,local.id)];
       if(status==="active"){
-        statements.push(db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,created_at) VALUES (?,?, 'subscription',?,'nodus_workspace','active',?,?)").bind(crypto.randomUUID(),local.customer_email,local.id,now,now));
+        statements.push(db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,created_at) VALUES (?,?, 'subscription',?,'nodus_workspace','active',?,?)").bind(globalThis.crypto.randomUUID(),local.customer_email,local.id,now,now));
       }else if(["suspended","cancelled","expired"].includes(status)){
         statements.push(db.prepare("UPDATE customer_entitlements SET status=? WHERE source_type='subscription' AND source_id=?").bind(status==="suspended"?"suspended":"revoked",local.id));
       }
@@ -895,7 +895,7 @@ async function handleApi(request, env) {
     let appUrl;
     try { appUrl = new URL(env.NODUS_APP_URL || url.origin); } catch { return json({ error: "NODUS_APP_URL must be a valid absolute URL." }, 503); }
     if (config.mode === "live" && appUrl.protocol !== "https:") return json({ error: "Production PayPal requires an HTTPS NODUS_APP_URL." }, 503);
-    const id = crypto.randomUUID();
+    const id = globalThis.crypto.randomUUID();
     try {
       const order = await createPayPalOrder(env, {
         orderId: id, amount, currency: "USD",
@@ -933,7 +933,7 @@ async function handleApi(request, env) {
         return json({ error: "PayPal capture did not match the expected order, amount, currency and payer. No entitlement was granted." }, 409);
       }
       const now = new Date().toISOString();
-      const entitlementId = crypto.randomUUID();
+      const entitlementId = globalThis.crypto.randomUUID();
       await db.batch([
         db.prepare("UPDATE billing_orders SET status='completed',payer_id=?,capture_id=?,raw_capture_json=?,updated_at=? WHERE id=? AND status IN ('created','approved')")
           .bind(captured.payer?.payer_id || "",capture.id,JSON.stringify(captured),now,local.id),
@@ -965,7 +965,7 @@ async function handleApi(request, env) {
     let appUrl;
     try { appUrl = new URL(env.NODUS_APP_URL || url.origin); } catch { return json({ error: "NODUS_APP_URL must be a valid absolute URL." }, 503); }
     if (config.mode === "live" && appUrl.protocol !== "https:") return json({ error: "Production PayPal requires an HTTPS NODUS_APP_URL." }, 503);
-    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
     try {
       const subscription = await createPayPalSubscription(env, {
         customId: id, planId: tierConfig.planId, expectedAmount: tierConfig.amount,
@@ -1052,7 +1052,7 @@ async function handleApi(request, env) {
           statements.push(db.prepare("UPDATE billing_orders SET status='completed',capture_id=?,raw_capture_json=?,updated_at=? WHERE id=?")
             .bind(capture.id || "",JSON.stringify(event),now,local.id));
           statements.push(db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,created_at) VALUES (?,?, 'order',?,'nodus_workspace','active',?,?)")
-            .bind(crypto.randomUUID(),local.customer_email,local.id,now,now));
+            .bind(globalThis.crypto.randomUUID(),local.customer_email,local.id,now,now));
         }
       }
       if (eventType === "PAYMENT.CAPTURE.REFUNDED" || eventType === "PAYMENT.CAPTURE.REVERSED") {
@@ -1079,7 +1079,7 @@ async function handleApi(request, env) {
             .bind(payerEmail,subscriptionStatus,JSON.stringify(event),now,local.id));
           if (subscriptionStatus === "active") {
             statements.push(db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,created_at) VALUES (?,?, 'subscription',?,'nodus_workspace','active',?,?)")
-              .bind(crypto.randomUUID(),payerEmail,local.id,now,now));
+              .bind(globalThis.crypto.randomUUID(),payerEmail,local.id,now,now));
           } else {
             statements.push(db.prepare("UPDATE customer_entitlements SET status=? WHERE source_type='subscription' AND source_id=?")
               .bind(subscriptionStatus === "suspended" ? "suspended" : "revoked",local.id));
@@ -1107,7 +1107,7 @@ async function handleApi(request, env) {
       if(existing)return json({error:"A customer account already exists for this email."},409);
       const token=randomSecret(),now=new Date(),expires=new Date(now.getTime()+72*60*60*1000);
       await db.prepare("INSERT INTO customer_invitations (id,email,token_hash,expires_at,created_by,created_at) VALUES (?,?,?,?, 'founder',?)")
-        .bind(crypto.randomUUID(),email,await digestHex(token),expires.toISOString(),now.toISOString()).run();
+        .bind(globalThis.crypto.randomUUID(),email,await digestHex(token),expires.toISOString(),now.toISOString()).run();
       return json({ok:true,email,invite_url:new URL("/customer.html?invite="+encodeURIComponent(token),url.origin).toString(),expires_at:expires.toISOString(),delivery:"manual_share_required"},201);
     }catch{return json({error:"Could not create customer invitation. Verify migration 0010."},503)}
   }
@@ -1133,7 +1133,7 @@ async function handleApi(request, env) {
       if(!paid)return json({error:"No active NODUS access entitlement exists for this email. Contact NODUS to arrange access."},409);
       const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=?").bind(email).first();
       if(existing)return json({error:"An account already exists for this email. Sign in instead."},409);
-      const accountId=crypto.randomUUID(),workspaceId=crypto.randomUUID(),salt=randomSecret(16);
+      const accountId=globalThis.crypto.randomUUID(),workspaceId=globalThis.crypto.randomUUID(),salt=randomSecret(16);
       const passwordHash=await derivePassword(password,salt);
       await db.batch([
         db.prepare("INSERT INTO customer_accounts (id,email,password_hash,password_salt,workspace_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(accountId,email,passwordHash,salt,workspaceId,now,now),
@@ -1166,7 +1166,7 @@ async function handleApi(request, env) {
       if(!entitlement)return json({error:"The paid entitlement is no longer active. Contact NODUS support."},403);
       const existing=await db.prepare("SELECT id FROM customer_accounts WHERE lower(email)=?").bind(invitation.email.toLowerCase()).first();
       if(existing)return json({error:"An account already exists for this email"},409);
-      const accountId=crypto.randomUUID(),workspaceId=crypto.randomUUID(),salt=randomSecret(16);
+      const accountId=globalThis.crypto.randomUUID(),workspaceId=globalThis.crypto.randomUUID(),salt=randomSecret(16);
       const passwordHash=await derivePassword(password,salt);
       await db.batch([
         db.prepare("INSERT INTO customer_accounts (id,email,password_hash,password_salt,workspace_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(accountId,invitation.email,passwordHash,salt,workspaceId,now,now),
@@ -1177,7 +1177,7 @@ async function handleApi(request, env) {
       ]);
       const session=await createCustomerSession(db,accountId);
       return json({ok:true,token:session.token,expires_at:session.expires_at,workspace:{id:workspaceId,email:invitation.email,name:displayName,company}},201);
-    }catch{return json({error:"Account could not be created. Verify customer workspace migration 0010."},503)}
+    }catch(error){console.error("NODUS invitation activation failed",String(error?.message||error).slice(0,160));return json({error:"Account could not be created. Verify customer workspace migration 0010."},503)}
   }
 
   if(path==="/api/customer/login"&&method==="POST"){
@@ -1218,7 +1218,7 @@ async function handleApi(request, env) {
       if(!entitlement)return json({error:"Customer has no active entitlement"},403);
       const token=randomSecret(),now=new Date(),expires=new Date(now.getTime()+60*60*1000);
       await db.prepare("INSERT INTO customer_password_resets (id,account_id,token_hash,expires_at,created_by,created_at) VALUES (?,?,?,?, 'founder',?)")
-        .bind(crypto.randomUUID(),account.id,await digestHex(token),expires.toISOString(),now.toISOString()).run();
+        .bind(globalThis.crypto.randomUUID(),account.id,await digestHex(token),expires.toISOString(),now.toISOString()).run();
       return json({ok:true,email,reset_url:new URL("/customer.html?reset="+encodeURIComponent(token),url.origin).toString(),expires_at:expires.toISOString(),delivery:"manual_identity_verified_share_required"},201);
     }catch{return json({error:"Password reset could not be issued. Apply migration 0011."},503)}
   }
@@ -1239,7 +1239,7 @@ async function handleApi(request, env) {
       const entitlement=await db.prepare("SELECT id FROM customer_entitlements WHERE lower(customer_email)=? AND status='active' AND starts_at<=? AND (ends_at='' OR ends_at>?) LIMIT 1").bind(reset.email.toLowerCase(),now,now).first();
       if(!entitlement)return json({error:"No active workspace entitlement remains"},403);
       const salt=randomSecret(16),hash=await derivePassword(password,salt);
-      const claim=now+":"+crypto.randomUUID();
+      const claim=now+":"+globalThis.crypto.randomUUID();
       const results=await db.batch([
         db.prepare("UPDATE customer_password_resets SET used_at=? WHERE id=? AND used_at='' AND expires_at>?").bind(claim,reset.id,now),
         db.prepare("UPDATE customer_accounts SET password_hash=?,password_salt=?,updated_at=? WHERE id=? AND EXISTS (SELECT 1 FROM customer_password_resets WHERE id=? AND used_at=?)").bind(hash,salt,now,reset.account_id,reset.id,claim),
@@ -1308,7 +1308,7 @@ async function handleApi(request, env) {
       try{
         const lead=await db.prepare("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?").bind(leadId,customer.workspace_id).first();
         if(!lead)return json({error:"Opportunity not found in this workspace"},404);
-        const activityId=crypto.randomUUID();
+        const activityId=globalThis.crypto.randomUUID();
         await db.batch([
           db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,?,?,?)").bind(activityId,customer.workspace_id,leadId,type,note,now),
           db.prepare("UPDATE customer_sales_leads SET last_contacted_at=?,updated_at=? WHERE id=? AND workspace_id=?").bind(now,now,leadId,customer.workspace_id)
@@ -1336,7 +1336,7 @@ async function handleApi(request, env) {
           if(!existing)return json({error:"Opportunity not found in this workspace"},404);
           await db.batch([
             db.prepare("UPDATE customer_sales_leads SET stage=COALESCE(?,stage),next_follow_up_at=COALESCE(?,next_follow_up_at),next_action=COALESCE(?,next_action),notes=COALESCE(?,notes),updated_at=? WHERE id=? AND workspace_id=?").bind(stage,follow,nextAction,notes,now,id,customer.workspace_id),
-            db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,'opportunity_updated',?,?)").bind(crypto.randomUUID(),customer.workspace_id,id,JSON.stringify({stage,follow_up:follow,next_action:nextAction}),now)
+            db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,'opportunity_updated',?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,id,JSON.stringify({stage,follow_up:follow,next_action:nextAction}),now)
           ]);
           return json({ok:true,id});
         }catch{return json({error:"Opportunity update failed. Verify migration 0013."},503)}
@@ -1359,11 +1359,11 @@ async function handleApi(request, env) {
       if(!stages.has(stage))return json({error:"Invalid opportunity stage"},400);
       if(value!==null&&(!Number.isFinite(value)||value<0||value>1000000000000))return json({error:"Invalid deal value"},400);
       if(!/^[A-Z]{3}$/.test(currency)||(follow&&!Number.isFinite(Date.parse(follow))))return json({error:"Invalid currency or follow-up date"},400);
-      const id=crypto.randomUUID(),now=new Date().toISOString();
+      const id=globalThis.crypto.randomUUID(),now=new Date().toISOString();
       try{
         await db.batch([
           db.prepare("INSERT INTO customer_sales_leads (id,workspace_id,name,email,company,role,need,stage,deal_value,currency,source,next_follow_up_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'manual',?,?,?)").bind(id,customer.workspace_id,name,email,company,role,need,stage,value,currency,follow,now,now),
-          db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,'lead_created',?,?)").bind(crypto.randomUUID(),customer.workspace_id,id,"Opportunity created in customer workspace",now)
+          db.prepare("INSERT INTO customer_sales_activities (id,workspace_id,lead_id,activity_type,body,created_at) VALUES (?,?,?,'lead_created',?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,id,"Opportunity created in customer workspace",now)
         ]);
         return json({ok:true,id},201);
       }catch{return json({error:"Customer sales schema is not ready. Apply migration 0013."},503)}
@@ -1399,9 +1399,9 @@ async function handleApi(request, env) {
         ]);
         const leads=leadResult.results||[],activities=activityResult.results||[];
         const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,staleAfterDays:settings?.stale_after_days||7});
-        const now=reviewAt,id=crypto.randomUUID();
+        const now=reviewAt,id=globalThis.crypto.randomUUID();
         const taskStatements=review.proposals.map(p=>db.prepare("INSERT OR IGNORE INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',1,?,?)")
-          .bind(crypto.randomUUID(),customer.workspace_id,p.lead_id,p.idempotency_key,p.title,p.description,taskPriority(p.priority_score),now,now));
+          .bind(globalThis.crypto.randomUUID(),customer.workspace_id,p.lead_id,p.idempotency_key,p.title,p.description,taskPriority(p.priority_score),now,now));
         const taskResults=[];for(let offset=0;offset<taskStatements.length;offset+=50)taskResults.push(...await db.batch(taskStatements.slice(offset,offset+50)));
         const taskCount=taskResults.reduce((n,r)=>n+Number(r.meta?.changes||0),0);
         let report={deterministic_review:review,strategic_analysis:null};
@@ -1488,7 +1488,7 @@ async function handleApi(request, env) {
       const subject=typeof body.subject==="string"?body.subject.trim():"";
       const detail=typeof body.body==="string"?body.body.trim():"";
       if(!subject||subject.length>160||!detail||detail.length>4000)return json({error:"A subject and request description are required"},400);
-      const id=crypto.randomUUID(),now=new Date().toISOString();
+      const id=globalThis.crypto.randomUUID(),now=new Date().toISOString();
       await db.prepare("INSERT INTO customer_requests (id,workspace_id,subject,body,status,created_at,updated_at) VALUES (?,?,?,?,'open',?,?)")
         .bind(id,customer.workspace_id,subject,detail,now,now).run();
       return json({ok:true,id,status:"open"},201);
@@ -1522,7 +1522,7 @@ async function handleApi(request, env) {
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"A valid business billing email is required"},400);
     if(!plans[tier]||! /^[A-Za-z0-9-]{6,120}$/.test(reference))return json({error:"A valid tier and PayPal transaction reference are required"},400);
     try{
-      const id=crypto.randomUUID(),now=new Date().toISOString();
+      const id=globalThis.crypto.randomUUID(),now=new Date().toISOString();
       await db.prepare("INSERT INTO manual_payment_submissions (id,customer_email,tier,amount,currency,payment_reference,status,submitted_at) VALUES (?,?,?,?,'USD',?,'pending',?)")
         .bind(id,email,tier,plans[tier],reference,now).run();
       return json({ok:true,id,status:"pending_verification"},201);
@@ -1550,7 +1550,7 @@ async function handleApi(request, env) {
           // D1 batches execute statements in order; updating first makes the pending-row
           // SELECT return nothing and silently leaves a verified payment without access.
           db.prepare("INSERT OR IGNORE INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) SELECT ?,customer_email,'manual',?,'nodus_workspace','active',?,?,? FROM manual_payment_submissions WHERE id=? AND status='pending'")
-            .bind(crypto.randomUUID(),id,timestamp,end,timestamp,id),
+            .bind(globalThis.crypto.randomUUID(),id,timestamp,end,timestamp,id),
           db.prepare("UPDATE manual_payment_submissions SET status='verified',reviewed_at=?,reviewed_by='founder' WHERE id=? AND status='pending'").bind(timestamp,id)
         ]);
         const verified=await db.prepare("SELECT status FROM manual_payment_submissions WHERE id=?").bind(id).first();
@@ -1574,8 +1574,8 @@ async function handleApi(request, env) {
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"A valid customer business email is required."},400);
     if(!Number.isInteger(days)||days<1||days>3650)return json({error:"Access duration must be between 1 and 3650 days."},400);
     const now=new Date(),startsAt=now.toISOString(),endsAt=new Date(now.getTime()+days*24*60*60*1000).toISOString();
-    const entitlementId=crypto.randomUUID(),sourceId="founder-grant:"+crypto.randomUUID();
-    const inviteToken=randomSecret(),inviteId=crypto.randomUUID(),inviteExpires=new Date(now.getTime()+72*60*60*1000).toISOString();
+    const entitlementId=globalThis.crypto.randomUUID(),sourceId="founder-grant:"+globalThis.crypto.randomUUID();
+    const inviteToken=randomSecret(),inviteId=globalThis.crypto.randomUUID(),inviteExpires=new Date(now.getTime()+72*60*60*1000).toISOString();
     try{
       await db.batch([
         db.prepare("INSERT INTO customer_entitlements (id,customer_email,source_type,source_id,entitlement,status,starts_at,ends_at,created_at) VALUES (?,?,'manual',?,'nodus_workspace','active',?,?,?)").bind(entitlementId,email,sourceId,startsAt,endsAt,startsAt),
@@ -1613,7 +1613,7 @@ async function handleApi(request, env) {
       if(row.email.toLowerCase()!==confirmEmail)return json({error:"Confirmation email does not match the account"},409);
       const now=new Date().toISOString();
       await db.batch([
-        db.prepare("INSERT INTO customer_account_events (id,workspace_ref,event_type,reason,created_at) VALUES (?,?, 'account_deleted',?,?)").bind(crypto.randomUUID(),workspaceId,reason,now),
+        db.prepare("INSERT INTO customer_account_events (id,workspace_ref,event_type,reason,created_at) VALUES (?,?, 'account_deleted',?,?)").bind(globalThis.crypto.randomUUID(),workspaceId,reason,now),
         db.prepare("DELETE FROM customer_accounts WHERE id=?").bind(row.account_id)
       ]);
       return json({ok:true,workspace_id:workspaceId,deleted:true,billing_records_retained:true});
@@ -1635,7 +1635,7 @@ async function handleApi(request, env) {
       if(status!=="active"){
         statements.push(db.prepare("DELETE FROM customer_sessions WHERE account_id=?").bind(target.account_id));
         statements.push(db.prepare("INSERT INTO customer_account_events (id,workspace_ref,event_type,reason,created_at) VALUES (?,?,?,? ,?)")
-          .bind(crypto.randomUUID(),workspaceId,status==="suspended"?"workspace_suspended":"workspace_closed","Founder-controlled access status change",now));
+          .bind(globalThis.crypto.randomUUID(),workspaceId,status==="suspended"?"workspace_suspended":"workspace_closed","Founder-controlled access status change",now));
       }
       await db.batch(statements);
       return json({ok:true,workspace_id:workspaceId,status});
@@ -1653,7 +1653,7 @@ async function handleApi(request, env) {
     if(!workspaceId||!title||title.length>160||!detail||detail.length>5000||!["delivery","analysis","milestone","message"].includes(type))return json({error:"Valid workspace, title, body and update type are required"},400);
     const exists=await db.prepare("SELECT id FROM customer_workspaces WHERE id=? AND status='active'").bind(workspaceId).first();
     if(!exists)return json({error:"Active customer workspace not found"},404);
-    const id=crypto.randomUUID(),now=new Date().toISOString();
+    const id=globalThis.crypto.randomUUID(),now=new Date().toISOString();
     await db.prepare("INSERT INTO customer_updates (id,workspace_id,title,body,update_type,created_by,created_at) VALUES (?,?,?,?,?,'founder',?)").bind(id,workspaceId,title,detail,type,now).run();
     return json({ok:true,id},201);
   }
@@ -1687,7 +1687,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       try { return await handleApi(request, env); }
-      catch { return json({ error: "Unexpected server error" }, 500); }
+      catch (error) { console.error("NODUS API request failed", url.pathname, String(error?.message||error).slice(0,160)); return json({ error: "Unexpected server error" }, 500); }
     }
     const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html" };
     const assetPath = routeAssets[url.pathname] || (url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\/+/, "")));
