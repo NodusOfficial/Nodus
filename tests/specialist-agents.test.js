@@ -137,5 +137,5 @@ test("portfolio-wide revenue memo cites real opportunities and uses a null lead 
  const memo=result.assets.find(asset=>asset.asset_type==="revenue_operations_memo");
  assert.ok(memo);
  assert.equal(memo.lead_id,null);
- assert.deepEqual(memo.provenance.source_refs,[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]);
+ assert.deepEqual(memo.provenance.source_refs,[{lead_id:"lead-a",field:"outcome_type"},{lead_id:"lead-b",field:"outcome_type"},{lead_id:"lead-a",field:"recorded_value"},{lead_id:"lead-b",field:"recorded_value"}]);
 });
