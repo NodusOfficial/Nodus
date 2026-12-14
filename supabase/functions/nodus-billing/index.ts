@@ -81,6 +81,16 @@ async function checkout(req: Request) {
   }
   const planId = required(selected.env);
   const token = await paypalToken();
+  const planDetails = await paypalRequest("/v1/billing/plans/" + encodeURIComponent(planId), token);
+  const regularCycle = Array.isArray(planDetails.billing_cycles)
+    ? planDetails.billing_cycles.find((cycle: { tenure_type?: string }) => cycle.tenure_type === "REGULAR")
+    : null;
+  const fixedPrice = regularCycle?.pricing_scheme?.fixed_price;
+  if (planDetails.status !== "ACTIVE" || fixedPrice?.value !== selected.amount ||
+      fixedPrice?.currency_code !== "USD" || regularCycle?.frequency?.interval_unit !== "MONTH" ||
+      Number(regularCycle?.frequency?.interval_count) !== 1) {
+    throw new Error("Configured PayPal plan does not match the advertised monthly price.");
+  }
   const origin = required("NODUS_APP_URL").replace(/\/$/, "");
   const created = await paypalRequest("/v1/billing/subscriptions", token, "POST", {
     plan_id: planId,
@@ -175,27 +185,28 @@ async function webhook(req: Request) {
   const token = await paypalToken();
   if (!(await verifyWebhook(req, event, token))) return reply({ error: "Webhook signature verification failed." }, 401);
   const admin = createAdminClient();
-  const { error: eventError } = await admin.from("billing_webhook_events").insert({
-    provider: "paypal",
-    provider_event_id: String(event.id),
-    event_type: String(event.event_type),
-    payload: event,
-    processed_at: new Date().toISOString(),
-  });
-  if (eventError?.code === "23505") return reply({ ok: true, duplicate: true });
-  if (eventError) return reply({ error: "Webhook event could not be recorded." }, 500);
+  const eventId = String(event.id);
+  const { data: prior } = await admin.from("billing_webhook_events")
+    .select("id,processed_at").eq("provider", "paypal").eq("provider_event_id", eventId).maybeSingle();
+  if (prior?.processed_at) return reply({ ok: true, duplicate: true });
 
-  const resource = event.resource || {};
-  const subscriptionId = String(event.event_type === "PAYMENT.SALE.COMPLETED"
-    ? (resource.billing_agreement_id || resource.id || "")
-    : (resource.id || resource.billing_agreement_id || ""));
-  if (!subscriptionId) return reply({ ok: true, ignored: true });
-  const { data: subscription } = await admin.from("billing_subscriptions")
-    .select("id,organization_id,plan,status,provider_plan_id")
-    .eq("provider", "paypal")
-    .eq("provider_subscription_id", subscriptionId)
-    .maybeSingle();
-  if (!subscription) return reply({ ok: true, unmatched: true });
+  let eventRowId = prior?.id;
+  if (!eventRowId) {
+    const { data: inserted, error: insertError } = await admin.from("billing_webhook_events").insert({
+      provider: "paypal", provider_event_id: eventId, event_type: String(event.event_type),
+      payload: event, processed_at: null,
+    }).select("id").single();
+    if (insertError?.code === "23505") {
+      const { data: raced } = await admin.from("billing_webhook_events")
+        .select("id,processed_at").eq("provider", "paypal").eq("provider_event_id", eventId).maybeSingle();
+      if (raced?.processed_at) return reply({ ok: true, duplicate: true });
+      eventRowId = raced?.id;
+    } else if (insertError || !inserted) {
+      throw new Error("Webhook event could not be recorded.");
+    } else {
+      eventRowId = inserted.id;
+    }
+  }
 
   const eventType = String(event.event_type);
   const nextStatus =
@@ -203,7 +214,28 @@ async function webhook(req: Request) {
     eventType === "BILLING.SUBSCRIPTION.CANCELLED" ? "cancelled" :
     eventType === "BILLING.SUBSCRIPTION.SUSPENDED" ? "suspended" :
     eventType === "BILLING.SUBSCRIPTION.EXPIRED" ? "expired" : null;
-  if (!nextStatus) return reply({ ok: true, ignored: true });
+  if (!nextStatus) {
+    await admin.from("billing_webhook_events").update({ processed_at: new Date().toISOString() }).eq("id", eventRowId);
+    return reply({ ok: true, ignored: true });
+  }
+
+  const resource = event.resource || {};
+  const subscriptionId = String(eventType === "PAYMENT.SALE.COMPLETED"
+    ? (resource.billing_agreement_id || resource.id || "")
+    : (resource.id || resource.billing_agreement_id || ""));
+  if (!subscriptionId) throw new Error("PayPal subscription reference is missing from the event.");
+
+  const { data: subscription } = await admin.from("billing_subscriptions")
+    .select("id,organization_id,plan,status,provider_plan_id")
+    .eq("provider", "paypal").eq("provider_subscription_id", subscriptionId).maybeSingle();
+  if (!subscription) throw new Error("PayPal subscription has not been persisted yet; retry the event.");
+
+  if (resource.custom_id && resource.custom_id !== subscription.organization_id) {
+    throw new Error("PayPal event organization reference does not match.");
+  }
+  if (resource.plan_id && resource.plan_id !== subscription.provider_plan_id) {
+    throw new Error("PayPal event plan reference does not match.");
+  }
 
   const { error: subscriptionUpdateError } = await admin.from("billing_subscriptions").update({
     status: nextStatus,
@@ -216,13 +248,15 @@ async function webhook(req: Request) {
   if (nextStatus === "active") {
     const { error } = await admin.from("organizations").update({ plan: subscription.plan, access_status: "active" }).eq("id", subscription.organization_id);
     if (error) throw new Error("Workspace entitlement could not be activated.");
-  } else if (["cancelled", "suspended", "expired"].includes(nextStatus)) {
+  } else {
     const { error } = await admin.from("organizations").update({ plan: "free", access_status: "suspended" }).eq("id", subscription.organization_id);
     if (error) throw new Error("Workspace entitlement could not be suspended.");
   }
+  const { error: markProcessedError } = await admin.from("billing_webhook_events")
+    .update({ processed_at: new Date().toISOString(), processing_error: null }).eq("id", eventRowId);
+  if (markProcessedError) throw new Error("Webhook processing receipt could not be saved.");
   return reply({ ok: true, status: nextStatus });
 }
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const path = new URL(req.url).pathname.split("/").filter(Boolean).pop() || "";
@@ -235,6 +269,7 @@ Deno.serve(async (req: Request) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected billing error";
     console.error("NODUS billing error:", message);
-    return reply({ error: message }, 503);
+    const status = /authentication required|invalid or expired session/i.test(message) ? 401 : 503;
+    return reply({ error: message }, status);
   }
 });
