@@ -25,7 +25,7 @@ jobs:
           base="https://nodus-official.pages.dev"
           sleep 30
           : > /tmp/nodus-monitor-report.txt
-          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js" "/nodus-spicrawl.css" "/nodus-reference.css" "/nodus-reference.js" "/operating-cycle.html" "/operating-cycle.js"; do
+          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js" "/nodus-spicrawl.css" "/nodus-reference.css" "/nodus-reference.js" "/operating-cycle.html" "/operating-cycle.js"; do
             code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
             echo "$path HTTP $code" | tee -a /tmp/nodus-monitor-report.txt
             if [ "$code" != "200" ]; then
@@ -46,7 +46,14 @@ jobs:
           grep -q "Human authority remains explicit" /tmp/nodus-homepage
           grep -q "Customer-facing message generation and outbound communication are disabled" /tmp/nodus-homepage
           grep -q "Employee accounts, individual assignment and notifications are not implemented." /tmp/nodus-homepage
-          echo "PASS NODUS agent homepage, interactive synthetic product preview, browser-local assessment and commercial enquiry entry points"
+          curl --silent --show-error --fail "$base/customer-sales.html" -o /tmp/nodus-customer-sales
+          grep -q "Record a commercial outcome" /tmp/nodus-customer-sales
+          grep -q "Outcome history" /tmp/nodus-customer-sales
+          curl --silent --show-error --fail "$base/privacy.html" -o /tmp/nodus-privacy
+          curl --silent --show-error --fail "$base/terms.html" -o /tmp/nodus-terms
+          grep -q "DRAFT — NOT LEGALLY REVIEWED" /tmp/nodus-privacy
+          grep -q "DRAFT — NOT LEGALLY REVIEWED" /tmp/nodus-terms
+          echo "PASS NODUS homepage, outcome workspace, browser-local assessment, legal-draft disclosures and commercial enquiry entry points"
       - name: Preserve monitor report
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,7 +72,7 @@ jobs:
           const required = [
             "databaseConfigured", "leadIntake", "persistentBusinessMemory",
             "customerAuth", "customerWorkspace", "customerDataExport",
-            "customerSalesAgent", "customerSalesAi", "clientActivationConfigured",
+            "customerSalesAgent", "customerSalesAi", "revenueOutcomeFeedback", "clientActivationConfigured",
             "customerInvitationActivation"
           ];
           const missing = required.filter((key) => caps[key] !== true);
@@ -79,7 +86,7 @@ jobs:
           const founderGated = [
             "salesOperations", "agentPlanning", "customerPasswordRecovery",
             "customerDataDeletion", "directCustomerEngagement",
-            "supervisedInternalExecution"
+            "supervisedInternalExecution", "unifiedEngine"
           ];
           const founderReady = caps.founderTokenConfigured === true;
           const gateMismatches = founderGated.filter((key) => caps[key] !== founderReady);
