@@ -26,7 +26,7 @@ test("experiment: overdue follow-up becomes an evidence-linked, approval-gated t
 test("experiment: a future follow-up with a next action produces no exception", () => {
   const result = runCentralIntelligence({
     workspaceId: "tenant-a", now,
-    leads: [lead({ next_follow_up_at: "2026-12-20T12:00:00.000Z" })]
+    leads: [lead({ created_at: "2026-12-13T12:00:00.000Z", next_follow_up_at: "2026-12-20T12:00:00.000Z" })]
   });
   assert.equal(result.metrics.verified_actions, 0);
   assert.equal(result.metrics.candidate_actions, 0);
@@ -36,7 +36,7 @@ test("experiment: a future follow-up with a next action produces no exception", 
 test("experiment: recent recorded customer contact clears stale-activity warning", () => {
   const result = runCentralIntelligence({
     workspaceId: "tenant-a", now,
-    leads: [lead({ next_follow_up_at: "2026-12-20T12:00:00.000Z" })],
+    leads: [lead({ created_at: "2026-11-01T00:00:00.000Z", next_follow_up_at: "2026-12-20T12:00:00.000Z" })],
     activities: [{ id: "act-1", lead_id: "lead-1", activity_type: "customer_meeting", created_at: "2026-12-13T10:00:00.000Z" }]
   });
   assert.equal(result.metrics.verified_actions, 0);
