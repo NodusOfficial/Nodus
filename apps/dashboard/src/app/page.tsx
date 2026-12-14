@@ -1,11 +1,10 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {WorkspaceNav} from "@/components/workspace-nav";
-import {IntelligenceChat} from "./intelligence-chat";
 import {createClient} from "@/lib/supabase/server";
 
 export default async function Home(){
-  let user:any=null, organization:any=null, feed:any[] = [], cycles:any[] = [], health:any=null, error="";
+  let user:any=null, organization:any=null, feed:any[] = [], cycles:any[] = [], health:any=null, recentEvents:any[] = [], error="";
   try{
     const supabase=await createClient();
     const auth=await supabase.auth.getUser(); user=auth.data.user;
@@ -13,12 +12,13 @@ export default async function Home(){
       const membership=await supabase.from("organization_members").select("organization_id,role,organizations(id,name,industry,plan,access_status)").eq("user_id",user.id).limit(1).maybeSingle();
       organization=(membership.data as any)?.organizations??null;
       if(organization){
-        const [f,c,h]=await Promise.all([
+        const [f,c,h,ev]=await Promise.all([
           supabase.from("operations_feed").select("published_at,recommendations(id,title,rationale,suggested_action,priority,priority_score,confidence,confidence_basis,verification_result,status,source_finding_type,published_at,recommendation_evidence(source_table,source_id,source_field,observed_value,explanation))").eq("organization_id",organization.id).order("published_at",{ascending:false}).limit(100),
           supabase.from("orchestration_cycles").select("id,status,current_stage,executive_summary,created_at,trigger_type").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(5),
-          supabase.from("business_health_snapshots").select("id,cycle_id,overall_score,dimensions,probability_summary,model_version,calibration_status,created_at").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
+          supabase.from("business_health_snapshots").select("id,cycle_id,overall_score,dimensions,probability_summary,model_version,calibration_status,created_at").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+          supabase.from("events").select("id,entity_type,event_type,created_at").eq("organization_id",organization.id).order("created_at",{ascending:false}).limit(6)
         ]);
-        feed=(f.data??[]).map((x:any)=>x.recommendations).filter((r:any)=>r&&r.status==="published").sort((a:any,b:any)=>(b.priority_score??0)-(a.priority_score??0)); cycles=c.data??[]; health=h.data??null;
+        feed=(f.data??[]).map((x:any)=>x.recommendations).filter((r:any)=>r&&r.status==="published").sort((a:any,b:any)=>(b.priority_score??0)-(a.priority_score??0)); cycles=c.data??[]; health=h.data??null; recentEvents=ev.data??[];
       }
     }
   }catch(e){error=e instanceof Error?e.message:"The workspace could not be loaded."}
@@ -68,8 +68,8 @@ export default async function Home(){
           <Link className="button" href="/operations">Inspect work history</Link>
         </div>
       </section>
-      <IntelligenceChat plan={organization.plan??"free"} accessStatus={organization.access_status??"free"}/>
-      <section style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:18}}><Link className="button" href="/business">Business memory</Link><Link className="button" href="/operations">Work history</Link><Link className="button" href="/deliverables">Deliverables</Link><Link className="button" href="/billing">Usage and access</Link></section>
+      <section className="panel" style={{padding:20,marginTop:16}}><div className="eyebrow">RECENT CHANGES</div>{recentEvents.length?recentEvents.map((event:any)=><div key={event.id} style={{borderTop:"1px solid var(--line)",padding:"10px 0",display:"flex",justifyContent:"space-between",gap:12}}><span style={{fontSize:12}}>{String(event.event_type).replaceAll("_"," ")} · {event.entity_type}</span><span className="muted" style={{fontSize:10}}>{new Date(event.created_at).toLocaleString()}</span></div>):<p className="muted" style={{fontSize:12}}>No business changes have been recorded yet.</p>}</section>
+      <section style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:18}}><Link className="button primary" href="/operations">Assign an objective</Link><Link className="button" href="/memory">Business memory</Link><Link className="button" href="/business">Manage records</Link><Link className="button" href="/operations">Work history</Link><Link className="button" href="/deliverables">Deliverables</Link><Link className="button" href="/billing">Usage and access</Link></section>
     </>}
   </main>;
 }
