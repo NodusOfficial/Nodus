@@ -1,7 +1,7 @@
 import { buildCustomerSalesReview, taskPriority } from "../engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "../engine/sales-agent-output.js";
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const WORKSPACE_LIMIT = 50;
 const LEAD_LIMIT = 150;
 const ACTIVITY_LIMIT = 300;
