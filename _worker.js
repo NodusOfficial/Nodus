@@ -95,7 +95,7 @@ function paypalMeUrl(env) {
 }
 
 async function enforceRateLimit(request, db, env, scope, limit, windowMs, identityOverride = null) {
-  if (!db) return { allowed: false, unavailable: true, retryAfter: 60 };
+  if (!db) return { allowed: false, unavailable: true, retryAfter: 60, diagnostic: "database-binding-missing" };
   try {
     const ip = identityOverride || request.headers.get("CF-Connecting-IP") || "unknown";
     // Public intake must not depend on founder authentication. Hash the network identifier
