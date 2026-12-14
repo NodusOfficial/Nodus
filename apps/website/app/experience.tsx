@@ -6,7 +6,7 @@ import {motion,AnimatePresence,useReducedMotion} from "framer-motion";
 
 const gold="#E8B26D";
 const nodes=[{id:"client",label:"Clients",x:112,y:125},{id:"project",label:"Projects",x:285,y:75},{id:"task",label:"Tasks",x:448,y:160},{id:"opportunity",label:"Opportunities",x:295,y:285},{id:"activity",label:"Activities",x:95,y:300}];
-const links=[[0,1],[1,2],[2,3],[3,4],[4,0],[0,3],[1,3],[2,4]];
+const links:[number,number][]=[[0,1],[1,2],[2,3],[3,4],[4,0],[0,3],[1,3],[2,4]];
 const memory={
  Client:{title:"Aster Labs",type:"CLIENT NODE",context:"A high-value relationship with a recent proposal and a growing delivery dependency.",facts:["Last meaningful contact: 19 days ago","2 active engagements","1 proposal awaiting follow-up"],connected:["Senior engineering search","Shortlist delivery","Placement opportunity"]},
  Project:{title:"Senior engineering search",type:"PROJECT NODE",context:"An active search engagement. Progress has slowed while a client-facing commitment remains open.",facts:["Progress last updated: 13 days ago","Client: Aster Labs","1 overdue delivery task"],connected:["Aster Labs","Send shortlist","Senior engineer placement"]},
@@ -27,7 +27,7 @@ function Graph({selected,onSelect,compact=false}:{selected?:string;onSelect?:(id
  <defs><filter id="nodeGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
  {links.map(([a,b],i)=><motion.line key={i} x1={nodes[a]!.x} y1={nodes[a]!.y} x2={nodes[b]!.x} y2={nodes[b]!.y} stroke={selected&&(nodes[a]!.id===selected||nodes[b]!.id===selected)?gold:"#35404e"} strokeWidth={selected&&(nodes[a]!.id===selected||nodes[b]!.id===selected)?1.8:1} strokeOpacity=".8" initial={reduced?false:{pathLength:0}} animate={{pathLength:1,strokeOpacity:selected&&(nodes[a]!.id===selected||nodes[b]!.id===selected)?1:.55}} transition={{duration:.9,delay:i*.08}}/>)}
  {nodes.map((node,i)=><g key={node.id} onClick={()=>onSelect?.(node.id)} style={{cursor:onSelect?"pointer":"default"}}><motion.circle cx={node.x} cy={node.y} r={selected===node.id?34:28} fill={selected===node.id?"#30291f":"#151c26"} stroke={selected===node.id?gold:"#596474"} strokeWidth={selected===node.id?2:1.2} filter={selected===node.id?"url(#nodeGlow)":undefined} animate={{r:selected===node.id?34:28}} transition={{duration:.25}}/><motion.circle cx={node.x} cy={node.y} r="4" fill={gold} animate={reduced?{}:{opacity:[.45,1,.45],scale:[.85,1.15,.85]}} transition={{duration:2.8,repeat:Infinity,delay:i*.3}}/><text x={node.x} y={node.y+49} textAnchor="middle" fill={selected===node.id?"#F4F7FB":"#99A3B5"} fontSize="11">{node.label}</text></g>)}
- {[[195,98],[372,120],[367,237],[189,267]].map(([x,y],i)=><motion.circle key={i} cx={x} cy={y} r="3" fill={gold} animate={reduced?{}:{cx:[x,x+12,x],cy:[y,y+8,y],opacity:[.25,1,.25]}} transition={{duration:3.4,repeat:Infinity,delay:i*.6}}/>)}
+ {([[195,98],[372,120],[367,237],[189,267]] as [number,number][]).map(([x,y],i)=><motion.circle key={i} cx={x} cy={y} r="3" fill={gold} animate={reduced?{}:{cx:[x,x+12,x],cy:[y,y+8,y],opacity:[.25,1,.25]}} transition={{duration:3.4,repeat:Infinity,delay:i*.6}}/>)}
  </svg><div className="graph-legend"><span><i/> Business record</span><span><i/> Relationship</span><span><i/> Live signal</span></div></div>
 }
 export function NodusExperience(){
