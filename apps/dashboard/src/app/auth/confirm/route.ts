@@ -30,7 +30,7 @@ async function continueAssessment(request:Request,db:Awaited<ReturnType<typeof c
  const base=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"workspace";
  const slug=base+"-"+crypto.randomUUID().slice(0,6);
  const challengeLabels:Record<string,string>={opportunities:"Invisible opportunities",delays:"Project delays",retention:"Client retention",scaling:"Scaling operations",visibility:"Team visibility"};
- const{data:orgId,error}=await db.rpc("create_organization_with_context",{p_name:name,p_slug:slug,p_industry:industry,p_services:services,p_current_challenges:[challengeLabels[challenge]??challenge,"Team size: "+teamSize] ,p_initial_clients:[],p_initial_projects:[]});
+ const{data:orgId,error}=await db.rpc("create_organization_with_context",{p_name:name,p_slug:slug,p_industry:industry,p_services:services,p_current_challenges:[challengeLabels[challenge]??challenge],p_initial_clients:[],p_initial_projects:[],p_team_size:teamSize});
  if(error||!orgId)return NextResponse.redirect(new URL("/signup?error=workspace_creation_failed",request.url));
  const plan=String(assessment.plan??"free");
  return NextResponse.redirect(new URL(plan==="free"?"/":"/access?plan="+(plan==="starter"||plan==="growth"?plan:"free"),request.url));
