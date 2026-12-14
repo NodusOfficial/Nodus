@@ -41,7 +41,9 @@ jobs:
           if ((data.skipped_workstreams || []).length !== 0) throw new Error("All four workstreams have supporting synthetic evidence.");
           if (!Array.isArray(data.assets) || data.assets.length < 1) throw new Error("No validated deliverable assets were produced");
           if (data.assets.some(asset => asset.asset_type === "follow_up_draft")) throw new Error("Customer-facing follow-up drafts are outside the NODUS operating boundary.");
-          if (!data.assets.some(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo")) throw new Error("Revenue workstream did not produce its source-linked memo.");
+          const revenueMemo = data.assets.find(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo");
+          if (!revenueMemo) throw new Error("Revenue workstream did not produce its source-linked memo.");
+          if (revenueMemo.lead_id !== null || !revenueMemo.provenance.source_refs.some(ref => ref.lead_id === "demo-opportunity-harbor" && ref.field === "outcome_type")) throw new Error("Revenue memo must be portfolio-wide and cite the recorded win.");
           for (const asset of data.assets) {
             if (!asset.title || !asset.content_markdown) throw new Error("Incomplete asset");
             if (!Array.isArray(asset.provenance?.source_refs) || asset.provenance.source_refs.length < 1) {
