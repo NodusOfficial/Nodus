@@ -8,7 +8,7 @@ test("specialist team delegates four bounded roles and returns source-linked bus
  const AI={async run(model,request){
   calls.push({model,request});
   const role=request.messages[0].content.match(/Your role: ([^\n]+)/)?.[1]||"";
-  const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Create editable")?"follow_up_draft":"revenue_operations_memo";
+  const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Prepare internal")?"follow_up_preparation_brief":"revenue_operations_memo";
   return {response:JSON.stringify({
    summary:"Evidence-led summary.",
    findings:[{title:"Missing next step",detail:"The record has no recorded next action.",priority:"high",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}],
