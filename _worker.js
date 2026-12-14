@@ -5,6 +5,7 @@ import { validateMemoryEntry, memoryInsertStatement } from "./engine/memory.js";
 import { rateLimitDecision } from "./engine/rate-limit.js";
 import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
+import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
   status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
@@ -144,6 +145,7 @@ async function handleApi(request, env) {
       customerRecoveryReady,
       customerLifecycleReady,
       customerSalesReady,
+      customerOutcomeReady,
       customerBusinessMemoryReady,
       billingSchemaReady,
       manualPaymentSchemaReady
@@ -152,6 +154,7 @@ async function handleApi(request, env) {
       hasTables(["customer_password_resets"]),
       hasTables(["customer_account_events"]),
       hasTables(["customer_sales_leads", "customer_sales_activities", "customer_sales_agent_settings", "customer_sales_agent_runs", "customer_sales_tasks"]),
+      hasTables(["customer_sales_outcomes"]),
       hasTables(["customer_business_profiles"]),
       hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"]),
       hasTables(["manual_payment_submissions", "customer_entitlements"])
@@ -170,6 +173,7 @@ async function handleApi(request, env) {
       customerDataExport: Boolean(customerSchemaReady),
       customerDataDeletion: Boolean(customerSchemaReady && customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
       customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady),
+      revenueOutcomeFeedback: Boolean(customerSchemaReady && customerSalesReady && customerOutcomeReady),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.AI),
       billing: false,
       manualPaymentIntake: false,
@@ -1384,6 +1388,12 @@ async function handleApi(request, env) {
       const result=await db.prepare("SELECT id,status,model,input_count,output_json,created_at FROM customer_sales_agent_runs WHERE workspace_id=? ORDER BY created_at DESC LIMIT 20").bind(customer.workspace_id).all();
       return json({runs:(result.results||[]).map(x=>{let report;try{report=JSON.parse(x.output_json)}catch{report={error:"Stored run report is unreadable; contact support with run ID "+x.id}}return{id:x.id,status:x.status,model:x.model,input_count:x.input_count,report,created_at:x.created_at}})});
     }
+    if(path==="/api/customer/sales/outcomes"&&(method==="GET"||method==="POST")){
+      if(method==="GET"){try{const r=await db.prepare("SELECT id,lead_id,outcome_type,recorded_value,currency,occurred_at,evidence_note,verification_status,created_at FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 500").bind(customer.workspace_id).all();return json({outcomes:r.results||[]})}catch{return json({error:"Apply migration 0018 to enable the outcome ledger"},503)}}
+      const rate=await enforceRateLimit(request,db,env,"customer-sales-outcome",60,3600000);if(rate.unavailable)return json({error:"Outcome protection unavailable"},503);if(!rate.allowed)return json({error:"Outcome recording limit reached"},429,{"retry-after":String(rate.retryAfter)});
+      let body;try{body=await readJson(request,3000)}catch(e){return json({error:e.message},400)}const leadId=typeof body.lead_id==="string"?body.lead_id.trim():"",v=validateRevenueOutcome(body);if(!leadId||leadId.length>80)return json({error:"A valid lead_id is required"},400);if(!v.ok)return json({error:"Outcome validation failed",details:v.errors},400);
+      try{const lead=await db.prepare("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?").bind(leadId,customer.workspace_id).first();if(!lead)return json({error:"Opportunity not found in this workspace"},404);const x=v.value,now=new Date().toISOString();const ins=await db.prepare("INSERT OR IGNORE INTO customer_sales_outcomes (id,workspace_id,lead_id,idempotency_key,outcome_type,recorded_value,currency,occurred_at,evidence_note,verification_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'operator_recorded',?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,leadId,x.idempotency_key,x.outcome_type,x.recorded_value,x.currency,x.occurred_at,x.evidence_note,now).run();const saved=await db.prepare("SELECT id,lead_id,outcome_type,recorded_value,currency,occurred_at,evidence_note,verification_status FROM customer_sales_outcomes WHERE workspace_id=? AND idempotency_key=?").bind(customer.workspace_id,x.idempotency_key).first();if(!saved)return json({error:"Outcome write could not be verified"},503);if(saved.lead_id!==leadId||saved.outcome_type!==x.outcome_type||saved.occurred_at!==x.occurred_at||Number(saved.recorded_value??-1)!==Number(x.recorded_value??-1)||saved.currency!==x.currency)return json({error:"Idempotency key conflicts with a different outcome"},409);return json({ok:true,outcome:saved,idempotent:!Number(ins.meta?.changes||0),verification_status:"operator_recorded"},Number(ins.meta?.changes||0)?201:200)}catch{return json({error:"Outcome ledger unavailable. Verify migration 0018."},503)}
+    }
     if(path==="/api/customer/sales/agent/run"&&method==="POST"){
       let runBody;try{runBody=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const suppliedObjective=typeof runBody.objective==="string"?runBody.objective.trim():"";
@@ -1397,12 +1407,13 @@ async function handleApi(request, env) {
       if(settings&&Number(settings.enabled)!==1)return json({error:"Sales agent is paused for this workspace"},403);
       try{
         const reviewAt=new Date().toISOString();
-        const [leadResult,activityResult]=await Promise.all([
+        const [leadResult,activityResult,outcomeResult]=await Promise.all([
           db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY CASE WHEN next_follow_up_at<>'' AND next_follow_up_at<=? THEN 0 ELSE 1 END,CASE WHEN next_follow_up_at='' THEN 1 ELSE 0 END,next_follow_up_at ASC,CASE WHEN last_contacted_at='' THEN 0 ELSE 1 END,last_contacted_at ASC,updated_at ASC LIMIT 200").bind(customer.workspace_id,reviewAt).all(),
-          db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 500").bind(customer.workspace_id).all()
+          db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 500").bind(customer.workspace_id).all(),
+          db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 500").bind(customer.workspace_id).all()
         ]);
-        const leads=leadResult.results||[],activities=activityResult.results||[];
-        const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,staleAfterDays:settings?.stale_after_days||7,objective:operatingObjective});
+        const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[];
+        const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,staleAfterDays:settings?.stale_after_days||7,objective:operatingObjective});
         const now=reviewAt,id=globalThis.crypto.randomUUID();
         const taskStatements=review.proposals.map(p=>db.prepare("INSERT OR IGNORE INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',1,?,?)")
           .bind(globalThis.crypto.randomUUID(),customer.workspace_id,p.lead_id,p.idempotency_key,p.title,p.description,taskPriority(p.priority_score),now,now));

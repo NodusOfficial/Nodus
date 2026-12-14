@@ -3,6 +3,7 @@ import { analyzeCommercialSystem } from "./commercial-intelligence.js";
 import { buildBusinessTwin } from "./business-twin.js";
 import { verifySalesProposals } from "./recommendation-verifier.js";
 import { buildRevenueForecast } from "./revenue-forecast.js";
+import { buildRevenueOutcomeSummary } from "./revenue-outcomes.js";
 
 const MAX_OBJECTIVE_LENGTH = 1200;
 
@@ -29,6 +30,7 @@ export function buildCentralIntelligenceReview({
   objective = "Review revenue operations and identify the most important evidence-backed next actions.",
   leads = [],
   activities = [],
+  outcomes = [],
   now = new Date(),
   staleAfterDays = 7
 } = {}) {
@@ -51,6 +53,7 @@ export function buildCentralIntelligenceReview({
     proposals: sales.proposals, leads, activities, now: timestamp, staleAfterDays
   });
   const forecast = buildRevenueForecast(commercial.summary);
+  const outcomeSummary = buildRevenueOutcomeSummary(outcomes);
   const focus = classifyObjective(requestedObjective);
   const activeCount = Number(commercial.summary?.active_opportunities ?? sales.summary.active_leads_reviewed ?? 0);
   const flaggedCount = Number(commercial.summary?.flagged_opportunities ?? 0);
@@ -101,6 +104,7 @@ export function buildCentralIntelligenceReview({
       rejected_actions: rejectedCount
     },
     priority_actions: priorityActions, trace,
+    outcome_feedback: outcomeSummary,
     evidence_quality: {
       status: businessTwin.evidence_quality?.status ?? "review_available",
       anomaly_count: Array.isArray(businessTwin.anomalies) ? businessTwin.anomalies.length : 0,
@@ -115,7 +119,7 @@ export function buildCentralIntelligenceReview({
     }
   };
 
-  return { central, businessTwin, commercial, sales, verification, forecast };
+  return { central, businessTwin, commercial, sales, verification, forecast, outcomeSummary };
 }
 
 export function runCentralIntelligence(input = {}) {
