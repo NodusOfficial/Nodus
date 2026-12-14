@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runCentralIntelligence } from "../engine/central-intelligence.js";
+import { runCentralIntelligence, buildCentralIntelligenceReview } from "../engine/central-intelligence.js";
 import { buildBusinessTwin } from "../engine/business-twin.js";
 
 const now = "2026-12-14T12:00:00.000Z";
@@ -34,12 +34,12 @@ test("experiment: a future follow-up with a next action produces no exception", 
 });
 
 test("experiment: recent recorded customer contact clears stale-activity warning", () => {
-  const result = runCentralIntelligence({
+  const result = buildCentralIntelligenceReview({
     workspaceId: "tenant-a", now,
     leads: [lead({ created_at: "2026-11-01T00:00:00.000Z", next_follow_up_at: "2026-12-20T12:00:00.000Z" })],
     activities: [{ id: "act-1", lead_id: "lead-1", activity_type: "customer_meeting", created_at: "2026-12-13T10:00:00.000Z" }]
   });
-  assert.equal(result.metrics.verified_actions, 0);
+  assert.equal(result.central.metrics.verified_actions, 0);
   assert.equal(result.businessTwin.metrics.stale_opportunities, 0);
 });
 
@@ -64,7 +64,7 @@ test("experiment: duplicate lead IDs are surfaced as a data-quality anomaly", ()
 });
 
 test("experiment: mixed currencies remain separate and are never summed together", () => {
-  const result = runCentralIntelligence({
+  const result = buildCentralIntelligenceReview({
     workspaceId: "tenant-a", now,
     leads: [
       lead({ id: "usd", deal_value: 10000, currency: "USD", next_follow_up_at: "2026-12-20T12:00:00.000Z" }),
