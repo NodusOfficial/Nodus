@@ -10,7 +10,7 @@ This runbook reflects the current invitation-based customer access flow. Do not 
 
 The Pages project and D1 database are connected. The live health endpoint has reported `not-configured` because the production founder token is absent. The production Pages configuration currently has empty values for the founder/admin and legacy access-code secrets.
 
-The live database has no customer accounts, workspaces, entitlements, payment submissions, customer opportunity records or customer agent runs. No customer delivery or revenue is established. The `customer_sales_outcomes` table and its two indexes are present in production, but `d1_migrations` records only through 0017. Migration 0018 now tracks that existing schema using idempotent `IF NOT EXISTS` statements; back up production and apply 0018 before treating outcome-ledger schema management as reconciled.
+The live database has no customer accounts, workspaces, entitlements, payment submissions, customer opportunity records or customer agent runs. No customer delivery or revenue is established. On 14 December 2026, the existing `customer_sales_outcomes` table and both indexes were verified against migration 0018, its idempotent DDL was applied, and `0018_customer_revenue_outcomes.sql` was recorded in `d1_migrations`. A D1 Time Travel bookmark was captured before reconciliation. The latest Pages production deployment (commit `d2e89877bbc6e0bc035cf1176cf857cec17397b5`) completed successfully. The live `/api/health` endpoint still reports `not-configured` because the production `NODUS_ADMIN_TOKEN` secret is empty; founder-controlled sales operations remain unavailable until that secret is configured securely.
 
 Check the current state before any customer onboarding:
 
