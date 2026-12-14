@@ -46,3 +46,17 @@ test("failed specialists are reported as failures without fabricating deliverabl
  assert.equal(result.failed_agents,4);
  assert.equal(result.assets.length,0);
 });
+
+
+test("specialist source references must exist on the cited tenant record",async()=>{
+ const AI={async run(){return {response:JSON.stringify({summary:"Unsupported source",findings:[{title:"Missing field",detail:"This field was not supplied.",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}],assets:[{asset_type:"pipeline_exception_report",title:"Unsupported",content_markdown:"No evidence.",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}]})}}};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",company:"A"}]});
+ assert.equal(result.assets.length,0);
+ assert.equal(result.steps.reduce((n,x)=>n+x.output.findings.length,0),0);
+});
+
+test("specialist assets cannot attribute one tenant opportunity to another",async()=>{
+ const AI={async run(){return {response:JSON.stringify({summary:"Mismatched source",findings:[],assets:[{asset_type:"opportunity_action_brief",title:"Misattributed",content_markdown:"Do not publish.",lead_id:"lead-b",source_refs:[{lead_id:"lead-a",field:"company"}]}]})}}};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}]});
+ assert.equal(result.assets.length,0);
+});
