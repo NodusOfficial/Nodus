@@ -10,6 +10,8 @@ const runtimeBindings=[
  ['NEXT_PUBLIC_SUPABASE_URL','bindings.text("https://hyglhbnkzzeizvovtrcd.supabase.co")'],
  ['NEXT_PUBLIC_SUPABASE_ANON_KEY','bindings.text("sb_publishable_KjmhDAZUdx8fBC80kCOo9g_0Iikatth")'],
  ['SUPABASE_SERVICE_ROLE_KEY','bindings.secret()'],
+ ['NODUS_ACCESS_CODE','bindings.secret()'],
+ ['NODUS_ACCESS_CODE_VERSION','bindings.text(process.env.NODUS_ACCESS_CODE_VERSION ?? "manual-v1")'],
  ['NEXT_PUBLIC_DASHBOARD_URL','bindings.text(process.env.NEXT_PUBLIC_DASHBOARD_URL ?? "")'],
  ['POSTHOG_PUBLIC_KEY','bindings.text(process.env.POSTHOG_PUBLIC_KEY ?? "")'],
  ['POSTHOG_HOST','bindings.text(process.env.POSTHOG_HOST ?? "https://us.i.posthog.com")'],
