@@ -163,6 +163,16 @@ async function handleApi(request, env) {
       hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"]),
       hasTables(["manual_payment_submissions", "customer_entitlements"])
     ]);
+    const deployment = {
+      platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
+      branch: env.CF_PAGES_BRANCH || null,
+      commit: env.CF_PAGES_COMMIT_SHA || null,
+      url: env.CF_PAGES_URL || null
+    };
+    const productionDeploymentVerified = deployment.platform === "cloudflare-pages" &&
+      deployment.branch === "main" &&
+      /^[0-9a-f]{40}$/i.test(String(deployment.commit || "")) &&
+      /^https:\/\/[a-z0-9-]+\.nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
     const capabilities = {
       databaseConfigured: Boolean(db),
       founderTokenConfigured: Boolean(env.NODUS_ADMIN_TOKEN),
@@ -188,7 +198,7 @@ async function handleApi(request, env) {
       clientActivationConfigured: Boolean(customerSchemaReady),
       customerInvitationActivation: Boolean(customerSchemaReady),
       livePaymentVerified: false,
-      productionDeploymentVerified: false,
+      productionDeploymentVerified,
       commerceIntegrations: false,
       supervisedInternalExecution: Boolean(db && env.NODUS_ADMIN_TOKEN),
       autonomousExecution: false,
@@ -201,8 +211,11 @@ async function handleApi(request, env) {
       status: ready ? "controlled-preview" : "not-configured",
       mode: "founder-controlled-preview",
       capabilities,
+      deployment,
       message: customerSchemaReady
-        ? "Customer identity, workspace and Business Memory tables are detected. The founder confirms the engagement, grants a time-bounded entitlement and shares a unique one-time activation link tied to the customer business email. External integrations and autonomous external execution remain gated."
+        ? (capabilities.founderTokenConfigured
+          ? "Customer identity, workspace and Business Memory tables are detected. The founder confirms the engagement, grants a time-bounded entitlement and shares a unique one-time activation link tied to the customer business email. External integrations and autonomous external execution remain gated."
+          : "Customer identity, workspace and Business Memory tables are detected. NODUS_ADMIN_TOKEN is not configured; founder-controlled sales operations, agent planning, password recovery, data deletion and supervised internal execution remain gated. Configure it as an encrypted Cloudflare Pages Production secret. External integrations and autonomous external execution remain disabled.")
         : "Founder preview. Customer workspace schema, founder authentication, deployment verification and production acceptance are separate launch gates."
     });
   }
