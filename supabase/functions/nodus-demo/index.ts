@@ -18,6 +18,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers });
 
 Deno.serve(async (req: Request) => {
+  console.log("NODUS_DEMO_ENV", { url: !!Deno.env.get("SUPABASE_URL"), serviceRole: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), anon: !!Deno.env.get("SUPABASE_ANON_KEY") });
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
   try {
