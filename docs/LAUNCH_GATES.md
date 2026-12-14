@@ -40,7 +40,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] AI-assisted advisory analysis with known-workspace lead-ID filtering.
 - [x] Customer-facing message drafts suppressed in deterministic and AI-assisted workflows.
 - [x] Unknown and administrative activity types do not reset customer-contact recency.
-- [x] Historical conversion calculations are labelled as historical baselines, not revenue forecasts or promises.
+- [x] Historical conversion calculations are labelled as historical baselines, not revenue forecasts or promises.\n- [x] Tenant-scoped revenue outcome ledger with idempotent writes and explicit operator-recorded verification status.\n- [x] Customer data export includes business profile, sales records, activities, tasks, agent reports, outcomes, settings and lifecycle events.
 - [ ] Test the complete customer workflow against a synthetic test workspace after founder authentication is configured.
 - [ ] Verify task creation, idempotency, read-after-write checks and failure recovery in the deployed environment.
 
@@ -53,7 +53,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [ ] Verify founder authentication, unauthorised-request denial, entitlement grants and invitation expiry/replay behaviour.
 - [ ] Verify customer password recovery, account suspension, export and deletion in production.
 
-**Live status:** The production /api/health response currently reports status not-configured because founderTokenConfigured is false. The database and customer workspace schema are detected, but salesOperations, agentPlanning and directCustomerEngagement remain unavailable until the founder token is configured. Do not onboard customers while this gate is open.
+**Live status (14 December 2026):** `/api/health` returns HTTP 200 but reports `not-configured`: `founderTokenConfigured` is false. `customerAuth`, `customerWorkspace`, `persistentBusinessMemory`, `customerSalesAgent`, `revenueOutcomeFeedback` and `customerSalesAi` are detected. `salesOperations`, `agentPlanning`, `customerPasswordRecovery`, `customerDataDeletion`, `directCustomerEngagement`, `supervisedInternalExecution` and `unifiedEngine` remain unavailable because `NODUS_ADMIN_TOKEN` is empty in Cloudflare Pages Production. Configure the secret in Cloudflare Pages settings; do not send it in chat or commit it. Do not onboard customers while this gate is open.
 
 ## Gate 4 — Scheduled sales agent
 
@@ -95,7 +95,7 @@ Payment, contracts and customer commitments must be handled by the authorised ad
 
 ## Gate 7 — Commercial proof
 
-At the last recorded production data audit (12 December 2026), the database contained one inbound enquiry and zero payment submissions, entitlements, customer accounts, customer workspaces, customer opportunity records or customer agent runs. No paid customer outcome or revenue improvement was established.
+At the production data audit on 14 December 2026, the database contained one founder-side inbound enquiry and zero payment submissions, entitlements, customer accounts, customer workspaces, customer opportunity records, customer activities, customer tasks or customer agent runs. No paid customer outcome or revenue improvement was established.
 
 - [ ] First qualified business buyer and validated problem.
 - [ ] First paid engagement accepted under clear written terms.
