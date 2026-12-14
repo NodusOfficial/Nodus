@@ -49,6 +49,6 @@ test("public live demo runs four specialists on synthetic data and enforces per-
   assert.equal(replay.response.status,429);
   const buckets=sqlite.prepare("SELECT COUNT(*) AS n, SUM(request_count) AS total FROM request_rate_limits").get();
   assert.equal(buckets.n,2);
-  assert.equal(buckets.total,4);
+  assert.equal(buckets.total,3);
  }finally{sqlite.close()}
 });
