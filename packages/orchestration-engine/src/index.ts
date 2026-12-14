@@ -7,7 +7,7 @@ import {buildRecommendations,applyOutcomeLearning,scoreVerifiedCandidate,type Ca
 import {verifyCandidate} from "@nodus/verification-engine";
 import {synthesizeVerifiedSummary} from "./synthesis";
 import {planIntelligenceWork} from "./intelligence";
-import {calculateBusinessHealth} from "@nodus/probability-engine";
+import {calculateBusinessHealth,evaluateProbabilityOutcomes,type ProbabilityEstimateRecord} from "@nodus/probability-engine";
 
 type DB=SupabaseClient<any>;
 type Finding=OpportunityFinding|RiskFinding;
@@ -85,7 +85,10 @@ export async function runOrganizationCycle(db:DB,organizationId:string,triggerTy
   const health=calculateBusinessHealth(memory,new Date(),{neglectedClientDays:Number(settings.data?.neglected_client_days??14),stalledProjectDays:Number(settings.data?.stalled_project_days??10)});
   const probabilityRows=health.probabilities.map(p=>({organization_id:organizationId,cycle_id:cycleId,entity_type:p.entityType,entity_id:p.entityId,metric:p.metric,prior_probability:p.prior,updated_probability:p.updated,evidence:p.evidence,evidence_strength:p.evidenceStrength,model_version:p.modelVersion,calibration_status:"heuristic_unvalidated",snapshot_hash:snapshotHash}));
   for(const batch of chunks(probabilityRows,250)){const{error}=await db.from("entity_probability_estimates").insert(batch);if(error)throw new Error("Persist probability estimates: "+error.message);}
-  const{error:healthError}=await db.from("business_health_snapshots").insert({organization_id:organizationId,cycle_id:cycleId,overall_score:health.overall,dimensions:health.dimensions,probability_summary:{count:health.probabilities.length,byMetric:Object.fromEntries(["client_churn","project_delay","opportunity_conversion","relationship_strength","task_completion"].map(metric=>[metric,health.probabilities.filter(p=>p.metric===metric).length]))},model_version:health.modelVersion,calibration_status:"heuristic_unvalidated"});
+  const cutoff=new Date(Date.now()-180*86400000).toISOString();const{data:historicalEstimates,error:estimateReadError}=await db.from("entity_probability_estimates").select("id,organization_id,entity_type,entity_id,metric,updated_probability,created_at").eq("organization_id",organizationId).gte("created_at",cutoff).order("created_at",{ascending:false}).limit(10000);if(estimateReadError)throw new Error("Load historical probability forecasts: "+estimateReadError.message);
+  const observedOutcomes=evaluateProbabilityOutcomes((historicalEstimates??[]) as ProbabilityEstimateRecord[],memory,new Date());for(const batch of chunks(observedOutcomes,250)){const{error}=await db.from("probability_outcomes").upsert(batch,{onConflict:"probability_estimate_id",ignoreDuplicates:true});if(error)throw new Error("Persist observed probability outcomes: "+error.message);}
+  const meanBrierScore=observedOutcomes.length?observedOutcomes.reduce((sum,x)=>sum+x.brier_score,0)/observedOutcomes.length:null;
+  const{error:healthError}=await db.from("business_health_snapshots").insert({organization_id:organizationId,cycle_id:cycleId,overall_score:health.overall,dimensions:health.dimensions,probability_summary:{count:health.probabilities.length,byMetric:Object.fromEntries(["client_churn","project_delay","opportunity_conversion","relationship_strength","task_completion"].map(metric=>[metric,health.probabilities.filter(p=>p.metric===metric).length])),outcomesEvaluated:observedOutcomes.length,meanBrierScore},model_version:health.modelVersion,calibration_status:"heuristic_unvalidated"});
   if(healthError)throw new Error("Persist business health snapshot: "+healthError.message);
   await updateCycle(db,cycleId,{current_stage:"opportunity_and_risk"});
   const oppBatches=chunks(opportunities,25);
