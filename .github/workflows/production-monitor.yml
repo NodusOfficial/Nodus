@@ -80,7 +80,7 @@ jobs:
             "databaseConfigured", "leadIntake", "persistentBusinessMemory",
             "customerAuth", "customerWorkspace", "customerDataExport",
             "customerSalesAgent", "customerSalesAi", "customerSpecialistAgents", "customerAgentAssets", "revenueOutcomeFeedback", "clientActivationConfigured",
-            "customerInvitationActivation"
+            "customerInvitationActivation", "productionDeploymentVerified"
           ];
           const missing = required.filter((key) => caps[key] !== true);
           if (missing.length) {
