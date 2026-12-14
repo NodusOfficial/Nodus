@@ -14,7 +14,7 @@ export default async function AccessPage({searchParams}:{searchParams:Promise<{p
  if(!member)return <main className="shell"><WorkspaceNav active="access"/>Create a workspace first.</main>;
  const org=(member as any).organizations;const defaultPlan=params.plan==="growth"?"growth":params.plan==="starter"?"starter":org?.access_tier==="growth"?"growth":"starter";const{data:activation}=await db.from("manual_access_activations").select("code_version,activated_at").eq("organization_id",member.organization_id).maybeSingle();
  const{data:payment}=await db.from("manual_payment_requests").select("id,requested_plan,status,created_at").eq("organization_id",member.organization_id).order("created_at",{ascending:false}).limit(1).maybeSingle();
- const active=org?.plan==="manual"&&org?.access_status==="active";
+ const active=org?.plan==="manual"&&org?.access_status==="active"&&(!org?.access_expires_at||Date.parse(org.access_expires_at)>Date.now());
  const paypalLinks={starter:paypalLink("starter"),growth:paypalLink("growth")};
  return <main className="shell"><WorkspaceNav active="access"/>
   <div className="eyebrow" style={{marginTop:24}}>WORKSPACE ACCESS</div><h1 style={{fontSize:38,margin:"8px 0"}}>Access follows verified payment.</h1>
