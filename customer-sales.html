@@ -130,6 +130,27 @@ function renderReport(report){
  for(const [label,value] of stats){const card=reportNode('div','report-stat');card.append(reportNode('small','',label),reportNode('strong','',value));grid.append(card)}
  root.append(grid);
  const section=(title)=>{const wrap=reportNode('section','report-section');wrap.append(reportNode('h3','',title));root.append(wrap);return wrap};
+ const central=review.central_intelligence||{};
+ if(central.version){
+  const box=section('CENTRAL INTELLIGENCE / OPERATING DECISION');
+  box.append(reportNode('p','report-row',central.executive_summary||'Operating decision unavailable.'));
+  const objective=central.objective||{};
+  box.append(reportNode('p','report-meta','OBJECTIVE FOCUS: '+String(objective.focus||'general_operations').replaceAll('_',' ').toUpperCase()+' · STATUS: '+String(central.status||'unknown').toUpperCase()));
+  for(const step of (central.trace||[])){
+   box.append(reportNode('p','report-row',String(step.stage||'stage').replaceAll('_',' ').toUpperCase()+' · '+String(step.status||'unknown').replaceAll('_',' ')+' · '+(step.detail||'')));
+  }
+  const actions=central.priority_actions||[];
+  if(actions.length){
+   box.append(reportNode('p','report-meta','VERIFIED INTERNAL ACTIONS'));
+   for(const action of actions.slice(0,5)){
+    const row=reportNode('article','report-row');
+    row.append(reportNode('strong','',action.title||'Review action'),reportNode('span','report-chip',String(action.priority||'normal').toUpperCase()));
+    row.append(reportNode('p','',action.next_step||'Review the linked source evidence.'));
+    row.append(reportNode('p','report-meta','Evidence: '+(action.evidence||[]).join(' · ')+' · Human approval required'));
+    box.append(row);
+   }
+  }
+ }
  const forecast=review.forecast||{status:'withheld',reason:'Forecast history is not available.'};
  const forecastBox=section('HISTORICAL OUTCOME BASELINE');
  if(forecast.status==='historical_baseline'){
