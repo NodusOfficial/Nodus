@@ -38,7 +38,7 @@ export async function verifyCandidate(candidate:Candidate,organizationId:string,
  const rulePresent=Boolean(candidate.ruleId&&candidate.rationale&&candidate.suggestedAction);
  const predicateMatched=tenantMatched&&rulePresent&&assessRule(candidate,source,now);
  const accepted=tenantMatched&&fieldMatched&&rulePresent&&predicateMatched;
- const confidence=accepted?.85:0;
+ const confidence=accepted ? 0.85 : 0;
  const reason=accepted?"Current source record, tenant boundary, observed field and full rule predicate verified.":!tenantMatched?"Source record belongs to a different organization.":!fieldMatched?"Observed evidence changed since the finding was generated.":!predicateMatched?"The current source record no longer satisfies the finding rule.":"Finding failed the required verification contract.";
  return{accepted,confidence,confidenceBasis:{sourceResolved:true,tenantMatched,fieldMatched,rulePresent,predicateMatched},reason,alternativeExplanation:alternative(candidate),source};
 }
