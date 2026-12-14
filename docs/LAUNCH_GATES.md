@@ -59,6 +59,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] The nodus-sales-agent Worker exists in Cloudflare with a 15-minute Cron Trigger, D1 binding and optional Workers AI binding.
 - [x] The scheduled Worker has separate source and deployment configuration.
+- [x] Deploy the integrated Central Intelligence module and all specialist dependencies to the scheduled Worker (14 December 2026; deployment ID `dbb1cef88f1643e49370486da41cc811`; version tag `995c725817384476bdd230c98ffda5c7`).
 - [x] The deployment workflow now fails closed if its credential is missing; source validation is not treated as deployment.
 - [x] Deploy the scheduled Worker directly through the authorised Cloudflare API connection from the current `main` source (14 December 2026; Worker deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`).
 - [x] Verify the Worker entry point, D1 binding, Workers AI binding and retained 15-minute Cron Trigger after deployment.
