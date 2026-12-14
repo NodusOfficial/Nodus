@@ -38,7 +38,7 @@ test("homepage presents the current NODUS revenue-operations experience",async()
  assert.match(html,/assets\/nodus-logo\.png/);
 });
 
-test("contact form posts to the real lead intake and avoids confidential data",async()=>{
+test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
  const html=await readFile(resolve(root,"contact.html"),"utf8");
  assert.match(html,/id="lead-form"/);
  assert.match(html,/name="name"/);
