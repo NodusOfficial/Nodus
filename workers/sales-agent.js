@@ -27,19 +27,22 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
 
   // Prioritise overdue work and records with the oldest known activity. A newest-first
   // query silently starved older opportunities once a workspace exceeded LEAD_LIMIT.
-  const [leadResult, activityResult, outcomeResult] = await Promise.all([
+  const [leadResult, activityResult, outcomeResult, profileResult] = await Promise.all([
     db.prepare("SELECT id,name,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY CASE WHEN next_follow_up_at<>'' AND next_follow_up_at<=? THEN 0 ELSE 1 END, CASE WHEN next_follow_up_at='' THEN 1 ELSE 0 END, next_follow_up_at ASC, CASE WHEN last_contacted_at='' THEN 0 ELSE 1 END, last_contacted_at ASC, updated_at ASC LIMIT ?")
       .bind(workspaceId, now.toISOString(), LEAD_LIMIT).all(),
     db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT ?")
       .bind(workspaceId, ACTIVITY_LIMIT).all(),
     db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 500")
-      .bind(workspaceId).all()
+      .bind(workspaceId).all(),
+    db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status FROM customer_business_profiles WHERE workspace_id=?")
+      .bind(workspaceId).first()
   ]);
   const leads = leadResult.results || [];
   const activities = activityResult.results || [];
   const outcomes = outcomeResult.results || [];
+  const businessProfile = profileResult || null;
   const review = buildCustomerSalesReview({
-    workspaceId, leads, activities, outcomes, now,
+    workspaceId, leads, activities, outcomes, businessProfile, now,
     staleAfterDays: settings?.stale_after_days || 7
   });
   const createdAt = now.toISOString();
