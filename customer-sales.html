@@ -15,6 +15,25 @@
 .report-chip{display:inline-block;margin:3px 4px 0 0;padding:3px 7px;border:1px solid #4a4638;border-radius:99px;color:#c9ad78;font:8px ui-monospace,monospace}
 .report-empty{color:var(--muted);font-size:11px;padding:10px 0}
 @media(max-width:520px){.report-grid{grid-template-columns:1fr 1fr}}
+@media print{
+ @page{size:A4;margin:16mm}
+ body{background:#fff!important;color:#111!important}
+ body *{visibility:hidden!important}
+ #report-panel,#report-panel *{visibility:visible!important}
+ #report-panel{position:absolute!important;top:0!important;left:0!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important;border:0!important;box-shadow:none!important}
+ #report-panel .report-toolbar button{display:none!important}
+ #report-panel h2{color:#111!important;font-size:20pt!important}
+ #report-panel .report-meta{color:#444!important}
+ #report-panel .report-disclaimer{color:#333!important;font-size:9pt!important;line-height:1.5}
+ #report-panel .report-section{border-color:#ddd!important;break-inside:avoid}
+ #report-panel .report-section h3{color:#6b5429!important}
+ #report-panel .report-stat{background:#f5f4f0!important;border-color:#ddd!important;break-inside:avoid}
+ #report-panel .report-stat small{color:#444!important}
+ #report-panel .report-stat strong,#report-panel .report-row{color:#111!important}
+ #report-panel .report-row{border-color:#ddd!important;break-inside:avoid}
+ #report-panel .report-row p{color:#333!important}
+ #report-panel .report-chip{color:#333!important;border-color:#bbb!important}
+}
 </style><link rel="stylesheet" href="/customer-workspace.css"></head><body><main class="shell">
 <header class="top"><a class="brand" href="/customer.html"><img src="/nodus-mark.svg" alt="">NODUS <span class="muted">/ SALES OPERATIONS</span></a><div style="display:flex;gap:18px;flex-wrap:wrap"><a class="muted" href="/desktop-download.html">Desktop app ↗</a><a class="muted" href="/customer.html">Customer workspace ↗</a></div></header>
 <div class="eyebrow">CUSTOMER WORKSPACE · SALES INTELLIGENCE</div><h1 class="heading">Your sales operation.</h1><p class="intro">A private revenue-operations workspace for pipeline integrity, activity tracking and evidence-backed operational recommendations. Your records remain scoped to your workspace. NODUS identifies recorded process gaps and creates internal work; it does not predict buyer intent, promise revenue, write or send customer messages, or make commercial commitments.</p>
@@ -49,7 +68,7 @@
 <div class="field full"><button class="btn primary" type="submit">Save opportunity</button></div></form><div id="form-status" class="status"></div></div>
 </section>
 <aside>
-<div class="panel"><div class="row"><h2>Revenue review</h2><span class="tag">SUPERVISED</span></div><p class="small">NODUS reviews recorded pipeline evidence, flags overdue follow-ups, missing next steps, gaps in recorded customer activity and unreliable deal values. It ranks operational attention, not sales potential or probability of closing. Optional model analysis is advisory; deterministic rules remain authoritative.</p><button class="btn primary" id="run">Refresh priorities</button><div id="agent-status" class="status">Ready when your workspace has pipeline data.</div><div class="divider"></div><h2>Latest revenue review</h2><div id="report" class="small">No analysis run yet.</div></div>
+<div class="panel"><div class="row"><h2>Revenue review</h2><span class="tag">SUPERVISED</span></div><p class="small">NODUS reviews recorded pipeline evidence, flags overdue follow-ups, missing next steps, gaps in recorded customer activity and unreliable deal values. It ranks operational attention, not sales potential or probability of closing. Optional model analysis is advisory; deterministic rules remain authoritative.</p><button class="btn primary" id="run">Refresh priorities</button><div id="agent-status" class="status">Ready when your workspace has pipeline data.</div><div class="divider"></div><div id="report-panel"><div class="row report-toolbar"><h2>Operating brief</h2><button class="btn" id="print-report" type="button">Print / save PDF</button></div><div id="report" class="small">No analysis run yet.</div></div></div>
 <div class="panel"><h2>Customer communication</h2><p class="small">NODUS does not generate or send customer-facing messages. It creates internal, evidence-backed action briefs. The authorised operator verifies the context, decides whether contact is appropriate and controls what is communicated.</p><div id="drafts" class="list"><div class="empty">Run an analysis to review internal action briefs.</div></div></div>
 <div class="panel"><h2>Review settings</h2><div class="fields"><div class="field"><label for="agent-enabled">Scheduled review</label><select id="agent-enabled"><option value="1">Enabled</option><option value="0">Paused</option></select></div><div class="field"><label for="stale-days">No recorded customer interaction after (days)</label><input id="stale-days" type="number" min="1" max="90" value="7"></div><div class="field full"><button class="btn" id="save-settings">Save agent settings</button></div></div><div id="settings-status" class="status">Loading workspace settings…</div></div>
 <div class="panel"><h2>Internal task queue</h2><div id="tasks" class="list"><div class="empty">No tasks yet.</div></div></div>
@@ -102,6 +121,10 @@ function renderReport(report){
  const root=$('report');root.replaceChildren();
  if(!report||typeof report!=='object'){root.append(reportNode('div','report-empty','No saved analysis report.'));return}
  const review=report.deterministic_review||{},summary=review.summary||{},commercial=review.commercial_intelligence||{},commercialSummary=commercial.summary||{},twin=review.business_twin||{},quality=twin.evidence_quality||{};
+ const generatedAt=review.generated_at||report.generated_at||null;
+ const generatedLabel=generatedAt&&Number.isFinite(Date.parse(generatedAt))?new Date(generatedAt).toLocaleString():'Timestamp unavailable';
+ root.append(reportNode('div','report-meta','NODUS / REVENUE OPERATIONS INTELLIGENCE · GENERATED '+generatedLabel));
+ root.append(reportNode('p','report-disclaimer','Prepared from records available in this workspace. Missing records are not evidence of buyer disinterest. Operational scores are not close probabilities; model interpretation is advisory.'));
  const grid=reportNode('div','report-grid');
  const stats=[['Active opportunities',commercialSummary.active_opportunities??summary.active_leads_reviewed??0],['Flagged for review',commercialSummary.flagged_opportunities??summary.proposals??0],['Overdue follow-ups',commercialSummary.overdue_follow_ups??summary.overdue_follow_ups??0],['Missing next steps',commercialSummary.missing_next_steps??summary.missing_next_steps??0]];
  for(const [label,value] of stats){const card=reportNode('div','report-stat');card.append(reportNode('small','',label),reportNode('strong','',value));grid.append(card)}
@@ -144,6 +167,7 @@ function renderReport(report){
 }
 function renderDrafts(){const root=$('drafts');root.replaceChildren();root.append(reportNode('div','report-empty','Customer-facing message generation is disabled. Review the verified activity record and internal action brief before deciding whether to contact a prospect.'));}
 async function loadAgentHistory(){const d=await api('/api/customer/sales/agent/runs');if(d.runs?.length){const latest=d.runs[0];renderReport(latest.report);renderDrafts(latest.report);$('agent-status').textContent='Latest saved analysis · '+latest.input_count+' opportunities reviewed · '+latest.model}}
+$('print-report').addEventListener('click',()=>{if(!$('report').children.length||$('report').textContent.includes('No saved analysis report.')){$('agent-status').textContent='Run a revenue review before exporting the operating brief.';return}document.title='NODUS — Operating Brief';window.print()});
 async function loadAgentSettings(){const d=await api('/api/customer/sales/agent/settings');$('agent-enabled').value=String(d.settings?.enabled??1);$('stale-days').value=String(d.settings?.stale_after_days??7);$('settings-status').textContent='Workspace settings loaded.'}
 $('save-settings').addEventListener('click',async()=>{const b=$('save-settings');b.disabled=true;$('settings-status').textContent='Saving…';try{const d=await api('/api/customer/sales/agent/settings',{method:'PUT',body:JSON.stringify({enabled:Number($('agent-enabled').value),stale_after_days:Number($('stale-days').value)})});$('settings-status').textContent=d.settings.enabled?'Scheduled review enabled.':'Scheduled review paused.'}catch(e){$('settings-status').textContent=e.message}finally{b.disabled=false}});
 $('run').addEventListener('click',async()=>{const b=$('run');b.disabled=true;$('agent-status').textContent='Reviewing workspace evidence…';try{const d=await api('/api/customer/sales/agent/run',{method:'POST',body:JSON.stringify({})});$('agent-status').textContent='Review completed · '+d.evidence_count+' opportunities reviewed · '+d.task_count+' internal tasks created.';renderReport(d.report);renderDrafts(d.report);await refresh()}catch(e){$('agent-status').textContent=e.message}finally{b.disabled=false}});
