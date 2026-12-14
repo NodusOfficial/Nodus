@@ -23,6 +23,9 @@ jobs:
       - name: Initialize dashboard Cloudflare build in the CI workspace
         working-directory: apps/dashboard
         run: pnpm dlx vinext init --platform=cloudflare --name nodus-dashboard-preview --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Configure scheduled intelligence on the dashboard Worker
+        working-directory: apps/dashboard
+        run: node ../../scripts/configure-cloudflare-cron.mjs
       - run: pnpm install --no-frozen-lockfile
       - name: Build dashboard for Cloudflare Workers
         working-directory: apps/dashboard
