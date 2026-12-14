@@ -1,4 +1,4 @@
-name: NODUS live specialist smoke
+name: NODUS live operating-cycle smoke
 
 on:
   push:
@@ -15,31 +15,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
-      - name: Invoke production specialist team on synthetic data
+      - name: Invoke production NODUS operating cycle on synthetic data
         shell: bash
         run: |
           set -euo pipefail
           status="$(curl --silent --show-error --max-time 120 -o /tmp/nodus-live-specialist-demo.json -w "%{http_code}" \
-            -X POST "https://nodus-official.pages.dev/api/demo/specialists" \
+            -X POST "https://nodus-official.pages.dev/api/demo/operating-cycle" \
             -H "Content-Type: application/json" \
             --data '{}')"
           if [ "$status" != "200" ]; then
             cat /tmp/nodus-live-specialist-demo.json
-            echo "Live specialist demo returned HTTP $status"
+            echo "Live NODUS operating demo returned HTTP $status"
             exit 1
           fi
           node - <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("/tmp/nodus-live-specialist-demo.json", "utf8"));
-          const expected = ["opportunity_strategy", "pipeline_diagnostics", "revenue_review", "sales_enablement"];
-          const actual = (data.steps || []).map(step => step.agent_key).sort();
+          const expected = ["customer_continuity", "opportunity_strategy", "pipeline_diagnostics", "revenue_review"];
+          const actual = (data.steps || []).map(step => step.workstream_key || step.agent_key).sort();
           if (data.demo !== true) throw new Error("Response is not marked as synthetic demo data");
-          if (data.status !== "completed" || data.completed_agents !== 4 || data.failed_agents !== 0) {
-            throw new Error("Not all four specialists completed: " + JSON.stringify(data.steps));
+          if (data.status !== "completed" || data.completed_workstreams !== 4 || data.failed_workstreams !== 0) {
+            throw new Error("Evidence-selected workstreams did not complete: " + JSON.stringify(data.steps));
           }
-          if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("Specialist registry mismatch: " + actual.join(","));
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("Selected workstream mismatch: " + actual.join(","));
+          if ((data.skipped_workstreams || []).length !== 0) throw new Error("All four workstreams have supporting synthetic evidence.");
           if (!Array.isArray(data.assets) || data.assets.length < 1) throw new Error("No validated deliverable assets were produced");
-          if (!data.assets.some(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo")) throw new Error("Revenue specialist did not produce its required memo");
+          if (data.assets.some(asset => asset.asset_type === "follow_up_draft")) throw new Error("Customer-facing follow-up drafts are outside the NODUS operating boundary.");
+          if (!data.assets.some(asset => asset.agent_key === "revenue_review" && asset.asset_type === "revenue_operations_memo")) throw new Error("Revenue workstream did not produce its source-linked memo.");
           for (const asset of data.assets) {
             if (!asset.title || !asset.content_markdown) throw new Error("Incomplete asset");
             if (!Array.isArray(asset.provenance?.source_refs) || asset.provenance.source_refs.length < 1) {
@@ -54,7 +56,7 @@ jobs:
           if (data.supervisor?.human_review_required !== true) throw new Error("Human review boundary missing");
           console.log(JSON.stringify({
             status: data.status,
-            specialists_completed: data.completed_agents,
+            workstreams_completed: data.completed_workstreams,
             assets_produced: data.assets.length,
             asset_types: [...new Set(data.assets.map(asset => asset.asset_type))],
             supervisor: data.supervisor.status,
