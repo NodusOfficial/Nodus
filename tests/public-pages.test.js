@@ -49,6 +49,18 @@ test("contact form posts to the real lead intake and does not ask for confidenti
  assert.match(html,/fetch\('\/api\/leads'/);
 });
 
+test("shared NODUS design assets are included in the Cloudflare Worker build",async()=>{
+ const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
+ const pages=["index.html","contact.html","agent.html","architecture.html","trust.html","pipeline-check.html","assessment.html","pilot.html","system.html","privacy.html","terms.html","billing.html","billing-cancel.html","billing-return.html","customer.html","customer-sales.html","customers.html","operating-cycle.html","desktop-download.html","insights/pipeline-hygiene.html","sales.html"];
+ assert.match(build,/"nodus-system\.css"/);
+ assert.match(build,/"nodus-system\.js"/);
+ for(const file of pages){
+  const html=await readFile(resolve(root,file),"utf8");
+  assert.ok(html.includes('href="/nodus-system.css"'),file+" shared stylesheet");
+  assert.ok(html.includes('src="/nodus-system.js"'),file+" shared controller");
+ }
+});
+
 test("public pages and referenced local assets exist",async()=>{
  for(const file of publicPages)await access(resolve(root,file));
  for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","customer-workspace-ui.js","sales-engine.js"])await access(resolve(root,file));
@@ -87,6 +99,8 @@ test("Cloudflare Worker build embeds every customer workspace browser asset",asy
  const customerPage=await readFile(resolve(root,"customer-sales.html"),"utf8");
  assert.ok(build.includes('"customer-workspace-ui.js"'));
  assert.ok(build.includes('"customer-workspace.css"'));
+ assert.ok(build.includes('"nodus-system.css"'));
+ assert.ok(build.includes('"nodus-system.js"'));
  assert.match(customerPage,/src="\/customer-workspace-ui\.js"/);
  assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
  assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
