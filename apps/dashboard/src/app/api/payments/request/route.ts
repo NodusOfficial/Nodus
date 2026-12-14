@@ -18,6 +18,6 @@ export async function POST(request:Request){
  const{data:existing}=await admin.from("manual_payment_requests").select("id,status").eq("organization_id",member.organization_id).eq("status","pending").limit(1).maybeSingle();
  if(existing)return NextResponse.json({error:"A payment request is already awaiting review for this workspace."},{status:409});
  const{data,error}=await admin.from("manual_payment_requests").insert({organization_id:member.organization_id,requested_by:user.id,requested_plan:plan,amount:plans[plan as keyof typeof plans].amount,currency:"USD",payer_email:payerEmail,transaction_reference:transactionReference,customer_note:note||null}).select("id,status,requested_plan,amount,currency,created_at").single();
- if(error||!data)return NextResponse.json({error:"The payment confirmation could not be recorded. Contact NODUS with your transaction reference."},{status:503});
+ if(error||!data){if(error?.code==="23505")return NextResponse.json({error:"This PayPal transaction reference has already been submitted, or another request is already pending."},{status:409});return NextResponse.json({error:"The payment confirmation could not be recorded. Contact NODUS with your transaction reference."},{status:503});}
  return NextResponse.json({ok:true,request:data});
 }
