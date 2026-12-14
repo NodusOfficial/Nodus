@@ -24,7 +24,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 - [x] Cloudflare Pages project connected to NodusOfficial/Nodus, production branch main.
 - [x] Public company and product site deployed.
-- [x] Interactive product preview clearly labelled illustrative and non-operational.
+- [x] Interactive product preview clearly labelled illustrative and non-operational.\n- [x] Public live specialist demonstration uses fixed synthetic data, source-reference validation, per-network throttling and a global daily AI usage budget.
 - [x] Browser-local CSV pipeline assessment; the CSV remains in the browser.
 - [x] Public pages explain that customer-facing message generation, employee assignment and revenue guarantees are not part of the current release.
 - [x] Public access page explains direct engagement; no fixed public prices or checkout.
