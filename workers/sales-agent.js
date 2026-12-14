@@ -43,8 +43,37 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     staleAfterDays: settings?.stale_after_days || 7
   });
   const createdAt = now.toISOString();
+  const currentKeys = new Set(review.proposals.map(item => item.idempotency_key));
+  const agentTaskReasons = new Set(["overdue_follow_up", "no_recent_customer_activity", "missing_next_step"]);
+  const existingOpenTasks = await db.prepare(
+    "SELECT id,lead_id,idempotency_key,status FROM customer_sales_tasks WHERE workspace_id=? AND status IN ('open','in_progress')"
+  ).bind(workspaceId).all();
+  // Never resolve tasks from a partial input window. At the query limits, unseen
+  // leads or recent activity could still justify an alert.
+  const inputComplete = leads.length < LEAD_LIMIT && activities.length < ACTIVITY_LIMIT;
+  const autoResolutionCandidates = inputComplete
+    ? (existingOpenTasks.results || []).filter(task => {
+        const parts = String(task.idempotency_key || "").split(":");
+        return parts.length >= 4 &&
+          parts[0] === String(workspaceId) &&
+          agentTaskReasons.has(parts[2]) &&
+          !currentKeys.has(task.idempotency_key);
+      })
+    : [];
+  const resolutionStatements = autoResolutionCandidates.map(task => {
+    const sourceLeadId = String(task.lead_id || task.idempotency_key.split(":")[1] || "");
+    const sourceStillExists = leads.some(lead => String(lead.id) === sourceLeadId);
+    const reason = sourceStillExists ? "condition_no_longer_detected" : "source_opportunity_removed";
+    return db.prepare("UPDATE customer_sales_tasks SET status='done',updated_at=?,auto_resolved_at=?,auto_resolution_reason=? WHERE workspace_id=? AND id=? AND status IN ('open','in_progress')")
+      .bind(createdAt, createdAt, reason, workspaceId, task.id);
+  });
+  let autoResolvedWriteResults = [];
+  for (let offset = 0; offset < resolutionStatements.length; offset += 50) {
+    autoResolvedWriteResults.push(...await db.batch(resolutionStatements.slice(offset, offset + 50)));
+  }
+  const tasksAutoResolved = autoResolvedWriteResults.reduce((count, result) => count + Number(result.meta?.changes || 0), 0);
   const statements = review.proposals.map(proposal =>
-    db.prepare("INSERT OR IGNORE INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',1,?,?)")
+    db.prepare("INSERT INTO customer_sales_tasks (id,workspace_id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at,auto_resolved_at,auto_resolution_reason) VALUES (?,?,?,?,?,?,?,'open',1,?,?,'','') ON CONFLICT(workspace_id,idempotency_key) DO UPDATE SET title=excluded.title,description=excluded.description,priority=excluded.priority,updated_at=excluded.updated_at,status=CASE WHEN customer_sales_tasks.status='done' AND customer_sales_tasks.auto_resolved_at<>'' THEN 'open' ELSE customer_sales_tasks.status END,auto_resolved_at=CASE WHEN customer_sales_tasks.status='done' AND customer_sales_tasks.auto_resolved_at<>'' THEN '' ELSE customer_sales_tasks.auto_resolved_at END,auto_resolution_reason=CASE WHEN customer_sales_tasks.status='done' AND customer_sales_tasks.auto_resolved_at<>'' THEN '' ELSE customer_sales_tasks.auto_resolution_reason END WHERE customer_sales_tasks.status IN ('open','in_progress') OR (customer_sales_tasks.status='done' AND customer_sales_tasks.auto_resolved_at<>'')")
       .bind(crypto.randomUUID(), workspaceId, proposal.lead_id, proposal.idempotency_key,
         proposal.title, proposal.description, taskPriority(proposal.priority_score), createdAt, createdAt)
   );
@@ -80,13 +109,32 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       mismatchedKeys.push(item.idempotency_key);
     }
   }
+  const resolvedIds = autoResolutionCandidates.map(task => task.id);
+  let resolvedRows = [];
+  if (resolvedIds.length) {
+    const placeholders = resolvedIds.map(() => "?").join(",");
+    const persistedResolutions = await db.prepare(
+      "SELECT id,status,auto_resolved_at,auto_resolution_reason FROM customer_sales_tasks WHERE workspace_id=? AND id IN (" + placeholders + ")"
+    ).bind(workspaceId, ...resolvedIds).all();
+    resolvedRows = persistedResolutions.results || [];
+  }
+  const resolvedById = new Map(resolvedRows.map(row => [row.id, row]));
+  const unresolvedIds = autoResolutionCandidates.filter(task => {
+    const row = resolvedById.get(task.id);
+    return !row || row.status !== "done" || !row.auto_resolved_at ||
+      !["condition_no_longer_detected", "source_opportunity_removed"].includes(row.auto_resolution_reason);
+  }).map(task => task.id);
   const verification = {
-    passed: missingKeys.length === 0 && mismatchedKeys.length === 0 && verifiedRows.length === expected.length,
+    passed: missingKeys.length === 0 && mismatchedKeys.length === 0 &&
+      verifiedRows.length === expected.length && unresolvedIds.length === 0,
     expected_tasks: expected.length,
     persisted_tasks: verifiedRows.length,
+    tasks_auto_resolved: tasksAutoResolved,
+    verified_auto_resolutions: resolvedRows.length - unresolvedIds.length,
+    unresolved_auto_resolutions: unresolvedIds,
     missing_keys: missingKeys,
     mismatched_keys: mismatchedKeys,
-    method: "D1 read-after-write comparison"
+    method: "D1 read-after-write comparison for task creation and automatic resolution"
   };
 
   let model = "deterministic";
@@ -120,6 +168,11 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     report.ai_status = "workers_ai_unavailable_or_no_leads";
   }
 
+  report.automation = {
+    tasks_created_or_refreshed: tasksCreated,
+    tasks_auto_resolved: tasksAutoResolved,
+    automatic_resolution_policy: "Only NODUS-generated open tasks are resolved when their source condition is absent from a complete workspace input window. User-created tasks are untouched. Previously auto-resolved tasks reopen if the condition returns."
+  };
   report.verification = verification;
   const runId = crypto.randomUUID();
   const runStatus = verification.passed ? "completed" : "failed";
@@ -129,8 +182,9 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
   return {
     workspace_id: workspaceId, status: runStatus, run_id: runId,
     leads_reviewed: leads.length, proposals: review.proposals.length, tasks_created: tasksCreated,
-    verified_tasks: verification.persisted_tasks, verification_passed: verification.passed, model,
-    ai_status: report.ai_status
+    verified_tasks: verification.persisted_tasks, tasks_auto_resolved: tasksAutoResolved,
+    verified_auto_resolutions: verification.verified_auto_resolutions,
+    verification_passed: verification.passed, model, ai_status: report.ai_status
   };
 }
 
