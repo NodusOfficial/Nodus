@@ -97,7 +97,7 @@ The pipeline is a decision and governance structure, not permission for arbitrar
 - Public enquiry and selected billing creation routes use D1-backed rate limits.
 - Secrets must not appear in browser assets, URLs, repository files or logs.
 
-The current schema is defined by migrations 0001 and 0003 through 0013. Migration docs/future/0014_workspace_sales_operations.sql is a reserved alternative workspace_* model and must not be applied to the current production data path until its API layer is implemented and migrated.
+The current schema is defined by migrations 0001, 0003–0013 and 0015–0018. Migration 0018 defines the tenant-scoped revenue outcome ledger; outcomes remain operator-recorded unless a separate source-verification process establishes otherwise. Migration docs/future/0014_workspace_sales_operations.sql is a reserved alternative workspace_* model and must not be applied to the current production data path until its API layer is implemented and migrated.
 
 ## 8. Intelligence and model boundary
 
