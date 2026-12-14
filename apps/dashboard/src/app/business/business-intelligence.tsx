@@ -16,11 +16,11 @@ export function BusinessIntelligence({clients,projects,tasks,opportunities,event
  const current=rows.find(x=>x.id===selected)??rows[0]??null;
  const client=current&&mode==="clients"?current as Client:null;const project=current&&mode==="projects"?current as Project:null;
  const linkedProjects=client?projects.filter(p=>p.client_id===client.id):[];
- const linkedTasks=client?tasks.filter(t=>t.client_id===client.id||linkedProjects.some(p=>p.id===t.project_id)):project?tasks.filter(t=>t.project_id===project.id||t.client_id===project.client_id):[];
- const linkedOpportunities=client?opportunities.filter(o=>o.client_id===client.id||linkedProjects.some(p=>p.id===o.project_id)):project?opportunities.filter(o=>o.project_id===project.id||o.client_id===project.client_id):[];
- const entityIds=new Set([current?.id,...linkedProjects.map(x=>x.id),...linkedTasks.map(x=>x.id),...linkedOpportunities.map(x=>x.id)].filter(Boolean));
+ const linkedTasks=client?tasks.filter(t=>t.client_id===client.id||linkedProjects.some(p=>p.id===t.project_id)):project?tasks.filter(t=>t.project_id===project.id):[];
+ const linkedOpportunities=client?opportunities.filter(o=>o.client_id===client.id||linkedProjects.some(p=>p.id===o.project_id)):project?opportunities.filter(o=>o.project_id===project.id):[];
+ const entityIds=new Set([current?.id,project?.client_id,...linkedProjects.map(x=>x.id),...linkedTasks.map(x=>x.id),...linkedOpportunities.map(x=>x.id)].filter(Boolean));
  const relatedEvents=events.filter(e=>entityIds.has(e.entity_id??""));
- const relatedComms=communications.filter(x=>client?(x.client_id===client.id||linkedProjects.some(p=>p.id===x.project_id)):project?(x.project_id===project.id||x.client_id===project.client_id):false);
+ const relatedComms=communications.filter(x=>client?(x.client_id===client.id||linkedProjects.some(p=>p.id===x.project_id)):project?(x.project_id===project.id||linkedOpportunities.some(o=>o.id===x.opportunity_id)):false);
  const relatedRecs=recommendations.filter(r=>r.recommendation_evidence?.some(e=>entityIds.has(e.source_id)));
  const relatedProbabilities=probabilities.filter(p=>p.entity_id===current?.id);
  const riskProbability=relatedProbabilities.find(p=>p.metric===(client?"client_churn":"project_delay"));
