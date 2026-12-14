@@ -50,7 +50,7 @@ const boundary=create("span","nodus-chat-boundary","Workspace records only · En
 const send=create("button","nodus-chat-send","↑");send.type="submit";send.setAttribute("aria-label","Send message");
 bottom.append(boundary,send);composer.append(input,bottom);composerWrap.append(composer);
 const suggestions=create("div","nodus-chat-suggestions");
-const prompts=["Review my pipeline","Show overdue follow-ups","Summarise open tasks","Show pipeline by currency"];
+const prompts=["Run the specialist team","Review my pipeline","Prepare opportunity briefs","Show overdue follow-ups"];
 let submitPrompt=()=>{};
 for(const prompt of prompts){const button=create("button","",prompt);button.type="button";button.addEventListener("click",()=>{input.value=prompt;submitPrompt()});suggestions.append(button)}
 const footnote=create("p","nodus-chat-footnote","NODUS reports recorded evidence. It does not infer buyer intent, guarantee revenue, send customer messages or make commercial commitments. Conversation history is not saved.");
@@ -67,7 +67,7 @@ function addMessage(role,text){
 }
 function appendDetail(body,detail){
  const panel=create("div","nodus-chat-response");
- if(detail.description)panel.append(create("p","",detail.description));
+ if(detail.description)panel.append(create("p","","",detail.description));
  if(detail.stats?.length){
   const grid=create("div","nodus-chat-stats");
   for(const item of detail.stats){const card=create("div","nodus-chat-stat");card.append(create("small","",item.label),create("strong","",item.value));grid.append(card)}
@@ -77,6 +77,40 @@ function appendDetail(body,detail){
   const list=create("div","nodus-chat-items");
   for(const item of detail.items){const line=create("div","nodus-chat-item");line.append(create("strong","",item.title),create("span","",item.description));list.append(line)}
   panel.append(list);
+ }
+ if(detail.assets?.length){
+  panel.append(create("div","nodus-chat-meta","SPECIALIST DELIVERABLES / "+detail.assets.length));
+  const grid=create("div","nodus-chat-assets");
+  const names={pipeline_diagnostics:"Pipeline diagnostics",opportunity_strategy:"Opportunity strategy",sales_enablement:"Sales enablement",revenue_review:"Revenue review"};
+  for(const asset of detail.assets){
+   const card=create("article","nodus-chat-asset");
+   const header=create("div","nodus-chat-asset-head");
+   const status=create("span","nodus-chat-asset-status",String(asset.review_status||"draft").toUpperCase());
+   header.append(create("span","nodus-chat-meta",(names[asset.agent_key]||asset.agent_key)+" / "+String(asset.asset_type||"").replaceAll("_"," ").toUpperCase()),status);
+   card.append(header,create("h4","nodus-chat-asset-title",asset.title),create("p","nodus-chat-asset-content",asset.content_markdown));
+   const refs=asset.provenance?.source_refs||[];
+   card.append(create("div","nodus-chat-meta","SOURCE RECORDS / "+refs.map(ref=>ref.lead_id+" · "+ref.field).join(" / ")));
+   const actions=create("div","nodus-chat-asset-actions");
+   const copy=create("button","nodus-chat-asset-action","Copy");copy.type="button";
+   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(asset.content_markdown);copy.textContent="Copied"}catch{copy.textContent="Copy unavailable"}});
+   actions.append(copy);
+   if(asset.review_status==="draft"){
+    for(const state of ["accepted","rejected"]){
+     const button=create("button","nodus-chat-asset-action",state==="accepted"?"Accept draft":"Reject");button.type="button";
+     button.addEventListener("click",async()=>{
+      button.disabled=true;
+      try{
+       await request("/api/customer/sales/agent/assets",{method:"PATCH",body:JSON.stringify({id:asset.id,review_status:state})});
+       asset.review_status=state;status.textContent=state.toUpperCase();
+       actions.querySelectorAll("button").forEach(control=>{if(control!==copy)control.remove()});
+      }catch(error){button.disabled=false;button.textContent="Retry";status.textContent=error.message}
+     });
+     actions.append(button);
+    }
+   }
+   card.append(actions);grid.append(card);
+  }
+  panel.append(grid);
  }
  if(detail.meta)panel.append(create("div","nodus-chat-meta",detail.meta));
  body.append(panel);
@@ -112,19 +146,24 @@ async function tasksAnswer(){
  return {text:tasks.length?"These are the open internal tasks currently recorded.":"No open internal tasks are currently recorded.",detail:{description:"Tasks are internal review work. Their presence does not mean a customer-facing action has been completed.",stats:[{label:"Open tasks returned",value:tasks.length}],items,meta:"Source: customer workspace task queue."}};
 }
 async function reviewAnswer(prompt){
- const objective=String(prompt||"Review revenue operations and identify the most important evidence-backed next actions.").trim().slice(0,1200);
- const data=await request("/api/customer/sales/agent/run",{method:"POST",body:JSON.stringify({objective})});
- const report=data.report||{},review=report.deterministic_review||{},summary=review.summary||report.summary||{},central=review.central_intelligence||{};
+ const objective=String(prompt||"Review revenue operations and prepare evidence-backed specialist deliverables.").trim().slice(0,1200);
+ const data=await request("/api/customer/sales/agent/orchestrate",{method:"POST",body:JSON.stringify({objective})});
+ const assets=data.assets||[];
  const stats=[
-  {label:"Records reviewed",value:central.metrics?.records_received??data.evidence_count??"—"},
-  {label:"Active opportunities",value:central.metrics?.active_opportunities??"—"},
-  {label:"Verified priorities",value:central.metrics?.verified_actions??review.proposals?.length??"—"},
-  {label:"Internal tasks created",value:data.task_count??"—"}
+  {label:"Specialists completed",value:String(data.completed_agents??0)+"/4"},
+  {label:"Deliverables produced",value:assets.length},
+  {label:"Opportunities reviewed",value:data.input_count??0},
+  {label:"Specialists failed",value:data.failed_agents??0}
  ];
- const items=(review.proposals||[]).slice(0,8).map(x=>({title:x.title||"Priority for review",description:x.description||"Review the linked source record."}));
- const executive=central.executive_summary||"The review used the current workspace records. Inspect each verified priority and its source evidence before approving internal work.";
- const objectiveLabel=central.objective?.text||objective;
- return {text:"NODUS completed a review for: "+objectiveLabel,detail:{description:executive+" Deterministic checks remain authoritative; any model interpretation is advisory. Tasks are internal work only and require human action.",stats,items,meta:"Analysis timestamp: "+(review.generated_at||data.created_at||"not returned")+" · follow-ups overdue: "+(summary.overdue_follow_ups??"not reported")+" · external actions: disabled."}};
+ const items=(data.steps||[]).map(step=>({title:step.title||step.agent_key,description:step.summary||step.error||step.status}));
+ return {
+  text:"NODUS delegated this objective to "+(data.completed_agents??0)+" of 4 specialists and saved "+assets.length+" source-linked work products.",
+  detail:{
+   description:"The specialist team worked against this authenticated workspace. Reports, opportunity briefs and drafts are tied to recorded source fields. Review each asset before accepting it. NODUS does not send messages or change external systems.",
+   stats,items,assets,
+   meta:"JOB "+data.job_id+" · "+data.model+" · "+data.status.toUpperCase()+" · HUMAN REVIEW REQUIRED"
+  }
+ };
 }
 async function searchAnswer(prompt){
  const data=await request("/api/customer/sales/leads");
