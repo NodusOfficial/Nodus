@@ -30,3 +30,15 @@ test("pipeline workspace provides searchable stage and follow-up filters", async
   assert.match(css, /pipeline-filterbar/);
   new Script(js, { filename: "customer-workspace-ui.js" });
 });
+
+
+test("commercial outcome capture uses retry-stable idempotency and safe rendering", async () => {
+  const html = await readFile(new URL("../customer-sales.html", import.meta.url), "utf8");
+  assert.match(html, /id="outcome-form"/);
+  assert.match(html, /Record a commercial outcome/);
+  assert.match(html, /function outcomeIdempotencyKey\(payload\)/);
+  assert.match(html, /payload\.idempotency_key=outcomeIdempotencyKey\(payload\)/);
+  assert.match(html, /operator-reported feedback/);
+  assert.match(html, /not independently verified revenue/);
+  assert.match(html, /note\.textContent=x\.evidence_note/);
+});
