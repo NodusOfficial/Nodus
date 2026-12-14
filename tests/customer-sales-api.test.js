@@ -23,7 +23,8 @@ function customerDatabase() {
               session_id: "session-a"
             };
           }
-          if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=? AND idempotency_key=?")) return null;\n          if (this.sql.includes("FROM customer_sales_leads WHERE id=? AND workspace_id=?")) {
+          if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=? AND idempotency_key=?")) return { id:"outcome-a", lead_id:"lead-a", outcome_type:"won", recorded_value:12500, currency:"USD", occurred_at:"2026-12-13T12:00:00.000Z", evidence_note:"", verification_status:"operator_recorded" };
+          if (this.sql.includes("FROM customer_sales_leads WHERE id=? AND workspace_id=?")) {
             return this.values[0] === "lead-a" && this.values[1] === "workspace-a"
               ? { id: "lead-a", stage: "new" }
               : null;
@@ -35,7 +36,8 @@ function customerDatabase() {
           if (this.sql.includes("FROM customer_sales_leads WHERE workspace_id=?")) {
             return { results: [{ id: "lead-a", name: "Buyer A" }] };
           }
-          if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=?")) return { results: [] };\n          if (this.sql.includes("FROM customer_sales_tasks WHERE workspace_id=?")) {
+          if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=?")) return { results: [] };
+          if (this.sql.includes("FROM customer_sales_tasks WHERE workspace_id=?")) {
             return { results: [] };
           }
           return { results: [] };
