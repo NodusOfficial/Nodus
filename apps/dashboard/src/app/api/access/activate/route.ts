@@ -15,14 +15,8 @@ export async function POST(request:Request){
  if(rateLimitError)return NextResponse.json({error:"Activation attempts could not be checked safely."},{status:503});
  if(!allowed)return NextResponse.json({error:"Too many activation attempts. Try again later."},{status:429});
  if(!await equalSecret(code,expected))return NextResponse.json({error:"That activation code is not valid."},{status:403});
- const{data:organization,error:readError}=await admin.from("organizations").select("id,plan,access_status").eq("id",member.organization_id).single();
- if(readError||!organization)return NextResponse.json({error:"Workspace access could not be checked."},{status:503});
- if(organization.plan==="manual"&&organization.access_status==="active")return NextResponse.json({ok:true,alreadyActive:true});
- const{error:updateError}=await admin.from("organizations").update({plan:"manual",access_status:"active"}).eq("id",member.organization_id);
- if(updateError)return NextResponse.json({error:"The workspace could not be activated: "+updateError.message},{status:503});
  const version=process.env.NODUS_ACCESS_CODE_VERSION??"manual-v1";
- const{error:activationError}=await admin.from("manual_access_activations").upsert({organization_id:member.organization_id,activated_by:user.id,code_version:version},{onConflict:"organization_id"});
- if(activationError)return NextResponse.json({error:"Access was enabled but its audit receipt could not be saved: "+activationError.message},{status:503});
- await admin.from("activity_logs").insert({organization_id:member.organization_id,actor_user_id:user.id,actor_type:"user",action:"manual_workspace_access_activated",entity_type:"organization",entity_id:member.organization_id,details:{code_version:version}});
- return NextResponse.json({ok:true});
+ const{data:activationId,error:activationError}=await admin.rpc("activate_manual_access",{p_org_id:member.organization_id,p_user_id:user.id,p_code_version:version});
+ if(activationError||!activationId)return NextResponse.json({error:"The workspace could not be activated atomically: "+(activationError?.message??"missing activation receipt")},{status:503});
+ return NextResponse.json({ok:true,activationId});
 }
