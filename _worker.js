@@ -1450,13 +1450,13 @@ async function handleApi(request, env) {
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
     if((path==="/api/customer/sales/agent/operate"||path==="/api/customer/sales/agent/orchestrate")&&method==="POST"){
-      if(!env.AI||typeof env.AI.run!=="function")return json({error:"Workers AI is unavailable. No specialist work was started."},503);
+      if(!env.AI||typeof env.AI.run!=="function")return json({error:"Workers AI is unavailable. The deterministic review remains available; no AI workstream was started."},503);
       let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const objective=typeof body.objective==="string"?body.objective.trim():"Review revenue operations and create the most useful evidence-backed operator work products.";
       if(!objective||objective.length>1200)return json({error:"A valid objective of up to 1,200 characters is required"},400);
-      const rate=await enforceRateLimit(request,db,env,"customer-specialist-orchestration",3,60*60*1000);
-      if(rate.unavailable)return json({error:"Specialist orchestration rate protection is unavailable"},503);
-      if(!rate.allowed)return json({error:"Specialist team run limit reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+      const rate=await enforceRateLimit(request,db,env,"customer-operating-cycle",3,60*60*1000);
+      if(rate.unavailable)return json({error:"Operating-cycle rate protection is unavailable"},503);
+      if(!rate.allowed)return json({error:"Operating-cycle limit reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
       let settings;
       try{settings=await db.prepare("SELECT enabled,stale_after_days FROM customer_sales_agent_settings WHERE workspace_id=?").bind(customer.workspace_id).first()}catch{return json({error:"Customer sales settings are unavailable"},503)}
       if(settings&&Number(settings.enabled)!==1)return json({error:"The sales agent is paused for this workspace"},403);
