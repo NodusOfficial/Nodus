@@ -83,12 +83,14 @@ test("Cloudflare Worker build embeds every customer workspace browser asset",asy
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  const worker=await readFile(resolve(root,"_worker.js"),"utf8");
  const customerEngine=await readFile(resolve(root,"engine/customer-sales.js"),"utf8");
+ const centralEngine=await readFile(resolve(root,"engine/central-intelligence.js"),"utf8");
  const customerPage=await readFile(resolve(root,"customer-sales.html"),"utf8");
  assert.ok(build.includes('"customer-workspace-ui.js"'));
  assert.ok(build.includes('"customer-workspace.css"'));
  assert.match(customerPage,/src="\/customer-workspace-ui\.js"/);
  assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
- assert.match(customerEngine,/from "\.\/sales-agent\.js"/);
+ assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
+ assert.match(centralEngine,/from "\.\/sales-agent\.js"/);
  assert.match(build,/for \(const \[path, content\] of Object\.entries\(assets\)\)/);
 });
 
