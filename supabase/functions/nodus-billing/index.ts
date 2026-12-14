@@ -110,8 +110,12 @@ async function checkout(req: Request) {
     currency: "USD",
     provider_payload: { status: created.status || "APPROVAL_PENDING" },
   });
-  if (insertError) throw new Error("Could not persist the subscription request.");
-  await admin.from("organizations").update({ access_status: "pending_payment" }).eq("id", orgId);
+  if (insertError) {
+    try { await paypalRequest("/v1/billing/subscriptions/" + encodeURIComponent(created.id) + "/cancel", token, "POST", { reason: "NODUS could not persist the subscription request" }); } catch { /* provider cancellation is best-effort */ }
+    throw new Error("Could not persist the subscription request.");
+  }
+  const { error: orgUpdateError } = await admin.from("organizations").update({ access_status: "pending_payment" }).eq("id", orgId);
+  if (orgUpdateError) throw new Error("Subscription was created, but workspace payment status could not be updated.");
   return reply({ ok: true, approval_url: approval, subscription_id: created.id, plan, amount: selected.amount });
 }
 
@@ -135,11 +139,13 @@ async function confirm(req: Request) {
     return reply({ error: "PayPal subscription details do not match the workspace purchase." }, 409);
   }
   if (remote.status !== "ACTIVE") return reply({ ok: false, status: remote.status || "PENDING", message: "PayPal has not activated the subscription yet. The signed webhook will update access." }, 202);
-  await admin.from("billing_subscriptions").update({
+  const { error: subError } = await admin.from("billing_subscriptions").update({
     status: "active", updated_at: new Date().toISOString(),
     provider_payload: { status: remote.status, confirmed_at: new Date().toISOString() }
   }).eq("id", subscription.id);
-  await admin.from("organizations").update({ plan: subscription.plan, access_status: "active" }).eq("id", subscription.organization_id);
+  if (subError) throw new Error("Confirmed subscription could not be persisted.");
+  const { error: orgError } = await admin.from("organizations").update({ plan: subscription.plan, access_status: "active" }).eq("id", subscription.organization_id);
+  if (orgError) throw new Error("Confirmed subscription could not activate workspace access.");
   return reply({ ok: true, status: "active", plan: subscription.plan });
 }
 
@@ -199,17 +205,20 @@ async function webhook(req: Request) {
     eventType === "BILLING.SUBSCRIPTION.EXPIRED" ? "expired" : null;
   if (!nextStatus) return reply({ ok: true, ignored: true });
 
-  await admin.from("billing_subscriptions").update({
+  const { error: subscriptionUpdateError } = await admin.from("billing_subscriptions").update({
     status: nextStatus,
     last_payment_at: eventType === "PAYMENT.SALE.COMPLETED" ? new Date().toISOString() : undefined,
     provider_payload: { event_type: eventType, provider_status: resource.status || null },
     updated_at: new Date().toISOString(),
   }).eq("id", subscription.id);
+  if (subscriptionUpdateError) throw new Error("Subscription event could not be applied.");
 
   if (nextStatus === "active") {
-    await admin.from("organizations").update({ plan: subscription.plan, access_status: "active" }).eq("id", subscription.organization_id);
+    const { error } = await admin.from("organizations").update({ plan: subscription.plan, access_status: "active" }).eq("id", subscription.organization_id);
+    if (error) throw new Error("Workspace entitlement could not be activated.");
   } else if (["cancelled", "suspended", "expired"].includes(nextStatus)) {
-    await admin.from("organizations").update({ plan: "free", access_status: "suspended" }).eq("id", subscription.organization_id);
+    const { error } = await admin.from("organizations").update({ plan: "free", access_status: "suspended" }).eq("id", subscription.organization_id);
+    if (error) throw new Error("Workspace entitlement could not be suspended.");
   }
   return reply({ ok: true, status: nextStatus });
 }
