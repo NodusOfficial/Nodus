@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - "workers/**"
-      - "engine/**"
+      - "engine/customer-sales.js"
+      - "engine/sales-agent.js"
+      - "engine/sales-agent-output.js"
       - "wrangler.sales-agent.toml"
       - ".github/workflows/deploy-sales-agent.yml"
   workflow_dispatch:
