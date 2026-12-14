@@ -13,6 +13,7 @@ export function buildCustomerSalesReview({workspaceId,leads,activities=[],outcom
   business_twin:businessTwin,
   commercial_intelligence:commercial,
   central_intelligence:central,
+  outcome_feedback:outcomeSummary,
   autonomy:sales.autonomy
  };
 }
