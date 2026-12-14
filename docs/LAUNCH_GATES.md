@@ -44,6 +44,8 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Tenant-scoped revenue outcome ledger with idempotent writes and explicit operator-recorded verification status.
 - [x] Customer data export includes business profile, sales records, activities, tasks, agent reports, outcomes, settings and lifecycle events.
 - [x] Customer-facing commercial outcome capture and history are wired to the tenant-scoped outcome API; writes are idempotent and explicitly operator-recorded.
+- [x] Scheduled task lifecycle automation refreshes active NODUS tasks, resolves obsolete NODUS-generated tasks only against complete input windows, and reopens only tasks NODUS previously auto-resolved when the condition returns.
+- [x] Automatic task resolution records timestamp and reason; D1 read-after-write verification is required before a scheduled run is marked complete.
 - [x] SQLite-backed Worker integration test covers invitation activation/replay, login, password reset/session revocation, two-tenant isolation, outcome idempotency/conflict handling, suspension/reactivation, export and account deletion.
 - [ ] Run the equivalent customer lifecycle acceptance against a synthetic workspace in the deployed Cloudflare environment after founder authentication is configured.
 - [ ] Verify task creation, idempotency, read-after-write checks and failure recovery in the deployed environment.
@@ -68,10 +70,13 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Deploy the scheduled Worker directly through the authorised Cloudflare API connection from the current `main` source (14 December 2026; Worker deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`).
 - [x] Verify the Worker entry point, D1 binding, Workers AI binding and retained 15-minute Cron Trigger after deployment.
 - [ ] Configure CLOUDFLARE_API_TOKEN in GitHub Actions secrets to restore automated deployment on future source changes. This is an automation requirement, not a blocker to the already-deployed Worker revision.
+- [x] Apply D1 migration `0019_customer_sales_task_automation.sql` to production (14 December 2026).
+- [x] Deploy Worker version `dee2ac91-7bc3-4309-aa66-b05f82fbed65` with the automated task lifecycle (14 December 2026); D1 and Workers AI bindings retained, Cron Trigger remains `*/15 * * * *`, persistent logs/traces enabled.
+- [x] Main-branch CI and production route/health monitor passed after merge of PR #46.
 - [ ] Verify at least one successful invocation against a synthetic entitled test workspace.
 - [ ] Confirm a persisted run report and internal task write, then verify the read-after-write result.
 
-**Live status (14 December 2026):** The scheduled Worker was uploaded directly through the authorised Cloudflare connection from the nine current source modules fetched from `main` at commit `997f5e2bc39ebada3944bb76a68f72cb490b39b5`. Cloudflare accepted the upload and returned deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`; its settings show the expected D1 and AI bindings, and its Cron Trigger remains `*/15 * * * *`. A synthetic entitled workspace has not yet been created, so successful analysis execution and task persistence remain unverified. The GitHub Actions workflow still fails closed until its deployment secret is configured.
+**Live status (14 December 2026):** The Worker was uploaded directly through the authorised Cloudflare connection from the 11 source modules fetched from `main` after PR #46 merged at commit `11c0ffb0734d961254dc5020097a220a52fa025e`. Cloudflare accepted deployment `dee2ac917bc34309aa66b05f82fbed65`; the `LEADS_DB` and `AI` bindings remain attached, Cron Trigger remains `*/15 * * * *`, and persistent logs/traces are enabled. Production D1 includes migration `0019_customer_sales_task_automation.sql`. Main-branch CI and the production monitor passed. No entitled customer workspace exists in production, so a live tenant run and task persistence have not yet been demonstrated. The GitHub Actions deployment workflow correctly fails closed because `CLOUDFLARE_API_TOKEN` is not configured; the deployed Worker is live, but future automated deployments still require that repository secret.
 
 ## Gate 5 — Data protection and operational controls
 
