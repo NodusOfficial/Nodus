@@ -13,3 +13,12 @@ export function buildRecommendations(findings:Array<Finding|RiskFinding>,now=new
  return findings.map(f=>({...f,findingId:f.id,findingType:f.type,priorityScore:scorePriority(f,now)}))
   .sort((a,b)=>b.priorityScore-a.priorityScore||baseScore[b.priority]-baseScore[a.priority]||a.title.localeCompare(b.title));
 }
+
+export type OutcomeSignal={findingId:string;outcome:"accepted"|"rejected"|"ignored"|"completed";createdAt?:string};
+const outcomeWeight:Record<OutcomeSignal["outcome"],number>={accepted:4,completed:8,rejected:-8,ignored:-2};
+export function applyOutcomeLearning(candidates:Candidate[],outcomes:OutcomeSignal[]):Candidate[]{
+ const latest=new Map<string,OutcomeSignal>();
+ for(const outcome of outcomes){const previous=latest.get(outcome.findingId);if(!previous||!previous.createdAt||(outcome.createdAt&&outcome.createdAt>previous.createdAt))latest.set(outcome.findingId,outcome);}
+ return candidates.map(candidate=>{const outcome=latest.get(candidate.findingId);if(!outcome)return candidate;return{...candidate,priorityScore:Math.max(0,Math.min(100,candidate.priorityScore+outcomeWeight[outcome.outcome]))};})
+  .sort((a,b)=>b.priorityScore-a.priorityScore||a.title.localeCompare(b.title));
+}
