@@ -1,4 +1,5 @@
 "use client";
+import "./assessment.css";
 import {useState} from "react";
 import {createBrowserClient} from "@supabase/ssr";
 import {track} from "@/lib/analytics";
