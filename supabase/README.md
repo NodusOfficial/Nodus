@@ -51,4 +51,4 @@ The advanced-mode worker serves static assets from `_worker.js`. `npm run build`
 
 ## Public demonstration workspace
 
-The `nodus-demo` Edge Function is read-only and exposes only the fixed synthetic organization with slug `nodus-public-demo`. It does not accept organization IDs or return customer workspace data. The public `/demo` page fetches its current PostgreSQL records, evidence and verified recommendations.
+The `get_nodus_demo_payload()` Postgres RPC is read-only and exposes only the fixed synthetic organization with slug `nodus-public-demo`. It accepts no organization ID and returns no customer workspace data. The public `/demo` page fetches its current PostgreSQL records, evidence and verified recommendations. The optional `nodus-demo` Edge Function is a thin public-key-only wrapper around the same RPC.
