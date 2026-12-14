@@ -21,10 +21,13 @@ async function environment(){
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
  const db=new LocalD1(sqlite);const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,AI:{async run(model,request){
-  const role=request.messages[0].content.match(/Your role: ([^\n]+)/)?.[1]||"";
-  const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Create editable")?"follow_up_draft":"revenue_operations_memo";
-  const leadId="demo-opportunity-northstar";
-  return {response:JSON.stringify({summary:"Synthetic evidence reviewed.",findings:[{title:"Review next step",detail:"Confirm the recorded action.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the recorded opportunity need and confirm the next internal step.",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}]})};
+  const workstream=request.messages[0].content.match(/Your workstream: ([^\n]+)/)?.[1]||"";
+  const input=JSON.parse(request.messages[1].content);
+  const type=workstream.includes("Diagnose operational")?"pipeline_exception_report":workstream.includes("Turn independently verified")?"opportunity_action_brief":workstream.includes("Prepare an internal contact-readiness")?"contact_readiness_brief":"revenue_operations_memo";
+  const revenue=type==="revenue_operations_memo";
+  const leadId=revenue?"demo-opportunity-harbor":"demo-opportunity-northstar";
+  const field=revenue?"outcome_type":"need";
+  return {response:JSON.stringify({summary:"Synthetic evidence reviewed.",findings:[{title:"Review next step",detail:"Confirm the recorded action.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field}]}],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the recorded evidence and confirm the next internal step.",lead_id:leadId,source_refs:[{lead_id:leadId,field}]}]})};
  }}};
  return {sqlite,env};
 }
@@ -40,12 +43,14 @@ test("public live demo selects evidence-relevant NODUS workstreams on synthetic 
   const first=await call(env,"198.51.100.11");
   assert.equal(first.response.status,200,JSON.stringify(first.data));
   assert.equal(first.data.demo,true);
-  assert.equal(first.data.completed_workstreams,3);
-  assert.equal(first.data.workstream_count,3);
-  assert.equal(first.data.assets.length,3);
-  assert.equal(first.data.skipped_workstreams.length,1);
-  assert.equal(first.data.skipped_workstreams[0].workstream_key,"revenue_review");
-  assert.ok(first.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id==="demo-opportunity-northstar"));
+  assert.equal(first.data.completed_workstreams,4);
+  assert.equal(first.data.workstream_count,4);
+  assert.equal(first.data.assets.length,4);
+  assert.equal(first.data.skipped_workstreams.length,0);
+  assert.ok(first.data.assets.every(asset=>asset.provenance.source_refs.length>0));
+  const revenueMemo=first.data.assets.find(asset=>asset.agent_key==="revenue_review"&&asset.asset_type==="revenue_operations_memo");
+  assert.ok(revenueMemo);
+  assert.ok(revenueMemo.provenance.source_refs.some(ref=>ref.lead_id==="demo-opportunity-harbor"&&ref.field==="outcome_type"));
   assert.equal(first.data.supervisor.human_review_required,true);
   assert.ok(first.data.notice.includes("Synthetic example data only"));
   const replay=await call(env,"198.51.100.11");
