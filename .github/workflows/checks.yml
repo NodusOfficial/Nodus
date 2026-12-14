@@ -33,6 +33,9 @@ jobs:
       - name: Initialize website Cloudflare build in the CI workspace
         working-directory: apps/website
         run: pnpm dlx vinext init --platform=cloudflare --name nodus-website-preview --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Configure website runtime services
+        working-directory: apps/website
+        run: node ../../scripts/configure-website-cloudflare.mjs
       - run: pnpm install --no-frozen-lockfile
       - name: Build website for Cloudflare Workers
         working-directory: apps/website
