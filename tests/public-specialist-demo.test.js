@@ -21,7 +21,7 @@ async function environment(){
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
  const db=new LocalD1(sqlite);const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,AI:{async run(model,request){
-  const role=request.messages[0].content.match(/Your role: ([^\\n]+)/)?.[1]||"";
+  const role=request.messages[0].content.match(/Your role: ([^\n]+)/)?.[1]||"";
   const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Create editable")?"follow_up_draft":"revenue_operations_memo";
   const leadId="demo-opportunity-northstar";
   return {response:JSON.stringify({summary:"Synthetic evidence reviewed.",findings:[{title:"Review next step",detail:"Confirm the recorded action.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the recorded opportunity need and confirm the next internal step.",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}]})};
