@@ -1374,8 +1374,11 @@ async function handleApi(request, env) {
     }
     if(path==="/api/customer/sales/tasks"&&(method==="GET"||method==="PATCH")){
       if(method==="GET"){
-        const result=await db.prepare("SELECT id,lead_id,title,description,priority,status,requires_approval,created_at,updated_at FROM customer_sales_tasks WHERE workspace_id=? AND status IN ('open','in_progress') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,created_at DESC LIMIT 200").bind(customer.workspace_id).all();
-        return json({tasks:result.results||[]});
+        const [result,resolved]=await Promise.all([
+          db.prepare("SELECT id,lead_id,title,description,priority,status,requires_approval,created_at,updated_at FROM customer_sales_tasks WHERE workspace_id=? AND status IN ('open','in_progress') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,created_at DESC LIMIT 200").bind(customer.workspace_id).all(),
+          db.prepare("SELECT id,lead_id,title,description,priority,auto_resolved_at,auto_resolution_reason FROM customer_sales_tasks WHERE workspace_id=? AND auto_resolved_at<>'' ORDER BY auto_resolved_at DESC LIMIT 30").bind(customer.workspace_id).all()
+        ]);
+        return json({tasks:result.results||[],auto_resolved_tasks:resolved.results||[]});
       }
       let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const id=typeof body.id==="string"?body.id.trim():"",status=String(body.status||"");
@@ -1493,7 +1496,7 @@ async function handleApi(request, env) {
         db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status,created_at,updated_at FROM customer_business_profiles WHERE workspace_id=?").bind(workspaceId).first(),
         db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,source,notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
         db.prepare("SELECT id,lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
-        db.prepare("SELECT id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at FROM customer_sales_tasks WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
+        db.prepare("SELECT id,lead_id,idempotency_key,title,description,priority,status,requires_approval,created_at,updated_at,auto_resolved_at,auto_resolution_reason FROM customer_sales_tasks WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
         db.prepare("SELECT id,status,model,input_count,output_json,created_at FROM customer_sales_agent_runs WHERE workspace_id=? ORDER BY created_at").bind(workspaceId).all(),
         db.prepare("SELECT id,lead_id,idempotency_key,outcome_type,recorded_value,currency,occurred_at,evidence_note,verification_status,created_at FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at").bind(workspaceId).all(),
         db.prepare("SELECT enabled,stale_after_days,updated_at FROM customer_sales_agent_settings WHERE workspace_id=?").bind(workspaceId).first(),
