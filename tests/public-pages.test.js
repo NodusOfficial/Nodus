@@ -136,6 +136,8 @@ test("public agent page exposes a live synthetic specialist demonstration",async
  assert.match(page,/id="run-live-specialists"/);
  assert.match(page,/\/api\/demo\/specialists/);
  assert.match(page,/Synthetic example only/);
+ assert.match(page,/internal follow-up preparation briefs/);
+ assert.doesNotMatch(page,/editable drafts/);
  assert.match(worker,/path==="\/api\/demo\/specialists"/);
  assert.match(worker,/public-specialist-demo/);
  assert.match(worker,/public-specialist-demo-global/);

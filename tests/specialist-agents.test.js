@@ -8,7 +8,7 @@ test("specialist team delegates four bounded roles and returns source-linked bus
  const AI={async run(model,request){
   calls.push({model,request});
   const role=request.messages[0].content.match(/Your role: ([^\n]+)/)?.[1]||"";
-  const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Create editable")?"follow_up_draft":"revenue_operations_memo";
+  const type=role.includes("Diagnose")?"pipeline_exception_report":role.includes("Create specific")?"opportunity_action_brief":role.includes("Prepare internal")?"follow_up_preparation_brief":"revenue_operations_memo";
   return {response:JSON.stringify({
    summary:"Evidence-led summary.",
    findings:[{title:"Missing next step",detail:"The record has no recorded next action.",priority:"high",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}],
@@ -57,4 +57,31 @@ test("structured response objects from Workers AI are accepted",async()=>{
  const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",need:"Wholesale supply"}]});
  assert.equal(result.completed_agents,4);
  assert.equal(result.assets.length,1);
+});
+
+
+test("portfolio-wide specialist assets must cite real supplied opportunities",async()=>{
+ const AI={async run(model,request){
+  const prompt=request.messages[0].content;
+  const portfolio=prompt.includes("Produce an executive revenue-operations memo");
+  const assets=portfolio?[{asset_type:"revenue_operations_memo",title:"Portfolio review",content_markdown:"Compare the two supplied opportunities.",lead_id:null,source_refs:[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]}]:[];
+  return {response:JSON.stringify({summary:"Portfolio review",findings:[],assets})};
+ }};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review the portfolio",leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}]});
+ assert.equal(result.assets.length,1);
+ assert.equal(result.assets[0].lead_id,null);
+ assert.deepEqual(result.assets[0].provenance.source_refs,[{lead_id:"lead-a",field:"company"},{lead_id:"lead-b",field:"company"}]);
+});
+
+test("specialist source references must exist on the cited lead",async()=>{
+ const AI={async run(){return {response:JSON.stringify({summary:"Unsupported source",findings:[{title:"Missing field",detail:"This field was not supplied.",priority:"normal",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}],assets:[{asset_type:"pipeline_exception_report",title:"Unsupported",content_markdown:"No evidence.",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"next_action"}]}]})}}};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",company:"A"}]});
+ assert.equal(result.assets.length,0);
+ assert.equal(result.steps.reduce((n,x)=>n+x.output.findings.length,0),0);
+});
+
+test("lead-specific specialist assets cannot cite a different opportunity",async()=>{
+ const AI={async run(){return {response:JSON.stringify({summary:"Mismatched",findings:[],assets:[{asset_type:"opportunity_action_brief",title:"Wrong lead",content_markdown:"No",lead_id:"lead-b",source_refs:[{lead_id:"lead-a",field:"company"}]}]})}}};
+ const result=await runSpecialistTeam({AI,workspaceId:"workspace-a",objective:"Review",leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}]});
+ assert.equal(result.assets.length,0);
 });
