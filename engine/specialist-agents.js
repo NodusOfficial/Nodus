@@ -157,7 +157,7 @@ export async function runNodusOperatingCycle({AI, objective, workspaceId, leads=
   }));
   if(!scopedLeads.length){
     return {
-      job_status:"insufficient_data",model:MODEL,workstream_count:0,completed_workstreams:0,failed_workstreams:0,
+      job_status:"completed",readiness:"insufficient_data",model:MODEL,workstream_count:0,completed_workstreams:0,failed_workstreams:0,
       generated_at:timestamp.toISOString(),objective:safeObjective,steps:[],assets:[],
       skipped_workstreams:WORKSTREAMS.map(item=>({workstream_key:item.key,reason:"No opportunity records are available."})),
       supervisor:{status:"completed",checks:["No specialist work was fabricated without source opportunity records."],human_review_required:true}
