@@ -89,6 +89,7 @@ function makePrompt(agent, context) {
     "Keep facts, hypotheses and unknowns distinct. Use deterministic metrics as given; do not recalculate them.",
     "Drafts are internal work products for human review. Do not send messages, modify records, make commitments or claim that work was executed.",
     "Return valid JSON only, with keys summary, findings, assets. No markdown fences.",
+    "Keep the summary under 60 words, return at most 3 findings and at most 2 assets, and keep each asset content_markdown under 1,200 characters. Do not repeat source references in the prose; the structured source_refs field carries them.",
     'findings: [{"title":"...","detail":"...","priority":"high","lead_id":"lead-123","source_refs":[{"lead_id":"lead-123","field":"next_action"}]}].',
     'assets: [{"asset_type":"...","title":"...","content_markdown":"...","lead_id":"lead-123","source_refs":[{"lead_id":"lead-123","field":"need"}]}].',
     "Allowed asset types: "+agent.assetTypes.join(", ")+".",
