@@ -3,10 +3,6 @@ const MAX_LEADS = 80;
 const MAX_ACTIVITY = 160;
 const MAX_FINDINGS = 3;
 const MAX_ASSETS = 2;
-const MAX_FINDINGS = 3;
-const MAX_ASSETS = 2;
-const MAX_FINDINGS = 3;
-const MAX_ASSETS = 2;
 const FIELD_ALLOWLIST = new Set([
   "name","company","role","need","stage","deal_value","currency","sales_notes",
   "next_follow_up_at","last_contacted_at","next_action","created_at",
