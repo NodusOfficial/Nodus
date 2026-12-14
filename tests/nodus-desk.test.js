@@ -17,6 +17,8 @@ test("NODUS Operations Desk is wired to live, workspace-scoped operations", asyn
   assert.match(js, /\/api\/customer\/sales\/leads/);
   assert.match(js, /\/api\/customer\/sales\/tasks/);
   assert.match(js, /\/api\/customer\/sales\/agent\/run/);
+  assert.match(js, /JSON\.stringify\(\{objective\}\)/);
+  assert.match(js, /central\.executive_summary/);
   assert.match(js, /Conversation history is not saved/);
   assert.match(js, /does not perform external customer communications/);
   assert.match(js, /does not combine unlike currencies/);
