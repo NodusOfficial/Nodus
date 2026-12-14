@@ -5,6 +5,7 @@ import { validateMemoryEntry, memoryInsertStatement } from "./engine/memory.js";
 import { rateLimitDecision } from "./engine/rate-limit.js";
 import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
+import { runSpecialistTeam } from "./engine/specialist-agents.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
@@ -1443,6 +1444,64 @@ async function handleApi(request, env) {
         const count=await db.prepare("SELECT COUNT(*) AS total FROM customer_sales_tasks WHERE workspace_id=? AND created_at=?").bind(customer.workspace_id,now).first();
         return json({ok:true,run_id:id,status:"completed",model,evidence_count:leads.length,task_count:taskCount,report,created_at:now});
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
+    }
+    if(path==="/api/customer/sales/agent/orchestrate"&&method==="POST"){
+      if(!env.AI||typeof env.AI.run!=="function")return json({error:"Workers AI is unavailable. No specialist work was started."},503);
+      let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
+      const objective=typeof body.objective==="string"?body.objective.trim():"Review revenue operations and create the most useful evidence-backed operator work products.";
+      if(!objective||objective.length>1200)return json({error:"A valid objective of up to 1,200 characters is required"},400);
+      const rate=await enforceRateLimit(request,db,env,"customer-specialist-orchestration",3,60*60*1000);
+      if(rate.unavailable)return json({error:"Specialist orchestration rate protection is unavailable"},503);
+      if(!rate.allowed)return json({error:"Specialist team run limit reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+      let settings;
+      try{settings=await db.prepare("SELECT enabled,stale_after_days FROM customer_sales_agent_settings WHERE workspace_id=?").bind(customer.workspace_id).first()}catch{return json({error:"Customer sales settings are unavailable"},503)}
+      if(settings&&Number(settings.enabled)!==1)return json({error:"The sales agent is paused for this workspace"},403);
+      const createdAt=new Date().toISOString(),jobId=globalThis.crypto.randomUUID();
+      try{
+        const [leadResult,activityResult,outcomeResult,profileResult]=await Promise.all([
+          db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 80").bind(customer.workspace_id).all(),
+          db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 160").bind(customer.workspace_id).all(),
+          db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 100").bind(customer.workspace_id).all(),
+          db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status FROM customer_business_profiles WHERE workspace_id=?").bind(customer.workspace_id).first()
+        ]);
+        const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[],businessProfile=profileResult||null;
+        const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective});
+        await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running','@cf/meta/llama-3.1-8b-instruct',?,'{}',?,'')").bind(jobId,customer.workspace_id,objective,leads.length,createdAt).run();
+        const team=await runSpecialistTeam({AI:env.AI,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
+        const steps=team.steps.map(step=>db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,step.status,step.model,JSON.stringify(step.output||{}),step.error||"",step.started_at,step.completed_at));
+        const assets=team.assets.map(asset=>db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,asset.agent_key,asset.asset_type,asset.title,asset.lead_id||"",asset.content_markdown,JSON.stringify(asset.provenance),createdAt));
+        const finalStatus=team.job_status;
+        await db.batch([
+          db.prepare("UPDATE customer_agent_jobs SET status=?,output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(finalStatus,JSON.stringify({supervisor:team.supervisor,completed_agents:team.completed_agents,failed_agents:team.failed_agents,asset_count:team.assets.length}),new Date().toISOString(),jobId,customer.workspace_id),
+          ...steps,...assets
+        ]);
+        const saved=await db.prepare("SELECT id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? AND job_id=? ORDER BY created_at,agent_key").bind(customer.workspace_id,jobId).all();
+        const savedAssets=(saved.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
+        return json({ok:true,job_id:jobId,status:finalStatus,model:team.model,completed_agents:team.completed_agents,failed_agents:team.failed_agents,input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary},team.job_status==="failed"?502:201);
+      }catch(error){
+        try{await db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(JSON.stringify({error:String(error?.message||"orchestration failed").slice(0,300)}),new Date().toISOString(),jobId,customer.workspace_id).run()}catch{}
+        return json({error:"Specialist orchestration failed. The run was not reported as completed."},503);
+      }
+    }
+    if(path==="/api/customer/sales/agent/assets"&&(method==="GET"||method==="PATCH")){
+      if(method==="GET"){
+        try{
+          const rows=await db.prepare("SELECT id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
+          return json({assets:(rows.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}))});
+        }catch{return json({error:"Specialist asset store is not ready. Apply migration 0020."},503)}
+      }
+      let body;try{body=await readJson(request,1000)}catch(error){return json({error:error.message},400)}
+      const id=typeof body.id==="string"?body.id.trim():"",status=String(body.review_status||"");
+      if(!id||!["accepted","rejected"].includes(status))return json({error:"Asset ID and accepted/rejected review status are required"},400);
+      const result=await db.prepare("UPDATE customer_agent_assets SET review_status=? WHERE id=? AND workspace_id=? AND review_status='draft'").bind(status,id,customer.workspace_id).run();
+      if(!result.meta?.changes)return json({error:"Draft asset not found or already reviewed"},404);
+      return json({ok:true,id,review_status:status});
+    }
+    if(path==="/api/customer/sales/agent/jobs"&&method==="GET"){
+      try{
+        const rows=await db.prepare("SELECT id,objective,status,model,input_count,output_json,created_at,completed_at FROM customer_agent_jobs WHERE workspace_id=? ORDER BY created_at DESC LIMIT 30").bind(customer.workspace_id).all();
+        return json({jobs:(rows.results||[]).map(x=>({...x,output:(()=>{try{return JSON.parse(x.output_json)}catch{return {}}})()}))});
+      }catch{return json({error:"Specialist job store is not ready. Apply migration 0020."},503)}
     }
     if(path==="/api/customer/sales/agent/settings"&&(method==="GET"||method==="PUT")){
       if(method==="GET"){
