@@ -84,6 +84,7 @@ function makePrompt(agent, context) {
     "Use only facts present in the supplied evidence. Do not invent events, buyer intent, budgets, authority, timelines, conversion probabilities, revenue or outcomes.",
     "Every finding and every asset must include source_refs referencing exact supplied records. Use only real lead IDs and field names present in the input. If evidence is insufficient, return no asset.",
     'A source reference MUST be a JSON object with quoted keys, exactly like: {"lead_id":"lead-123","field":"next_follow_up_at"}. Never use the invalid shorthand {lead_id,field}.',
+    'Never use "unknown", placeholder IDs or invented lead IDs. For portfolio-wide assets set "lead_id":null and cite real opportunity records in source_refs. If you cannot cite an actual supplied record, omit the asset.',
     "Keep facts, hypotheses and unknowns distinct. Use deterministic metrics as given; do not recalculate them.",
     "Drafts are internal work products for human review. Do not send messages, modify records, make commitments or claim that work was executed.",
     "Return valid JSON only, with keys summary, findings, assets. No markdown fences.",
