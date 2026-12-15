@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Syncopate:wght@400;700&display=swap');
 /* NODUS / unified product design system — shared across public pages and workspaces. */
 :root{
   color-scheme:dark!important;
@@ -91,3 +91,6 @@ td,th{border-color:rgba(221,211,188,.13)!important}
 /* Quiet actions remain quiet; the primary action alone carries the champagne fill. */
 .button.button-quiet,.button-quiet,.button.ghost{background:transparent!important;color:#d6cbb6!important;border-color:rgba(221,211,188,.22)!important;box-shadow:none!important}
 .button.button-quiet:hover,.button-quiet:hover,.button.ghost:hover{background:rgba(221,211,188,.07)!important;color:#eee9dd!important;border-color:rgba(221,211,188,.42)!important}
+
+/* The NODUS wordmark is the only use of the geometric display face. */
+.brand .brand-word,.brand-word{font-family:'Syncopate',Manrope,sans-serif!important;font-size:15px!important;font-weight:700!important;letter-spacing:.08em!important}
