@@ -26,9 +26,9 @@ if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must 
 const firstLineEnd = worker.indexOf("\n");
 if (firstLineEnd < 0) throw new Error("STATIC_ASSETS declaration must occupy one line");
 worker = marker + JSON.stringify(assets) + ";\n" + worker.slice(firstLineEnd + 1);
-const oldRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html" };';
 const newRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"access.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/commitments":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/settings":"workspace.html", "/assets":"workspace.html", "/intelligence":"workspace.html", "/billing/complete":"billing-complete.html", "/how-it-works":"how-it-works.html", "/pricing":"pricing.html", "/demo":"demo.html", "/contact":"contact.html" };';
-if (!worker.includes(oldRoutes)) throw new Error("Expected static route map was not found");
-worker = worker.replace(oldRoutes, newRoutes);
+const routeMapPattern = /const routeAssets = \{[^}]*\};/;
+if (!routeMapPattern.test(worker)) throw new Error("Expected routeAssets declaration was not found");
+worker = worker.replace(routeMapPattern, newRoutes);
 await writeFile(workerPath, worker);
 console.log("Embedded " + paths.length + " NODUS static assets into _worker.js");
