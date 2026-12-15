@@ -14,3 +14,37 @@
 .commitment-inline-form button{justify-self:start}
 .grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:760px){.grid-two{grid-template-columns:1fr}.commitment-inline-form{grid-template-columns:1fr}}
+
+/* NODUS identity lock: warm obsidian, ivory, champagne and restrained olive. */
+:root{--bg:#10110f;--panel:#191a16;--panel2:#20211b;--text:#eee9dd;--muted:#aaa596;--gold:#c9b181;--border:rgba(221,211,188,.17);--green:#9da582;--red:#c9877f;--blue:#c9b181;--radius:12px}
+body{background:#10110f;color:#eee9dd;font-family:'DM Sans',Manrope,system-ui,sans-serif}
+.sidebar{background:#141510;border-color:rgba(221,211,188,.12)}
+.org-switch{background:#191a16;border-color:rgba(221,211,188,.15)}
+.side-nav a:hover{background:#20211b}
+.side-nav a.active{background:#29271f;color:#dfcda7}
+.side-nav a span,.side-nav a.active span{color:#c9b181}
+.topbar{border-color:rgba(221,211,188,.12);background:rgba(16,17,15,.72);backdrop-filter:blur(18px)}
+.metric-card,.panel,.record-card,.recommendation,.form-panel{background:#191a16;border-color:rgba(221,211,188,.14)}
+.form-panel,.rec-detail,.memory-block,.data-table th{background:#141510;border-color:rgba(221,211,188,.13)}
+.button{background:#191a16;border-color:rgba(221,211,188,.2);color:#eee9dd}
+.button-primary{background:#c9b181;border-color:#c9b181;color:#171711}
+.button-primary:hover{background:#dfcda7;border-color:#dfcda7;color:#171711}
+.button-quiet{background:transparent;color:#d6cbb6}
+input,select,textarea,.access-card input{background:#11120f;border-color:rgba(221,211,188,.2);color:#eee9dd}
+input:focus,select:focus,textarea:focus{border-color:#c9b181;box-shadow:0 0 0 3px rgba(201,177,129,.1)}
+.tag{border-color:rgba(221,211,188,.22);color:#d6cbb6}
+.tag.gold,.priority.medium{border-color:#766746;color:#dfcda7}
+.priority.urgent,.priority.high{border-color:#77504a;color:#d79a91}
+.empty-state{border-color:rgba(221,211,188,.2);background:#151612}
+.access-body{background:radial-gradient(ellipse at 50% 15%,rgba(201,177,129,.09),transparent 42%),#10110f}
+.access-card{background:#191a16;border-color:rgba(221,211,188,.16);box-shadow:0 28px 90px #0006}
+.access-card label{color:#c9b181}
+.back-link{color:#aaa596}
+.loading-mark{width:54px;height:54px;border:0;border-radius:0}
+.loading-mark img{width:54px;height:54px;object-fit:contain}
+.auth-failure{max-width:460px;margin:0 auto;padding:40px 24px;display:grid;justify-items:start;gap:12px}
+.auth-failure img{width:46px;height:46px;object-fit:contain;margin-bottom:18px}
+.auth-failure h1{font:600 32px/1.15 Manrope;letter-spacing:-.05em;margin:0}
+.auth-failure p{color:#aaa596;font-size:13px;line-height:1.7;margin:0 0 10px}
+.auth-home{font-size:11px;color:#c9b181;margin-top:8px}
+@media(max-width:700px){.auth-failure{padding:26px 18px}}
