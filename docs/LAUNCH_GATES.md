@@ -1,6 +1,6 @@
 # NODUS launch gates
 
-**Status date:** 14 December 2026  
+**Status date:** 15 December 2026  
 **Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
 **Public origin:** https://nodus-official.pages.dev
 
@@ -68,11 +68,11 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Founder console and one-time, email-bound, 72-hour customer invitations are implemented.
 - [x] Time-bounded entitlements and workspace lifecycle foundations are implemented.
 - [x] Customer export, password-recovery and operator-managed deletion foundations are present. Account deletion also purges invitation rows while retaining a non-PII lifecycle audit event and billing records.
-- [ ] Configure NODUS_ADMIN_TOKEN in Cloudflare Pages Production secrets.
+- [x] Configure NODUS_ADMIN_TOKEN in Cloudflare Pages Production secrets.
 - [ ] Verify founder authentication, unauthorised-request denial, entitlement grants and invitation expiry/replay behaviour.
 - [ ] Verify customer password recovery, account suspension, export and deletion in production.
 
-**Live status (14 December 2026):** `/api/health` returns HTTP 200 but reports `not-configured`: `founderTokenConfigured` is false. `customerAuth`, `customerWorkspace`, `persistentBusinessMemory`, `customerSalesAgent`, `revenueOutcomeFeedback` and `customerSalesAi` are detected. `salesOperations`, `agentPlanning`, `customerPasswordRecovery`, `customerDataDeletion`, `directCustomerEngagement`, `supervisedInternalExecution` and `unifiedEngine` remain unavailable because `NODUS_ADMIN_TOKEN` is empty in Cloudflare Pages Production. Configure the secret in Cloudflare Pages settings; do not send it in chat or commit it. Do not onboard customers while this gate is open.
+**Live status (15 December 2026):** `/api/health` returns HTTP 200 with `status: controlled-preview` and `founderTokenConfigured: true`. The production Pages deployment `00cc4d29-d4bb-4c1e-9691-d7b3dddce8e6` succeeded on commit `0631c5f5efcb8d62e0e6de40312d30e57f24bc08`. Founder authentication configuration, sales operations, agent planning, password recovery, customer data deletion, direct customer engagement, supervised internal execution and the unified engine are detected as configured. This is a configuration check, not proof that founder login, customer lifecycle actions, tenant isolation or live agent execution have passed deployed acceptance. External actions, commerce integrations, payment collection and payment verification remain disabled. Do not onboard customers until the remaining launch gates pass.
 
 ## Gate 4 — Scheduled sales agent
 
@@ -118,7 +118,7 @@ Payment, contracts and customer commitments must be handled by the authorised ad
 
 ## Gate 7 — Commercial proof
 
-At the production data audit on 14 December 2026, the database contained one founder-side inbound enquiry and zero payment submissions, entitlements, customer accounts, customer workspaces, customer opportunity records, customer activities, customer tasks or customer agent runs. No paid customer outcome or revenue improvement was established.
+At the production D1 audit on 15 December 2026, aggregate counts were zero for customer accounts, customer workspaces, customer entitlements, customer agent jobs, customer sales leads, customer sales activities and customer sales tasks. No customer workspace or customer agent run has been established; no paid customer outcome or revenue improvement is established.
 
 - [ ] First qualified business buyer and validated problem.
 - [ ] First paid engagement accepted under clear written terms.
