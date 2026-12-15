@@ -21,6 +21,26 @@ Within 30 seconds of opening the workspace, an operator must be able to answer:
 
 If the workspace cannot answer a question from current evidence, it must say **unknown / insufficient evidence** and identify the missing input. It must not fabricate a score, forecast or state.
 
+
+## Event-driven intelligence and operational assets
+
+NODUS is not a prompt-to-answer system. User prompts are one input source alongside business records, events, evidence, connected communications and scheduled analysis. The organization's persisted business state is authoritative.
+
+The processing path is:
+
+**Signals + Events + Evidence + Business Context + User Intent → Intelligence → Orchestration → Specialist Workers → Asset Generation → Verification → Persistence → Delivery → Continuous Maintenance.**
+
+The Intelligence Console is a docked signal intake surface. It must not dominate Mission Control or replace the business operating interface.
+
+The current MVP persists five organization-scoped assets in `public.operational_assets`:
+- Commitment Map
+- Execution Queue
+- Risk Register
+- Outcome Ledger
+- Operational Memory
+
+The current deterministic cycle assigns Memory, Opportunity, Risk, Recommendation and Verification workers. User statements remain unassessed unless corroborated by source records. Asset confidence remains null when there is no defensible confidence basis. See `docs/NODUS_INTELLIGENCE_ARCHITECTURE.md` for the implemented boundary and acceptance tests.
+
 ## Product acceptance rule
 
 Every shipped feature must do at least one of the following:
