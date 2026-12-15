@@ -12,15 +12,11 @@ The Pages project and D1 database are connected. On 15 December 2026, the founde
 
 The live database has no customer accounts, workspaces, entitlements, payment submissions, customer opportunity records or customer agent runs. No customer delivery or revenue is established. On 14 December 2026, the existing `customer_sales_outcomes` table and both indexes were verified against migration 0018, its idempotent DDL was applied, and `0018_customer_revenue_outcomes.sql` was recorded in `d1_migrations`. A D1 Time Travel bookmark was captured before reconciliation. The latest Pages production deployment (commit `d7e5904a3cca24e0dc2d3c7c47f05ea845c90802`) completed successfully. The customer sales workspace now exposes commercial outcome capture and history; the API records outcomes as operator-reported feedback with idempotent conflict checks. The live `/api/health` endpoint now reports `controlled-preview`; founder-controlled sales operations and supervised internal execution are configured. The successful deployment is `00cc4d29-d4bb-4c1e-9691-d7b3dddce8e6` on commit `0631c5f5efcb8d62e0e6de40312d30e57f24bc08`. Production still has zero customer accounts, workspaces, entitlements, agent jobs, leads, activities and tasks. No customer delivery or revenue is established.
 
-## Required founder configuration before customer onboarding
+## Founder configuration — verified 15 December 2026
 
-The current production health response is intentionally `not-configured` because `NODUS_ADMIN_TOKEN` is empty. This is the remaining account-owner configuration step; do not send the token through chat or commit it.
+The production `NODUS_ADMIN_TOKEN` is configured. The latest live `/api/health` response confirms `founderTokenConfigured: true`, `salesOperations: true`, `agentPlanning: true`, `supervisedInternalExecution: true` and `unifiedEngine: true`. Do not rotate or expose the token during launch testing.
 
-1. Open Cloudflare Dashboard → Workers & Pages → `nodus-official` → Settings → Variables and Secrets.
-2. Add `NODUS_ADMIN_TOKEN` as a **Production secret**. Use a long, randomly generated value and keep it in the owner's password manager.
-3. Redeploy the Pages project so the production Worker receives the secret.
-4. Recheck `/api/health`. Confirm `founderTokenConfigured` is `true` and review every capability before using founder operations.
-5. Keep the legacy `NODUS_ACCESS_CODE` unset unless the activation model is deliberately changed. The current customer flow uses a one-time, email-bound invitation, not a shared activation code.
+The latest production Pages deployment is `5abded9d-b616-41ac-8c72-66951351eb0e`, built from commit `ccdff419c4a5f89db2a0721312b1475bbe94f29e`. GitHub check run 2176 and production monitor run 541 completed successfully. These checks establish build, route and health status; they do not replace deployed customer-lifecycle or tenant-isolation acceptance.
 
 The separate `CLOUDFLARE_API_TOKEN` GitHub Actions secret enables automatic deployment of future scheduled-Worker changes. The scheduled Worker is already deployed; this secret is an automation requirement, not a prerequisite for its current Cron Trigger.
 
@@ -59,7 +55,7 @@ Generate a high-entropy founder token and store it in a password manager. Do not
 
 The current customer activation flow does not require a shared activation code. The founder grants an entitlement and creates a unique, single-use invitation tied to the approved business email. Keep the legacy access-code secret unset unless that older route is deliberately restored after review.
 
-After setting the founder token, trigger a production deployment or redeploy so the runtime receives the secret. Then confirm that `/api/health` reports `founderTokenConfigured: true`, `salesOperations: true`, `agentPlanning: true` and `directCustomerEngagement: true`. If it does not, stop and inspect the Pages production environment.
+The founder token is already active in production. Confirm `/api/health` continues to report `founderTokenConfigured: true`, `salesOperations: true`, `agentPlanning: true` and `directCustomerEngagement: true`. If any flag changes, stop and inspect the Pages production environment.
 
 ## 4. D1 database and migrations
 
