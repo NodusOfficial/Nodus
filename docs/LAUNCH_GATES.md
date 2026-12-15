@@ -131,3 +131,17 @@ At the production D1 audit on 15 December 2026, aggregate counts were zero for c
 ## Release rule
 
 Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. Do not onboard real customer data until founder authentication, scheduled Worker deployment, data-lifecycle checks, tenant-isolation tests and operational support controls have passed. A successful analysis run is not proof of revenue improvement.
+
+## Commitment-led product foundation (15 December 2026)
+
+- [x] Add tenant-scoped commitment, evidence and governed-action schema in migration `0021_commitment_ledger.sql`.
+- [x] Add deterministic commitment validation, state transitions, evidence normalization and risk assessment in `engine/commitments.js`.
+- [x] Add unit tests for required fields, state transitions, completion outcomes, evidence-backed verification, contradictions and risk assessment.
+- [x] Document the commitment ledger contract in `docs/COMMITMENT_LEDGER.md`.
+- [ ] Apply migration 0021 to a test database and production D1; verify schema and indexes.
+- [ ] Expose authenticated tenant-scoped commitment APIs and connect them to the customer workspace.
+- [ ] Build the Reality / Execution / Intelligence experience around commitments.
+- [ ] Integrate opportunity, customer, risk, verification and execution specialists with the ledger.
+- [ ] Complete deployed tenant-isolation, lifecycle and execution acceptance before onboarding real customer data.
+
+**Boundary:** The commitment engine is a source-level domain foundation, not yet a customer-visible or production-accepted feature. It does not connect external signal sources or perform external actions.
