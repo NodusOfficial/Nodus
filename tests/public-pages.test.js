@@ -137,6 +137,8 @@ test("public agent page exposes a live synthetic NODUS operating demonstration",
  assert.match(page,/\/api\/demo\/operating-cycle/);
  assert.match(page,/Synthetic example only/);
  assert.match(worker,/path==="\/api\/demo\/specialists"/);
+ assert.match(worker,/demoObjective/);
+ assert.match(worker,/objective:demoObjective/);
  assert.match(worker,/public-specialist-demo/);
  assert.match(worker,/public-specialist-demo-global/);
  assert.match(worker,/global-demo-budget/);
