@@ -87,3 +87,7 @@ td,th{border-color:rgba(221,211,188,.13)!important}
   .footer-bottom{gap:10px!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Quiet actions remain quiet; the primary action alone carries the champagne fill. */
+.button.button-quiet,.button-quiet,.button.ghost{background:transparent!important;color:#d6cbb6!important;border-color:rgba(221,211,188,.22)!important;box-shadow:none!important}
+.button.button-quiet:hover,.button-quiet:hover,.button.ghost:hover{background:rgba(221,211,188,.07)!important;color:#eee9dd!important;border-color:rgba(221,211,188,.42)!important}
