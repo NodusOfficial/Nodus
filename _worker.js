@@ -1837,7 +1837,7 @@ export default {
       try { return await handleApi(request, env); }
       catch (error) { console.error("NODUS API request failed", url.pathname, String(error?.message||error).slice(0,160)); return json({ error: "Unexpected server error" }, 500); }
     }
-    const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html" };
+    const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"access.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/commitments":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/settings":"workspace.html", "/assets":"workspace.html", "/intelligence":"workspace.html", "/billing/complete":"billing-complete.html", "/how-it-works":"how-it-works.html", "/pricing":"pricing.html", "/demo":"demo.html", "/contact":"contact.html" };
     const assetPath = routeAssets[url.pathname] || (url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\/+/, "")));
     const key = assetPath.endsWith("/") ? assetPath + "index.html" : assetPath;
     const content = STATIC_ASSETS[key];
