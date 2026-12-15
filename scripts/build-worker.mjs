@@ -7,7 +7,7 @@ const paths = [
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
   "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg","customer.html","customer-sales.html",
   "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css","customer-workspace-ui.js","nodus-desk.css","nodus-desk.js",
-  "access.html","access.js","workspace.html","workspace.js","workspace.css","supabase-config.js","billing-complete.html","billing-complete.js","how-it-works.html","pricing.html","demo.html","demo.js"
+  "access.html","access.js","workspace.html","workspace.js","workspace.css","supabase-config.js","billing-complete.html","billing-complete.js","how-it-works.html","pricing.html","demo.html","demo.js","product.html","intelligence.html","product-assets.html","docs.html","signup.html"
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
@@ -26,7 +26,7 @@ if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must 
 const firstLineEnd = worker.indexOf("\n");
 if (firstLineEnd < 0) throw new Error("STATIC_ASSETS declaration must occupy one line");
 worker = marker + JSON.stringify(assets) + ";\n" + worker.slice(firstLineEnd + 1);
-const newRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"access.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/commitments":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/settings":"workspace.html", "/assets":"workspace.html", "/intelligence":"workspace.html", "/billing/complete":"billing-complete.html", "/how-it-works":"how-it-works.html", "/pricing":"pricing.html", "/demo":"demo.html", "/contact":"contact.html" };';
+const newRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"access.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/commitments":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/settings":"workspace.html", "/assets":"workspace.html", "/intelligence":"workspace.html", "/product":"product.html", "/intelligence-system":"intelligence.html", "/product-assets":"product-assets.html", "/docs":"docs.html", "/signup":"signup.html", "/billing/complete":"billing-complete.html", "/how-it-works":"how-it-works.html", "/pricing":"pricing.html", "/demo":"demo.html", "/contact":"contact.html" };';
 const routeMapPattern = /const routeAssets = \{[^}]*\};/;
 if (!routeMapPattern.test(worker)) throw new Error("Expected routeAssets declaration was not found");
 worker = worker.replace(routeMapPattern, newRoutes);
