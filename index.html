@@ -35,10 +35,10 @@
       <div class="nav-disclosure"><button class="nav-trigger" aria-expanded="false" aria-controls="menu-solutions">Solutions <span>⌄</span></button><div class="nav-panel nav-panel-simple" id="menu-solutions" hidden><a href="#use-cases"><b>Pipeline integrity</b><small>Find overdue follow-ups and missing next steps</small></a><a href="#use-cases"><b>Sales operations</b><small>Make pipeline exceptions and internal review tasks visible</small></a><a href="#use-cases"><b>Revenue visibility</b><small>Separate evidence from assumptions</small></a></div></div>
       <div class="nav-disclosure"><button class="nav-trigger" aria-expanded="false" aria-controls="menu-resources">Resources <span>⌄</span></button><div class="nav-panel nav-panel-simple" id="menu-resources" hidden><a href="/agent.html"><b>The NODUS agent</b><small>Current capabilities and boundaries</small></a><a href="/trust.html"><b>Trust and control</b><small>Permissions, evidence and oversight</small></a><a href="/contact.html"><b>Contact</b><small>Discuss a commercial engagement</small></a></div></div>
     </nav>
-    <div class="nav-actions"><a class="nav-login" href="/customer.html">Log in</a><a class="button button-small" href="/contact.html">Get access <span>↗</span></a></div>
+    <div class="nav-actions"><a class="nav-login" href="/access">Log in</a><a class="button button-small" href="/contact.html">Get access <span>↗</span></a></div>
     <button class="mobile-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
   </div>
-  <div class="mobile-nav" hidden><a href="#capabilities">Products</a><a href="/pipeline-check.html">Free pipeline check</a><a href="#use-cases">Solutions</a><a href="/architecture.html">Architecture</a><a href="/trust.html">Trust</a><a href="/customer.html">Log in</a><a href="/contact.html">Get access ↗</a></div>
+  <div class="mobile-nav" hidden><a href="#capabilities">Products</a><a href="/pipeline-check.html">Free pipeline check</a><a href="#use-cases">Solutions</a><a href="/architecture.html">Architecture</a><a href="/trust.html">Trust</a><a href="/access">Log in</a><a href="/contact.html">Get access ↗</a></div>
 </header>
 <main id="main">
 <section class="hero" id="agent">
@@ -46,7 +46,7 @@
   <div class="hero-copy">
     <div class="eyebrow"><span class="live-dot"></span> COMMITMENT INTELLIGENCE / REVENUE OPERATIONS</div>
     <h1>Stop Losing Revenue<br>To <em>Forgotten Commitments.</em></h1>
-    <p class="hero-lede">NODUS identifies recorded sales follow-up gaps, tracks the commitments already present in your pipeline and prioritizes evidence-backed actions. The current release focuses on revenue operations: broader business commitment capture is being built, and external actions remain under human control.</p>
+    <p class="hero-lede">Businesses run on commitments. NODUS connects each obligation to its customer, opportunity or project, keeps evidence and risk visible, and records the outcome when work is complete. People retain control of consequential external actions.</p>
     <div class="hero-composer" aria-label="NODUS interactive product preview"><div class="composer-top"><span class="composer-dot"></span><b>ILLUSTRATIVE PREVIEW</b><span class="composer-context">ILLUSTRATIVE WORKSPACE</span></div><div class="composer-main"><span class="composer-prompt">↳</span><input id="nodus-command" type="text" value="Review pipeline records needing attention" readonly aria-label="Illustrative NODUS preview prompt"><button id="nodus-run" class="button">Show demo result ↗</button></div><div class="composer-bottom"><span>TRY A WORKFLOW</span><button data-command="Find records with overdue follow-ups">Activity gaps</button><button data-command="Review overdue follow-ups and missing next steps">Overdue follow-ups</button><button data-command="Review account records">Account review</button></div><div class="composer-result" id="nodus-result" hidden><div class="result-head"><span><i></i> ANALYSIS COMPLETE</span><small>DEMO DATA · NOT A LIVE CUSTOMER ACCOUNT</small></div><div class="result-stats"><div><small>RECORDS REVIEWED</small><b>36</b></div><div><small>NEED REVIEW</small><b>04</b></div><div><small>FLAGGED RECORDED VALUE</small><b>$173K</b></div></div><div class="result-row"><b>Northstar Distributors</b><span>No customer interaction recorded in 9 days</span><strong>$84K</strong><em>Verify activity record ↗</em></div><div class="result-row"><b>Meridian Retail Group</b><span>Next action not recorded</span><strong>$52K</strong><em>Record next action ↗</em></div></div></div>
     <div class="hero-actions"><a class="button" href="/contact.html">Get access <span>↗</span></a><a class="button button-secondary" href="/agent.html#live-specialist-demo">See the live specialist team <span>↗</span></a><a class="button button-secondary" href="/pipeline-check.html">Run a free pipeline check <span>↗</span></a></div><p class="hero-privacy">No signup. Your CSV stays in your browser. No customer data is uploaded.</p>
     <div class="hero-proof"><span><i></i> Evidence-led decisions</span><span><i></i> Human-controlled actions</span><span><i></i> Persistent business context</span></div>
@@ -75,17 +75,28 @@
   <div class="hero-rail"><span>ONE OPERATING VIEW</span><div>LEAD RECORDS <b>·</b> ACTIVITY HISTORY <b>·</b> BUSINESS CONTEXT <b>·</b> INTERNAL TASKS</div></div>
 </section>
 
-<section class="section" id="capabilities">
-  <div class="section-topline"><span>01 / THE NODUS SYSTEM</span><span class="topline-rule"></span><span>INTELLIGENCE → INTERNAL WORK</span></div>
-  <div class="section-intro"><h2>One operating view.<br><em>Every recorded pipeline signal in context.</em></h2><p>NODUS connects the information that commercial work depends on, then turns it into an ordered view of what needs attention and why.</p></div>
-  <div class="capability-grid">
-    <article class="cap-card"><div class="cap-card-top"><span>01 / INTAKE</span><span>↗</span></div><div class="cap-visual visual-lead"><div class="orbit"><i></i><i></i><i></i></div><b>LEAD / 0184</b><small>SOURCE · NEED · COMPLETENESS</small></div><h3>Lead intelligence</h3><p>Understand lead source, recorded need and record completeness before deciding what requires review.</p></article>
-    <article class="cap-card"><div class="cap-card-top"><span>02 / PIPELINE</span><span>↗</span></div><div class="cap-visual visual-pipeline"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>$84K</b><small>VALUE · STAGE · ACTIVITY</small></div><h3>Opportunity intelligence</h3><p>Compare recorded stages with activity history and flag missing evidence without inferring buyer intent.</p></article>
-    <article class="cap-card"><div class="cap-card-top"><span>03 / EXECUTION</span><span>↗</span></div><div class="cap-visual visual-activity"><div class="task-line"><i></i><span></span></div><div class="task-line"><i></i><span></span></div><div class="task-line"><i></i><span></span></div><b>08 ACTIONS</b><small>TASK · DUE DATE · STATUS</small></div><h3>Activity intelligence</h3><p>Connect commitments, meetings and tasks to the opportunities they serve.</p></article>
-    <article class="cap-card"><div class="cap-card-top"><span>04 / CONTEXT</span><span>↗</span></div><div class="cap-visual visual-customer"><div class="customer-node">N</div><div class="customer-orbit"></div><b>ACCOUNT / 042</b><small>HISTORY · CONTACTS · NEEDS</small></div><h3>Customer intelligence</h3><p>Keep recorded interactions and commercial context together in one workspace.</p></article>
-    <article class="cap-card"><div class="cap-card-top"><span>05 / VISIBILITY</span><span>↗</span></div><div class="cap-visual visual-revenue"><div class="revenue-line"><i></i><i></i><i></i><i></i><i></i></div><b>REVENUE / SIGNALS</b><small>ACTIVITY · EXCEPTIONS · BASELINE</small></div><h3>Revenue intelligence</h3><p>Review recorded pipeline activity, overdue work and incomplete evidence.</p></article>
-    <article class="cap-card"><div class="cap-card-top"><span>06 / REASONING</span><span>↗</span></div><div class="cap-visual visual-engine"><div class="engine-node">N</div><div class="engine-links"><i></i><i></i><i></i></div><b>DECISION ENGINE</b><small>EVIDENCE · PRIORITY · NEXT MOVE</small></div><h3>Recommendation engine</h3><p>Turn signals into explainable next steps, with people retaining authority.</p></article>
+<section class="section nodus-world" id="capabilities">
+  <div class="section-topline"><span>01 / THE NODUS WORLD</span><span class="topline-rule"></span><span>COMMITMENT → OUTCOME</span></div>
+  <div class="section-intro"><h2>Businesses run on commitments.<br><em>Not disconnected tasks.</em></h2><p>A commitment is a promise, obligation or expected result with business consequences. It belongs to a customer, opportunity or project. It has an owner, evidence, a deadline and an outcome.</p></div>
+  <div class="world-flow" aria-label="NODUS commitment lifecycle">
+    <article><span>01 / REALITY</span><b>Commitment</b><p>What must happen, for whom, by when, and why it matters.</p></article>
+    <i aria-hidden="true">→</i>
+    <article><span>02 / INTELLIGENCE</span><b>Evidence</b><p>What supports it, contradicts it, or has changed.</p></article>
+    <i aria-hidden="true">→</i>
+    <article><span>03 / EXECUTION</span><b>Required action</b><p>Who must act next, what is blocked, and what needs approval.</p></article>
+    <i aria-hidden="true">→</i>
+    <article><span>04 / RESULT</span><b>Outcome</b><p>What happened, what changed, and whether the result is verified.</p></article>
   </div>
+  <div class="world-break"><div><span class="micro-label">WHEN A COMMITMENT FAILS</span><h3>Disconnected ownership.<br>Missed deadlines. Missing proof.</h3><p>Work slips when nobody owns the next step, the deadline passes, or the evidence no longer supports the plan. NODUS connects those signals to the business relationship they affect.</p></div><div class="world-risk"><span>COMMITMENT / 014</span><b>Proposal delivery</b><small>OWNER NOT RECORDED · DEADLINE PASSED</small><strong>REQUIRES REVIEW</strong><i>↓</i><span>OPPORTUNITY / CUSTOMER / REVENUE EXPOSURE</span></div></div>
+  <div class="section-intro world-assets-intro"><h2>Customers receive<br><em>operational assets.</em></h2><p>Each asset is built from the organization’s own records. Missing evidence stays visible. No invented revenue or synthetic confidence scores.</p></div>
+  <div class="world-assets">
+    <article><span>01</span><h3>Commitment Command Center</h3><p>Business state, owners, impact, health, risk, deadlines and required actions.</p></article>
+    <article><span>02</span><h3>Revenue Assurance</h3><p>Opportunities connected to commitments, missed follow-through and recorded value.</p></article>
+    <article><span>03</span><h3>Organizational Memory</h3><p>Why each commitment exists, who requested it, what supports it and what changed.</p></article>
+    <article><span>04</span><h3>Operational Risk Register</h3><p>Risks connected to the customer, project, opportunity and commitment they affect.</p></article>
+    <article><span>05</span><h3>Outcome Ledger</h3><p>Completed work, business result, recorded impact and verification evidence.</p></article>
+  </div>
+  <p class="world-scope">Current workspace: create and track commitments linked to existing customers, projects and opportunities. Evidence and outcomes are operator-recorded; external actions remain under human control.</p>
 </section>
 
 <section class="section feature-section">
