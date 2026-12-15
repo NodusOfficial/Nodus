@@ -2,7 +2,7 @@
 const cfg=window.NODUS_SUPABASE_CONFIG;
 const root=document.getElementById("app"),page=document.getElementById("page"),loading=document.getElementById("app-loading");
 if(!cfg||!window.supabase){if(loading)loading.textContent="NODUS authentication could not initialize.";return;}
-const sb=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+const sb=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"pkce"}});
 const state={session:null,user:null,org:null,role:null,settings:null,feedback:[],route:"/feed"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -92,7 +92,37 @@ page.querySelectorAll("[data-client-touch]").forEach(b=>b.onclick=async()=>{cons
 page.querySelectorAll("[data-project-progress]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("projects").update({last_progress_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",b.dataset.projectProgress).eq("organization_id",state.org.id);if(error){toast(error.message);return;}toast("Project progress timestamp recorded.");await runCycle();});
 page.querySelectorAll("[data-opportunity-stage]").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("opportunities").update({stage:s.value,updated_at:new Date().toISOString()}).eq("id",s.dataset.opportunityStage).eq("organization_id",state.org.id);if(error){toast(error.message);return;}toast("Opportunity stage updated.");await runCycle();});const client=$("#client-form");if(client)client.onsubmit=async e=>{e.preventDefault();const f=new FormData(client);const {error}=await sb.from("clients").insert({organization_id:state.org.id,name:f.get("name"),company:f.get("company")||null,email:f.get("email")||null,status:f.get("status")});if(error){toast(error.message);return;}toast("Client saved.");await runCycle();};const project=$("#project-form");if(project)project.onsubmit=async e=>{e.preventDefault();const f=new FormData(project);const {error}=await sb.from("projects").insert({organization_id:state.org.id,name:f.get("name"),client_id:f.get("client_id")||null,status:f.get("status"),due_at:f.get("due_at")?new Date(f.get("due_at")+"T23:59:00").toISOString():null,last_progress_at:null});if(error){toast(error.message);return;}toast("Project saved.");await runCycle();};const task=$("#task-form");if(task)task.onsubmit=async e=>{e.preventDefault();const f=new FormData(task);const {error}=await sb.from("tasks").insert({organization_id:state.org.id,title:f.get("title"),description:f.get("description")||null,client_id:f.get("client_id")||null,project_id:f.get("project_id")||null,status:"open",priority:f.get("priority"),due_at:f.get("due_at")?new Date(f.get("due_at")+"T23:59:00").toISOString():null});if(error){toast(error.message);return;}toast("Task saved.");await runCycle();};const opp=$("#opportunity-form");if(opp)opp.onsubmit=async e=>{e.preventDefault();const f=new FormData(opp);const {error}=await sb.from("opportunities").insert({organization_id:state.org.id,title:f.get("title"),client_id:f.get("client_id")||null,project_id:f.get("project_id")||null,opportunity_type:f.get("opportunity_type"),stage:f.get("stage"),estimated_value:f.get("estimated_value")?Number(f.get("estimated_value")):null,currency:f.get("currency")||"USD",next_follow_up_at:f.get("next_follow_up_at")?new Date(f.get("next_follow_up_at")).toISOString():null,last_activity_at:null});if(error){toast(error.message);return;}toast("Opportunity saved.");await runCycle();};page.querySelectorAll("[data-task-status]").forEach(sel=>sel.onchange=async()=>{const patch={status:sel.value,updated_at:new Date().toISOString()};if(sel.value==="completed")patch.completed_at=new Date().toISOString();const {error}=await sb.from("tasks").update(patch).eq("id",sel.dataset.taskStatus).eq("organization_id",state.org.id);if(error){toast(error.message);return;}toast("Task status updated.");await runCycle();});const settings=$("#settings-form");if(settings)settings.onsubmit=async e=>{e.preventDefault();const f=new FormData(settings);const {error}=await sb.from("organization_settings").update({scheduled_analysis_enabled:f.get("scheduled_analysis_enabled")==="true",analysis_interval_hours:Number(f.get("analysis_interval_hours")),neglected_client_days:Number(f.get("neglected_client_days")),stalled_project_days:Number(f.get("stalled_project_days") )}).eq("organization_id",state.org.id);if(error){toast(error.message);return;}toast("Settings saved.");await renderRoute(location.pathname);};}
 async function renderRoute(path){state.route=path;const names={"/feed":["Business State","Commitment command center"],"/commitments":["Commitments","Obligations, evidence and outcomes"],"/opportunities":["Opportunities","Commercial signals"],"/risks":["Risks","Operational exposure"],"/clients":["Clients","Account context"],"/projects":["Projects","Delivery work"],"/tasks":["Tasks","Internal commitments"],"/memory":["Business Memory","Persistent operating context"],"/insights":["Insights","Outcomes and intelligence performance"],"/settings":["Settings","Workspace controls"]};const [title,context]=names[path]||names["/feed"];$("#page-context").textContent=context;document.querySelectorAll("[data-route]").forEach(a=>a.classList.toggle("active",a.dataset.route===path));page.innerHTML='<div class="empty-state">Loading operational records…</div>';try{let markup;if(path==="/feed"||path==="/commitments")markup=await commitmentsPage();else if(path==="/risks")markup=await feedPage(true);else if(path==="/clients")markup=await clientsPage();else if(path==="/projects")markup=await projectsPage();else if(path==="/tasks")markup=await tasksPage();else if(path==="/opportunities")markup=await opportunitiesPage();else if(path==="/memory")markup=await memoryPage();else if(path==="/insights")markup=await insightsPage();else if(path==="/settings")markup=await settingsPage();else markup=await feedPage(false);page.innerHTML=markup;const refresh=$("#refresh-cycle");if(refresh)refresh.onclick=runCycle;await wireForms();await wireCommitmentForms();await wireRecActions();}catch(e){page.innerHTML=header(title,context)+'<div class="empty-state error-text"><strong>Unable to load this workspace view.</strong><p>'+esc(e.message)+'</p></div>';}}
-async function boot(){const {data,error}=await sb.auth.getSession();if(error||!data.session){location.replace("/access");return;}state.session=data.session;state.user=data.session.user;try{const org=await membership();if(!org){await onboarding();return;}shell();await renderRoute(location.pathname||"/feed");}catch(e){loading.innerHTML='<div class="empty-state"><strong>Workspace access could not be restored.</strong><p>'+esc(e.message)+'</p><a href="/access">Sign in again</a></div>';}}
+async function completeAuthCallback(){
+ const url=new URL(location.href);
+ const errorMessage=url.searchParams.get("error_description")||url.searchParams.get("error");
+ const code=url.searchParams.get("code");
+ if(errorMessage){history.replaceState({},"",url.pathname);throw new Error(errorMessage);}
+ if(!code)return;
+ loading.innerHTML='<div class="loading-mark"><img src="/assets/nodus-mark.svg" alt="NODUS"></div><p>Securing your NODUS session…</p>';
+ const flowId=url.searchParams.get("sb_flow_id");
+ const {data,error}=await sb.auth.exchangeCodeForSession(code,flowId?{flowId}:undefined);
+ history.replaceState({},"",url.pathname);
+ if(error)throw error;
+ if(!data.session)throw new Error("The email link was accepted, but no active session was returned. Request a new link.");
+}
+async function boot(){
+ try{
+  await completeAuthCallback();
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(!data.session){location.replace("/access");return;}
+  state.session=data.session;state.user=data.session.user;
+  const org=await membership();
+  if(!org){await onboarding();return;}
+  shell();await renderRoute(location.pathname||"/feed");
+ }catch(e){
+  const raw=String(e?.message||"Authentication could not be completed.");
+  const message=/code verifier|pkce|flow state|verifier/i.test(raw)
+   ?"This sign-in link belongs to a different browser session. Return to NODUS, request a fresh link, then open it in the same browser and device."
+   :raw;
+  loading.innerHTML='<div class="auth-failure"><img src="/assets/nodus-mark.svg" alt=""><span class="eyebrow">NODUS / ACCESS</span><h1>Session not established.</h1><p>'+esc(message)+'</p><a class="button button-primary" href="/access">Request a new sign-in link</a><a class="auth-home" href="/">Return to NODUS</a></div>';
+ }
+}
 sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")location.replace("/access");});
 boot();
 })();
