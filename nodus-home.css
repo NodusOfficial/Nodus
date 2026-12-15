@@ -43,3 +43,33 @@
 .world-scope{margin:22px 0 0;color:#a7a493;font:9px/1.8 'DM Mono',monospace;letter-spacing:.04em}
 @media(max-width:980px){.world-flow{grid-template-columns:1fr 1fr}.world-flow>i{display:none}.world-assets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.world-flow{grid-template-columns:1fr;margin-bottom:30px}.world-flow article{min-height:0}.world-break{grid-template-columns:1fr;padding:18px}.world-assets{grid-template-columns:1fr}.world-assets article{padding:17px}}
+
+/* Event-driven NODUS architecture demonstration */
+.world-engine{margin:38px 0 46px;padding:24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(155deg,rgba(201,177,129,.055),rgba(15,16,14,.92) 55%);overflow:hidden}
+.engine-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.engine-heading h3{font:500 clamp(23px,3vw,36px)/1.12 Manrope;letter-spacing:-.05em;margin:10px 0 0}
+.engine-heading h3 em{font-style:normal;color:var(--gold)}
+.engine-live{font:8px 'DM Mono';letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.engine-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9da582;margin-right:7px;box-shadow:0 0 10px #9da58288}
+.engine-sources{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+.engine-sources span{padding:8px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font:8px 'DM Mono';letter-spacing:.09em;background:#151612}
+.engine-rail{height:28px;width:1px;margin:auto;position:relative;background:linear-gradient(180deg,transparent,#9c875f,transparent);overflow:hidden}
+.engine-rail i{position:absolute;left:-1px;top:-12px;width:3px;height:9px;background:#e4c995;box-shadow:0 0 12px #c9b181;animation:engine-pulse 2.2s ease-in-out infinite}
+.engine-core,.engine-orchestrator{width:min(100%,470px);margin:auto;padding:17px 20px;text-align:center;border:1px solid rgba(201,177,129,.35);border-radius:12px;background:#1a1b16;display:grid;gap:6px}
+.engine-core span,.engine-orchestrator span,.engine-output>span{font:8px 'DM Mono';letter-spacing:.14em;color:#c9b181}
+.engine-core b,.engine-orchestrator b{font:600 17px Manrope}
+.engine-core small{font-size:10px;color:var(--muted)}
+.engine-orchestrator{width:min(100%,360px);background:#202018}
+.engine-rail-branch{height:25px;width:82%;border-top:1px solid #9c875f;border-left:1px solid #9c875f;border-right:1px solid #9c875f;background:none;margin-top:0}
+.engine-rail-branch i{display:none}
+.engine-workers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.engine-workers article{padding:13px 10px;border:1px solid var(--line);border-radius:10px;background:#151612;display:grid;gap:7px;min-width:0}
+.engine-workers article span{font:7px 'DM Mono';letter-spacing:.08em;color:#c9b181}
+.engine-workers article b{font:600 12px Manrope}
+.engine-workers article small{font-size:9px;line-height:1.5;color:var(--muted)}
+.engine-output{padding:17px;border:1px solid rgba(201,177,129,.25);border-radius:12px;background:#171812}
+.engine-output>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:13px}
+.engine-output b{padding:11px 8px;text-align:center;border:1px solid var(--line);border-radius:8px;color:#e7dfcf;font:9px 'DM Mono';font-weight:400}
+.engine-footnote{max-width:780px;margin:14px auto 0;text-align:center;color:var(--muted);font-size:9px;line-height:1.7}
+@keyframes engine-pulse{0%{transform:translateY(0);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+@media(max-width:760px){.world-engine{padding:16px}.engine-heading{align-items:flex-start;flex-direction:column}.engine-workers{grid-template-columns:1fr 1fr}.engine-output>div{grid-template-columns:1fr 1fr}.engine-rail-branch{width:70%}.engine-sources span{font-size:7px;padding:7px 9px}}
