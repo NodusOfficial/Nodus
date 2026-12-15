@@ -113,3 +113,19 @@ input:focus,select:focus,textarea:focus{border-color:#c9b181;box-shadow:0 0 0 3p
 .signal-message small{display:block;color:var(--muted);font-size:9px;margin-top:8px}
 @media(max-width:1180px){.mission-grid{grid-template-columns:1fr 1fr}.mission-panel:last-child{grid-column:1/-1}.asset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.primary-nav{margin-right:8px}.primary-nav a{padding:8px}}
 @media(max-width:760px){.primary-nav{order:3;width:100%;overflow-x:auto;margin:8px 0 0;gap:3px}.topbar{flex-wrap:wrap}.top-actions{margin-left:auto}.mission-grid{grid-template-columns:1fr}.mission-panel:last-child{grid-column:auto}.mission-metrics{grid-template-columns:1fr 1fr}.mission-status{flex-wrap:wrap}.mission-status-end{width:100%;margin-left:16px}.asset-grid{grid-template-columns:1fr 1fr}.asset-library{grid-template-columns:1fr}.console-input-row{grid-template-columns:1fr}.console-input-row .button{min-height:44px}.signal-message{max-width:96%}}
+
+/* Canonical NODUS identity tokens */
+:root{color-scheme:dark;--bg:#10110f;--panel:#191a16;--panel2:#20211b;--text:#eee9dd;--muted:#aaa596;--gold:#c9b181;--border:rgba(221,211,188,.15);--green:#9da582;--red:#c9877f;--blue:#c9b181;--radius:12px}
+body{background:#10110f;color:#eee9dd}
+.sidebar{background:#141510;border-color:rgba(221,211,188,.12)}
+.org-switch,.metric-card,.panel,.record-card,.recommendation,.form-panel{background:#191a16;border-color:rgba(221,211,188,.14)}
+.topbar{background:rgba(16,17,15,.86);border-color:rgba(221,211,188,.12)}
+.side-nav a:hover,.side-nav a.active{background:#29271f;color:#dfcda7}
+.side-nav a.active span,.eyebrow,.nav-label{color:#c9b181}
+.button-primary{background:#c9b181;border-color:#c9b181;color:#171711}
+.button-primary:hover{background:#dfcda7;border-color:#dfcda7;color:#171711}
+.button-quiet,.button{border-color:rgba(221,211,188,.2);color:#d6cbb6}
+input,select,textarea{background:#11120f;border-color:rgba(221,211,188,.2);color:#eee9dd}
+.loading-mark{border:0;background:transparent}
+.loading-mark img,.brand img{object-fit:contain}
+.brand img{width:34px;height:34px}
