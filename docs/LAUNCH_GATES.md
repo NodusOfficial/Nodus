@@ -145,3 +145,22 @@ Do not describe NODUS as fully autonomous, production-accepted or revenue-genera
 - [ ] Complete deployed tenant-isolation, lifecycle and execution acceptance before onboarding real customer data.
 
 **Boundary:** The commitment engine is a source-level domain foundation, not yet a customer-visible or production-accepted feature. It does not connect external signal sources or perform external actions.
+
+
+## Product directive and commercial acceptance (15 December 2026)
+
+The product contract is now defined in [PRODUCT_DIRECTIVE.md](PRODUCT_DIRECTIVE.md). The commitment is the canonical operating object; the workspace must organize Reality, Execution and Intelligence around it. Every shipped feature must identify, capture, verify, prioritize, advance or complete a consequential commitment.
+
+- [x] Freeze the commitment-led product definition and customer promise.
+- [x] Define the five customer questions the command center must answer within 30 seconds.
+- [x] Define evidence provenance, contradiction handling and the separation between completion and verification.
+- [x] Specify metric definitions and prohibit fabricated or ungrounded values.
+- [ ] Implement the authenticated commitment ledger API and durable D1 persistence.
+- [ ] Build the customer command center as the default authenticated experience; no empty chat or generic metric dashboard.
+- [ ] Implement documented impact-aware priority scoring and publish score explanations.
+- [ ] Connect existing sales opportunities, tasks and outcome records to commitments with explicit relationships.
+- [ ] Implement the Commitment Map, Revenue Memory, Execution Queue, Risk Register and Outcome Ledger as live customer assets.
+- [ ] Complete production synthetic-customer acceptance, adversarial tenant isolation and lifecycle tests.
+- [ ] Validate the first paid pilot against baseline and post-deployment commitment follow-through metrics.
+
+**Commercial boundary:** The first sellable vertical remains revenue-related commitments and sales follow-through. Broader email, CRM, meeting, calendar, project, service, invoice and contractual capture must not be advertised as live until the relevant source integrations and end-to-end tests exist. Revenue Protected and other derived metrics must not be shown until their definitions, data provenance and attribution rules are implemented.
