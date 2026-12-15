@@ -44,38 +44,57 @@ jobs:
           set -euo pipefail
           base="https://nodus-official.pages.dev"
           : > /tmp/nodus-monitor-report.txt
-          for path in "/" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-home.js" "/nodus-spicrawl.css" "/nodus-reference.css" "/nodus-reference.js" "/operating-cycle.html" "/operating-cycle.js"; do
-            code="$(curl --silent --show-error --location --output /tmp/nodus-page --write-out '%{http_code}' "$base$path")"
-            echo "$path HTTP $code" | tee -a /tmp/nodus-monitor-report.txt
-            if [ "$code" != "200" ]; then
-              head -c 1200 /tmp/nodus-page | tee -a /tmp/nodus-monitor-report.txt
-              echo "::error::NODUS route $path returned HTTP $code"
-              exit 1
+          fetch_page() {
+            local path="$1"
+            local destination="$2"
+            local attempt code
+            for attempt in 1 2 3 4 5; do
+              code="$(curl --silent --show-error --location --output "$destination" --write-out '%{http_code}' "$base$path?monitor=$GITHUB_SHA-$attempt")"
+              if [ "$code" = "200" ] && [ -s "$destination" ]; then
+                echo "$path HTTP 200" | tee -a /tmp/nodus-monitor-report.txt
+                return 0
+              fi
+              sleep 2
+            done
+            echo "::error::NODUS route $path failed after retries (last HTTP $code)"
+            head -c 1200 "$destination" | tee -a /tmp/nodus-monitor-report.txt || true
+            return 1
+          }
+          assert_contains() {
+            local file="$1"
+            local expected="$2"
+            if ! grep -Fq -- "$expected" "$file"; then
+              echo "::error::Missing expected product content: $expected"
+              echo "Source: $file"
+              return 1
             fi
-            test -s /tmp/nodus-page
-            echo "PASS $path"
+            echo "PASS content: $expected"
+          }
+          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/access" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-experience.css" "/nodus-home.js" "/nodus-spicrawl.css" "/nodus-reference.css" "/nodus-reference.js" "/operating-cycle.html" "/operating-cycle.js"; do
+            fetch_page "$path" /tmp/nodus-page
           done
-          curl --silent --show-error --fail "$base/" -o /tmp/nodus-homepage
-          grep -q "Revenue Operations" /tmp/nodus-homepage
-          curl --silent --show-error --fail "$base/pipeline-check.html" -o /tmp/nodus-pipeline-check
-          grep -q "Review a sales pipeline" /tmp/nodus-pipeline-check
-          grep -q "Lead intelligence" /tmp/nodus-homepage
-          grep -q "Where should the operator look?" /tmp/nodus-homepage
-          grep -q "RECOMMENDED NEXT MOVE" /tmp/nodus-homepage
-          grep -q "Human authority remains explicit" /tmp/nodus-homepage
-          grep -q "Customer-facing message generation and outbound communication are disabled" /tmp/nodus-homepage
-          grep -q "Employee accounts, individual assignment and notifications are not implemented." /tmp/nodus-homepage
-          curl --silent --show-error --fail "$base/customer-sales.html" -o /tmp/nodus-customer-sales
-          grep -q "Record a commercial outcome" /tmp/nodus-customer-sales
-          grep -q "Outcome history" /tmp/nodus-customer-sales
-          grep -q "Run NODUS operating cycle" /tmp/nodus-customer-sales
-          grep -q "Run live NODUS cycle" <(curl --silent --show-error --fail "$base/agent.html")
-          grep -q "NODUS OPERATING SYSTEM / EVIDENCE-SELECTED WORKSTREAMS" /tmp/nodus-customer-sales
-          curl --silent --show-error --fail "$base/privacy.html" -o /tmp/nodus-privacy
-          curl --silent --show-error --fail "$base/terms.html" -o /tmp/nodus-terms
-          grep -q "DRAFT — NOT LEGALLY REVIEWED" /tmp/nodus-privacy
-          grep -q "DRAFT — NOT LEGALLY REVIEWED" /tmp/nodus-terms
-          echo "PASS NODUS homepage, outcome workspace, browser-local assessment, legal-draft disclosures and commercial enquiry entry points"
+          fetch_page "/" /tmp/nodus-homepage
+          fetch_page "/pipeline-check.html" /tmp/nodus-pipeline-check
+          fetch_page "/customer-sales.html" /tmp/nodus-customer-sales
+          fetch_page "/agent.html" /tmp/nodus-agent
+          fetch_page "/privacy.html" /tmp/nodus-privacy
+          fetch_page "/terms.html" /tmp/nodus-terms
+          assert_contains /tmp/nodus-homepage "Revenue Operations"
+          assert_contains /tmp/nodus-homepage "Lead intelligence"
+          assert_contains /tmp/nodus-homepage "Where should the operator look?"
+          assert_contains /tmp/nodus-homepage "RECOMMENDED NEXT MOVE"
+          assert_contains /tmp/nodus-homepage "Human authority remains explicit"
+          assert_contains /tmp/nodus-homepage "Customer-facing message generation and outbound communication are disabled"
+          assert_contains /tmp/nodus-homepage "Employee accounts, individual assignment and notifications are not implemented."
+          assert_contains /tmp/nodus-pipeline-check "Review a sales pipeline"
+          assert_contains /tmp/nodus-customer-sales "Record a commercial outcome"
+          assert_contains /tmp/nodus-customer-sales "Outcome history"
+          assert_contains /tmp/nodus-customer-sales "Run NODUS operating cycle"
+          assert_contains /tmp/nodus-customer-sales "NODUS OPERATING SYSTEM / EVIDENCE-SELECTED WORKSTREAMS"
+          assert_contains /tmp/nodus-agent "Run live NODUS cycle"
+          assert_contains /tmp/nodus-privacy "DRAFT — NOT LEGALLY REVIEWED"
+          assert_contains /tmp/nodus-terms "DRAFT — NOT LEGALLY REVIEWED"
+          echo "PASS NODUS public experience, customer workspace, demo, legal disclosures and new routes"
       - name: Preserve monitor report
         if: always()
         uses: actions/upload-artifact@v4
