@@ -81,3 +81,20 @@ test("workspace roles are enforced in RLS and intelligence entry points", async 
   assert.match(workspace, /Viewer access/);
   assert.match(workspace, /state\.role==="viewer"/);
 });
+
+
+test("measurable learning migration records outcomes, calibrates confidence and scores assets", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216010000_measurable_learning_loop.sql", import.meta.url), "utf8");
+  assert.match(migration, /expected_outcome text/);
+  assert.match(migration, /predicted_impact numeric/);
+  assert.match(migration, /prediction_correct boolean/);
+  assert.match(migration, /outcome_evidence jsonb/);
+  assert.match(migration, /record_recommendation_observation/);
+  assert.match(migration, /score_recommendation_prediction/);
+  assert.match(migration, /calibrate_recommendation_confidence/);
+  assert.match(migration, /run_monthly_recommendation_calibration/);
+  assert.match(migration, /nodus-monthly-calibration/);
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /operational_asset_performance/);
+  assert.match(migration, /0\.4\*coalesce\(u\.usage_score,0\)\+0\.4\*f\.outcome_score\+0\.2\*f\.user_feedback_score/);
+});
