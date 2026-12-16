@@ -3,19 +3,12 @@ import assert from "node:assert/strict";
 import { buildExperienceLearning } from "../engine/experience-learning.js";
 
 const leads = [
-  { id: "a1", source: "Partner" }, { id: "a2", source: "Partner" },
-  { id: "a3", source: "Partner" }, { id: "a4", source: "Partner" },
-  { id: "a5", source: "Partner" }, { id: "b1", source: "Cold outbound" },
-  { id: "b2", source: "Cold outbound" }, { id: "b3", source: "Cold outbound" },
-  { id: "b4", source: "Cold outbound" }, { id: "b5", source: "Cold outbound" }
+  ...Array.from({ length: 20 }, (_, i) => ({ id: "a" + (i + 1), source: "Partner" })),
+  ...Array.from({ length: 20 }, (_, i) => ({ id: "b" + (i + 1), source: "Cold outbound" }))
 ];
 const verified = [
-  ...["won", "won", "won", "won", "won"].map((outcome_type, i) => ({
-    lead_id: "a" + (i + 1), outcome_type, verification_status: "source_verified"
-  })),
-  ...["lost", "lost", "lost", "lost", "lost"].map((outcome_type, i) => ({
-    lead_id: "b" + (i + 1), outcome_type, verification_status: "source_verified"
-  }))
+  ...Array.from({ length: 20 }, (_, i) => ({ lead_id: "a" + (i + 1), outcome_type: "won", verification_status: "source_verified" })),
+  ...Array.from({ length: 20 }, (_, i) => ({ lead_id: "b" + (i + 1), outcome_type: "lost", verification_status: "source_verified" }))
 ];
 
 test("learns only from source-verified outcomes and identifies separated cohort signals", () => {
