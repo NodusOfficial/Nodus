@@ -76,7 +76,7 @@ async function wireRecActions(){
 function assetLabel(type){return ({COMMITMENT_MAP:"Commitment Map",EXECUTION_QUEUE:"Execution Queue",RISK_REGISTER:"Risk Register",OUTCOME_LEDGER:"Outcome Ledger",OPERATIONAL_MEMORY:"Operational Memory"})[type]||type;}
 function assetCount(asset,key){const v=asset?.content?.[key];return Array.isArray(v)?v.length:0;}
 async function missionControlPage(){
- const [clients,opps,projects,commitments,tasks,assets,events,cycles,workerTasks]=await Promise.all([
+ const [clients,opps,projects,commitments,tasks,assets,events,cycles,workerTasks,briefings]=await Promise.all([
   db(sb.from("clients").select("id,name,company,status,last_interaction_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(12)),
   db(sb.from("opportunities").select("id,title,stage,estimated_value,currency,client_id").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(20)),
   db(sb.from("projects").select("id,name,status,client_id,due_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(20)),
