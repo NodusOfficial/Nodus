@@ -122,3 +122,21 @@ test("recommendation cards expose outcome and all three evidence states without 
   assert.match(workspace, /Missing evidence/);
   assert.match(workspace, /independent sources were not queried/);
 });
+
+test("calibration applies after recommendation dimensions are enriched", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216150000_operational_briefings_and_calibration_order.sql", import.meta.url), "utf8");
+  assert.match(migration, /drop trigger if exists apply_recommendation_calibration/i);
+  assert.match(migration, /create trigger zz_apply_recommendation_calibration/i);
+  assert.match(migration, /before insert on public\.recommendations/i);
+});
+
+test("daily and weekly briefings are persisted from organization-scoped source records", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216150000_operational_briefings_and_calibration_order.sql", import.meta.url), "utf8");
+  for (const phrase of ["what_changed","what_improved","what_worsened","needs_attention","opportunities_emerged","outcomes_occurred","missed_deadlines","risks_increased","verified_value_by_currency","what_should_change"]) {
+    assert.ok(migration.includes(phrase), "briefing missing " + phrase);
+  }
+  assert.match(migration, /private\.refresh_operational_briefings/);
+  assert.match(migration, /nodus-daily-briefing/);
+  assert.match(migration, /private\.is_org_member\(organization_id\)/);
+  assert.match(migration, /verification_status='verified'/);
+});
