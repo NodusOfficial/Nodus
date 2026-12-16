@@ -49,7 +49,7 @@ export function buildImprovementCandidate({ signalType, category, occurrenceCoun
     proposal_key: proposalKey,
     title: template.title,
     hypothesis: template.hypothesis,
-    proposed_change: { ...template.change, failure_class: safeCategory, recurrence_count: count },
+    proposed_change: { ...template.change, failure_class: safeCategory, recurrence_count: count, investigation },
     investigation,
     validation_plan: { checks: template.validation, minimum_observation_days: 7, require_human_approval: true },
     risk_level: template.risk,
@@ -156,5 +156,5 @@ export async function recordImprovementSignal(db, { workspaceId, signalType, cat
       JSON.stringify(candidate.proposed_change), JSON.stringify(candidate.validation_plan), candidate.risk_level, timestamp, timestamp).run();
   await db.prepare("UPDATE customer_improvement_signals SET status='proposal_created' WHERE workspace_id=? AND fingerprint=? AND status='observing'")
     .bind(workspaceId, fingerprint).run();
-  return { signal_id: signal.id, occurrence_count: Number(signal.occurrence_count), proposal_created: true, proposal_key: candidate.proposal_key };
+  return { signal_id: signal.id, occurrence_count: Number(signal.occurrence_count), proposal_created: true, proposal_key: candidate.proposal_key, investigation: candidate.investigation };
 }
