@@ -66,3 +66,18 @@ test("asset verification RPC uses invoker privileges and narrow column grants", 
   assert.match(migration, /members add operational asset verifications/);
   assert.doesNotMatch(migration, /security definer/i);
 });
+
+
+test("workspace roles are enforced in RLS and intelligence entry points", async () => {
+  const roles = await readFile(new URL("../supabase/migrations/20261216000002_role_based_permissions_and_audit.sql", import.meta.url), "utf8");
+  const rpcs = await readFile(new URL("../supabase/migrations/20261216000003_enforce_roles_in_intelligence_rpcs.sql", import.meta.url), "utf8");
+  const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+  assert.match(roles, /private\.is_org_admin/);
+  assert.match(roles, /private\.is_org_editor/);
+  assert.match(roles, /admins delete commitments/);
+  assert.match(roles, /members read commitments/);
+  assert.match(roles, /nodus_capture_recommendations/);
+  assert.match(rpcs, /not private\.is_org_editor/);
+  assert.match(workspace, /Viewer access/);
+  assert.match(workspace, /state\.role==="viewer"/);
+});
