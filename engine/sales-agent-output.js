@@ -29,6 +29,7 @@ export function normaliseSalesAgentAdvice(value,deterministicMetrics,context={})
   drafts_suppressed:suppressedDraftCount,
   communication_policy:'customer_facing_drafts_disabled',
   risks,
+  memory_updates,
   metrics:deterministicMetrics,
   advisory_only:true
  };
