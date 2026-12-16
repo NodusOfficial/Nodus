@@ -15,7 +15,7 @@ async function recordRunFailure(db, workspaceId, now, error) {
   return message;
 }
 
-async function observeWorkspaceWebsite(db, workspaceId, businessProfile, now) {
+export async function observeWorkspaceWebsite(db, workspaceId, businessProfile, now, fetchImpl = fetch) {
   const input = businessProfile?.website;
   if (!input) return { status: "no_public_website_configured", observations: [] };
   const canonical = canonicalPublicHttpsUrl(input);
@@ -30,7 +30,8 @@ async function observeWorkspaceWebsite(db, workspaceId, businessProfile, now) {
   const result = await observePublicSource({
     url: source.source_url,
     previous: { content_hash: source.last_content_hash, etag: source.etag, last_modified: source.last_modified },
-    now
+    now,
+    fetchImpl
   });
   const checkedAt = now.toISOString();
   const contentHash = result.content_hash || source.last_content_hash || "";
