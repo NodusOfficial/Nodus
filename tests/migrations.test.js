@@ -113,3 +113,12 @@ test("calibration aggregate writes are restricted behind the admin-checked defin
   assert.match(migration, /grant execute on function public\.calibrate_recommendation_confidence\(uuid,date,date\) to authenticated/i);
   assert.doesNotMatch(migration, /grant insert on public\.recommendation_calibration_runs/i);
 });
+
+test("recommendation cards expose outcome and all three evidence states without overstating verification", async () => {
+  const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+  assert.match(workspace, /Expected outcome/);
+  assert.match(workspace, /Supporting evidence/);
+  assert.match(workspace, /Contradicting evidence/);
+  assert.match(workspace, /Missing evidence/);
+  assert.match(workspace, /independent sources were not queried/);
+});
