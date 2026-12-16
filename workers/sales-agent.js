@@ -2,6 +2,7 @@ import { buildCustomerSalesReview, taskPriority } from "../engine/customer-sales
 import { normaliseSalesAgentAdvice } from "../engine/sales-agent-output.js";
 import { buildExperienceLearning } from "../engine/experience-learning.js";
 import { canonicalPublicHttpsUrl, observePublicSource } from "../engine/public-source-observer.js";
+import { classifyImprovementFailure, recordImprovementSignal } from "../engine/improvement-engine.js";
 
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const WORKSPACE_LIMIT = 50;
@@ -10,8 +11,18 @@ const ACTIVITY_LIMIT = 300;
 
 async function recordRunFailure(db, workspaceId, now, error) {
   const message = String(error?.message || error || "Unknown worker failure").slice(0, 500);
+  const runId = crypto.randomUUID();
   await db.prepare("INSERT INTO customer_sales_agent_runs (id,workspace_id,status,model,input_count,output_json,created_at) VALUES (?,?,'failed','deterministic',0,?,?)")
-    .bind(crypto.randomUUID(), workspaceId, JSON.stringify({ error: message, retry_on_next_schedule: true }), now.toISOString()).run();
+    .bind(runId, workspaceId, JSON.stringify({ error: message, retry_on_next_schedule: true }), now.toISOString()).run();
+  try {
+    const category = classifyImprovementFailure(message);
+    await recordImprovementSignal(db, {
+      workspaceId, signalType: "worker_failure", category,
+      summary: "A scheduled workspace analysis run failed repeatedly in the same failure class.",
+      evidence: { run_id: runId, failure_class: category },
+      now
+    });
+  } catch { /* Improvement recording must never mask the original worker failure. */ }
   return message;
 }
 
@@ -209,6 +220,18 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     method: "D1 read-after-write comparison for task creation and automatic resolution"
   };
 
+  let improvementProposal = null;
+  if (!verification.passed) {
+    try {
+      improvementProposal = await recordImprovementSignal(db, {
+        workspaceId, signalType: "verification_failure", category: "task_verification",
+        summary: "Persisted task state repeatedly diverged from the deterministic proposal set.",
+        evidence: { missing_count: missingKeys.length, mismatch_count: mismatchedKeys.length, unresolved_resolution_count: unresolvedIds.length },
+        now
+      });
+    } catch { /* Keep the core sales run independent from the improvement ledger. */ }
+  }
+
   let model = "deterministic";
   let memoryUpdatesWritten = 0;
   let report = { deterministic_review: review, strategic_analysis: null };
@@ -251,13 +274,29 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       }
       report = { ...report, strategic_analysis: validated, ai_status: "completed" };
       model = MODEL;
-    } catch {
+    } catch (error) {
       report.ai_status = "unavailable_or_invalid_output; deterministic_review_retained";
+      try {
+        const category = classifyImprovementFailure(error);
+        improvementProposal = await recordImprovementSignal(db, {
+          workspaceId, signalType: "ai_analysis_failure", category,
+          summary: "AI analysis failed validation or was unavailable; deterministic analysis remained active.",
+          evidence: { failure_class: category },
+          now
+        });
+      } catch { /* Improvement recording must not affect deterministic fallback. */ }
     }
   } else {
     report.ai_status = "workers_ai_unavailable_or_no_pending_evidence";
   }
 
+  report.improvement_control = {
+    status: improvementProposal?.proposal_created ? "review_proposal_created" : "observing",
+    signal_id: improvementProposal?.signal_id || null,
+    occurrence_count: improvementProposal?.occurrence_count || 0,
+    proposal_key: improvementProposal?.proposal_key || null,
+    policy: "Repeated failures produce evidence-linked proposals only; no code execution, merge, deployment, or customer-facing action."
+  };
   report.experience_learning = learning;
   report.business_memory = { source_asserted_items_available: existingBusinessMemory.length, updates_written: memoryUpdatesWritten };
   report.public_source_observation = { status: publicSourceObservation.status, source_id: publicSourceObservation.source_id || null, changed: Boolean(publicSourceObservation.changed), observations_available: publicSourceObservation.observations.length };
@@ -289,7 +328,8 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     public_source_status: publicSourceObservation.status,
     public_source_changes: publicSourceObservation.changed ? 1 : 0,
     public_source_pending_analysis: publicSourceObservation.pending_analysis || 0,
-    memory_updates_written: memoryUpdatesWritten
+    memory_updates_written: memoryUpdatesWritten,
+    improvement_proposal_created: Boolean(improvementProposal?.proposal_created)
   };
 }
 
