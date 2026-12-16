@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS customer_intelligence_memory (
   evidence_excerpt TEXT NOT NULL,
   source_url TEXT NOT NULL,
   epistemic_status TEXT NOT NULL DEFAULT 'source_asserted'
-    CHECK(epistemic_status IN ('source_asserted','verified','disputed','superseded')),
+    CHECK(epistemic_status IN ('source_asserted','verified','disputed','superseded','stale')),
   confidence REAL NOT NULL DEFAULT 0.5 CHECK(confidence >= 0 AND confidence <= 1),
   first_seen_at TEXT NOT NULL,
   last_seen_at TEXT NOT NULL,
