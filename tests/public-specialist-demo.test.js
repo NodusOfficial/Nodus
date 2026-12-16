@@ -62,3 +62,46 @@ test("public live demo selects evidence-relevant NODUS workstreams on synthetic 
   assert.equal(buckets.total,3);
  }finally{sqlite.close()}
 });
+
+test("visitor reality preview returns only source-quoted provisional assets and stores no business records",async()=>{
+ const {sqlite,env}=await environment();
+ const description="We run a software agency. Our team delivers projects for B2B clients. One customer, Acme, expects a migration by 30 January. Monthly retainers are our main revenue model.";
+ env.AI.run=async(model,request)=>({response:JSON.stringify({
+  business_summary:"A software agency delivering B2B projects with a stated migration deadline and retainer model.",
+  reality_facts:[{entity_type:"customer",name:"Acme",relationship:"expects a migration",source_quote:"One customer, Acme, expects a migration by 30 January."}],
+  commitment_map:[{title:"Migration delivery",customer:"Acme",owner:"Jordan",deadline:"30 January",source_quote:"One customer, Acme, expects a migration by 30 January."}],
+  revenue_map:[{title:"Monthly retainers",amount:"$100,000",currency:"USD",stage:"recurring",source_quote:"Monthly retainers are our main revenue model."}],
+  risk_register:[{risk:"Migration delivery has no named owner",impact:"Ownership is not specified in the supplied description.",source_quote:"One customer, Acme, expects a migration by 30 January."}],
+  execution_queue:[{action:"Confirm the migration owner",reason:"The supplied description names a deadline but no owner.",source_quote:"One customer, Acme, expects a migration by 30 January."}],
+  missing_information:["No owner was supplied."]
+ })});
+ try{
+  const response=await worker.fetch(new Request("https://nodus.test/api/reality/preview",{method:"POST",headers:{"CF-Connecting-IP":"198.51.100.44","Content-Type":"application/json"},body:JSON.stringify({description})}),env);
+  const data=await response.json();
+  assert.equal(response.status,200,JSON.stringify(data));
+  assert.equal(data.provisional,true);
+  assert.equal(data.persistence,"not_saved");
+  assert.equal(data.assets.commitment_map.length,1);
+  assert.equal(data.assets.commitment_map[0].customer,"Acme");
+  assert.equal(data.assets.commitment_map[0].owner,null);
+  assert.equal(data.assets.commitment_map[0].deadline,"30 January");
+  assert.equal(data.assets.revenue_map[0].amount,null);
+  assert.equal(data.assets.revenue_map[0].currency,null);
+  assert.equal(data.assets.risk_register.length,1);
+  assert.equal(data.assets.execution_queue.length,1);
+  assert.equal(data.evidence_status.contradicting,"not_checked");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM leads").get().n,0);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM agent_runs").get().n,0);
+ }finally{sqlite.close()}
+});
+
+test("visitor reality preview rejects undersized and oversized descriptions before calling the model",async()=>{
+ const {sqlite,env}=await environment();let calls=0;env.AI.run=async()=>{calls++;return {response:"{}"}};
+ try{
+  for(const description of ["too short","x".repeat(3001)]){
+   const response=await worker.fetch(new Request("https://nodus.test/api/reality/preview",{method:"POST",headers:{"CF-Connecting-IP":"198.51.100.45","Content-Type":"application/json"},body:JSON.stringify({description})}),env);
+   assert.equal(response.status,400);
+  }
+  assert.equal(calls,0);
+ }finally{sqlite.close()}
+});

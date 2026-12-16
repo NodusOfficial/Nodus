@@ -28,3 +28,11 @@
 .nx-reality-loading,.nx-reality-error{font-size:12px;color:var(--muted)}
 .nx-reality-error{color:#ff9a9a}
 @media(max-width:760px){.nx-reality-entry-foot{align-items:stretch;flex-direction:column}.nx-reality-entry-foot .nx-cta{width:100%}.nx-reality-items{grid-template-columns:1fr}.nx-reality-counts{grid-template-columns:1fr}}
+
+.nx-hero{display:block;max-width:1100px;min-height:calc(100vh - 78px);padding-top:clamp(70px,12vh,140px)}
+.nx-hero-copy{max-width:900px;margin:0 auto;text-align:center}
+.nx-hero-copy h1{font-size:clamp(48px,7vw,84px)}
+.nx-hero-copy .nx-lede{margin-left:auto;margin-right:auto}
+.nx-hero-copy .nx-proof{justify-content:center}
+.nx-hero-copy .nx-hero-buttons{justify-content:center}
+.nx-reality-entry{text-align:left;margin-left:auto;margin-right:auto}

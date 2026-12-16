@@ -253,20 +253,20 @@ async function handleApi(request, env) {
     try{parsed=JSON.parse(raw.replace(/^\s*```(?:json)?/i,"").replace(/```\s*$/,"").trim())}catch{return json({error:"The intelligence engine did not return valid structured assets. No result is being claimed."},502)}
     const contains=(quote,value)=>typeof value==="string"&&value.trim()&&quote.toLocaleLowerCase().includes(value.trim().toLocaleLowerCase());
     const source=(row)=>typeof row?.source_quote==="string"&&row.source_quote.length>=8&&description.includes(row.source_quote);
-    const clean=(rows,fields)=>Array.isArray(rows)?rows.filter(source).slice(0,12).map(row=>{
+    const clean=(rows,fields,factualFields=fields)=>Array.isArray(rows)?rows.filter(source).slice(0,12).map(row=>{
       const quote=row.source_quote;
       const out={source_quote:quote,verification_status:"visitor_supplied_unverified",confidence:0.65};
       for(const field of fields){
-        const value=typeof row[field]==="string"?row[field].trim():null;
-        out[field]=value&&contains(quote,value)?value:null;
+        const value=typeof row[field]==="string"?row[field].trim().slice(0,300):null;
+        out[field]=value&&(factualFields.includes(field)?contains(quote,value):true)?value:null;
       }
       return out;
     }):[];
-    const realityFacts=clean(parsed.reality_facts,["entity_type","name","relationship"]);
-    const commitmentMap=clean(parsed.commitment_map,["title","customer","owner","deadline"]);
-    const revenueMap=clean(parsed.revenue_map,["title","amount","currency","stage"]);
-    const riskRegister=clean(parsed.risk_register,["risk","impact"]);
-    const executionQueue=clean(parsed.execution_queue,["action","reason"]);
+    const realityFacts=clean(parsed.reality_facts,["entity_type","name","relationship"],["entity_type","name"]);
+    const commitmentMap=clean(parsed.commitment_map,["title","customer","owner","deadline"],["customer","owner","deadline"]);
+    const revenueMap=clean(parsed.revenue_map,["title","amount","currency","stage"],["amount","currency","stage"]);
+    const riskRegister=clean(parsed.risk_register,["risk","impact"],[]);
+    const executionQueue=clean(parsed.execution_queue,["action","reason"],[]);
     const suppliedQuotes=new Set([...realityFacts,...commitmentMap,...revenueMap,...riskRegister,...executionQueue].map(x=>x.source_quote));
     const rejected=(Array.isArray(parsed.reality_facts)?parsed.reality_facts.length:0)+(Array.isArray(parsed.commitment_map)?parsed.commitment_map.length:0)+(Array.isArray(parsed.revenue_map)?parsed.revenue_map.length:0)+(Array.isArray(parsed.risk_register)?parsed.risk_register.length:0)+(Array.isArray(parsed.execution_queue)?parsed.execution_queue.length:0);
     const accepted=[...realityFacts,...commitmentMap,...revenueMap,...riskRegister,...executionQueue].length;
