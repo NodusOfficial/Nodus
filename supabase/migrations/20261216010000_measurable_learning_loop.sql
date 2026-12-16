@@ -386,3 +386,82 @@ end;
 $function$;
 revoke all on function public.score_recommendation_prediction(uuid,uuid,boolean,numeric,jsonb) from public,anon;
 grant execute on function public.score_recommendation_prediction(uuid,uuid,boolean,numeric,jsonb) to authenticated;
+
+-- Monthly system calibration. The private entry point is not exposed to API roles;
+-- the scheduler runs it as the database owner. No customer-facing request can invoke it.
+create or replace function private.run_monthly_recommendation_calibration()
+returns integer
+language plpgsql
+security definer
+set search_path to public,private
+as $function$
+declare
+  v_org record;
+  v_start date := (date_trunc('month',now()) - interval '1 month')::date;
+  v_end date := date_trunc('month',now())::date;
+  v_rows integer := 0;
+  v_changed integer := 0;
+begin
+  for v_org in select id from public.organizations where access_status<>'suspended'
+  loop
+    with evaluated as (
+      select r.source_finding_type,r.worker_type,r.customer_id,o.industry,
+        ro.prediction_correct,r.confidence
+      from public.recommendations r
+      join public.recommendation_outcomes ro
+        on ro.organization_id=r.organization_id and ro.recommendation_id=r.id
+      join public.organizations o on o.id=r.organization_id
+      where r.organization_id=v_org.id
+        and ro.outcome_observed_at>=v_start and ro.outcome_observed_at<v_end
+        and ro.prediction_correct is not null
+    ), dimensions as (
+      select 'type'::text dimension_type,source_finding_type dimension_key,
+        count(*) total,count(*) filter(where prediction_correct) correct,avg(confidence) mean_confidence
+      from evaluated group by source_finding_type
+      union all
+      select 'worker',worker_type,count(*),count(*) filter(where prediction_correct),avg(confidence)
+      from evaluated where worker_type is not null group by worker_type
+      union all
+      select 'customer',customer_id::text,count(*),count(*) filter(where prediction_correct),avg(confidence)
+      from evaluated where customer_id is not null group by customer_id
+      union all
+      select 'industry',industry,count(*),count(*) filter(where prediction_correct),avg(confidence)
+      from evaluated group by industry
+    )
+    insert into public.recommendation_calibration_runs(
+      organization_id,dimension_type,dimension_key,window_start,window_end,
+      total_predictions,correct_predictions,prediction_accuracy,mean_predicted_confidence,confidence_adjustment
+    )
+    select v_org.id,dimension_type,dimension_key,v_start,v_end,total,correct,
+      correct::numeric/nullif(total,0),mean_confidence,
+      case when total>=5 then greatest(-0.1,least(0.1,(correct::numeric/nullif(total,0))-mean_confidence)) else 0 end
+    from dimensions
+    on conflict (organization_id,dimension_type,dimension_key,window_start,window_end)
+    do update set total_predictions=excluded.total_predictions,
+      correct_predictions=excluded.correct_predictions,
+      prediction_accuracy=excluded.prediction_accuracy,
+      mean_predicted_confidence=excluded.mean_predicted_confidence,
+      confidence_adjustment=excluded.confidence_adjustment,
+      created_at=now();
+    get diagnostics v_changed = row_count;
+    v_rows := v_rows + v_changed;
+  end loop;
+  return v_rows;
+end;
+$function$;
+revoke all on function private.run_monthly_recommendation_calibration() from public,anon,authenticated;
+
+do $schedule$
+declare v_job bigint;
+begin
+  if exists(select 1 from pg_extension where extname='pg_cron') then
+    select jobid into v_job from cron.job where jobname='nodus-monthly-calibration' limit 1;
+    if v_job is not null then perform cron.unschedule(v_job); end if;
+    perform cron.schedule(
+      'nodus-monthly-calibration',
+      '0 2 1 * *',
+      'select private.run_monthly_recommendation_calibration();'
+    );
+  end if;
+end
+$schedule$;
