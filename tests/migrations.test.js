@@ -91,6 +91,8 @@ test("measurable learning migration records outcomes, calibrates confidence and 
   assert.match(migration, /outcome_evidence jsonb/);
   assert.match(migration, /record_recommendation_observation/);
   assert.match(migration, /score_recommendation_prediction/);
+  assert.match(migration, /members update recommendation prediction scores/);
+  assert.match(migration, /grant update \(prediction_correct,actual_impact,outcome_evidence,outcome_observed_at\)/i);
   assert.match(migration, /calibrate_recommendation_confidence/);
   assert.match(migration, /run_monthly_recommendation_calibration/);
   assert.match(migration, /nodus-monthly-calibration/);
