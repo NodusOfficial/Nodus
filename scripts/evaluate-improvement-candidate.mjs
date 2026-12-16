@@ -9,25 +9,52 @@ const safeLabel = (value, fallback) => {
 };
 const proposalKey = safeLabel(process.env.NODUS_PROPOSAL_KEY, "unspecified");
 const candidateRef = safeLabel(process.env.NODUS_CANDIDATE_REF, "unspecified");
+const image = "node:22-bookworm-slim";
+const uid = typeof process.getuid === "function" ? process.getuid() : 1001;
+const gid = typeof process.getgid === "function" ? process.getgid() : 1001;
+
+const pull = spawnSync("docker", ["pull", image], {
+  encoding: "utf8",
+  timeout: 3 * 60 * 1000,
+  maxBuffer: 4 * 1024 * 1024
+});
+if (pull.status !== 0) {
+  throw new Error("Could not prepare the isolated Node.js runner: " + String(pull.stderr || pull.error?.message || "docker pull failed").slice(-1000));
+}
+
 const commands = [
-  ["syntax_and_contract_checks", ["run", "check"]],
-  ["unit_tests", ["test"]],
-  ["worker_build", ["run", "build"]]
+  ["syntax_and_contract_checks", ["npm", "run", "check"]],
+  ["unit_tests", ["npm", "test"]],
+  ["worker_build", ["npm", "run", "build"]]
 ];
 const results = [];
-for (const [name, args] of commands) {
+for (const [name, command] of commands) {
   const started = new Date().toISOString();
-  const result = spawnSync("npm", args, {
-    cwd: candidateDir,
+  const args = [
+    "run", "--rm",
+    "--network", "none",
+    "--read-only",
+    "--tmpfs", "/tmp:rw,noexec,nosuid,size=256m",
+    "--memory", "3g",
+    "--cpus", "2",
+    "--pids-limit", "128",
+    "--cap-drop", "ALL",
+    "--security-opt", "no-new-privileges",
+    "--user", uid + ":" + gid,
+    "--mount", "type=bind,src=" + candidateDir + ",dst=/work",
+    "--workdir", "/work",
+    image,
+    ...command
+  ];
+  const result = spawnSync("docker", args, {
     encoding: "utf8",
     timeout: 8 * 60 * 1000,
-    maxBuffer: 8 * 1024 * 1024,
-    env: { ...process.env, CI: "true" }
+    maxBuffer: 8 * 1024 * 1024
   });
   const output = [result.stdout || "", result.stderr || ""].join("\n").slice(-12000);
   results.push({
     name,
-    command: "npm " + args.join(" "),
+    command: command.join(" "),
     started_at: started,
     exit_code: Number.isInteger(result.status) ? result.status : null,
     signal: result.signal || null,
@@ -42,9 +69,11 @@ const report = {
   proposal_key: proposalKey,
   candidate_ref: candidateRef,
   evaluated_at: new Date().toISOString(),
-  execution_environment: "ephemeral_github_hosted_runner",
+  execution_environment: "ephemeral_container_no_network_read_only_root",
   candidate_is_untrusted_code: true,
-  credentials_available_to_candidate: false,
+  candidate_network_access: false,
+  candidate_credentials_available: false,
+  resource_limits: { memory: "3g", cpus: 2, pids: 128, root_filesystem: "read_only" },
   checks: results,
   result: passed ? "passed" : "failed",
   promotion_policy: "A passing run is evidence for human review only; it does not approve, merge, or deploy the candidate."
@@ -58,6 +87,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     "- Candidate ref: `" + candidateRef + "`",
     "- Result: **" + report.result.toUpperCase() + "**",
     "- Checks: " + results.filter(item => item.passed).length + "/" + results.length + " passed",
+    "- Sandbox: no network, no credentials, read-only root filesystem, bounded CPU/memory/processes",
     "",
     "A passing run is evidence for human review only. It does not approve, merge, or deploy the candidate."
   ];
