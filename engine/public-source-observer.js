@@ -35,13 +35,14 @@ function extractPage(html) {
   const descriptionTag = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["'][^>]*>/i)
     || html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["'][^>]*>/i);
   const description = decodeEntities(descriptionTag?.[1] || "").replace(/\s+/g, " ").trim().slice(0, 400);
-  const text = decodeEntities(html
-    .replace(/<(script|style|noscript|svg|template)[^>]*>[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<!--[\s\S]*?-->/g, " ")
+  const mainContent = html.match(/<(main|article)\\b[^>]*>[\\s\\S]*?<\\/\\1>/i)?.[0] || html;
+  const text = decodeEntities(mainContent
+    .replace(/<(script|style|noscript|svg|template|nav|header|footer|aside)[^>]*>[\\s\\S]*?<\\/\\1>/gi, " ")
+    .replace(/<!--[\\s\\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " "))
+    .replace(/\\s+/g, " "))
     .trim();
-  return { title, description, excerpt: text.slice(0, MAX_EXCERPT_CHARS), content_length: text.length };
+  return { title, description, excerpt: text.slice(0, MAX_EXCERPT_CHARS), content_length: text.length, hash_text: text };
 }
 
 async function readBounded(response) {
@@ -110,7 +111,8 @@ export async function observePublicSource({ url: input, previous = {}, fetchImpl
   catch (error) { return { status: "rejected", reason: String(error?.message || error), http_status: response.status }; }
   const page = extractPage(raw);
   if (page.excerpt.length < 40) return { status: "rejected", reason: "insufficient_readable_content", http_status: response.status };
-  const contentHash = await sha256([page.title, page.description, page.excerpt].join("\n"));
+  const contentHash = await sha256([page.title, page.description, page.hash_text].join("\n"));
+  delete page.hash_text;
   const changed = Boolean(previous.content_hash && previous.content_hash !== contentHash);
   return {
     status: previous.content_hash ? (changed ? "changed" : "unchanged") : "baseline",
