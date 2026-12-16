@@ -41,6 +41,8 @@ for (const [name, command] of commands) {
     "--cap-drop", "ALL",
     "--security-opt", "no-new-privileges",
     "--user", uid + ":" + gid,
+    "--env", "HOME=/tmp",
+    "--env", "npm_config_cache=/tmp/npm-cache",
     "--mount", "type=bind,src=" + candidateDir + ",dst=/work",
     "--workdir", "/work",
     image,
