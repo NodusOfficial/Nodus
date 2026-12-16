@@ -29,10 +29,12 @@ test("public editorial pages use the shared dark design system",async()=>{
 
 test("homepage presents the current NODUS revenue-operations experience",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["Revenue Operations Intelligence","NODUS","ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","Business memory","Signal detection","Decision support","Human authority remains explicit","Customer-facing message generation and outbound communication are disabled"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["Revenue Operations Intelligence","NODUS","Tell NODUS what","TELL NODUS WHAT YOU ARE BUILDING","No account required","Business memory","Signal detection","Decision support","Human authority remains explicit","Customer-facing message generation and outbound communication are disabled"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const phrase of ["Lead intelligence","Where should the operator","Employee accounts, individual assignment and notifications are not implemented."])assert.ok(html.includes(phrase),"homepage missing "+phrase);
  for(const id of ["agent","capabilities","how-it-works","access"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
- assert.match(html,/data-console-tab=/);
+ assert.match(html,/id="nodus-reality-build"/);
+ assert.match(html,/id="nodus-business-description"/);
+ assert.doesNotMatch(html,/SYNTHETIC BUSINESS ENVIRONMENT/);
  assert.match(html,/data-feature=/);
  assert.match(html,/href="\/nodus-home\.css"/);
  assert.match(html,/src="\/nodus-home\.js"/);
