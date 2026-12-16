@@ -2,7 +2,7 @@
 
 ## What this implementation does
 
-The scheduled customer-sales Worker derives a tenant-local experience snapshot from commercial outcomes. It joins outcomes to their originating lead source, but only independently source-verified outcomes influence the learned rates.
+The scheduled customer-sales Worker derives tenant-local experience from two evidence streams: commercial outcomes and public business-website observations. Commercial outcome rates use only independently source-verified outcomes. The public-source observer fetches the HTTPS website supplied in the workspace Business Profile, records a content-hash baseline, detects later changes, and retains bounded excerpts with source and timestamp provenance.
 
 - `source_verified` outcomes are eligible for learning.
 - `operator_recorded` outcomes remain visible as feedback volume but do not alter learned rates.
@@ -13,11 +13,11 @@ The scheduled customer-sales Worker derives a tenant-local experience snapshot f
 - A Beta(1,1) prior smooths small samples; Wilson intervals prevent a small apparent difference from being promoted as a strong signal.
 - Comparisons are descriptive associations, never causal claims.
 
-Each scheduled run persists a compact JSON snapshot in `customer_sales_learning_snapshots` and includes it in the run report. The next analysis cycle can use the snapshot as context. Tenant snapshots are isolated by workspace and deleted with the workspace.
+Each scheduled run persists a compact JSON snapshot in `customer_sales_learning_snapshots`. Public page baselines and changes are stored in `customer_intelligence_observations`. When Workers AI is available, it may propose durable business-memory entries only when it supplies an exact excerpt from a known observation. The normalizer checks the observation ID and exact excerpt before persistence. These entries are explicitly labelled `source_asserted`, retain the source URL and observation foreign key, and are passed into later analysis cycles. They are not promoted to independently verified facts. All records are workspace-scoped and cascade on workspace deletion. The public observer rejects non-HTTPS URLs, IP literals, internal/local hostnames, non-standard ports, redirects, unsupported content types and oversized responses. It sends no cookies or credentials and treats page content as untrusted data.
 
 ## Current autonomy boundary
 
-This is a real learning foundation, not autonomous model retraining or unrestricted self-modification. It learns descriptive patterns from verified business outcomes. It does not silently change scoring thresholds, customer strategy, pricing, outreach, permissions, production code or deployments.
+This is a real, scheduled evidence-acquisition and memory-update loop, not autonomous model retraining or unrestricted self-modification. It can notice changes on the workspace business website, extract source-bound claims, preserve them with provenance and use them in later reasoning. It can learn descriptive patterns from verified commercial outcomes. It does not silently change scoring thresholds, customer strategy, pricing, outreach, permissions, production code or deployments. The public website is the only external source automatically observed in this first version; additional sources require an explicit, reviewed source registry and consent.
 
 ## Evolution path
 
@@ -30,4 +30,4 @@ This is a real learning foundation, not autonomous model retraining or unrestric
 7. **Promotion:** require explicit approval, passing tests, security checks and staged rollout.
 8. **Monitoring:** compare post-release outcomes against the prior version and automatically roll back failed releases.
 
-The system must not learn from its own unverified claims, treat correlation as causation, or rewrite production code based only on model confidence.
+The system must not learn from its own unverified claims, treat correlation as causation, or rewrite production code based only on model confidence. A website statement is evidence that the publisher made that statement, not proof that the statement is true. Real customer-specific learning requires an active workspace with a correctly configured public website and actual commercial events. The current production runbook reports zero customer workspaces, so this loop cannot yet produce customer-specific real-world learning in production.
