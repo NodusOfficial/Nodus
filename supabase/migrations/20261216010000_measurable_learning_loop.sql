@@ -40,7 +40,7 @@ create policy "members read asset usage" on public.operational_asset_usage_event
 drop policy if exists "editors record asset usage" on public.operational_asset_usage_events;
 create policy "editors record asset usage" on public.operational_asset_usage_events
   for insert to authenticated with check (
-    private.is_org_editor(organization_id)
+    private.is_org_member(organization_id)
     and actor_user_id = (select auth.uid())
     and exists (
       select 1 from public.operational_assets a
@@ -348,3 +348,41 @@ drop trigger if exists apply_recommendation_calibration on public.recommendation
 create trigger apply_recommendation_calibration
 before insert on public.recommendations
 for each row execute function private.apply_recommendation_calibration();
+
+create or replace function public.score_recommendation_prediction(
+  p_organization_id uuid,
+  p_recommendation_id uuid,
+  p_prediction_correct boolean,
+  p_actual_impact numeric,
+  p_evidence jsonb
+) returns uuid
+language plpgsql
+security invoker
+set search_path to public,private
+as $function$
+declare v_outcome_id uuid;
+begin
+  if auth.uid() is null or not private.is_org_editor(p_organization_id) then
+    raise exception 'Organization editor access required';
+  end if;
+  if p_prediction_correct is null then raise exception 'Choose correct or incorrect; use outcome-only feedback when uncertain'; end if;
+  if p_evidence is null or jsonb_typeof(p_evidence)<>'array' or jsonb_array_length(p_evidence)=0 then
+    raise exception 'At least one evidence reference is required to score a prediction';
+  end if;
+  update public.recommendation_outcomes
+  set prediction_correct=p_prediction_correct,
+      actual_impact=p_actual_impact,
+      outcome_evidence=p_evidence,
+      outcome_observed_at=coalesce(outcome_observed_at,now())
+  where id=(
+    select id from public.recommendation_outcomes
+    where organization_id=p_organization_id and recommendation_id=p_recommendation_id
+    order by created_at desc limit 1
+  )
+  returning id into v_outcome_id;
+  if v_outcome_id is null then raise exception 'Record recommendation feedback before scoring its prediction'; end if;
+  return v_outcome_id;
+end;
+$function$;
+revoke all on function public.score_recommendation_prediction(uuid,uuid,boolean,numeric,jsonb) from public,anon;
+grant execute on function public.score_recommendation_prediction(uuid,uuid,boolean,numeric,jsonb) to authenticated;
