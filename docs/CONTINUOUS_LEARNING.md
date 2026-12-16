@@ -31,3 +31,19 @@ This is a real, scheduled evidence-acquisition and memory-update loop, not auton
 8. **Monitoring:** compare post-release outcomes against the prior version and automatically roll back failed releases.
 
 The system must not learn from its own unverified claims, treat correlation as causation, or rewrite production code based only on model confidence. A website statement is evidence that the publisher made that statement, not proof that the statement is true. Real customer-specific learning requires an active workspace with a correctly configured public website and actual commercial events. The current production runbook reports zero customer workspaces, so this loop cannot yet produce customer-specific real-world learning in production.
+
+
+## Evidence-gated improvement control plane
+
+The scheduled Worker now records recurring failure classes as workspace-scoped improvement signals. A single failure remains an observation. A proposal is opened only after the same failure class recurs, and proposals are idempotent per workspace and failure class.
+
+Each proposal contains:
+- A concise failure hypothesis and the observed failure class.
+- A bounded change scope, not generated executable code.
+- A validation plan with regression, tenant-isolation and reliability checks.
+- A risk classification and an explicit human-approval requirement.
+- A lifecycle state that can be reviewed and evaluated independently of the customer sales workflow.
+
+The control plane stores evaluation records for later baseline-versus-candidate comparisons. It does not currently generate patches, execute candidate code, create GitHub pull requests automatically, merge code, deploy Workers, or alter production policies. Those steps require a separate isolated build runner and a review/approval boundary. This is intentional: the running customer Worker cannot grant its own code changes production authority.
+
+The first connected signal classes are scheduled-worker failures, persisted-task verification failures, and AI-analysis failures. Raw customer content is not copied into the improvement evidence; only a bounded failure class and operational counters are stored. A deterministic fallback remains authoritative when AI analysis fails.
