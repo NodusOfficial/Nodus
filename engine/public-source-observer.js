@@ -81,7 +81,7 @@ async function sha256(value) {
  * Redirects are rejected, response size and content type are bounded, and
  * only the exact approved hostname is observed.
  */
-export async function observePublicSource({ url: input, previous = {}, fetchImpl = fetch } = {}) {
+export async function observePublicSource({ url: input, previous = {}, fetchImpl = fetch, now = new Date() } = {}) {
   const url = canonicalPublicHttpsUrl(input);
   if (!url) return { status: "rejected", reason: "source_url_not_allowed" };
   const headers = new Headers({ accept: "text/html,application/xhtml+xml,text/plain;q=0.8" });
@@ -121,7 +121,7 @@ export async function observePublicSource({ url: input, previous = {}, fetchImpl
     content_hash: contentHash,
     etag: (response.headers.get("etag") || "").slice(0, 500),
     last_modified: (response.headers.get("last-modified") || "").slice(0, 200),
-    observed_at: new Date().toISOString(),
+    observed_at: (now instanceof Date ? now : new Date(now)).toISOString(),
     ...page
   };
 }
