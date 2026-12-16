@@ -1,7 +1,21 @@
 const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
 
+function evaluatedPredictions(observations=[]) {
+  const scored=observations.filter(row=>typeof row?.prediction_correct==="boolean");
+  const byRecommendation=new Map();
+  const anonymous=[];
+  for(const row of scored){
+    if(!row.recommendation_id){anonymous.push(row);continue;}
+    const previous=byRecommendation.get(String(row.recommendation_id));
+    const timestamp=row.outcome_observed_at||row.created_at||"";
+    const previousTimestamp=previous?.outcome_observed_at||previous?.created_at||"";
+    if(!previous||timestamp>=previousTimestamp)byRecommendation.set(String(row.recommendation_id),row);
+  }
+  return [...byRecommendation.values(),...anonymous];
+}
+
 export function predictionAccuracy(observations=[]) {
-  const evaluated=observations.filter(x=>typeof x?.prediction_correct==="boolean");
+  const evaluated=evaluatedPredictions(observations);
   const correct=evaluated.filter(x=>x.prediction_correct).length;
   return {correct_predictions:correct,total_predictions:evaluated.length,accuracy:evaluated.length?correct/evaluated.length:null};
 }
@@ -12,20 +26,21 @@ export function accuracyBy(observations=[],dimension="type") {
     : dimension==="customer"?row.customer_id
     : dimension==="industry"?row.industry:undefined;
   const groups=new Map();
-  for(const row of observations){
+  for(const row of evaluatedPredictions(observations)){
     const key=keyFor(row);
-    if(key===undefined||key===null||typeof row.prediction_correct!=="boolean")continue;
+    if(key===undefined||key===null)continue;
     const group=groups.get(String(key))||[];group.push(row);groups.set(String(key),group);
   }
   return Object.fromEntries([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([key,rows])=>[key,predictionAccuracy(rows)]));
 }
 
 export function calibrateConfidence(observations=[],{minimumSample=5,maxAdjustment=0.1}={}) {
-  const result=predictionAccuracy(observations);
-  const scored=observations.filter(x=>typeof x?.prediction_correct==="boolean"&&Number.isFinite(Number(x.confidence)));
+  const evaluated=evaluatedPredictions(observations);
+  const result=predictionAccuracy(evaluated);
+  const scored=evaluated.filter(x=>x?.confidence!==null&&x?.confidence!==undefined&&Number.isFinite(Number(x.confidence)));
   const meanConfidence=scored.length?scored.reduce((sum,x)=>sum+clamp(Number(x.confidence),0,1),0)/scored.length:null;
   const eligible=scored.length>=minimumSample&&result.accuracy!==null;
-  const adjustment=eligible?clamp(result.accuracy-meanConfidence,-maxAdjustment,maxAdjustment):0;
+  const adjustment=eligible?clamp(result.accuracy-meanConfidence,-Math.abs(maxAdjustment),Math.abs(maxAdjustment)):0;
   return {...result,mean_predicted_confidence:meanConfidence,confidence_adjustment:adjustment,calibrated:eligible};
 }
 

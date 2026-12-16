@@ -88,6 +88,10 @@ test("measurable learning migration records outcomes, calibrates confidence and 
   assert.match(migration, /expected_outcome text/);
   assert.match(migration, /predicted_impact numeric/);
   assert.match(migration, /prediction_correct boolean/);
+  assert.match(migration, /enrich_recommendation_learning_context/);
+  assert.match(migration, /independent_contradiction_check/);
+  assert.match(migration, /recommendation_outcomes_one_scored_prediction_idx/);
+  assert.match(migration, /distinct on \(organization_id,recommendation_id\)/i);
   assert.match(migration, /outcome_evidence jsonb/);
   assert.match(migration, /record_recommendation_observation/);
   assert.match(migration, /score_recommendation_prediction/);

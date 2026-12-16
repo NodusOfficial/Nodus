@@ -101,22 +101,111 @@ create policy "members read calibration runs" on public.recommendation_calibrati
   for select to authenticated using (private.is_org_member(organization_id));
 grant select on public.recommendation_calibration_runs to authenticated;
 
+-- Attach the deterministic finding's actual source context to each prediction.
+-- Contradiction checks are explicitly marked as not evaluated; an empty array is not treated as proof of no contradiction.
+create or replace function private.enrich_recommendation_learning_context()
+returns trigger
+language plpgsql
+security invoker
+set search_path to public,private
+as $function$
+declare
+  v_source_id uuid;
+  v_customer_id uuid;
+  v_source_table text := new.verification_result->>'source_table';
+  v_source_field text := new.verification_result->>'source_field';
+  v_verified_at timestamptz;
+begin
+  begin
+    v_source_id := nullif(new.source_finding_id,'')::uuid;
+  exception when invalid_text_representation then
+    v_source_id := null;
+  end;
+
+  if new.worker_type is null then
+    new.worker_type := case
+      when new.source_finding_type in ('overdue_opportunity_followup','opportunity_no_next_step') then 'revenue'
+      when new.source_finding_type='neglected_client' then 'customer'
+      when new.source_finding_type in ('overdue_task','stalled_project') then 'execution'
+      else 'coordinator' end;
+  end if;
+
+  if new.expected_outcome is null then
+    new.expected_outcome := case new.source_finding_type
+      when 'overdue_task' then 'The task is completed or assigned a confirmed revised deadline.'
+      when 'neglected_client' then 'The latest customer interaction is confirmed and the next account action is recorded.'
+      when 'stalled_project' then 'Project status is confirmed and a dated next milestone is recorded.'
+      when 'overdue_opportunity_followup' then 'The opportunity receives a confirmed follow-up and an accountable next step.'
+      when 'opportunity_no_next_step' then 'The opportunity receives an owner and a dated next step.'
+      else 'The recommended action is reviewed and its operational result is recorded.' end;
+  end if;
+
+  if new.customer_id is null and v_source_id is not null then
+    if new.source_finding_type='neglected_client' then
+      v_customer_id := v_source_id;
+    elsif new.source_finding_type='overdue_task' then
+      select client_id into v_customer_id from public.tasks
+      where id=v_source_id and organization_id=new.organization_id;
+    elsif new.source_finding_type='stalled_project' then
+      select client_id into v_customer_id from public.projects
+      where id=v_source_id and organization_id=new.organization_id;
+    elsif new.source_finding_type in ('overdue_opportunity_followup','opportunity_no_next_step') then
+      select client_id into v_customer_id from public.opportunities
+      where id=v_source_id and organization_id=new.organization_id;
+    end if;
+    new.customer_id := v_customer_id;
+  end if;
+
+  if jsonb_typeof(new.verification_result)='object' then
+    begin
+      v_verified_at := nullif(new.verification_result->>'verified_at','')::timestamptz;
+    exception when invalid_datetime_format then
+      v_verified_at := null;
+    end;
+    if coalesce(jsonb_array_length(new.supporting_evidence),0)=0 then
+      new.supporting_evidence := jsonb_build_array(jsonb_build_object(
+        'source_table',v_source_table,'source_id',v_source_id,
+        'source_field',v_source_field,'observed_value',new.verification_result->'observed_value',
+        'observed_at',v_verified_at,'verification_method',new.verification_result->>'method'
+      ));
+    end if;
+  end if;
+
+  if coalesce(jsonb_array_length(new.missing_evidence),0)=0 then
+    new.missing_evidence := jsonb_build_array(jsonb_build_object(
+      'category','independent_contradiction_check','status','not_evaluated',
+      'reason','This deterministic rule rechecks its source predicate but does not query independent sources for contradictory evidence.'
+    ));
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists enrich_recommendation_learning_context on public.recommendations;
+create trigger enrich_recommendation_learning_context
+before insert on public.recommendations
+for each row execute function private.enrich_recommendation_learning_context();
+
+create unique index if not exists recommendation_outcomes_one_scored_prediction_idx
+  on public.recommendation_outcomes(organization_id,recommendation_id)
+  where prediction_correct is not null;
+
 create or replace view public.recommendation_prediction_accuracy
 with (security_invoker=true) as
+with scored as (
+  select distinct on (organization_id,recommendation_id)
+    organization_id,recommendation_id,prediction_correct
+  from public.recommendation_outcomes
+  where prediction_correct is not null
+  order by organization_id,recommendation_id,outcome_observed_at desc nulls last,created_at desc
+)
 select
-  r.organization_id,
-  r.source_finding_type,
-  r.worker_type,
-  r.customer_id,
-  o.industry,
-  count(*) filter (where ro.prediction_correct is not null) as evaluated_predictions,
-  count(*) filter (where ro.prediction_correct is true) as correct_predictions,
-  case when count(*) filter (where ro.prediction_correct is not null)=0 then null
-    else count(*) filter (where ro.prediction_correct is true)::numeric
-      / count(*) filter (where ro.prediction_correct is not null) end as prediction_accuracy
+  r.organization_id,r.source_finding_type,r.worker_type,r.customer_id,o.industry,
+  count(*) as evaluated_predictions,
+  count(*) filter (where s.prediction_correct is true) as correct_predictions,
+  count(*) filter (where s.prediction_correct is true)::numeric/nullif(count(*),0) as prediction_accuracy
 from public.recommendations r
-join public.recommendation_outcomes ro
-  on ro.organization_id=r.organization_id and ro.recommendation_id=r.id
+join scored s on s.organization_id=r.organization_id and s.recommendation_id=r.id
 join public.organizations o on o.id=r.organization_id
 group by r.organization_id,r.source_finding_type,r.worker_type,r.customer_id,o.industry;
 
@@ -144,7 +233,10 @@ begin
   if p_outcome not in ('accepted','rejected','ignored','completed') then
     raise exception 'Unsupported recommendation outcome';
   end if;
-  if p_prediction_correct is not null and p_evidence='[]'::jsonb then
+  if p_evidence is null or jsonb_typeof(p_evidence)<>'array' then
+    raise exception 'Outcome evidence must be a JSON array';
+  end if;
+  if p_prediction_correct is not null and jsonb_array_length(p_evidence)=0 then
     raise exception 'Evidence is required to score prediction correctness';
   end if;
   if p_note is not null and length(p_note)>2000 then
@@ -232,15 +324,19 @@ begin
 
   with evaluated as (
     select r.organization_id,r.source_finding_type,r.worker_type,r.customer_id,
-      o.industry,ro.prediction_correct,r.confidence
+      o.industry,s.prediction_correct,r.confidence
     from public.recommendations r
-    join public.recommendation_outcomes ro
-      on ro.organization_id=r.organization_id and ro.recommendation_id=r.id
+    join (
+      select distinct on (organization_id,recommendation_id)
+        organization_id,recommendation_id,prediction_correct,outcome_observed_at,created_at
+      from public.recommendation_outcomes
+      where prediction_correct is not null
+      order by organization_id,recommendation_id,outcome_observed_at desc nulls last,created_at desc
+    ) s on s.organization_id=r.organization_id and s.recommendation_id=r.id
     join public.organizations o on o.id=r.organization_id
     where r.organization_id=p_organization_id
-      and ro.outcome_observed_at>=p_window_start
-      and ro.outcome_observed_at<p_window_end
-      and ro.prediction_correct is not null
+      and s.outcome_observed_at>=p_window_start
+      and s.outcome_observed_at<p_window_end
   ), dimensions as (
     select 'type'::text dimension_type,source_finding_type dimension_key,
       count(*) total,count(*) filter(where prediction_correct) correct,avg(confidence) mean_confidence from evaluated group by source_finding_type
@@ -385,7 +481,9 @@ begin
   where id=(
     select id from public.recommendation_outcomes
     where organization_id=p_organization_id and recommendation_id=p_recommendation_id
-    order by created_at desc limit 1
+    order by (prediction_correct is not null) desc,
+      outcome_observed_at desc nulls last,created_at desc
+    limit 1
   )
   returning id into v_outcome_id;
   if v_outcome_id is null then raise exception 'Record recommendation feedback before scoring its prediction'; end if;
@@ -414,14 +512,18 @@ begin
   loop
     with evaluated as (
       select r.source_finding_type,r.worker_type,r.customer_id,o.industry,
-        ro.prediction_correct,r.confidence
+        s.prediction_correct,r.confidence
       from public.recommendations r
-      join public.recommendation_outcomes ro
-        on ro.organization_id=r.organization_id and ro.recommendation_id=r.id
+      join (
+        select distinct on (organization_id,recommendation_id)
+          organization_id,recommendation_id,prediction_correct,outcome_observed_at,created_at
+        from public.recommendation_outcomes
+        where prediction_correct is not null
+        order by organization_id,recommendation_id,outcome_observed_at desc nulls last,created_at desc
+      ) s on s.organization_id=r.organization_id and s.recommendation_id=r.id
       join public.organizations o on o.id=r.organization_id
       where r.organization_id=v_org.id
-        and ro.outcome_observed_at>=v_start and ro.outcome_observed_at<v_end
-        and ro.prediction_correct is not null
+        and s.outcome_observed_at>=v_start and s.outcome_observed_at<v_end
     ), dimensions as (
       select 'type'::text dimension_type,source_finding_type dimension_key,
         count(*) total,count(*) filter(where prediction_correct) correct,avg(confidence) mean_confidence
