@@ -34,6 +34,12 @@ export async function observeWorkspaceWebsite(db, workspaceId, businessProfile, 
     fetchImpl
   });
   const checkedAt = now.toISOString();
+  if (result.status === "changed") {
+    // A changed source invalidates earlier source assertions from that same page.
+    // Independently verified memory is deliberately left untouched.
+    await db.prepare("UPDATE customer_intelligence_memory SET epistemic_status='stale' WHERE workspace_id=? AND source_id=? AND epistemic_status='source_asserted'")
+      .bind(workspaceId, source.id).run();
+  }
   const contentHash = result.content_hash || source.last_content_hash || "";
   const etag = result.etag || source.etag || "";
   const lastModified = result.last_modified || source.last_modified || "";
@@ -234,7 +240,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
         publicObservations: publicSourceObservation.observations
       });
       for (const update of validated.memory_updates) {
-        const savedMemory = await db.prepare("INSERT INTO customer_intelligence_memory (id,workspace_id,source_id,source_observation_id,memory_key,claim,evidence_excerpt,source_url,epistemic_status,confidence,first_seen_at,last_seen_at) VALUES (?,?,?,?,?,?,?,?, 'source_asserted',0.5,?,?) ON CONFLICT(workspace_id,memory_key) DO UPDATE SET source_id=excluded.source_id,source_observation_id=excluded.source_observation_id,claim=excluded.claim,evidence_excerpt=excluded.evidence_excerpt,source_url=excluded.source_url,confidence=0.5,last_seen_at=excluded.last_seen_at WHERE customer_intelligence_memory.epistemic_status='source_asserted'")
+        const savedMemory = await db.prepare("INSERT INTO customer_intelligence_memory (id,workspace_id,source_id,source_observation_id,memory_key,claim,evidence_excerpt,source_url,epistemic_status,confidence,first_seen_at,last_seen_at) VALUES (?,?,?,?,?,?,?,?, 'source_asserted',0.5,?,?) ON CONFLICT(workspace_id,memory_key) DO UPDATE SET source_id=excluded.source_id,source_observation_id=excluded.source_observation_id,claim=excluded.claim,evidence_excerpt=excluded.evidence_excerpt,source_url=excluded.source_url,confidence=0.5,last_seen_at=excluded.last_seen_at WHERE customer_intelligence_memory.epistemic_status IN ('source_asserted','stale')")
           .bind(crypto.randomUUID(), workspaceId, update.source_id, update.source_observation_id,
             update.memory_key, update.claim, update.evidence_excerpt, update.source_url, createdAt, createdAt).run();
         memoryUpdatesWritten += Number(savedMemory.meta?.changes || 0);
