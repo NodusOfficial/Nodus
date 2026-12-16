@@ -349,6 +349,14 @@ create trigger apply_recommendation_calibration
 before insert on public.recommendations
 for each row execute function private.apply_recommendation_calibration();
 
+drop policy if exists "members update recommendation prediction scores" on public.recommendation_outcomes;
+create policy "members update recommendation prediction scores"
+  on public.recommendation_outcomes for update to authenticated
+  using (private.is_org_editor(organization_id))
+  with check (private.is_org_editor(organization_id));
+grant update (prediction_correct,actual_impact,outcome_evidence,outcome_observed_at)
+  on public.recommendation_outcomes to authenticated;
+
 create or replace function public.score_recommendation_prediction(
   p_organization_id uuid,
   p_recommendation_id uuid,
