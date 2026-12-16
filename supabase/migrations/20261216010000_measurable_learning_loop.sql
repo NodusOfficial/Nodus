@@ -166,7 +166,10 @@ begin
     exception when invalid_datetime_format then
       v_verified_at := null;
     end;
-    if case when jsonb_typeof(new.supporting_evidence)='array' then jsonb_array_length(new.supporting_evidence) else 0 end=0 then
+    if jsonb_typeof(new.supporting_evidence) is distinct from 'array' then
+      new.supporting_evidence := '[]'::jsonb;
+    end if;
+    if jsonb_array_length(new.supporting_evidence)=0 then
       new.supporting_evidence := jsonb_build_array(jsonb_build_object(
         'source_table',v_source_table,'source_id',v_source_id,
         'source_field',v_source_field,'observed_value',new.verification_result->'observed_value',
@@ -175,7 +178,10 @@ begin
     end if;
   end if;
 
-  if case when jsonb_typeof(new.missing_evidence)='array' then jsonb_array_length(new.missing_evidence) else 0 end=0 then
+  if jsonb_typeof(new.missing_evidence) is distinct from 'array' then
+    new.missing_evidence := '[]'::jsonb;
+  end if;
+  if jsonb_array_length(new.missing_evidence)=0 then
     new.missing_evidence := jsonb_build_array(jsonb_build_object(
       'category','independent_contradiction_check','status','not_evaluated',
       'reason','This deterministic rule rechecks its source predicate but does not query independent sources for contradictory evidence.'
