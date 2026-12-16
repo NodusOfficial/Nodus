@@ -105,3 +105,11 @@ test("measurable learning migration records outcomes, calibrates confidence and 
   assert.match(migration, /operational_asset_performance/);
   assert.match(migration, /0\.4\*coalesce\(u\.usage_score,0\)\+0\.4\*f\.outcome_score\+0\.2\*f\.user_feedback_score/);
 });
+
+test("calibration aggregate writes are restricted behind the admin-checked definer RPC", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216140000_admin_only_calibration_executor.sql", import.meta.url), "utf8");
+  assert.match(migration, /alter function public\\.calibrate_recommendation_confidence\\(uuid,date,date\\) security definer/i);
+  assert.match(migration, /set search_path = public, private/i);
+  assert.match(migration, /grant execute on function public\\.calibrate_recommendation_confidence\\(uuid,date,date\\) to authenticated/i);
+  assert.doesNotMatch(migration, /grant insert on public\\.recommendation_calibration_runs/i);
+});
