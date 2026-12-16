@@ -1,0 +1,306 @@
+-- NODUS measurable learning loop: prediction ledger, observed outcomes, calibration, asset feedback.
+-- Additive migration. Historical recommendations are never rewritten to fabricate predictions.
+
+alter table public.recommendations
+  add column if not exists expected_outcome text,
+  add column if not exists predicted_impact numeric,
+  add column if not exists worker_type text,
+  add column if not exists customer_id uuid references public.clients(id) on delete set null,
+  add column if not exists supporting_evidence jsonb not null default '[]'::jsonb,
+  add column if not exists contradicting_evidence jsonb not null default '[]'::jsonb,
+  add column if not exists missing_evidence jsonb not null default '[]'::jsonb;
+
+alter table public.recommendation_outcomes
+  add column if not exists outcome_observed_at timestamptz,
+  add column if not exists actual_impact numeric,
+  add column if not exists prediction_correct boolean,
+  add column if not exists outcome_evidence jsonb not null default '[]'::jsonb;
+
+create index if not exists recommendations_learning_dimensions_idx
+  on public.recommendations(organization_id,source_finding_type,worker_type,customer_id,created_at desc);
+create index if not exists recommendation_outcomes_learning_idx
+  on public.recommendation_outcomes(organization_id,outcome_observed_at desc)
+  where prediction_correct is not null;
+
+create table if not exists public.operational_asset_usage_events (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  asset_id uuid not null references public.operational_assets(id) on delete cascade,
+  event_type text not null check (event_type in ('viewed','used','action_taken','shared','exported')),
+  actor_user_id uuid references auth.users(id) on delete set null,
+  event_context jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists operational_asset_usage_org_asset_idx
+  on public.operational_asset_usage_events(organization_id,asset_id,created_at desc);
+alter table public.operational_asset_usage_events enable row level security;
+drop policy if exists "members read asset usage" on public.operational_asset_usage_events;
+create policy "members read asset usage" on public.operational_asset_usage_events
+  for select to authenticated using (private.is_org_member(organization_id));
+drop policy if exists "editors record asset usage" on public.operational_asset_usage_events;
+create policy "editors record asset usage" on public.operational_asset_usage_events
+  for insert to authenticated with check (
+    private.is_org_editor(organization_id)
+    and actor_user_id = (select auth.uid())
+    and exists (
+      select 1 from public.operational_assets a
+      where a.id=asset_id and a.organization_id=operational_asset_usage_events.organization_id
+    )
+  );
+grant select,insert on public.operational_asset_usage_events to authenticated;
+
+create table if not exists public.operational_asset_feedback (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  asset_id uuid not null references public.operational_assets(id) on delete cascade,
+  user_feedback_score numeric not null check (user_feedback_score between 0 and 100),
+  outcome_improvement_score numeric check (outcome_improvement_score between 0 and 100),
+  note text check (note is null or length(note)<=2000),
+  evidence_refs jsonb not null default '[]'::jsonb,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now()
+);
+create index if not exists operational_asset_feedback_org_asset_idx
+  on public.operational_asset_feedback(organization_id,asset_id,created_at desc);
+alter table public.operational_asset_feedback enable row level security;
+drop policy if exists "members read asset feedback" on public.operational_asset_feedback;
+create policy "members read asset feedback" on public.operational_asset_feedback
+  for select to authenticated using (private.is_org_member(organization_id));
+drop policy if exists "editors submit asset feedback" on public.operational_asset_feedback;
+create policy "editors submit asset feedback" on public.operational_asset_feedback
+  for insert to authenticated with check (
+    private.is_org_editor(organization_id)
+    and created_by = (select auth.uid())
+    and exists (
+      select 1 from public.operational_assets a
+      where a.id=asset_id and a.organization_id=operational_asset_feedback.organization_id
+    )
+  );
+grant select,insert on public.operational_asset_feedback to authenticated;
+
+create table if not exists public.recommendation_calibration_runs (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  dimension_type text not null check (dimension_type in ('type','worker','customer','industry')),
+  dimension_key text not null,
+  window_start date not null,
+  window_end date not null,
+  total_predictions integer not null check (total_predictions>=0),
+  correct_predictions integer not null check (correct_predictions>=0 and correct_predictions<=total_predictions),
+  prediction_accuracy numeric,
+  mean_predicted_confidence numeric,
+  confidence_adjustment numeric not null default 0 check (confidence_adjustment between -0.1 and 0.1),
+  created_at timestamptz not null default now(),
+  unique (organization_id,dimension_type,dimension_key,window_start,window_end)
+);
+create index if not exists recommendation_calibration_lookup_idx
+  on public.recommendation_calibration_runs(organization_id,dimension_type,dimension_key,created_at desc);
+alter table public.recommendation_calibration_runs enable row level security;
+drop policy if exists "members read calibration runs" on public.recommendation_calibration_runs;
+create policy "members read calibration runs" on public.recommendation_calibration_runs
+  for select to authenticated using (private.is_org_member(organization_id));
+grant select on public.recommendation_calibration_runs to authenticated;
+
+create or replace view public.recommendation_prediction_accuracy
+with (security_invoker=true) as
+select
+  r.organization_id,
+  r.source_finding_type,
+  r.worker_type,
+  r.customer_id,
+  o.industry,
+  count(*) filter (where ro.prediction_correct is not null) as evaluated_predictions,
+  count(*) filter (where ro.prediction_correct is true) as correct_predictions,
+  case when count(*) filter (where ro.prediction_correct is not null)=0 then null
+    else count(*) filter (where ro.prediction_correct is true)::numeric
+      / count(*) filter (where ro.prediction_correct is not null) end as prediction_accuracy
+from public.recommendations r
+join public.recommendation_outcomes ro
+  on ro.organization_id=r.organization_id and ro.recommendation_id=r.id
+join public.organizations o on o.id=r.organization_id
+group by r.organization_id,r.source_finding_type,r.worker_type,r.customer_id,o.industry;
+
+grant select on public.recommendation_prediction_accuracy to authenticated;
+
+create or replace function public.record_recommendation_observation(
+  p_organization_id uuid,
+  p_recommendation_id uuid,
+  p_outcome text,
+  p_actual_impact numeric default null,
+  p_prediction_correct boolean default null,
+  p_evidence jsonb default '[]'::jsonb,
+  p_note text default null
+) returns uuid
+language plpgsql
+security invoker
+set search_path to public,private
+as $function$
+declare
+  v_id uuid;
+begin
+  if auth.uid() is null or not private.is_org_editor(p_organization_id) then
+    raise exception 'Organization editor access required';
+  end if;
+  if p_outcome not in ('accepted','rejected','ignored','completed') then
+    raise exception 'Unsupported recommendation outcome';
+  end if;
+  if p_prediction_correct is not null and p_evidence='[]'::jsonb then
+    raise exception 'Evidence is required to score prediction correctness';
+  end if;
+  if p_note is not null and length(p_note)>2000 then
+    raise exception 'Outcome note exceeds 2000 characters';
+  end if;
+  if not exists (
+    select 1 from public.recommendations
+    where id=p_recommendation_id and organization_id=p_organization_id
+  ) then raise exception 'Recommendation not found in this organization'; end if;
+
+  insert into public.recommendation_outcomes(
+    organization_id,recommendation_id,created_by,outcome,note,
+    outcome_observed_at,actual_impact,prediction_correct,outcome_evidence
+  ) values (
+    p_organization_id,p_recommendation_id,auth.uid(),p_outcome,left(p_note,2000),
+    now(),p_actual_impact,p_prediction_correct,coalesce(p_evidence,'[]'::jsonb)
+  ) returning id into v_id;
+
+  insert into public.recommendation_feedback(
+    organization_id,recommendation_id,feedback_status,feedback_note,created_by
+  ) values (
+    p_organization_id,p_recommendation_id,p_outcome,left(p_note,2000),auth.uid()
+  );
+  return v_id;
+end;
+$function$;
+
+revoke all on function public.record_recommendation_observation(uuid,uuid,text,numeric,boolean,jsonb,text) from public,anon;
+grant execute on function public.record_recommendation_observation(uuid,uuid,text,numeric,boolean,jsonb,text) to authenticated;
+
+create or replace function public.record_operational_asset_feedback(
+  p_organization_id uuid,
+  p_asset_id uuid,
+  p_user_feedback_score numeric,
+  p_outcome_improvement_score numeric default null,
+  p_note text default null,
+  p_evidence_refs jsonb default '[]'::jsonb
+) returns uuid
+language plpgsql
+security invoker
+set search_path to public,private
+as $function$
+declare v_id uuid;
+begin
+  if auth.uid() is null or not private.is_org_editor(p_organization_id) then
+    raise exception 'Organization editor access required';
+  end if;
+  if p_user_feedback_score is null or p_user_feedback_score not between 0 and 100 then
+    raise exception 'User feedback score must be between 0 and 100';
+  end if;
+  if p_outcome_improvement_score is not null and p_outcome_improvement_score not between 0 and 100 then
+    raise exception 'Outcome improvement score must be between 0 and 100';
+  end if;
+  if p_note is not null and length(p_note)>2000 then raise exception 'Note exceeds 2000 characters'; end if;
+  if not exists(select 1 from public.operational_assets where id=p_asset_id and organization_id=p_organization_id) then
+    raise exception 'Operational asset not found in this organization';
+  end if;
+  insert into public.operational_asset_feedback(
+    organization_id,asset_id,user_feedback_score,outcome_improvement_score,note,evidence_refs,created_by
+  ) values (
+    p_organization_id,p_asset_id,p_user_feedback_score,p_outcome_improvement_score,
+    left(p_note,2000),coalesce(p_evidence_refs,'[]'::jsonb),auth.uid()
+  ) returning id into v_id;
+  return v_id;
+end;
+$function$;
+revoke all on function public.record_operational_asset_feedback(uuid,uuid,numeric,numeric,text,jsonb) from public,anon;
+grant execute on function public.record_operational_asset_feedback(uuid,uuid,numeric,numeric,text,jsonb) to authenticated;
+
+create or replace function public.calibrate_recommendation_confidence(
+  p_organization_id uuid,
+  p_window_start date default (date_trunc('month',now()) - interval '1 month')::date,
+  p_window_end date default date_trunc('month',now())::date
+) returns integer
+language plpgsql
+security invoker
+set search_path to public,private
+as $function$
+declare v_rows integer;
+begin
+  if auth.uid() is null or not private.is_org_admin(p_organization_id) then
+    raise exception 'Organization administrator access required';
+  end if;
+  if p_window_end<=p_window_start then raise exception 'Calibration window must be positive'; end if;
+
+  with evaluated as (
+    select r.organization_id,r.source_finding_type,r.worker_type,r.customer_id,
+      o.industry,ro.prediction_correct,r.confidence
+    from public.recommendations r
+    join public.recommendation_outcomes ro
+      on ro.organization_id=r.organization_id and ro.recommendation_id=r.id
+    join public.organizations o on o.id=r.organization_id
+    where r.organization_id=p_organization_id
+      and ro.outcome_observed_at>=p_window_start
+      and ro.outcome_observed_at<p_window_end
+      and ro.prediction_correct is not null
+  ), dimensions as (
+    select 'type'::text dimension_type,source_finding_type dimension_key,
+      count(*) total,count(*) filter(where prediction_correct) correct,avg(confidence) mean_confidence from evaluated group by source_finding_type
+    union all
+    select 'worker',coalesce(worker_type,'unassigned'),count(*),count(*) filter(where prediction_correct),avg(confidence) from evaluated group by worker_type
+    union all
+    select 'customer',coalesce(customer_id::text,'unassigned'),count(*),count(*) filter(where prediction_correct),avg(confidence) from evaluated group by customer_id
+    union all
+    select 'industry',industry,count(*),count(*) filter(where prediction_correct),avg(confidence) from evaluated group by industry
+  )
+  insert into public.recommendation_calibration_runs(
+    organization_id,dimension_type,dimension_key,window_start,window_end,
+    total_predictions,correct_predictions,prediction_accuracy,mean_predicted_confidence,confidence_adjustment
+  )
+  select p_organization_id,dimension_type,dimension_key,p_window_start,p_window_end,total,correct,
+    correct::numeric/nullif(total,0),mean_confidence,
+    greatest(-0.1,least(0.1,(correct::numeric/nullif(total,0))-mean_confidence))
+  from dimensions
+  on conflict (organization_id,dimension_type,dimension_key,window_start,window_end)
+  do update set total_predictions=excluded.total_predictions,
+    correct_predictions=excluded.correct_predictions,
+    prediction_accuracy=excluded.prediction_accuracy,
+    mean_predicted_confidence=excluded.mean_predicted_confidence,
+    confidence_adjustment=excluded.confidence_adjustment,
+    created_at=now();
+  get diagnostics v_rows = row_count;
+  return v_rows;
+end;
+$function$;
+revoke all on function public.calibrate_recommendation_confidence(uuid,date,date) from public,anon;
+grant execute on function public.calibrate_recommendation_confidence(uuid,date,date) to authenticated;
+
+create or replace view public.operational_asset_performance
+with (security_invoker=true) as
+with usage as (
+  select organization_id,asset_id,
+    least(100,count(*) filter(where event_type in ('used','action_taken','shared','exported'))*10)::numeric as usage_score,
+    count(*) as usage_events
+  from public.operational_asset_usage_events
+  group by organization_id,asset_id
+), feedback as (
+  select organization_id,asset_id,avg(user_feedback_score) user_feedback_score,
+    avg(outcome_improvement_score) outcome_score,count(*) feedback_count
+  from public.operational_asset_feedback
+  group by organization_id,asset_id
+)
+select a.organization_id,a.id asset_id,a.asset_type,a.title,
+  coalesce(u.usage_score,0) usage_score,
+  f.outcome_score outcome_score,
+  f.user_feedback_score user_feedback_score,
+  u.usage_events, f.feedback_count,
+  case when f.outcome_score is null or f.user_feedback_score is null then null
+    else round((0.4*coalesce(u.usage_score,0)+0.4*f.outcome_score+0.2*f.user_feedback_score)::numeric,2)
+  end as asset_score,
+  case when f.outcome_score is null or f.user_feedback_score is null then 'insufficient_feedback'
+    when (0.4*coalesce(u.usage_score,0)+0.4*f.outcome_score+0.2*f.user_feedback_score)<40 then 'redesign'
+    when (0.4*coalesce(u.usage_score,0)+0.4*f.outcome_score+0.2*f.user_feedback_score)>=75 then 'replicate_pattern'
+    else 'monitor' end as learning_signal
+from public.operational_assets a
+left join usage u on u.organization_id=a.organization_id and u.asset_id=a.id
+left join feedback f on f.organization_id=a.organization_id and f.asset_id=a.id;
+
+grant select on public.operational_asset_performance to authenticated;
