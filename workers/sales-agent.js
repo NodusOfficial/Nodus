@@ -46,7 +46,7 @@ async function observeWorkspaceWebsite(db, workspaceId, businessProfile, now) {
         Number(result.content_length || 0), Number(result.http_status || 200),
         JSON.stringify({ hostname: result.hostname, source_type: "business_website" })).run();
   }
-  const recent = await db.prepare("SELECT id,source_id,observed_at,observation_type,title,description,excerpt,content_hash FROM customer_intelligence_observations WHERE workspace_id=? AND source_id=? ORDER BY observed_at DESC LIMIT 3")
+  const recent = await db.prepare("SELECT id,source_id,observed_at,observation_type,title,description,excerpt,content_hash,analysis_status FROM customer_intelligence_observations WHERE workspace_id=? AND source_id=? ORDER BY observed_at DESC LIMIT 3")
     .bind(workspaceId, source.id).all();
   return {
     status: result.status,
@@ -63,8 +63,10 @@ async function observeWorkspaceWebsite(db, workspaceId, businessProfile, now) {
       title: item.title,
       description: item.description,
       excerpt: item.excerpt,
-      content_hash: item.content_hash
-    }))
+      content_hash: item.content_hash,
+      analysis_status: item.analysis_status
+    })),
+    pending_analysis: (recent.results || []).filter(item => item.analysis_status === "pending").length
   };
 }
 
@@ -203,7 +205,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
   let model = "deterministic";
   let memoryUpdatesWritten = 0;
   let report = { deterministic_review: review, strategic_analysis: null };
-  const shouldRunIntelligence = leads.length > 0 || publicSourceObservation.status === "baseline" || publicSourceObservation.changed;
+  const shouldRunIntelligence = leads.length > 0 || publicSourceObservation.pending_analysis > 0;
   if (ai && typeof ai.run === "function" && shouldRunIntelligence) {
     try {
       const generated = await ai.run(MODEL, {
@@ -230,6 +232,10 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
         leadIds: leads.map(item => item.id),
         publicObservations: publicSourceObservation.observations
       });
+      for (const observation of publicSourceObservation.observations.filter(item => item.analysis_status === "pending")) {
+        await db.prepare("UPDATE customer_intelligence_observations SET analysis_status='completed',analysed_at=? WHERE workspace_id=? AND id=? AND analysis_status='pending'")
+          .bind(createdAt, workspaceId, observation.id).run();
+      }
       for (const update of validated.memory_updates) {
         await db.prepare("INSERT INTO customer_intelligence_memory (id,workspace_id,source_id,source_observation_id,memory_key,claim,evidence_excerpt,source_url,epistemic_status,confidence,first_seen_at,last_seen_at) VALUES (?,?,?,?,?,?,?,?, 'source_asserted',0.5,?,?) ON CONFLICT(workspace_id,memory_key) DO UPDATE SET source_id=excluded.source_id,source_observation_id=excluded.source_observation_id,claim=excluded.claim,evidence_excerpt=excluded.evidence_excerpt,source_url=excluded.source_url,confidence=0.5,last_seen_at=excluded.last_seen_at WHERE customer_intelligence_memory.epistemic_status='source_asserted'")
           .bind(crypto.randomUUID(), workspaceId, update.source_id, update.source_observation_id,
@@ -275,6 +281,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     learned_insights: learning.learned_insights.length,
     public_source_status: publicSourceObservation.status,
     public_source_changes: publicSourceObservation.changed ? 1 : 0,
+    public_source_pending_analysis: publicSourceObservation.pending_analysis || 0,
     memory_updates_written: memoryUpdatesWritten
   };
 }
