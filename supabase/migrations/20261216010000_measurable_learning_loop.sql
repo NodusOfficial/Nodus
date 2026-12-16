@@ -16,6 +16,10 @@ alter table public.recommendation_outcomes
   add column if not exists prediction_correct boolean,
   add column if not exists outcome_evidence jsonb not null default '[]'::jsonb;
 
+-- The existing RLS policies already constrain these reads and writes by tenant and role.
+-- Table privileges are also required for the SECURITY INVOKER observation RPC and workspace UI.
+grant select,insert on public.recommendation_feedback to authenticated;
+
 create index if not exists recommendations_learning_dimensions_idx
   on public.recommendations(organization_id,source_finding_type,worker_type,customer_id,created_at desc);
 create index if not exists recommendation_outcomes_learning_idx
