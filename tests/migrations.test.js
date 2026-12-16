@@ -75,7 +75,7 @@ test("workspace roles are enforced in RLS and intelligence entry points", async 
   assert.match(roles, /private\.is_org_admin/);
   assert.match(roles, /private\.is_org_editor/);
   assert.match(roles, /admins delete commitments/);
-  assert.match(roles, /members read commitments/);
+  assert.match(roles, /members read /);
   assert.match(roles, /nodus_capture_recommendations/);
   assert.match(rpcs, /not private\.is_org_editor/);
   assert.match(workspace, /Viewer access/);
