@@ -55,6 +55,6 @@ test("public source observation and provenance-bound business memory migrations 
   assert.match(sources, /workspace_id TEXT NOT NULL REFERENCES customer_workspaces\(id\) ON DELETE CASCADE/);
   assert.match(memory, /customer_intelligence_memory/);
   assert.match(memory, /source_observation_id TEXT NOT NULL REFERENCES customer_intelligence_observations/);
-  assert.match(memory, /epistemic_status IN \('source_asserted','verified','disputed','superseded'\)/);
+  assert.match(memory, /epistemic_status IN \('source_asserted','verified','disputed','superseded','stale'\)/);
   assert.match(memory, /UNIQUE\(workspace_id,memory_key\)/);
 });
