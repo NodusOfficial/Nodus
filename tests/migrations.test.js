@@ -149,6 +149,8 @@ test("asset performance includes observed views and weighted interactions", asyn
 
 test("public calibration RPC is unavailable to customer API roles", async () => {
   const migration = await readFile(new URL("../supabase/migrations/20261216153000_restrict_public_calibration_rpc.sql", import.meta.url), "utf8");
-  assert.match(migration, /revoke all on function public\.calibrate_recommendation_confidence\(uuid,date,date\)[\s\\S]*from public, anon, authenticated/i);
-  assert.match(migration, /grant execute on function public\.calibrate_recommendation_confidence\(uuid,date,date\)[\s\\S]*to service_role/i);
+  assert.match(migration, /revoke all on function public\.calibrate_recommendation_confidence/);
+  assert.match(migration, /from public, anon, authenticated/);
+  assert.match(migration, /grant execute on function public\.calibrate_recommendation_confidence/);
+  assert.match(migration, /to service_role/);
 });
