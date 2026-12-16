@@ -15,7 +15,7 @@ const renderAsset=(root,title,items,emptyText,fields)=>{
  for(const item of items){const card=make("article","nx-reality-item");card.append(make("b",null,item.title||item.risk||item.action||item.name||"Recorded item"));
   for(const field of fields){if(item[field])card.append(make("p","nx-reality-field",field.replaceAll("_"," ")+": "+item[field]))}
   card.append(make("blockquote","nx-reality-source","Source: “"+item.source_quote+"”"));
-  card.append(make("small","nx-reality-status","VISITOR-SUPPLIED · UNVERIFIED"));
+  card.append(make("small","nx-reality-status","PROVISIONAL · SOURCE-QUOTED · UNVERIFIED"));
   list.append(card)}
  section.append(list);root.append(section);
 };

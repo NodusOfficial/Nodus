@@ -151,7 +151,7 @@ async function assetsPage(){
    const label=item.title||item.risk||item.action||item.name||item.entity_type||"Recorded item";
    const detail=item.reason||item.impact||item.relationship||item.stage||"";
    const quote=item.source_quote||"";
-   return '<li><strong>'+esc(label)+'</strong>'+(detail?'<p>'+esc(detail)+'</p>':'')+(quote?'<blockquote>'+esc(quote)+'</blockquote>':'')+'<small>VISITOR-SUPPLIED · UNVERIFIED</small></li>';
+   return '<li><strong>'+esc(label)+'</strong>'+(detail?'<p>'+esc(detail)+'</p>':'')+(quote?'<blockquote>'+esc(quote)+'</blockquote>':'')+'<small>PROVISIONAL · SOURCE-QUOTED · UNVERIFIED</small></li>';
   }).join("");
   const statusText=content.status==="provisional"?"Provisional · visitor-supplied · not independently verified":content.status==="awaiting_observed_outcomes"?"Awaiting observed business outcomes":"";
   const confidenceText=a.confidence===null||a.confidence===undefined

@@ -251,7 +251,7 @@ async function handleApi(request, env) {
     }catch{return json({error:"NODUS could not process this description. No assets were created."},502)}
     let parsed;
     try{parsed=JSON.parse(raw.replace(/^\s*```(?:json)?/i,"").replace(/```\s*$/,"").trim())}catch{return json({error:"The intelligence engine did not return valid structured assets. No result is being claimed."},502)}
-    const contains=(quote,value)=>typeof value==="string"&&value.trim()&&quote.toLocaleLowerCase().includes(value.trim().toLocaleLowerCase());
+    const contains=(quote,value)=>typeof value==="string"&&value.trim()&&quote.includes(value.trim());
     const source=(row)=>typeof row?.source_quote==="string"&&row.source_quote.length>=8&&description.includes(row.source_quote);
     const clean=(rows,fields,factualFields=fields)=>Array.isArray(rows)?rows.filter(source).slice(0,12).map(row=>{
       const quote=row.source_quote.slice(0,2000);

@@ -41,7 +41,7 @@ test("visitor reality handoff is imported only into the newly created target wor
 test("asset library renders provisional visitor structures and source excerpts as first-class records", async () => {
   const workspace=await readFile(new URL("../workspace.js",import.meta.url),"utf8");
   assert.match(workspace,/structuredItems=\[\.\.\./);
-  assert.match(workspace,/VISITOR-SUPPLIED · UNVERIFIED/);
+  assert.match(workspace,/PROVISIONAL · SOURCE-QUOTED · UNVERIFIED/);
   assert.match(workspace,/Structured items/);
   assert.match(workspace,/awaiting_observed_outcomes/);
   assert.match(workspace,/Array\.isArray\(sourceRefs\)/);
@@ -57,4 +57,20 @@ test("operational asset import grants remain column-scoped and tenant-editor res
   assert.match(migration,/editors create operational assets/);
   assert.match(migration,/editors update operational asset content/);
   assert.doesNotMatch(migration,/grant all on public\.operational_assets/i);
+});
+
+
+test("visitor factual fields must be exact substrings of their quoted evidence", async () => {
+  const worker=await readFile(new URL("../_worker.js",import.meta.url),"utf8");
+  assert.match(worker,/const contains=\(quote,value\)=>typeof value==="string"&&value\.trim\(\)&&quote\.includes\(value\.trim\(\)\)/);
+  assert.doesNotMatch(worker,/quote\.toLocaleLowerCase\(\)\.includes\(value\.trim\(\)\.toLocaleLowerCase\(\)\)/);
+});
+
+test("visitor-derived interpretations are not mislabeled as visitor-authored facts", async () => {
+  const home=await readFile(new URL("../nodus-home.js",import.meta.url),"utf8");
+  const workspace=await readFile(new URL("../workspace.js",import.meta.url),"utf8");
+  assert.match(home,/PROVISIONAL · SOURCE-QUOTED · UNVERIFIED/);
+  assert.match(workspace,/PROVISIONAL · SOURCE-QUOTED · UNVERIFIED/);
+  assert.doesNotMatch(home,/VISITOR-SUPPLIED · UNVERIFIED/);
+  assert.doesNotMatch(workspace,/VISITOR-SUPPLIED · UNVERIFIED/);
 });
