@@ -11,9 +11,14 @@ on:
         description: Evidence-led proposal identifier
         required: true
         type: string
+      base_ref:
+        description: Branch the candidate should target
+        required: true
+        type: string
 
 permissions:
   contents: read
+  pull-requests: write
 
 concurrency:
   group: nodus-improvement-evaluation-${{ github.ref }}-${{ inputs.proposal_key }}
@@ -49,6 +54,35 @@ jobs:
           NODUS_CANDIDATE_DIR: candidate
           NODUS_CANDIDATE_REF: ${{ inputs.candidate_ref }}
           NODUS_PROPOSAL_KEY: ${{ inputs.proposal_key }}
+
+      - name: Open a draft pull request after every isolated check passes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CANDIDATE_REF: ${{ inputs.candidate_ref }}
+          BASE_REF: ${{ inputs.base_ref }}
+          PROPOSAL_KEY: ${{ inputs.proposal_key }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="NODUS improvement candidate: ${PROPOSAL_KEY}"
+          body_file=$(mktemp)
+          cat > "$body_file" <<EOF
+          This draft PR was opened only after the isolated candidate evaluation passed.
+
+          - Proposal: ${PROPOSAL_KEY}
+          - Candidate: ${CANDIDATE_REF}
+          - Base: ${BASE_REF}
+          - Evaluation run: ${RUN_URL}
+
+          The candidate ran without network access or credentials, inside a container with a read-only root filesystem and resource limits. Review the workflow artifact and the full diff. This PR is not approved for merge or deployment. A human must review correctness, security, tenant isolation, migrations and rollback behavior.
+          EOF
+          existing=$(gh pr list --repo "$GH_REPO" --head "$CANDIDATE_REF" --base "$BASE_REF" --json url --jq '.[0].url // empty')
+          if [ -n "$existing" ]; then
+            echo "Draft PR already exists: $existing"
+          else
+            gh pr create --repo "$GH_REPO" --draft --head "$CANDIDATE_REF" --base "$BASE_REF" --title "$title" --body-file "$body_file"
+          fi
+          rm -f "$body_file"
 
       - name: Preserve evaluation evidence
         if: always()
