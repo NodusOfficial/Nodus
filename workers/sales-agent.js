@@ -1,5 +1,6 @@
 import { buildCustomerSalesReview, taskPriority } from "../engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "../engine/sales-agent-output.js";
+import { buildExperienceLearning } from "../engine/experience-learning.js";
 
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const WORKSPACE_LIMIT = 50;
@@ -32,7 +33,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       .bind(workspaceId, now.toISOString(), LEAD_LIMIT).all(),
     db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT ?")
       .bind(workspaceId, ACTIVITY_LIMIT).all(),
-    db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 500")
+    db.prepare("SELECT o.lead_id,o.outcome_type,o.recorded_value,o.currency,o.occurred_at,o.verification_status,l.source FROM customer_sales_outcomes o LEFT JOIN customer_sales_leads l ON l.id=o.lead_id AND l.workspace_id=o.workspace_id WHERE o.workspace_id=? ORDER BY o.occurred_at DESC LIMIT 500")
       .bind(workspaceId).all(),
     db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status FROM customer_business_profiles WHERE workspace_id=?")
       .bind(workspaceId).first()
@@ -41,6 +42,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
   const activities = activityResult.results || [];
   const outcomes = outcomeResult.results || [];
   const businessProfile = profileResult || null;
+  const learning = buildExperienceLearning({ leads, outcomes, now });
   const review = buildCustomerSalesReview({
     workspaceId, leads, activities, outcomes, businessProfile, now,
     staleAfterDays: settings?.stale_after_days || 7
@@ -150,6 +152,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
           { role: "user", content: JSON.stringify({
             workspace_id: workspaceId,
             deterministic_review: review,
+            experience_learning: learning,
             leads: leads.map(({ id, name, company, role, need, stage, deal_value, currency, sales_notes, next_follow_up_at, last_contacted_at, next_action }) =>
               ({ id, name, company, role, need, stage, deal_value, currency, sales_notes, next_follow_up_at, last_contacted_at, next_action }))
           }) }
@@ -171,6 +174,9 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     report.ai_status = "workers_ai_unavailable_or_no_leads";
   }
 
+  report.experience_learning = learning;
+  report.learning_status = learning.feedback_quality.source_verified_outcomes >= 5
+    ? "evidence_available" : "collecting_verified_outcomes";
   report.automation = {
     tasks_created_or_refreshed: tasksCreated,
     tasks_auto_resolved: tasksAutoResolved,
@@ -180,6 +186,10 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
   const runId = crypto.randomUUID();
   const runStatus = verification.passed ? "completed" : "failed";
   if (!verification.passed) report.verification_error = "Persisted task state did not match the deterministic proposal set.";
+  if (runStatus === "completed") {
+    await db.prepare("INSERT INTO customer_sales_learning_snapshots (id,workspace_id,learning_version,sample_count,snapshot_json,created_at) VALUES (?,?,?,?,?,?)")
+      .bind(crypto.randomUUID(), workspaceId, learning.version, learning.feedback_quality.source_verified_outcomes, JSON.stringify(learning), createdAt).run();
+  }
   await db.prepare("INSERT INTO customer_sales_agent_runs (id,workspace_id,status,model,input_count,output_json,created_at) VALUES (?,?,?,?,?,?,?)")
     .bind(runId, workspaceId, runStatus, model, leads.length, JSON.stringify(report), createdAt).run();
   return {
@@ -187,7 +197,9 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     leads_reviewed: leads.length, proposals: review.proposals.length, tasks_created: tasksCreated,
     verified_tasks: verification.persisted_tasks, tasks_auto_resolved: tasksAutoResolved,
     verified_auto_resolutions: verification.verified_auto_resolutions,
-    verification_passed: verification.passed, model, ai_status: report.ai_status
+    verification_passed: verification.passed, model, ai_status: report.ai_status,
+    verified_outcomes: learning.feedback_quality.source_verified_outcomes,
+    learned_insights: learning.learned_insights.length
   };
 }
 
