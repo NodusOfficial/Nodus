@@ -12,7 +12,7 @@ const slug=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").repla
 const industryLabels={recruitment:"Recruitment",marketing_agency:"Marketing agency",web_agency:"Web agency",consulting:"Consulting",service_business:"Service business"};
 async function db(q){const {data,error}=await q;if(error)throw error;return data;}
 async function membership(){const rows=await db(sb.from("organization_members").select("organization_id,role").eq("user_id",state.user.id).order("created_at",{ascending:true}));if(!rows.length)return null;const chosen=rows[0];const org=await db(sb.from("organizations").select("id,name,industry,plan,access_status").eq("id",chosen.organization_id).single());state.org=org;state.role=chosen.role;state.settings=await db(sb.from("organization_settings").select("*").eq("organization_id",org.id).maybeSingle());return org;}
-function shell(){root.hidden=false;loading.hidden=true;$("#org-name").textContent=state.org.name;$("#org-industry").textContent=industryLabels[state.org.industry]||state.org.industry;$("#user-avatar").textContent=(state.user.email||"N").slice(0,1).toUpperCase();$("#sign-out").onclick=async()=>{await sb.auth.signOut();location.replace("/access");};$("#run-cycle").onclick=runCycle;window.addEventListener("popstate",()=>renderRoute(location.pathname));document.querySelectorAll("[data-route]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();history.pushState({}, "",a.href);renderRoute(location.pathname);}));}
+function shell(){root.hidden=false;loading.hidden=true;$("#org-name").textContent=state.org.name;$("#org-industry").textContent=industryLabels[state.org.industry]||state.org.industry;$("#user-avatar").textContent=(state.user.email||"N").slice(0,1).toUpperCase();$("#sign-out").onclick=async()=>{await sb.auth.signOut();location.replace("/access");};$("#run-cycle").onclick=runCycle;wireSideAssistant();window.addEventListener("popstate",()=>renderRoute(location.pathname));document.querySelectorAll("[data-route]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();history.pushState({}, "",a.href);renderRoute(location.pathname);}));}
 function header(title,description,action=""){return '<div class="page-heading"><div><div class="eyebrow">OPERATIONAL INTELLIGENCE</div><h1>'+title+'</h1><p>'+description+'</p></div>'+action+'</div>';}
 function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong><p>'+desc+'</p></div>';}
 function formField(label,name,placeholder="",type="text",extra=""){return '<div class="field"><label for="'+name+'">'+label+'</label><input id="'+name+'" name="'+name+'" type="'+type+'" placeholder="'+esc(placeholder)+'" '+extra+'></div>';}
@@ -80,6 +80,40 @@ async function intelligencePage(){
  return header("Intelligence Console","Signals enter here. NODUS evaluates them against the organization's persistent business state.",'<a class="button button-quiet" href="/assets">Operational assets ↗</a>')+
  '<section class="intelligence-workspace"><div class="intelligence-history">'+(history||empty("No signals recorded","Introduce the first business signal below. This conversation is persisted as part of operational memory."))+'</div><div class="console-dock"><div class="console-dock-heading"><span class="eyebrow">SIGNAL INTAKE</span><span class="console-mode">EVENT → ORCHESTRATION → ASSETS</span></div><form id="intelligence-form"><label for="intelligence-message">What has changed in the business?</label><div class="console-input-row"><textarea id="intelligence-message" name="message" rows="3" maxlength="5000" placeholder="Describe a customer event, opportunity change, delivery issue or new instruction."></textarea><button class="button button-primary" type="submit">Process signal ↗</button></div><p class="form-hint" id="intelligence-status">NODUS records the signal, executes its deterministic worker cycle and updates all five persistent assets. External actions remain approval-gated.</p></form></div></section>';
 }
+
+async function loadSideAssistant(){
+ const box=$("#side-assistant-messages");if(!box)return;
+ $("#assistant-context-org").textContent=state.org?.name||"";
+ try{
+  const latest=await db(sb.from("intelligence_messages").select("conversation_id").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(1));
+  state.conversationId=latest[0]?.conversation_id||state.conversationId;
+  if(!state.conversationId){box.innerHTML='<div class="assistant-welcome"><span class="eyebrow">BUSINESS-AWARE INTELLIGENCE</span><h2>What would you like to understand?</h2><p>Ask about a commitment, opportunity, risk or change. NODUS evaluates it against the records in this workspace.</p></div>';return;}
+  const rows=await db(sb.from("intelligence_messages").select("role,content,created_at").eq("organization_id",state.org.id).eq("conversation_id",state.conversationId).order("created_at",{ascending:true}).limit(40));
+  box.innerHTML=rows.map(m=>'<article class="assistant-message '+(m.role==="user"?"user":"system")+'"><small>'+(m.role==="user"?"YOU":"NODUS INTELLIGENCE")+'</small><p>'+esc(m.content)+'</p><time>'+fmt(m.created_at)+'</time></article>').join("")||"";
+  box.scrollTop=box.scrollHeight;
+ }catch(e){box.innerHTML='<div class="empty-state"><strong>Conversation unavailable.</strong><p>'+esc(e.message)+'</p></div>';}
+}
+function wireSideAssistant(){
+ const drawer=$("#assistant-drawer"),open=$("#open-assistant"),close=$("#close-assistant"),form=$("#side-assistant-form");
+ if(!drawer||!open||!form)return;
+ open.onclick=()=>{drawer.hidden=false;loadSideAssistant();form.querySelector("textarea")?.focus();};
+ close.onclick=()=>{drawer.hidden=true;};
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!drawer.hidden)drawer.hidden=true;});
+ form.onsubmit=async e=>{
+  e.preventDefault();const field=form.querySelector("textarea"),message=String(field.value||"").trim(),button=form.querySelector("button[type=submit]"),status=$("#side-assistant-status");
+  if(message.length<3){status.textContent="Enter a business signal of at least three characters.";return;}
+  button.disabled=true;status.textContent="Evaluating business context · coordinating intelligence…";
+  try{
+   const result=await db(sb.rpc("process_intelligence_signal",{p_organization_id:state.org.id,p_message:message,p_conversation_id:state.conversationId}));
+   state.conversationId=result.conversation_id||state.conversationId;field.value="";
+   await loadSideAssistant();
+   const workers=(result.workers_triggered||[]).map(x=>x.worker+" ("+x.status+")").join(", ");
+   status.textContent="Processed · "+(result.assets_generated||[]).length+" assets refreshed"+(workers? " · "+workers:"")+".";
+  }catch(err){status.textContent="Could not process this signal: "+err.message;}
+  finally{button.disabled=false;}
+ };
+}
+
 async function wireIntelligenceConsole(){
  const form=$("#intelligence-form");
  if(form)form.onsubmit=async e=>{
