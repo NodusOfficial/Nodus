@@ -54,3 +54,14 @@ The first connected signal classes are scheduled-worker failures, persisted-task
 A manual GitHub Actions workflow, `.github/workflows/improvement-candidate-evaluation.yml`, now provides the next safe stage for a human-prepared candidate branch. It checks out the trusted evaluator separately from the candidate, then runs syntax/contract checks, unit tests and the Worker build inside an ephemeral Node container with no network, no credentials, a read-only root filesystem and bounded CPU, memory and process count. The evaluation artifact records each check and its output.
 
 The evaluator does not write to GitHub, open a pull request, approve a proposal, merge or deploy. A passing result is evidence for human review, not an authorization signal. The workflow is manually dispatched after this workflow file reaches the default branch.
+
+
+### Investigation packets
+
+Recurring improvement proposals now include a deterministic investigation packet. It maps a failure class to an allowlisted subsystem, plausible causes, repository files, regression tests, diagnostic steps and the evidence needed to confirm a root cause. Only bounded numeric counters are copied from the supplied evidence object; free-text stack traces, customer content, emails and arbitrary paths are not propagated into the packet. The packet is explicitly a hypothesis, not a confirmed diagnosis or generated patch.
+
+### Validated-candidate review handoff
+
+The manual candidate-evaluation workflow now has a review handoff. The operator supplies a candidate branch, a base branch and a proposal key. The workflow first executes the candidate in the isolated evaluator. Only if all checks pass does a final trusted step use a narrowly scoped workflow token (pull-requests: write, contents: read) to open a draft pull request. The candidate process never receives that token. Existing draft PRs for the same head/base pair are detected to avoid duplicates. The workflow never approves, merges or deploys.
+
+The workflow must exist on the default branch before GitHub exposes it for manual dispatch. It still requires a human-prepared candidate branch: model-driven patch generation is not implemented by this change.
