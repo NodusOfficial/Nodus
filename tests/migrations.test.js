@@ -45,3 +45,24 @@ test("specialist runtime stores tenant-scoped jobs, steps and reviewable assets"
  assert.match(sql,/review_status IN \('draft','accepted','rejected'\)/);
  assert.match(sql,/customer_agent_assets_workspace_idx/);
 });
+
+
+test("NODUS asset provenance migration accepts current onboarding values and records immutable versions", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216000000_asset_provenance_and_onboarding_compatibility.sql", import.meta.url), "utf8");
+  assert.match(migration, /software_agency/);
+  assert.match(migration, /recruitment_firm/);
+  assert.match(migration, /consultancy/);
+  assert.match(migration, /b2b_saas/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.operational_asset_versions/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.operational_asset_verifications/);
+  assert.match(migration, /operational_asset_version_capture/);
+  assert.match(migration, /private\.is_org_member\(organization_id\)/);
+});
+
+test("asset verification RPC uses invoker privileges and narrow column grants", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216000001_invoker_asset_verification.sql", import.meta.url), "utf8");
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /grant update \(last_verified_at,last_verified_by\)/i);
+  assert.match(migration, /members add operational asset verifications/);
+  assert.doesNotMatch(migration, /security definer/i);
+});
