@@ -295,6 +295,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     signal_id: improvementProposal?.signal_id || null,
     occurrence_count: improvementProposal?.occurrence_count || 0,
     proposal_key: improvementProposal?.proposal_key || null,
+    investigation: improvementProposal?.investigation || null,
     policy: "Repeated failures produce evidence-linked proposals only; no code execution, merge, deployment, or customer-facing action."
   };
   report.experience_learning = learning;
