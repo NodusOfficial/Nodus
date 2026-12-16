@@ -45,3 +45,16 @@ test("specialist runtime stores tenant-scoped jobs, steps and reviewable assets"
  assert.match(sql,/review_status IN \('draft','accepted','rejected'\)/);
  assert.match(sql,/customer_agent_assets_workspace_idx/);
 });
+
+
+test("public source observation and provenance-bound business memory migrations are tenant-scoped", async () => {
+  const sources = await readFile(new URL("../schema/0023_public_source_observations.sql", import.meta.url), "utf8");
+  const memory = await readFile(new URL("../schema/0024_source_asserted_business_memory.sql", import.meta.url), "utf8");
+  assert.match(sources, /customer_intelligence_sources/);
+  assert.match(sources, /customer_intelligence_observations/);
+  assert.match(sources, /workspace_id TEXT NOT NULL REFERENCES customer_workspaces\(id\) ON DELETE CASCADE/);
+  assert.match(memory, /customer_intelligence_memory/);
+  assert.match(memory, /source_observation_id TEXT NOT NULL REFERENCES customer_intelligence_observations/);
+  assert.match(memory, /epistemic_status IN \('source_asserted','verified','disputed','superseded'\)/);
+  assert.match(memory, /UNIQUE\(workspace_id,memory_key\)/);
+});
