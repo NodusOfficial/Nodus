@@ -164,3 +164,50 @@ The product contract is now defined in [PRODUCT_DIRECTIVE.md](PRODUCT_DIRECTIVE.
 - [ ] Validate the first paid pilot against baseline and post-deployment commitment follow-through metrics.
 
 **Commercial boundary:** The first sellable vertical remains revenue-related commitments and sales follow-through. Broader email, CRM, meeting, calendar, project, service, invoice and contractual capture must not be advertised as live until the relevant source integrations and end-to-end tests exist. Revenue Protected and other derived metrics must not be shown until their definitions, data provenance and attribution rules are implemented.
+
+
+## Current implementation status — 16 December 2026
+
+This section supersedes earlier unchecked source-level foundations where the implementation has since advanced. It does not override the live release blockers above.
+
+### Reality intake and visitor-to-workspace handoff
+- [x] Visitor can submit a business description before signup and receive five structured provisional views: Reality, Commitment, Revenue, Risk and Execution.
+- [x] Every extracted item must carry an exact contiguous source quote from the submitted description. Factual fields must also appear exactly within that quote.
+- [x] Unsupported claims are rejected; missing information is surfaced; contradictions are explicitly marked not checked.
+- [x] The original description is not persisted. Only the visitor-approved structured assets and quoted excerpts are transferred in same-browser session storage.
+- [x] The user explicitly opts in before transfer; the import is restricted to the newly created workspace and is idempotent.
+- [x] Imported assets and commitments are marked provisional and unverified. No inferred deadline, revenue value, owner or business outcome is treated as verified.
+- [x] The import RPC is SECURITY INVOKER, editor-gated, bounded and protected against replay.
+- [ ] Live browser acceptance of the full visitor → email link → new workspace → asset import journey on the deployed preview.
+- [ ] Authenticated two-tenant adversarial test with separate sessions.
+
+### Persistent learning and correction
+- [x] Recommendation dispositions and scored outcomes are stored separately.
+- [x] Prediction accuracy is computed once per recommendation, segmented by finding type, worker, customer and industry.
+- [x] Monthly calibration runs on a scheduled job; it requires at least five scored observations per segment and applies bounded adjustments only to future predictions.
+- [x] Future priority scoring uses the latest disposition and latest scored prediction per recommendation, not repeated clicks. It requires five distinct recommendations and applies a bounded adjustment of up to eight points.
+- [x] Asset usage, user feedback and observed outcome-improvement signals are stored. Asset scoring uses the specified 40/40/20 weighting and remains unscored when outcome evidence or user feedback is missing.
+- [x] A rollback-only database exercise verified the five-observation threshold, deduplication of repeated feedback, and a bounded priority adjustment. All fixture rows were rolled back.
+- [ ] Automatic asset-generation pattern replication/redesign. Current scores emit a learning signal; they do not yet rewrite or replicate generation strategies.
+- [ ] Validate prediction accuracy and calibration with real customer outcomes. Current history has no scored predictions.
+
+### Briefings
+- [x] Daily and weekly briefing structures are persisted and tenant-scoped.
+- [x] Daily briefings report changes, improvements, deterioration, attention and emerging opportunities.
+- [x] Weekly briefings report outcomes, missed deadlines, newly elevated risks, verified value and proposed operational changes.
+- [x] Only verified outcomes contribute to verified-value totals; missing records are not interpreted as proof that no activity occurred.
+- [x] Daily briefing schedule and monthly calibration schedule are registered in pg_cron.
+- [ ] Verify a complete weekly briefing after the next scheduled weekly run and inspect source-linked content with a real tenant dataset.
+
+### Security and deployment status
+- [x] The public calibration RPC is no longer executable by anon/authenticated API roles; only service_role can call it. The scheduled monthly job uses the private entry point.
+- [x] Supabase security advisor no longer reports an authenticated SECURITY DEFINER RPC for calibration.
+- [ ] Enable Supabase leaked-password protection in Auth settings.
+- [ ] Complete OAuth/recovery configuration and end-to-end authentication testing.
+- [ ] Complete deployed two-tenant isolation and account lifecycle acceptance.
+- [ ] Complete external-source integrations (email, meetings, documents and CRM). These are not currently connected and must not be marketed as live.
+- [ ] Complete legal, privacy, backup-restore and incident-response reviews.
+
+**Current database evidence:** the connected Supabase project has one auth user and one organization, but zero organization memberships, zero operational assets, six existing recommendations and zero scored predictions. A daily briefing exists. This is not a customer workspace and does not establish customer outcomes.
+
+**Release rule remains unchanged:** the preview is not production. No customer data should be onboarded until authentication, tenant isolation, account lifecycle and operational controls pass. No commercial or revenue improvement claim is supported yet.
