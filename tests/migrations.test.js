@@ -165,3 +165,15 @@ test("priority learning uses unique latest feedback and scored outcomes with a m
   assert.match(migration, /greatest\(0,least\(100,v_finding\.base_score \+ v_feedback::integer\)\)/);
   assert.doesNotMatch(migration, /sum\(case f\.feedback_status/);
 });
+
+test("RLS policies cache auth identity and remove redundant permissive policies and indexes", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216155000_rls_policy_performance_cleanup.sql", import.meta.url), "utf8");
+  assert.match(migration, /actor_user_id=\(select auth\.uid\(\)\)/);
+  assert.match(migration, /created_by=\(select auth\.uid\(\)\)/);
+  assert.match(migration, /drop policy if exists "admins manage integration connections"/);
+  assert.match(migration, /admins create integration connections/);
+  assert.match(migration, /drop policy if exists "admins manage settings"/);
+  assert.match(migration, /admins create settings/);
+  assert.match(migration, /drop policy if exists "members update operational asset verification fields"/);
+  assert.match(migration, /drop index if exists public\.operations_feed_org_published_idx/);
+});
