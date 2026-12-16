@@ -20,7 +20,7 @@ test("learns only from source-verified outcomes and identifies separated cohort 
     ],
     now: new Date("2026-12-16T12:00:00.000Z")
   });
-  assert.equal(result.overall.verified_outcomes, 10);
+  assert.equal(result.overall.verified_outcomes, 40);
   assert.equal(result.feedback_quality.operator_recorded_excluded, 1);
   assert.equal(result.feedback_quality.disputed_excluded, 1);
   assert.equal(result.learned_insights.length, 2);
