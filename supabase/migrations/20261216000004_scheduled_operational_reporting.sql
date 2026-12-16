@@ -246,6 +246,49 @@ revoke all on function private.generate_operational_report(uuid,text,timestamptz
 revoke all on function private.generate_due_daily_reports() from public, anon, authenticated;
 revoke all on function private.generate_due_weekly_reports() from public, anon, authenticated;
 
+
+-- Keep the five operational assets current on scheduled cycles as well as user-triggered runs.
+create or replace function private.run_all_nodus_cycles()
+returns integer
+language plpgsql
+security definer
+set search_path = public, private
+as $$
+declare
+  r record;
+  n integer := 0;
+  v_result jsonb;
+  v_cycle_id uuid;
+begin
+  for r in
+    select o.id
+    from public.organizations o
+    join public.organization_settings s on s.organization_id = o.id
+    where s.scheduled_analysis_enabled = true
+      and o.access_status <> 'suspended'
+      and not exists (
+        select 1 from public.orchestration_cycles c
+        where c.organization_id = o.id and c.status = 'completed'
+          and c.created_at > now() - make_interval(hours => s.analysis_interval_hours)
+      )
+  loop
+    begin
+      v_result := private.run_nodus_cycle(r.id, 'scheduled');
+      v_cycle_id := (v_result->>'cycle_id')::uuid;
+      perform private.refresh_operational_assets(r.id, v_cycle_id, null, null);
+      n := n + 1;
+    exception when others then
+      insert into public.events (organization_id, entity_type, event_type, payload)
+      values (r.id, 'scheduler', 'scheduled_intelligence_cycle_failed',
+        jsonb_build_object('message', sqlerrm, 'occurred_at', now()));
+    end;
+  end loop;
+  return n;
+end;
+$$;
+
+revoke all on function private.run_all_nodus_cycles() from public, anon, authenticated;
+
 do $$
 begin
   if exists (select 1 from pg_namespace where nspname = 'cron') then
