@@ -154,3 +154,14 @@ test("public calibration RPC is unavailable to customer API roles", async () => 
   assert.match(migration, /grant execute on function public\.calibrate_recommendation_confidence/);
   assert.match(migration, /to service_role/);
 });
+
+test("priority learning uses unique latest feedback and scored outcomes with a minimum sample", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216154000_outcome_weighted_priority_learning.sql", import.meta.url), "utf8");
+  assert.match(migration, /select distinct on \(f\.recommendation_id\)/);
+  assert.match(migration, /select distinct on \(o\.recommendation_id\)/);
+  assert.match(migration, /o\.prediction_correct is not null/);
+  assert.match(migration, /v_feedback_count<5/);
+  assert.match(migration, /feedback_minimum_sample',5/);
+  assert.match(migration, /greatest\(0,least\(100,v_finding\.base_score \+ v_feedback::integer\)\)/);
+  assert.doesNotMatch(migration, /sum\(case f\.feedback_status/);
+});
