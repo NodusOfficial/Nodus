@@ -36,3 +36,12 @@ test("visitor reality handoff is imported only into the newly created target wor
   assert.match(workspace,/sessionStorage\.removeItem\(realityHandoffKey\)/);
   assert.match(workspace,/Five provisional assets imported/);
 });
+
+test("asset library renders provisional visitor structures and source excerpts as first-class records", async () => {
+  const workspace=await readFile(new URL("../workspace.js",import.meta.url),"utf8");
+  assert.match(workspace,/structuredItems=\[\.\.\./);
+  assert.match(workspace,/VISITOR-SUPPLIED · UNVERIFIED/);
+  assert.match(workspace,/Structured items/);
+  assert.match(workspace,/awaiting_observed_outcomes/);
+  assert.match(workspace,/Array\.isArray\(sourceRefs\)/);
+});
