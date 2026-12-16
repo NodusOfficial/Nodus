@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS customer_improvement_signals (
   first_seen_at TEXT NOT NULL,
   last_seen_at TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'observing' CHECK(status IN ('observing','proposal_created','resolved','ignored')),
-  UNIQUE(workspace_id,fingerprint)
+  UNIQUE(workspace_id,fingerprint),
+  UNIQUE(workspace_id,id)
 );
 CREATE INDEX IF NOT EXISTS customer_improvement_signals_recent_idx
   ON customer_improvement_signals(workspace_id,status,last_seen_at DESC);
@@ -20,7 +21,7 @@ CREATE INDEX IF NOT EXISTS customer_improvement_signals_recent_idx
 CREATE TABLE IF NOT EXISTS customer_improvement_proposals (
   id TEXT PRIMARY KEY,
   workspace_id TEXT NOT NULL REFERENCES customer_workspaces(id) ON DELETE CASCADE,
-  signal_id TEXT NOT NULL REFERENCES customer_improvement_signals(id) ON DELETE CASCADE,
+  signal_id TEXT NOT NULL,
   proposal_key TEXT NOT NULL,
   title TEXT NOT NULL,
   hypothesis TEXT NOT NULL,
@@ -32,7 +33,9 @@ CREATE TABLE IF NOT EXISTS customer_improvement_proposals (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   reviewed_at TEXT NOT NULL DEFAULT '',
-  UNIQUE(workspace_id,proposal_key)
+  UNIQUE(workspace_id,proposal_key),
+  UNIQUE(workspace_id,id),
+  FOREIGN KEY(workspace_id,signal_id) REFERENCES customer_improvement_signals(workspace_id,id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS customer_improvement_proposals_review_idx
   ON customer_improvement_proposals(workspace_id,approval_status,created_at DESC);
@@ -40,7 +43,7 @@ CREATE INDEX IF NOT EXISTS customer_improvement_proposals_review_idx
 CREATE TABLE IF NOT EXISTS customer_improvement_evaluations (
   id TEXT PRIMARY KEY,
   workspace_id TEXT NOT NULL REFERENCES customer_workspaces(id) ON DELETE CASCADE,
-  proposal_id TEXT NOT NULL REFERENCES customer_improvement_proposals(id) ON DELETE CASCADE,
+  proposal_id TEXT NOT NULL,
   evaluation_version TEXT NOT NULL,
   sample_size INTEGER NOT NULL DEFAULT 0 CHECK(sample_size >= 0),
   baseline_json TEXT NOT NULL DEFAULT '{}',
@@ -48,7 +51,8 @@ CREATE TABLE IF NOT EXISTS customer_improvement_evaluations (
   result TEXT NOT NULL CHECK(result IN ('passed','failed','inconclusive')),
   notes TEXT NOT NULL DEFAULT '',
   evaluated_at TEXT NOT NULL,
-  UNIQUE(workspace_id,proposal_id,evaluation_version)
+  UNIQUE(workspace_id,proposal_id,evaluation_version),
+  FOREIGN KEY(workspace_id,proposal_id) REFERENCES customer_improvement_proposals(workspace_id,id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS customer_improvement_evaluations_recent_idx
   ON customer_improvement_evaluations(workspace_id,evaluated_at DESC);
