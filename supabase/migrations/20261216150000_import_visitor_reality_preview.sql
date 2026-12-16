@@ -89,7 +89,7 @@ begin
       deadline,status,required_action,impact_description,created_by
     ) values(
       p_organization_id,v_client_id,v_title,v_quote,v_quote,'Visitor-provided business description',
-      left(coalesce(v_item->>'owner',''),180),v_deadline_at,'active','',
+      left(coalesce(v_item->>'owner',''),180),v_deadline_at,'open','',
       'Provisional commitment. Source supplied by visitor; independent verification is pending.',v_user
     ) returning id into v_commitment_id;
     v_commitments_created:=v_commitments_created+1;

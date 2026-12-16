@@ -25,6 +25,7 @@ test("workspace imports the visitor handoff as five unverified, versioned assets
   assert.match(migration,/pg_advisory_xact_lock/);
   for(const type of ["COMMITMENT_MAP","EXECUTION_QUEUE","RISK_REGISTER","OUTCOME_LEDGER","OPERATIONAL_MEMORY"])assert.ok(migration.includes(type));
   assert.match(migration,/visitor_supplied_unverified/);
+  assert.match(migration,/v_deadline_at,'open',''/);
   assert.match(migration,/on conflict\(organization_id,asset_type\) do update/i);
   assert.match(migration,/revoke all on function public\.import_visitor_reality_preview[\s\S]*from public,anon/i);
   assert.match(migration,/grant execute on function public\.import_visitor_reality_preview[\s\S]*to authenticated/i);
