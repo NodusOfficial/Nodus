@@ -45,3 +45,112 @@ test("specialist runtime stores tenant-scoped jobs, steps and reviewable assets"
  assert.match(sql,/review_status IN \('draft','accepted','rejected'\)/);
  assert.match(sql,/customer_agent_assets_workspace_idx/);
 });
+
+
+test("NODUS asset provenance migration accepts current onboarding values and records immutable versions", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216000000_asset_provenance_and_onboarding_compatibility.sql", import.meta.url), "utf8");
+  assert.match(migration, /software_agency/);
+  assert.match(migration, /recruitment_firm/);
+  assert.match(migration, /consultancy/);
+  assert.match(migration, /b2b_saas/);
+  assert.match(migration, /create table if not exists public\.operational_asset_versions/i);
+  assert.match(migration, /create table if not exists public\.operational_asset_verifications/i);
+  assert.match(migration, /operational_asset_version_capture/);
+  assert.match(migration, /private\.is_org_member\(organization_id\)/);
+});
+
+test("asset verification RPC uses invoker privileges and narrow column grants", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216000001_invoker_asset_verification.sql", import.meta.url), "utf8");
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /grant update \(last_verified_at,last_verified_by\)/i);
+  assert.match(migration, /members add operational asset verifications/);
+  assert.doesNotMatch(migration, /security definer/i);
+});
+
+
+test("workspace roles are enforced in RLS and intelligence entry points", async () => {
+  const roles = await readFile(new URL("../supabase/migrations/20261216000002_role_based_permissions_and_audit.sql", import.meta.url), "utf8");
+  const rpcs = await readFile(new URL("../supabase/migrations/20261216000003_enforce_roles_in_intelligence_rpcs.sql", import.meta.url), "utf8");
+  const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+  assert.match(roles, /private\.is_org_admin/);
+  assert.match(roles, /private\.is_org_editor/);
+  assert.match(roles, /admins delete commitments/);
+  assert.match(roles, /members read /);
+  assert.match(roles, /nodus_capture_recommendations/);
+  assert.match(rpcs, /not private\.is_org_editor/);
+  assert.match(workspace, /Viewer access/);
+  assert.match(workspace, /state\.role==="viewer"/);
+});
+
+
+test("measurable learning migration records outcomes, calibrates confidence and scores assets", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216010000_measurable_learning_loop.sql", import.meta.url), "utf8");
+  assert.match(migration, /expected_outcome text/);
+  assert.match(migration, /predicted_impact numeric/);
+  assert.match(migration, /prediction_correct boolean/);
+  assert.match(migration, /enrich_recommendation_learning_context/);
+  assert.match(migration, /independent_contradiction_check/);
+  assert.match(migration, /recommendation_outcomes_one_scored_prediction_idx/);
+  assert.match(migration, /distinct on \(organization_id,recommendation_id\)/i);
+  assert.match(migration, /outcome_evidence jsonb/);
+  assert.match(migration, /record_recommendation_observation/);
+  assert.match(migration, /score_recommendation_prediction/);
+  assert.match(migration, /grant select,insert on public\.recommendation_feedback to authenticated/i);
+  assert.match(migration, /members update recommendation prediction scores/);
+  assert.match(migration, /grant update \(prediction_correct,actual_impact,outcome_evidence,outcome_observed_at\)/i);
+  assert.match(migration, /calibrate_recommendation_confidence/);
+  assert.match(migration, /run_monthly_recommendation_calibration/);
+  assert.match(migration, /nodus-monthly-calibration/);
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /operational_asset_performance/);
+  assert.match(migration, /0\.4\*coalesce\(u\.usage_score,0\)\+0\.4\*f\.outcome_score\+0\.2\*f\.user_feedback_score/);
+});
+
+test("calibration aggregate writes are restricted behind the admin-checked definer RPC", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216132032_admin_only_calibration_executor.sql", import.meta.url), "utf8");
+  assert.match(migration, /alter function public\.calibrate_recommendation_confidence\(uuid,date,date\) security definer/i);
+  assert.match(migration, /set search_path = public, private/i);
+  assert.match(migration, /grant execute on function public\.calibrate_recommendation_confidence\(uuid,date,date\) to authenticated/i);
+  assert.doesNotMatch(migration, /grant insert on public\.recommendation_calibration_runs/i);
+});
+
+test("recommendation cards expose outcome and all three evidence states without overstating verification", async () => {
+  const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+  assert.match(workspace, /Expected outcome/);
+  assert.match(workspace, /Supporting evidence/);
+  assert.match(workspace, /Contradicting evidence/);
+  assert.match(workspace, /Missing evidence/);
+  assert.match(workspace, /independent sources were not queried/);
+});
+
+test("calibration applies after recommendation dimensions are enriched", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216150000_operational_briefings_and_calibration_order.sql", import.meta.url), "utf8");
+  assert.match(migration, /drop trigger if exists apply_recommendation_calibration/i);
+  assert.match(migration, /create trigger zz_apply_recommendation_calibration/i);
+  assert.match(migration, /before insert on public\.recommendations/i);
+});
+
+test("daily and weekly briefings are persisted from organization-scoped source records", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216150000_operational_briefings_and_calibration_order.sql", import.meta.url), "utf8");
+  for (const phrase of ["what_changed","what_improved","what_worsened","needs_attention","opportunities_emerged","outcomes_occurred","missed_deadlines","risks_increased","verified_value_by_currency","what_should_change"]) {
+    assert.ok(migration.includes(phrase), "briefing missing " + phrase);
+  }
+  assert.match(migration, /private\.refresh_operational_briefings/);
+  assert.match(migration, /nodus-daily-briefing/);
+  assert.match(migration, /private\.is_org_member\(organization_id\)/);
+  assert.match(migration, /verification_status='verified'/);
+});
+test("asset performance includes observed views and weighted interactions", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216152000_asset_usage_and_outcome_capture.sql", import.meta.url), "utf8");
+  assert.match(migration, /event_type='viewed'/);
+  assert.match(migration, /count\(\*\) filter\(where event_type in \('used','action_taken','shared','exported'\)\)\*15/);
+  assert.match(migration, /0\.4\*coalesce\(u\.usage_score,0\)\+0\.4\*f\.outcome_score\+0\.2\*f\.user_feedback_score/);
+});
+
+test("public calibration RPC is unavailable to customer API roles", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216153000_restrict_public_calibration_rpc.sql", import.meta.url), "utf8");
+  assert.match(migration, /revoke all on function public\.calibrate_recommendation_confidence/);
+  assert.match(migration, /from public, anon, authenticated/);
+  assert.match(migration, /grant execute on function public\.calibrate_recommendation_confidence/);
+  assert.match(migration, /to service_role/);
+});

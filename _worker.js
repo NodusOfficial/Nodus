@@ -220,6 +220,65 @@ async function handleApi(request, env) {
     });
   }
 
+  if(path==="/api/reality/preview"&&method==="POST"){
+    if(!env.AI||typeof env.AI.run!=="function")return json({error:"Reality preview is temporarily unavailable"},503);
+    const rate=await enforceRateLimit(request,db,env,"public-reality-preview",3,10*60*1000);
+    if(rate.unavailable)return json({error:"Preview protection is unavailable"},503);
+    if(!rate.allowed)return json({error:"You have reached the preview limit. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+    const globalRate=await enforceRateLimit(request,db,env,"public-reality-preview-global",60,24*60*60*1000,"global-reality-preview");
+    if(globalRate.unavailable)return json({error:"Preview protection is unavailable"},503);
+    if(!globalRate.allowed)return json({error:"The daily preview capacity has been reached. Try again tomorrow."},429,{"retry-after":String(globalRate.retryAfter)});
+    let body;try{body=await request.json()}catch{return json({error:"Send a valid JSON business description."},400)}
+    const description=typeof body?.description==="string"?body.description.trim():"";
+    if(description.length<30||description.length>3000)return json({error:"Describe the business in 30–3,000 characters."},400);
+    const model="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+    const system=[
+      "You are NODUS Reality Intake. Convert only the visitor-supplied business description into a provisional, evidence-linked operating model.",
+      "Never invent customers, people, projects, revenue, amounts, deadlines, owners, commitments, events, integrations, or outcomes.",
+      "A fact is admissible only when source_quote is an exact contiguous substring of the supplied description. Do not paraphrase source_quote.",
+      "For every optional factual field (customer, owner, deadline, amount, currency, stage, project), return null unless its exact value appears in source_quote.",
+      "Interpretations and proposed actions are not facts. Label them as analysis or proposed action, never as verified reality.",
+      "Do not turn vague goals into commitments. If no explicit commitment is stated, return an empty commitment_map and explain the missing information.",
+      "Do not infer financial figures. An empty revenue_map is correct when no explicit revenue evidence is supplied.",
+      "Contradicting evidence is not searched in this preview. State that explicitly; do not claim there is none.",
+      "Return only JSON: {business_summary:string,business_type:string|null,business_type_source_quote:string|null,reality_facts:[{entity_type:string,name:string,relationship:string,source_quote:string}], commitment_map:[{title:string,customer:string|null,owner:string|null,deadline:string|null,source_quote:string}], revenue_map:[{title:string,amount:string|null,currency:string|null,stage:string|null,source_quote:string}], risk_register:[{risk:string,impact:string,source_quote:string}], execution_queue:[{action:string,reason:string,source_quote:string}], missing_information:string[]}. business_type must be one of software_agency,recruitment_firm,consultancy,b2b_saas,marketing_agency,web_agency,service_business,recruitment,consulting or null. business_type_source_quote must be an exact excerpt that supports the classification.",
+      "Use empty arrays when evidence is absent. Keep the output concise and specific."
+    ].join(" ");
+    let raw="";
+    try{
+      const result=await env.AI.run(model,{messages:[{role:"system",content:system},{role:"user",content:JSON.stringify({business_description:description})}],max_tokens:1800,temperature:0});
+      raw=typeof result?.response==="string"?result.response:typeof result==="string"?result:"";
+    }catch{return json({error:"NODUS could not process this description. No assets were created."},502)}
+    let parsed;
+    try{parsed=JSON.parse(raw.replace(/^\s*```(?:json)?/i,"").replace(/```\s*$/,"").trim())}catch{return json({error:"The intelligence engine did not return valid structured assets. No result is being claimed."},502)}
+    const contains=(quote,value)=>typeof value==="string"&&value.trim()&&quote.includes(value.trim());
+    const source=(row)=>typeof row?.source_quote==="string"&&row.source_quote.length>=8&&description.includes(row.source_quote);
+    const clean=(rows,fields,factualFields=fields)=>Array.isArray(rows)?rows.filter(source).slice(0,12).map(row=>{
+      const quote=row.source_quote.slice(0,2000);
+      const out={source_quote:quote,verification_status:"visitor_supplied_unverified",confidence:null,confidence_status:"not_calibrated"};
+      for(const field of fields){
+        const value=typeof row[field]==="string"?row[field].trim().slice(0,300):null;
+        out[field]=value&&(factualFields.includes(field)?contains(quote,value):true)?value:null;
+      }
+      return out;
+    }):[];
+    const realityFacts=clean(parsed.reality_facts,["entity_type","name","relationship"],["entity_type","name"]);
+    const commitmentMap=clean(parsed.commitment_map,["title","customer","owner","deadline"],["customer","owner","deadline"]);
+    const revenueMap=clean(parsed.revenue_map,["title","amount","currency","stage"],["amount","currency","stage"]);
+    const riskRegister=clean(parsed.risk_register,["risk","impact"],[]);
+    const executionQueue=clean(parsed.execution_queue,["action","reason"],[]);
+    const suppliedQuotes=new Set([...realityFacts,...commitmentMap,...revenueMap,...riskRegister,...executionQueue].map(x=>x.source_quote));
+    const rejected=(Array.isArray(parsed.reality_facts)?parsed.reality_facts.length:0)+(Array.isArray(parsed.commitment_map)?parsed.commitment_map.length:0)+(Array.isArray(parsed.revenue_map)?parsed.revenue_map.length:0)+(Array.isArray(parsed.risk_register)?parsed.risk_register.length:0)+(Array.isArray(parsed.execution_queue)?parsed.execution_queue.length:0);
+    const accepted=[...realityFacts,...commitmentMap,...revenueMap,...riskRegister,...executionQueue].length;
+    const missing=Array.isArray(parsed.missing_information)?parsed.missing_information.filter(x=>typeof x==="string").map(x=>x.slice(0,240)).slice(0,12):[];
+    if(!commitmentMap.length)missing.unshift("No explicit customer commitment with a source quote was identified.");
+    if(!revenueMap.some(x=>x.amount))missing.unshift("No source-backed revenue amount was identified.");
+    const allowedBusinessTypes=new Set(["software_agency","recruitment_firm","consultancy","b2b_saas","marketing_agency","web_agency","service_business","recruitment","consulting"]);
+    const businessTypeQuote=typeof parsed.business_type_source_quote==="string"&&parsed.business_type_source_quote.length>=8&&description.includes(parsed.business_type_source_quote)?parsed.business_type_source_quote:null;
+    const suggestedBusinessType=businessTypeQuote&&allowedBusinessTypes.has(parsed.business_type)?parsed.business_type:null;
+    const businessSummary=typeof parsed.business_summary==="string"?parsed.business_summary.trim().slice(0,500):"";
+    return json({ok:true,provisional:true,persistence:"not_saved",generated_at:new Date().toISOString(),business_summary:businessSummary||"The supplied description has been structured into provisional assets.",business_summary_status:"model_interpretation_not_verified",suggested_business_type:suggestedBusinessType,business_type_source_quote:businessTypeQuote,assets:{reality_facts:realityFacts,commitment_map:commitmentMap,revenue_map:revenueMap,risk_register:riskRegister,execution_queue:executionQueue},missing_information:[...new Set(missing)],evidence_status:{visitor_supplied_quotes:accepted,contradictory_sources:"not_checked",missing_information:missing.length,rejected_unquoted_claims:Math.max(0,rejected-accepted)},notice:"Provisional analysis of the text you supplied. Every displayed item includes an exact source quote. No external sources were checked; contradictions remain unknown. Nothing has been saved or executed. You can explicitly transfer this provisional structure into a new workspace; it remains unverified until checked against business records."});
+  }
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
     const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
