@@ -53,8 +53,8 @@ test("NODUS asset provenance migration accepts current onboarding values and rec
   assert.match(migration, /recruitment_firm/);
   assert.match(migration, /consultancy/);
   assert.match(migration, /b2b_saas/);
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.operational_asset_versions/);
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.operational_asset_verifications/);
+  assert.match(migration, /create table if not exists public\.operational_asset_versions/i);
+  assert.match(migration, /create table if not exists public\.operational_asset_verifications/i);
   assert.match(migration, /operational_asset_version_capture/);
   assert.match(migration, /private\.is_org_member\(organization_id\)/);
 });
