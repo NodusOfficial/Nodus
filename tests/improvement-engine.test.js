@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildImprovementCandidate, classifyImprovementFailure, recordImprovementSignal } from "../engine/improvement-engine.js";
+import { buildImprovementCandidate, buildInvestigationPlan, classifyImprovementFailure, recordImprovementSignal } from "../engine/improvement-engine.js";
 
 test("classifies failures without retaining raw customer data", () => {
   assert.equal(classifyImprovementFailure("D1 database constraint failed for customer@example.com"), "database");
@@ -65,4 +65,28 @@ test("persists repeated signals and opens one idempotent proposal per tenant", a
   assert.equal(second.occurrence_count, 2);
   assert.equal(state.proposalWrites, 1);
   assert.equal(state.signalStatus, "proposal_created");
+});
+
+
+test("builds a bounded, evidence-aware investigation plan from an allowlisted subsystem map", () => {
+  const plan = buildInvestigationPlan({
+    signalType: "verification_failure",
+    category: "task_verification",
+    occurrenceCount: 4,
+    evidence: { missing_count: 2, mismatch_count: 1, customer_email: "private@example.com", stack: "secret" }
+  });
+  assert.equal(plan.status, "hypothesis_for_human_investigation");
+  assert.equal(plan.subsystem, "worker_persistence_verification");
+  assert.ok(plan.inspect_files.includes("workers/sales-agent.js"));
+  assert.ok(plan.regression_tests.includes("tests/engine.test.js"));
+  assert.deepEqual(plan.observed_counters, { missing_count: 2, mismatch_count: 1 });
+  assert.equal(plan.root_cause_confirmed, false);
+  assert.equal(plan.code_generated, false);
+  assert.equal(plan.production_mutation, false);
+});
+
+test("unknown failure categories receive a safe generic investigation plan", () => {
+  const plan = buildInvestigationPlan({ signalType: "worker_failure", category: "../../etc/passwd", occurrenceCount: 2 });
+  assert.equal(plan.subsystem, "unclassified_worker_failure");
+  assert.deepEqual(plan.inspect_files, ["workers/sales-agent.js", "engine/improvement-engine.js"]);
 });
