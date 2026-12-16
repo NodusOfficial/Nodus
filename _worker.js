@@ -241,7 +241,7 @@ async function handleApi(request, env) {
       "Do not turn vague goals into commitments. If no explicit commitment is stated, return an empty commitment_map and explain the missing information.",
       "Do not infer financial figures. An empty revenue_map is correct when no explicit revenue evidence is supplied.",
       "Contradicting evidence is not searched in this preview. State that explicitly; do not claim there is none.",
-      "Return only JSON: {business_summary:string, reality_facts:[{entity_type:string,name:string,relationship:string,source_quote:string}], commitment_map:[{title:string,customer:string|null,owner:string|null,deadline:string|null,source_quote:string}], revenue_map:[{title:string,amount:string|null,currency:string|null,stage:string|null,source_quote:string}], risk_register:[{risk:string,impact:string,source_quote:string}], execution_queue:[{action:string,reason:string,source_quote:string}], missing_information:string[]}.",
+      "Return only JSON: {business_summary:string,business_type:string|null,business_type_source_quote:string|null,reality_facts:[{entity_type:string,name:string,relationship:string,source_quote:string}], commitment_map:[{title:string,customer:string|null,owner:string|null,deadline:string|null,source_quote:string}], revenue_map:[{title:string,amount:string|null,currency:string|null,stage:string|null,source_quote:string}], risk_register:[{risk:string,impact:string,source_quote:string}], execution_queue:[{action:string,reason:string,source_quote:string}], missing_information:string[]}. business_type must be one of software_agency,recruitment_firm,consultancy,b2b_saas,marketing_agency,web_agency,service_business,recruitment,consulting or null. business_type_source_quote must be an exact excerpt that supports the classification.",
       "Use empty arrays when evidence is absent. Keep the output concise and specific."
     ].join(" ");
     let raw="";
@@ -254,7 +254,7 @@ async function handleApi(request, env) {
     const contains=(quote,value)=>typeof value==="string"&&value.trim()&&quote.toLocaleLowerCase().includes(value.trim().toLocaleLowerCase());
     const source=(row)=>typeof row?.source_quote==="string"&&row.source_quote.length>=8&&description.includes(row.source_quote);
     const clean=(rows,fields,factualFields=fields)=>Array.isArray(rows)?rows.filter(source).slice(0,12).map(row=>{
-      const quote=row.source_quote;
+      const quote=row.source_quote.slice(0,2000);
       const out={source_quote:quote,verification_status:"visitor_supplied_unverified",confidence:null,confidence_status:"not_calibrated"};
       for(const field of fields){
         const value=typeof row[field]==="string"?row[field].trim().slice(0,300):null;
@@ -273,7 +273,11 @@ async function handleApi(request, env) {
     const missing=Array.isArray(parsed.missing_information)?parsed.missing_information.filter(x=>typeof x==="string").map(x=>x.slice(0,240)).slice(0,12):[];
     if(!commitmentMap.length)missing.unshift("No explicit customer commitment with a source quote was identified.");
     if(!revenueMap.some(x=>x.amount))missing.unshift("No source-backed revenue amount was identified.");
-    return json({ok:true,provisional:true,persistence:"not_saved",generated_at:new Date().toISOString(),business_summary:"This provisional structure contains only claims tied to exact excerpts from your description. The excerpts are not independently verified.",assets:{reality_facts:realityFacts,commitment_map:commitmentMap,revenue_map:revenueMap,risk_register:riskRegister,execution_queue:executionQueue},missing_information:[...new Set(missing)],evidence_status:{visitor_supplied_quotes:accepted,contradictory_sources:"not_checked",missing_information:missing.length,rejected_unquoted_claims:Math.max(0,rejected-accepted)},notice:"Provisional analysis of the text you supplied. Every displayed item includes an exact source quote. No external sources were checked; contradictions remain unknown. Nothing has been saved or executed. Create a workspace to verify and maintain these assets."});
+    const allowedBusinessTypes=new Set(["software_agency","recruitment_firm","consultancy","b2b_saas","marketing_agency","web_agency","service_business","recruitment","consulting"]);
+    const businessTypeQuote=typeof parsed.business_type_source_quote==="string"&&parsed.business_type_source_quote.length>=8&&description.includes(parsed.business_type_source_quote)?parsed.business_type_source_quote:null;
+    const suggestedBusinessType=businessTypeQuote&&allowedBusinessTypes.has(parsed.business_type)?parsed.business_type:null;
+    const businessSummary=typeof parsed.business_summary==="string"?parsed.business_summary.trim().slice(0,500):"";
+    return json({ok:true,provisional:true,persistence:"not_saved",generated_at:new Date().toISOString(),business_summary:businessSummary||"The supplied description has been structured into provisional assets.",business_summary_status:"model_interpretation_not_verified",suggested_business_type:suggestedBusinessType,business_type_source_quote:businessTypeQuote,assets:{reality_facts:realityFacts,commitment_map:commitmentMap,revenue_map:revenueMap,risk_register:riskRegister,execution_queue:executionQueue},missing_information:[...new Set(missing)],evidence_status:{visitor_supplied_quotes:accepted,contradictory_sources:"not_checked",missing_information:missing.length,rejected_unquoted_claims:Math.max(0,rejected-accepted)},notice:"Provisional analysis of the text you supplied. Every displayed item includes an exact source quote. No external sources were checked; contradictions remain unknown. Nothing has been saved or executed. You can explicitly transfer this provisional structure into a new workspace; it remains unverified until checked against business records."});
   }
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);

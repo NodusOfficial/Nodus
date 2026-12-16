@@ -6,6 +6,7 @@ const signalCopy={followup:"The customer, commitment, evidence, owner and next a
 document.querySelectorAll("[data-signal]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-signal]").forEach(x=>x.classList.toggle("active",x===btn));const out=$("#signal-result");if(out)out.textContent=signalCopy[btn.dataset.signal]||signalCopy.followup}));
 
 const build=$("#nodus-reality-build"),description=$("#nodus-business-description"),preview=$("#nodus-reality-result");
+const realityHandoffKey="nodus_reality_handoff_v1";let latestRealityPreview=null;
 const make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node};
 const renderAsset=(root,title,items,emptyText,fields)=>{
  const section=make("section","nx-reality-asset");section.append(make("h3",null,title));
@@ -22,7 +23,7 @@ if(build&&description&&preview){
  build.addEventListener("click",async()=>{
   const value=description.value.trim();
   if(value.length<30){preview.replaceChildren(make("p","nx-reality-error","Add at least 30 characters of business context."));description.focus();return}
-  build.disabled=true;build.textContent="Constructing reality…";preview.replaceChildren(make("p","nx-reality-loading","NODUS is extracting only claims that can be traced to your description."));
+  build.disabled=true;build.textContent="Constructing reality…";latestRealityPreview=null;try{sessionStorage.removeItem(realityHandoffKey)}catch{}preview.replaceChildren(make("p","nx-reality-loading","NODUS is extracting only claims that can be traced to your description."));
   try{
    const response=await fetch("/api/reality/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:value})});
    const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Reality construction failed.");
@@ -30,7 +31,7 @@ if(build&&description&&preview){
    const counts=make("div","nx-reality-counts");
    for(const [label,count] of [["Quoted source items",data.evidence_status.visitor_supplied_quotes],["Unquoted claims rejected",data.evidence_status.rejected_unquoted_claims],["Contradictions","Not checked"]]){const metric=make("div","nx-reality-count");metric.append(make("small",null,label),make("b",null,count));counts.append(metric)}
    preview.append(counts);
-   const assets=data.assets||{};
+   latestRealityPreview=data;const assets=data.assets||{};
    renderAsset(preview,"Reality Map",assets.reality_facts||[],"No directly quoted entities or relationships were identified.",["entity_type","relationship"]);
    renderAsset(preview,"Commitment Map",assets.commitment_map||[],"No explicit, source-backed commitments were identified. Add customer, owner and deadline details if they exist.",["customer","owner","deadline"]);
    renderAsset(preview,"Revenue Map",assets.revenue_map||[],"No source-backed revenue entries were identified. No revenue has been assumed.",["amount","currency","stage"]);
@@ -38,7 +39,7 @@ if(build&&description&&preview){
    renderAsset(preview,"Execution Queue",assets.execution_queue||[],"No proposed actions could be tied to a direct source quote.",["reason"]);
    if(data.missing_information?.length){const missing=make("section","nx-reality-missing");missing.append(make("h3",null,"Missing information"));const ul=make("ul");for(const item of data.missing_information)ul.append(make("li",null,item));missing.append(ul);preview.append(missing)}
    preview.append(make("p","nx-reality-notice",data.notice));
-   const actions=make("div","nx-reality-actions");const signup=make("a","nx-cta","Continue to workspace access ↗");signup.href="/signup";const retry=make("button","nx-quiet-button","Revise description");retry.type="button";retry.addEventListener("click",()=>description.focus());actions.append(signup,retry);preview.append(actions);
+   const transferNote=make("p","nx-reality-notice","To continue, NODUS will retain only these structured assets and quoted excerpts in this browser session until workspace setup finishes. Your original description is not retained. Nothing is sent to the workspace until you continue.");const actions=make("div","nx-reality-actions");const signup=make("button","nx-cta","Continue with these assets ↗");signup.type="button";signup.addEventListener("click",()=>{if(!latestRealityPreview){preview.replaceChildren(make("p","nx-reality-error","Build the reality preview again before continuing."));return;}try{const handoff={version:1,handoff_id:crypto.randomUUID(),generated_at:latestRealityPreview.generated_at,suggested_business_type:latestRealityPreview.suggested_business_type||null,business_type_source_quote:latestRealityPreview.business_type_source_quote||null,assets:latestRealityPreview.assets,missing_information:latestRealityPreview.missing_information,evidence_status:latestRealityPreview.evidence_status};sessionStorage.setItem(realityHandoffKey,JSON.stringify(handoff));location.href="/access?intent=reality";}catch(error){preview.append(make("p","nx-reality-error","This browser could not retain the provisional structure for transfer. Enable session storage and try again."));}});const retry=make("button","nx-quiet-button","Revise description");retry.type="button";retry.addEventListener("click",()=>description.focus());actions.append(signup,retry);preview.append(transferNote,actions);
   }catch(error){preview.replaceChildren(make("p","nx-reality-error",error.message))}
   finally{build.disabled=false;build.textContent="Construct business reality ↗"}
  });
