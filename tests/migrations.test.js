@@ -68,4 +68,6 @@ test("improvement control plane is tenant-scoped and approval-gated", async () =
   assert.match(sql, /workspace_id TEXT NOT NULL REFERENCES customer_workspaces\(id\) ON DELETE CASCADE/);
   assert.match(sql, /approval_status IN \('proposed','approved','rejected','testing','validated','failed','rolled_back'\)/);
   assert.match(sql, /UNIQUE\(workspace_id,proposal_key\)/);
+  assert.match(sql, /FOREIGN KEY\(workspace_id,signal_id\) REFERENCES customer_improvement_signals\(workspace_id,id\)/);
+  assert.match(sql, /FOREIGN KEY\(workspace_id,proposal_id\) REFERENCES customer_improvement_proposals\(workspace_id,id\)/);
 });
