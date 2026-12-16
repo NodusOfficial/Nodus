@@ -35,12 +35,12 @@ function extractPage(html) {
   const descriptionTag = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["'][^>]*>/i)
     || html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["'][^>]*>/i);
   const description = decodeEntities(descriptionTag?.[1] || "").replace(/\s+/g, " ").trim().slice(0, 400);
-  const mainContent = html.match(/<(main|article)\\b[^>]*>[\\s\\S]*?<\\/\\1>/i)?.[0] || html;
+  const mainContent = html.match(/<(main|article)\b[^>]*>[\s\S]*?<\/\\1>/i)?.[0] || html;
   const text = decodeEntities(mainContent
-    .replace(/<(script|style|noscript|svg|template|nav|header|footer|aside)[^>]*>[\\s\\S]*?<\\/\\1>/gi, " ")
-    .replace(/<!--[\\s\\S]*?-->/g, " ")
+    .replace(/<(script|style|noscript|svg|template|nav|header|footer|aside)[^>]*>[\s\S]*?<\/\\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/\\s+/g, " "))
+    .replace(/\s+/g, " "))
     .trim();
   return { title, description, excerpt: text.slice(0, MAX_EXCERPT_CHARS), content_length: text.length, hash_text: text };
 }
