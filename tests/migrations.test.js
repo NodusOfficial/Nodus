@@ -140,3 +140,9 @@ test("daily and weekly briefings are persisted from organization-scoped source r
   assert.match(migration, /private\.is_org_member\(organization_id\)/);
   assert.match(migration, /verification_status='verified'/);
 });
+test("asset performance includes observed views and weighted interactions", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261216152000_asset_usage_and_outcome_capture.sql", import.meta.url), "utf8");
+  assert.match(migration, /event_type='viewed'/);
+  assert.match(migration, /count\(\*\) filter\(where event_type in \('used','action_taken','shared','exported'\)\)\*15/);
+  assert.match(migration, /0\.4\*coalesce\(u\.usage_score,0\)\+0\.4\*f\.outcome_score\+0\.2\*f\.user_feedback_score/);
+});
