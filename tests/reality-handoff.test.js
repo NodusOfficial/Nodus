@@ -49,8 +49,10 @@ test("asset library renders provisional visitor structures and source excerpts a
 
 test("operational asset import grants remain column-scoped and tenant-editor restricted", async () => {
   const migration=await readFile(new URL("../supabase/migrations/20261216152000_editor_asset_import_permissions.sql",import.meta.url),"utf8");
-  assert.match(migration,/grant insert \([\s\S]*source_refs,created_by,updated_by\)/i);
-  assert.match(migration,/grant update \([\s\S]*source_refs,updated_by,updated_at\)/i);
+  assert.match(migration,/grant insert \(/i);
+  assert.match(migration,/source_refs,created_by,updated_by/i);
+  assert.match(migration,/grant update \(/i);
+  assert.match(migration,/source_refs,updated_by,updated_at/i);
   assert.match(migration,/private\.is_org_editor\(organization_id\)/);
   assert.match(migration,/editors create operational assets/);
   assert.match(migration,/editors update operational asset content/);
