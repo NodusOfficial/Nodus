@@ -257,7 +257,7 @@ begin
   )
   select p_organization_id,dimension_type,dimension_key,p_window_start,p_window_end,total,correct,
     correct::numeric/nullif(total,0),mean_confidence,
-    greatest(-0.1,least(0.1,(correct::numeric/nullif(total,0))-mean_confidence))
+    case when total>=5 then greatest(-0.1,least(0.1,(correct::numeric/nullif(total,0))-mean_confidence)) else 0 end
   from dimensions
   on conflict (organization_id,dimension_type,dimension_key,window_start,window_end)
   do update set total_predictions=excluded.total_predictions,
@@ -304,3 +304,47 @@ left join usage u on u.organization_id=a.organization_id and u.asset_id=a.id
 left join feedback f on f.organization_id=a.organization_id and f.asset_id=a.id;
 
 grant select on public.operational_asset_performance to authenticated;
+
+-- Apply only evidence-backed, sufficiently sampled calibration to future predictions.
+-- Historical prediction confidence is immutable.
+create or replace function private.apply_recommendation_calibration()
+returns trigger
+language plpgsql
+security invoker
+set search_path to public,private
+as $function$
+declare
+  v_adjustment numeric := 0;
+  v_dimensions integer := 0;
+begin
+  select coalesce(sum(latest.confidence_adjustment),0),count(*)
+    into v_adjustment,v_dimensions
+  from (
+    select distinct on (dimension_type,dimension_key)
+      dimension_type,dimension_key,confidence_adjustment,total_predictions
+    from public.recommendation_calibration_runs
+    where organization_id=new.organization_id
+      and window_end<=current_date
+      and total_predictions>=5
+      and (
+        (dimension_type='type' and dimension_key=new.source_finding_type)
+        or (dimension_type='worker' and new.worker_type is not null and dimension_key=new.worker_type)
+        or (dimension_type='customer' and new.customer_id is not null and dimension_key=new.customer_id::text)
+        or (dimension_type='industry' and dimension_key=(select industry from public.organizations where id=new.organization_id))
+      )
+    order by dimension_type,dimension_key,created_at desc
+  ) latest;
+  if v_dimensions>0 then
+    new.confidence:=greatest(0,least(1,new.confidence+v_adjustment/v_dimensions));
+    new.confidence_basis:=coalesce(new.confidence_basis,'{}'::jsonb)
+      || jsonb_build_object('calibration_applied',true,'calibration_adjustment',round(v_adjustment/v_dimensions,4),
+        'calibration_dimensions',v_dimensions,'calibration_minimum_sample',5);
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists apply_recommendation_calibration on public.recommendations;
+create trigger apply_recommendation_calibration
+before insert on public.recommendations
+for each row execute function private.apply_recommendation_calibration();

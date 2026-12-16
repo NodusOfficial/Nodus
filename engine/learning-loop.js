@@ -31,7 +31,7 @@ export function calibrateConfidence(observations=[],{minimumSample=5,maxAdjustme
 
 export function scoreAsset({usageScore=0,outcomeScore=null,userFeedbackScore=null}={}) {
   const usage=clamp(Number(usageScore)||0,0,100);
-  if(!Number.isFinite(Number(outcomeScore))||!Number.isFinite(Number(userFeedbackScore)))
+  if(outcomeScore===null||outcomeScore===undefined||userFeedbackScore===null||userFeedbackScore===undefined||!Number.isFinite(Number(outcomeScore))||!Number.isFinite(Number(userFeedbackScore)))
     return {score:null,status:"insufficient_feedback"};
   const score=Math.round((0.4*usage+0.4*clamp(Number(outcomeScore),0,100)+0.2*clamp(Number(userFeedbackScore),0,100))*100)/100;
   return {score,status:score<40?"redesign":score>=75?"replicate_pattern":"monitor"};
