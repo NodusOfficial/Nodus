@@ -89,7 +89,9 @@ test("visitor reality preview returns only source-quoted provisional assets and 
   assert.equal(data.assets.revenue_map[0].currency,null);
   assert.equal(data.assets.risk_register.length,1);
   assert.equal(data.assets.execution_queue.length,1);
-  assert.equal(data.evidence_status.contradicting,"not_checked");
+  assert.equal(data.evidence_status.contradictory_sources,"not_checked");
+  assert.equal(data.assets.commitment_map[0].confidence,null);
+  assert.equal(data.assets.commitment_map[0].confidence_status,"not_calibrated");
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM leads").get().n,0);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM agent_runs").get().n,0);
  }finally{sqlite.close()}

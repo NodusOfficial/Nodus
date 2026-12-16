@@ -255,7 +255,7 @@ async function handleApi(request, env) {
     const source=(row)=>typeof row?.source_quote==="string"&&row.source_quote.length>=8&&description.includes(row.source_quote);
     const clean=(rows,fields,factualFields=fields)=>Array.isArray(rows)?rows.filter(source).slice(0,12).map(row=>{
       const quote=row.source_quote;
-      const out={source_quote:quote,verification_status:"visitor_supplied_unverified",confidence:0.65};
+      const out={source_quote:quote,verification_status:"visitor_supplied_unverified",confidence:null,confidence_status:"not_calibrated"};
       for(const field of fields){
         const value=typeof row[field]==="string"?row[field].trim().slice(0,300):null;
         out[field]=value&&(factualFields.includes(field)?contains(quote,value):true)?value:null;
@@ -273,7 +273,7 @@ async function handleApi(request, env) {
     const missing=Array.isArray(parsed.missing_information)?parsed.missing_information.filter(x=>typeof x==="string").map(x=>x.slice(0,240)).slice(0,12):[];
     if(!commitmentMap.length)missing.unshift("No explicit customer commitment with a source quote was identified.");
     if(!revenueMap.some(x=>x.amount))missing.unshift("No source-backed revenue amount was identified.");
-    return json({ok:true,provisional:true,persistence:"not_saved",generated_at:new Date().toISOString(),business_summary:typeof parsed.business_summary==="string"?parsed.business_summary.slice(0,600):"Initial business reality model generated from the supplied description.",assets:{reality_facts:realityFacts,commitment_map:commitmentMap,revenue_map:revenueMap,risk_register:riskRegister,execution_queue:executionQueue},missing_information:[...new Set(missing)],evidence_status:{supporting:accepted,contradicting:"not_checked",missing:missing.length,rejected_unquoted_claims:Math.max(0,rejected-accepted)},notice:"Provisional analysis of the text you supplied. Every displayed item includes an exact source quote. No external sources were checked; contradictions remain unknown. Nothing has been saved or executed. Create a workspace to verify and maintain these assets."});
+    return json({ok:true,provisional:true,persistence:"not_saved",generated_at:new Date().toISOString(),business_summary:"This provisional structure contains only claims tied to exact excerpts from your description. The excerpts are not independently verified.",assets:{reality_facts:realityFacts,commitment_map:commitmentMap,revenue_map:revenueMap,risk_register:riskRegister,execution_queue:executionQueue},missing_information:[...new Set(missing)],evidence_status:{visitor_supplied_quotes:accepted,contradictory_sources:"not_checked",missing_information:missing.length,rejected_unquoted_claims:Math.max(0,rejected-accepted)},notice:"Provisional analysis of the text you supplied. Every displayed item includes an exact source quote. No external sources were checked; contradictions remain unknown. Nothing has been saved or executed. Create a workspace to verify and maintain these assets."});
   }
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);

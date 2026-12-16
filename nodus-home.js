@@ -28,7 +28,7 @@ if(build&&description&&preview){
    const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Reality construction failed.");
    const summary=make("div","nx-reality-summary");summary.append(make("h3",null,"Initial business reality"),make("p",null,data.business_summary),make("small","nx-reality-status","PROVISIONAL · NOT SAVED · NOT VERIFIED"));preview.replaceChildren(summary);
    const counts=make("div","nx-reality-counts");
-   for(const [label,count] of [["Facts",data.evidence_status.supporting],["Unquoted claims rejected",data.evidence_status.rejected_unquoted_claims],["Contradictions","Not checked"]]){const metric=make("div","nx-reality-count");metric.append(make("small",null,label),make("b",null,count));counts.append(metric)}
+   for(const [label,count] of [["Quoted source items",data.evidence_status.visitor_supplied_quotes],["Unquoted claims rejected",data.evidence_status.rejected_unquoted_claims],["Contradictions","Not checked"]]){const metric=make("div","nx-reality-count");metric.append(make("small",null,label),make("b",null,count));counts.append(metric)}
    preview.append(counts);
    const assets=data.assets||{};
    renderAsset(preview,"Reality Map",assets.reality_facts||[],"No directly quoted entities or relationships were identified.",["entity_type","relationship"]);
