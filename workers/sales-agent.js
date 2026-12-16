@@ -232,15 +232,15 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
         leadIds: leads.map(item => item.id),
         publicObservations: publicSourceObservation.observations
       });
+      for (const update of validated.memory_updates) {
+        const savedMemory = await db.prepare("INSERT INTO customer_intelligence_memory (id,workspace_id,source_id,source_observation_id,memory_key,claim,evidence_excerpt,source_url,epistemic_status,confidence,first_seen_at,last_seen_at) VALUES (?,?,?,?,?,?,?,?, 'source_asserted',0.5,?,?) ON CONFLICT(workspace_id,memory_key) DO UPDATE SET source_id=excluded.source_id,source_observation_id=excluded.source_observation_id,claim=excluded.claim,evidence_excerpt=excluded.evidence_excerpt,source_url=excluded.source_url,confidence=0.5,last_seen_at=excluded.last_seen_at WHERE customer_intelligence_memory.epistemic_status='source_asserted'")
+          .bind(crypto.randomUUID(), workspaceId, update.source_id, update.source_observation_id,
+            update.memory_key, update.claim, update.evidence_excerpt, update.source_url, createdAt, createdAt).run();
+        memoryUpdatesWritten += Number(savedMemory.meta?.changes || 0);
+      }
       for (const observation of publicSourceObservation.observations.filter(item => item.analysis_status === "pending")) {
         await db.prepare("UPDATE customer_intelligence_observations SET analysis_status='completed',analysed_at=? WHERE workspace_id=? AND id=? AND analysis_status='pending'")
           .bind(createdAt, workspaceId, observation.id).run();
-      }
-      for (const update of validated.memory_updates) {
-        await db.prepare("INSERT INTO customer_intelligence_memory (id,workspace_id,source_id,source_observation_id,memory_key,claim,evidence_excerpt,source_url,epistemic_status,confidence,first_seen_at,last_seen_at) VALUES (?,?,?,?,?,?,?,?, 'source_asserted',0.5,?,?) ON CONFLICT(workspace_id,memory_key) DO UPDATE SET source_id=excluded.source_id,source_observation_id=excluded.source_observation_id,claim=excluded.claim,evidence_excerpt=excluded.evidence_excerpt,source_url=excluded.source_url,confidence=0.5,last_seen_at=excluded.last_seen_at WHERE customer_intelligence_memory.epistemic_status='source_asserted'")
-          .bind(crypto.randomUUID(), workspaceId, update.source_id, update.source_observation_id,
-            update.memory_key, update.claim, update.evidence_excerpt, update.source_url, createdAt, createdAt).run();
-        memoryUpdatesWritten++;
       }
       report = { ...report, strategic_analysis: validated, ai_status: "completed" };
       model = MODEL;
@@ -248,7 +248,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       report.ai_status = "unavailable_or_invalid_output; deterministic_review_retained";
     }
   } else {
-    report.ai_status = "workers_ai_unavailable_or_no_leads";
+    report.ai_status = "workers_ai_unavailable_or_no_pending_evidence";
   }
 
   report.experience_learning = learning;
