@@ -1,0 +1,47 @@
+/* NODUS workspace experience layer — keeps existing data views and auth wiring intact. */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(6,7,10,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.primary-nav{display:flex;align-items:center;gap:6px}
+.primary-nav a{padding:7px 9px;border-radius:7px;color:#8993a2;font-size:11px;transition:background .2s,color .2s}
+.primary-nav a:hover,.primary-nav a.active{background:#151b25;color:#e8b26d}
+#open-assistant{border-color:#5b4934;color:#e8b26d;background:#14130f;white-space:nowrap}
+#open-assistant:hover{border-color:#e8b26d;background:#1b1914}
+.page-heading h1{letter-spacing:-.055em}
+.page-content{max-width:1500px}
+.panel,.metric-card,.record-card,.recommendation,.form-panel{box-shadow:0 8px 30px #0002}
+.panel{border-radius:13px}
+.metric-card{border-radius:12px}
+.panel-head h2{letter-spacing:-.02em}
+.side-nav a{transition:background .18s,color .18s,transform .18s}
+.side-nav a:hover{transform:translateX(2px)}
+.assistant-drawer[hidden]{display:none}
+.assistant-drawer{position:fixed;z-index:120;top:76px;right:0;bottom:0;width:min(410px,calc(100vw - 24px));display:flex;flex-direction:column;background:#0b1017;border-left:1px solid #2a3544;box-shadow:-28px 0 75px #0008;animation:assistant-in .24s cubic-bezier(.22,1,.36,1)}
+@keyframes assistant-in{from{opacity:.5;transform:translateX(22px)}to{opacity:1;transform:none}}
+.assistant-drawer-head{height:68px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #202938}
+.assistant-drawer-head>div{display:flex;align-items:center;gap:11px}
+.assistant-orb{width:34px;height:34px;border:1px solid #70583a;border-radius:9px;display:grid;place-items:center;background:#171811}
+.assistant-orb img{width:23px;height:23px;object-fit:contain}
+.assistant-drawer-head strong{display:block;font:600 13px Manrope}
+.assistant-drawer-head small{display:block;margin-top:3px;color:#87909f;font-size:10px}
+.assistant-close{width:31px;height:31px;border:1px solid #2a3544;border-radius:8px;background:#111720;color:#b9c2cf;font-size:22px;line-height:1}
+.assistant-drawer-context{padding:12px 18px;border-bottom:1px solid #202938;color:#87909f;font:9px 'DM Mono';letter-spacing:.09em}
+.assistant-drawer-context .live-dot{display:inline-block;margin-right:7px}
+#assistant-context-org{float:right;color:#c3ccd7;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.assistant-drawer-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.assistant-welcome{margin:auto 0;padding:18px 4px}
+.assistant-welcome .eyebrow{font-size:9px}
+.assistant-welcome h2{font:600 22px/1.2 Manrope;letter-spacing:-.04em;margin:14px 0 9px}
+.assistant-welcome p{color:#96a1b0;font-size:12px;line-height:1.75;max-width:310px}
+.assistant-message{max-width:94%;padding:12px 13px;border:1px solid #293544;background:#141b25;border-radius:10px 10px 10px 3px}
+.assistant-message.user{align-self:flex-end;background:#1a2532;border-color:#354456;border-radius:10px 10px 3px 10px}
+.assistant-message small{display:block;color:#e8b26d;font:9px 'DM Mono';letter-spacing:.08em;margin-bottom:7px}
+.assistant-message p{margin:0;color:#d0d7e0;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.assistant-message time{display:block;margin-top:8px;color:#728092;font:9px 'DM Mono'}
+.assistant-drawer-form{margin:0 14px 15px;padding:11px;background:#131a23;border:1px solid #2b3746;border-radius:10px}
+.assistant-drawer-form textarea{display:block;width:100%;min-height:65px;resize:vertical;border:0!important;outline:0!important;background:transparent!important;color:#e7ebf1!important;font-size:12px;padding:3px}
+.assistant-drawer-form textarea::placeholder{color:#738092}
+.assistant-drawer-form>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px}
+.assistant-drawer-form span{color:#7f8c9b;font-size:9px;line-height:1.4}
+.assistant-drawer-form button{border:1px solid #e8b26d;background:#e8b26d;color:#17120b;border-radius:6px;padding:8px 12px;font-size:10px;font-weight:700;white-space:nowrap}
+.assistant-drawer-form button:disabled{opacity:.5;cursor:wait}
+@media(max-width:1100px){.primary-nav{display:none}}
+@media(max-width:700px){.topbar{height:64px;padding:0 14px}.top-actions{gap:7px}.last-cycle{display:none}#open-assistant{padding:8px 10px;font-size:10px}.assistant-drawer{top:64px;width:min(410px,100vw)}.page-content{padding:25px 14px 60px}}
