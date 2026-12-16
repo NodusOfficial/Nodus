@@ -47,3 +47,10 @@ Each proposal contains:
 The control plane stores evaluation records for later baseline-versus-candidate comparisons. It does not currently generate patches, execute candidate code, create GitHub pull requests automatically, merge code, deploy Workers, or alter production policies. Those steps require a separate isolated build runner and a review/approval boundary. This is intentional: the running customer Worker cannot grant its own code changes production authority.
 
 The first connected signal classes are scheduled-worker failures, persisted-task verification failures, and AI-analysis failures. Raw customer content is not copied into the improvement evidence; only a bounded failure class and operational counters are stored. A deterministic fallback remains authoritative when AI analysis fails.
+
+
+### Isolated candidate evaluation
+
+A manual GitHub Actions workflow, `.github/workflows/improvement-candidate-evaluation.yml`, now provides the next safe stage for a human-prepared candidate branch. It checks out the trusted evaluator separately from the candidate, then runs syntax/contract checks, unit tests and the Worker build inside an ephemeral Node container with no network, no credentials, a read-only root filesystem and bounded CPU, memory and process count. The evaluation artifact records each check and its output.
+
+The evaluator does not write to GitHub, open a pull request, approve a proposal, merge or deploy. A passing result is evidence for human review, not an authorization signal. The workflow is manually dispatched after this workflow file reaches the default branch.
