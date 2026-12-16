@@ -65,3 +65,13 @@ test("never follows redirects and rejects malformed source URLs", async () => {
   assert.equal(result.status, "rejected");
   assert.equal(called, false);
 });
+
+
+test("detects changes beyond the stored excerpt window", async () => {
+  const first = "<html><body><main><p>" + "a".repeat(1900) + "x</p></main></body></html>";
+  const second = "<html><body><main><p>" + "a".repeat(1900) + "y</p></main></body></html>";
+  const one = await observePublicSource({ url: "https://acme.example.org/", fetchImpl: async () => mockResponse(first) });
+  const two = await observePublicSource({ url: "https://acme.example.org/", previous: { content_hash: one.content_hash }, fetchImpl: async () => mockResponse(second) });
+  assert.equal(one.excerpt, two.excerpt);
+  assert.equal(two.status, "changed");
+});
