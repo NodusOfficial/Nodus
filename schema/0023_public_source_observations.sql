@@ -30,7 +30,9 @@ CREATE TABLE IF NOT EXISTS customer_intelligence_observations (
   excerpt TEXT NOT NULL,
   content_length INTEGER NOT NULL DEFAULT 0,
   http_status INTEGER NOT NULL,
-  metadata_json TEXT NOT NULL DEFAULT '{}'
+  metadata_json TEXT NOT NULL DEFAULT '{}',
+  analysis_status TEXT NOT NULL DEFAULT 'pending' CHECK(analysis_status IN ('pending','completed','failed')),
+  analysed_at TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS customer_intelligence_observations_recent_idx
   ON customer_intelligence_observations(workspace_id,observed_at DESC);
