@@ -58,3 +58,14 @@ test("public source observation and provenance-bound business memory migrations 
   assert.match(memory, /epistemic_status IN \('source_asserted','verified','disputed','superseded','stale'\)/);
   assert.match(memory, /UNIQUE\(workspace_id,memory_key\)/);
 });
+
+
+test("improvement control plane is tenant-scoped and approval-gated", async () => {
+  const sql = await readFile(new URL("../schema/0025_improvement_control_plane.sql", import.meta.url), "utf8");
+  assert.match(sql, /customer_improvement_signals/);
+  assert.match(sql, /customer_improvement_proposals/);
+  assert.match(sql, /customer_improvement_evaluations/);
+  assert.match(sql, /workspace_id TEXT NOT NULL REFERENCES customer_workspaces\(id\) ON DELETE CASCADE/);
+  assert.match(sql, /approval_status IN \('proposed','approved','rejected','testing','validated','failed','rolled_back'\)/);
+  assert.match(sql, /UNIQUE\(workspace_id,proposal_key\)/);
+});
