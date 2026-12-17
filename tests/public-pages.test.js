@@ -7,8 +7,8 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("canonical NODUS pages share one responsive design system",async()=>{
- for(const file of ["index.html","product.html","intelligence.html","product-assets.html","docs.html","trust.html","pricing.html","contact.html"]){
+test("secondary canonical NODUS pages retain their responsive design system",async()=>{
+ for(const file of ["product.html","intelligence.html","product-assets.html","docs.html","trust.html","pricing.html","contact.html"]){
   const html=await read(file);
   assert.match(html,/<title>[^<]+<\/title>/,file+" title");
   assert.match(html,/href="\/nodus-site\.css"/,file+" stylesheet");
@@ -25,19 +25,26 @@ test("canonical NODUS pages share one responsive design system",async()=>{
  assert.match(css,/\.page-layout/);
 });
 
-test("homepage presents the Commitment Ledger as an interactive product surface",async()=>{
+test("new homepage positions NODUS as business intelligence, not a chat-first assistant",async()=>{
  const html=await read("index.html");
- const js=await read("nodus-site.js");
- for(const phrase of ["Keep every commitment","Commitment Ledger","ILLUSTRATIVE RECORDS","LIVE SERVICE · SYNTHETIC INPUTS ONLY","Human-controlled execution"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
- assert.match(html,/data-ledger-filter/);
- assert.match(html,/data-ledger-row/);
- assert.match(html,/data-ledger-detail/);
+ const js=await read("experience.js");
+ const css=await read("experience.css");
+ for(const phrase of ["See the business.","Move it forward.","BUSINESS REALITY &amp; EXECUTION SYSTEM","Intelligence first. Conversation when useful. Execution with control.","A BUSINESS VIEW, NOT A CHAT WINDOW.","PUBLIC DEMONSTRATION · SYNTHETIC INPUTS"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ assert.match(html,/href="\/experience\.css"/);
+ assert.match(html,/src="\/experience\.js"/);
+ assert.match(html,/data-experience-tab="reality"/);
+ assert.match(html,/data-experience-tab="opportunities"/);
+ assert.match(html,/data-experience-tab="commitments"/);
+ assert.match(html,/data-experience-tab="execution"/);
  assert.match(html,/data-demo-form/);
+ assert.match(html,/data-demo-output/);
  assert.match(js,/fetch\("\/api\/demo\/operating-cycle"/);
- assert.match(js,/fetch\("\/api\/leads"/);
- assert.match(js,/data-ledger-filter/);
- assert.match(js,/data-ledger-row/);
- assert.doesNotMatch(html,/AI orb|trusted by|customer logos|[0-9]+% revenue uplift/i);
+ assert.match(js,/completed_workstreams/);
+ assert.match(js,/failed_workstreams/);
+ assert.match(css,/--bg:#06070a/);
+ assert.match(css,/--gold:#e8b26d/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(html,/trusted by|customer logos|[0-9]+% revenue uplift/i);
 });
 
 test("product pages explain the real system and controlled adaptation",async()=>{
@@ -87,16 +94,16 @@ test("legacy public URLs redirect to canonical NODUS pages",async()=>{
  }
 });
 
-test("Cloudflare build embeds the new public assets and preserves workspace assets",async()=>{
+test("Cloudflare build embeds redesigned public assets and preserves workspace assets",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const asset of ['"nodus-site.css"','"nodus-site.js"','"index.html"','"product.html"','"intelligence.html"','"product-assets.html"','"docs.html"','"trust.html"','"pricing.html"','"contact.html"','"workspace.html"','"workspace.js"','"workspace.css"','"access.html"','"access.js"'])assert.ok(build.includes(asset),"missing build asset "+asset);
+ for(const asset of ['"experience.css"','"experience.js"','"nodus-site.css"','"nodus-site.js"','"index.html"','"product.html"','"intelligence.html"','"product-assets.html"','"docs.html"','"trust.html"','"pricing.html"','"contact.html"','"workspace.html"','"workspace.js"','"workspace.css"','"access.html"','"access.js"'])assert.ok(build.includes(asset),"missing build asset "+asset);
  assert.match(build,/handleGuestRenewal/);
  assert.match(build,/api\/demo\/operating-cycle/);
 });
 
 test("public pages and referenced local assets exist",async()=>{
  for(const file of ["index.html","product.html","intelligence.html","product-assets.html","docs.html","trust.html","pricing.html","contact.html","privacy.html","terms.html","pipeline-check.html","operating-cycle.html","agent.html","architecture.html","system.html","platform.html","how-it-works.html","pilot.html","signup.html"])await access(resolve(root,file));
- for(const file of ["nodus-site.css","nodus-site.js","workspace.html","workspace.js","workspace.css","access.html","access.js","pipeline-check.js","operating-cycle.js","sales-engine.js","assets/nodus-logo.png.b64"])await access(resolve(root,file));
+ for(const file of ["experience.css","experience.js","nodus-site.css","nodus-site.js","workspace.html","workspace.js","workspace.css","access.html","access.js","pipeline-check.js","operating-cycle.js","sales-engine.js","assets/nodus-logo.png.b64"])await access(resolve(root,file));
 });
 
 test("pipeline check remains browser-only and uses dark styling",async()=>{
@@ -117,7 +124,6 @@ test("authenticated workspace retains its operating destinations",async()=>{
  for(const route of ["/daily-briefings","/weekly-reports","/assets","/intelligence","/feed","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights"])assert.ok(html.includes('data-route="'+route+'"'),"missing workspace route "+route);
 });
 
-
 test("Cloudflare Worker build retains every customer workspace browser asset and engine",async()=>{
  const build=await read("scripts/build-worker.mjs");
  const worker=await read("_worker.js");
@@ -126,8 +132,8 @@ test("Cloudflare Worker build retains every customer workspace browser asset and
  const customerPage=await read("customer-sales.html");
  assert.ok(build.includes('"customer-workspace-ui.js"'));
  assert.ok(build.includes('"customer-workspace.css"'));
- assert.ok(build.includes('"nodus-site.css"'));
- assert.ok(build.includes('"nodus-site.js"'));
+ assert.ok(build.includes('"experience.css"'));
+ assert.ok(build.includes('"experience.js"'));
  assert.match(customerPage,/src="\/customer-workspace-ui\.js"/);
  assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
  assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
