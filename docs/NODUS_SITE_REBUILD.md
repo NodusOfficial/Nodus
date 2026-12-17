@@ -1,7 +1,7 @@
 # NODUS public website reconstruction
 
 Date: 17 December 2026
-Scope: complete public website replacement while preserving the authenticated workspace, access flow, API and business-intelligence runtime.
+Scope: complete public website replacement while preserving the authenticated workspace, access flow, API and business-intelligence runtime. This final branch is based on the latest main commit and retains concurrent intelligence-engine and scheduled-worker changes.
 
 ## Reference-site research
 
