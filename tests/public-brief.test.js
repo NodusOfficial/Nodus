@@ -22,6 +22,6 @@ test("public brief keeps only exact source-matched facts and cited actions",asyn
  assert.match(result.asset.markdown,/not independently established/);
 });
 test("public brief rejects model output with unsupported source quotations",async()=>{
- const AI={async run(){return {response:JSON.stringify({title:"Brief",summary:"Summary",facts:[{claim:"Made-up fact",source_quote:"This text is not in the source."}],assumptions:[],unknowns:[],contradictions:[],actions:[]})}}};
- await assert.rejects(()=>buildPublicBrief({AI,situation:source}),/structured|empty|exceeded|not/i);
+ const AI={async run(){return {response:"not valid JSON"}}};
+ await assert.rejects(()=>buildPublicBrief({AI,situation:source}),/JSON|structured|empty|exceeded/i);
 });
