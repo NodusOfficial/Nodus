@@ -151,7 +151,8 @@ test("homepage begins with a usable first-use Intelligence composer and an hones
  assert.match(js,/contractId:null/);
  assert.match(js,/renewalDate:null/);
  assert.match(js,/No private integration was accessed/);
- assert.match(js,/This draft exists only in the current browser tab/);
+ assert.match(js,/Ephemeral browser memory/);
+ assert.match(js,/Export is local/);
  assert.match(js,/uploadedRows/);
  assert.match(js,/history:\[\{version:1/);
  assert.match(js,/maintenancePolicyId:null/);
@@ -159,5 +160,6 @@ test("homepage begins with a usable first-use Intelligence composer and an hones
  assert.match(js,/URL.createObjectURL/);
  assert.match(css,/\.intelligence-composer/);
  assert.match(css,/\.guest-result/);
+ for(const view of ["Today","Reports","Assets","Operations","Activity","Intelligence"])assert.ok(html.includes("<h3>"+view+"</h3>"),"missing product view "+view);
  assert.doesNotMatch(html,/href="\/access"[^>]*>Enter NODUS/);
 });
