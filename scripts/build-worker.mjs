@@ -60,7 +60,17 @@ if (!worker.includes(guestImport)) {
 }
 if (!worker.includes(unoImport)) worker = worker.replace(guestImport, guestImport + '\n' + unoImport);
 const unoRoute = "  if(path===\"/api/model-uno/analyse\"&&method===\"POST\"){\n    const origin=request.headers.get(\"Origin\");\n    if(origin){try{if(new URL(origin).origin!==url.origin)return json({error:\"Origin not allowed\"},403)}catch{return json({error:\"Invalid origin\"},403)}}\n    if(!(request.headers.get(\"content-type\")||\"\").toLowerCase().includes(\"application/json\"))return json({error:\"JSON required\"},415);\n    const rate=await enforceRateLimit(request,db,env,\"model-uno-analysis\",8,60*60*1000);\n    if(rate.unavailable)return json({error:\"NODUS usage protection is unavailable. No analysis was started.\"},503);\n    if(!rate.allowed)return json({error:\"Analysis allowance used for this hour. Try again later.\"},429,{\"retry-after\":String(rate.retryAfter)});\n    let body;try{body=await readJson(request,14000)}catch(error){return json({error:error.message},400)}\n    const input=typeof body?.input===\"string\"?body.input.trim():\"\";\n    if(!input||input.length>12000)return json({error:\"Supply business material between 1 and 12,000 characters.\"},400);\n    const analysis=analyzeBusinessReality(input);\n    return json({ok:true,analysis});\n  }";
-if (!worker.includes('/api/model-uno/analyse')) worker = worker.replace("  if(path===\"/api/public/work\"&&method===\"POST\"){", unoRoute + "\n" + "  if(path===\"/api/public/work\"&&method===\"POST\"){");
+if (!worker.includes('/api/model-uno/analyse')) worker = worker.replace('  if (path === "/api/leads" && method === "POST") {', unoRoute + "\n  if (path === \"/api/leads\" && method === \"POST\") {");
+// Retire the old public LLM endpoint. Public work now goes through Model UNO only.
+const legacyPublicStart = '  if(path==="/api/public/work"&&method==="POST"){';
+const legacyPublicEnd = '\n  if (path === "/api/leads" && method === "POST") {';
+const legacyStartIndex = worker.indexOf(legacyPublicStart);
+const legacyEndIndex = worker.indexOf(legacyPublicEnd, legacyStartIndex);
+if (legacyStartIndex >= 0 && legacyEndIndex > legacyStartIndex) {
+  worker = worker.slice(0, legacyStartIndex) +
+    '  if(path==="/api/public/work"&&method==="POST"){ return json({error:"This model-backed endpoint has been retired. Use /api/model-uno/analyse."},410); }' +
+    worker.slice(legacyEndIndex);
+}
 const guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
 if (!worker.includes(guestRoute)) {
   worker = worker.replace('  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);',
