@@ -185,3 +185,27 @@ test("NODUS public micro-work is usable without client access or login",async()=
  assert.match(build,/"\/work":"micro-work\.html"/);
  assert.match(build,/"\/access":"micro-work\.html"/);
 });
+
+test("Cloudflare build keeps the public workbench separate from the authenticated intelligence workspace",async()=>{
+ const build=await read("scripts/build-worker.mjs");
+ const worker=await read("_worker.js");
+ for(const route of ["/workspace","/feed","/daily-briefings","/weekly-reports","/assets","/intelligence","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights","/settings","/reports"])assert.ok(build.includes('"'+route+'":"workspace.html"'),"authenticated route must load workspace: "+route);
+ assert.match(build,/"\/work":"micro-work.html"/);
+ assert.match(build,/"\/access":"access.html"/);
+ assert.match(worker,/"\/daily-briefings":"workspace.html"/);
+ assert.match(worker,/"\/weekly-reports":"workspace.html"/);
+ assert.doesNotMatch(build,/"\/(daily-briefings|weekly-reports|workspace|feed|assets|intelligence)":"micro-work.html"/);
+});
+
+test("workspace briefing and operational assets can be exported with source data preserved",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/const briefingDocument=/);
+ assert.match(ui,/const assetDocument=/);
+ assert.match(ui,/data-export-briefing=/);
+ assert.match(ui,/data-export-asset=/);
+ assert.match(ui,/async function wireDocumentDownloads\(\)/);
+ assert.match(ui,/operational_briefing_analyses/);
+ assert.match(ui,/source_refs/);
+ assert.match(ui,/application\/json;charset=utf-8/);
+ assert.match(ui,/text\/markdown;charset=utf-8/);
+});
