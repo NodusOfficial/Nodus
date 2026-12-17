@@ -74,7 +74,7 @@ test("quantum backend refuses to imply hardware execution when no adapter exists
 test("quantum backend validates returned variables and records declared execution class", async () => {
   const qubo = buildQubo([{ id: "a", expected_value: 1, confidence: 1 }]);
   const result = await runQuantumBackend(qubo, {
-    solveQubo: async () => ({ provider: "test-provider", backend: "test-qpu", job_id: "job-1", execution_backend: "quantum_hardware", selected_ids: ["a"] })
+    solveQubo: async () => ({ provider: "test-provider", backend: "test-qpu", job_id: "job-1", execution_backend: "quantum_hardware", receipt_verified: true, selected_ids: ["a"] })
   });
   assert.equal(result.quantum_hardware_used, true);
   assert.equal(result.structurally_verified, true);
@@ -99,4 +99,23 @@ test("12-stage pipeline returns intelligence diagnostics and preserves approval 
   assert.ok(result.intelligence);
   assert.equal(result.intelligence.optimization_benchmark.quantum_hardware_used, false);
   assert.ok(result.trace.find(item => item.step === "compare").output.portfolio);
+});
+
+test("exact portfolio search resolves dependencies even when the dependent sorts first", () => {
+  const result = optimizePortfolio([
+    { id: "child", expected_value: 10, confidence: 1, depends_on: ["parent"] },
+    { id: "parent", expected_value: 1, confidence: 1 }
+  ], { max_actions: 2 });
+  assert.deepEqual(result.selected_ids, ["child", "parent"]);
+});
+ 
+test("quantum provider failures do not interrupt classical intelligence", async () => {
+  const result = await buildIntelligenceAssessment(
+    [{ id: "candidate", confidence: 0.9, action: { type: "task.create" } }],
+    {},
+    { quantumBackend: { solveQubo: async () => { throw new Error("provider unavailable"); } } }
+  );
+  assert.equal(result.ranked_options[0].id, "candidate");
+  assert.equal(result.optimization_benchmark.quantum_backend_status, "provider_error");
+  assert.equal(result.optimization_benchmark.quantum_hardware_used, false);
 });
