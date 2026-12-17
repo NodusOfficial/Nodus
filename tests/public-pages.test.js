@@ -178,7 +178,7 @@ test("public workbench stays open while persistent business routes use the authe
 
 test("production monitor verifies the authenticated workspace and its browser assets",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
- assert.match(workflow,/fetch_page "\\/workspace"/);
+ assert.ok(workflow.includes('fetch_page "/workspace"'));
  assert.match(workflow,/NODUS — Intelligence workspace/);
  assert.match(workflow,/fetch_page "\\/workspace\.js"/);
  assert.match(workflow,/fetch_page "\\/access\.js"/);
