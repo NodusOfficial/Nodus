@@ -35,6 +35,21 @@ test("the Sovreth product homepage is distinct from the live public workbench",a
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
 
+test("the contact page submits to the real lead endpoint",async()=>{
+ const page=await read("contact.html");
+ const script=await read("nodus-site.js");
+ const build=await read("scripts/build-worker.mjs");
+ assert.match(page,/<title>Sovreth — Discuss an engagement<\/title>/);
+ assert.match(page,/id="lead-form"/);
+ assert.match(page,/name="email"/);
+ assert.match(page,/name="company"/);
+ assert.match(page,/name="need"/);
+ assert.match(page,/id="form-status"/);
+ assert.match(script,/fetch\("\/api\/leads"/);
+ assert.match(build,/"\/contact":"contact.html"/);
+ assert.match(build,/"contact.html"/);
+});
+
 test("the public workbench explains its actual operating boundary",async()=>{
  const page=await read("micro-work.html");
  assert.match(page,/Analyze supplied material/);
@@ -69,8 +84,8 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"index.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
+ for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
 test("the public product site explains its system and trust boundaries",async()=>{
@@ -98,6 +113,7 @@ test("production monitor checks the Sovreth site and separate live workbench",as
  assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
  assert.match(workflow,/fetch_page "\/sovreth\.css"/);
  assert.match(workflow,/fetch_page "\/sovreth\.js"/);
+ assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
  assert.match(workflow,/COMMITMENT INTELLIGENCE SYSTEM/);
