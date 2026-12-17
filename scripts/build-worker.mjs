@@ -53,15 +53,19 @@ assets["index.html"] = assets["micro-work.html"];
 const workerPath = "_worker.js";
 let worker = await readFile(workerPath, "utf8");
 const guestImport = 'import { handleGuestRenewal } from "./engine/guest-renewal.js";';
+const aurelisImport = 'import { handleAurelisControl } from "./functions/api/aurelis-control.js";';
 if (!worker.includes(guestImport)) {
   worker = worker.replace('import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";',
     'import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";\n' + guestImport);
 }
+if (!worker.includes(aurelisImport)) worker = worker.replace(guestImport, guestImport + "\n" + aurelisImport);
 const guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
+const aurelisRoute = '  if(path.startsWith("/api/aurelis/control")) return handleAurelisControl({request,db,customerSession});';
 if (!worker.includes(guestRoute)) {
   worker = worker.replace('  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);',
     '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);\n' + guestRoute);
 }
+if (!worker.includes(aurelisRoute)) worker = worker.replace(guestRoute, guestRoute + "\n" + aurelisRoute);
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");

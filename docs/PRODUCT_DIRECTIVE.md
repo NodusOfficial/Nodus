@@ -1,13 +1,19 @@
 # NODUS Product Directive
 
 **Effective:** 15 December 2026  
-**Product:** Commitment Intelligence and Execution System
+**Product:** Business Intelligence, Execution & Assurance Infrastructure
 
 ## Product definition
 
-NODUS continuously maintains, verifies, prioritizes and drives business-critical commitments toward completion. A commitment is an obligation or expected outcome whose failure has material business consequences: opportunity follow-up, proposal delivery, renewal, invoice collection, project milestone, service obligation or contractual requirement.
+NODUS maintains a verified picture of business reality and drives business-critical commitments toward completion. A commitment is an obligation or expected outcome whose failure has material business consequences: opportunity follow-up, proposal delivery, renewal, invoice collection, project milestone, service obligation or contractual requirement. The product combines business intelligence and supervised execution with the Aurelis governance and assurance control plane: tenant-scoped identity, policy evaluation, autonomy boundaries, evidence references and auditability. Its intended operating loop is observe → understand → decide → govern → execute → verify → learn. Each capability must be implemented and tested before it is represented as available.
 
 NODUS is not sold as a chatbot, CRM, generic agent framework or dashboard. The customer buys operational continuity: fewer consequential commitments forgotten, earlier visibility into risk, clearer ownership, evidence-backed priorities and verified outcomes.
+
+## Aurelis governance and assurance
+
+Aurelis is an integrated NODUS subsystem, not a second product. It governs action proposals through the existing fail-closed L1/L2/L3 policy model, records tenant-scoped policy decisions and audit events, and preserves evidence references. Policy assessment is not execution. Unknown actions remain L3; external actions remain disabled until an authorised connector, approval state machine, provider receipt and post-condition verifier are implemented and tested.
+
+See [AURELIS_CONTROL_PLANE.md](./AURELIS_CONTROL_PLANE.md) for the first control-plane implementation slice and its release boundary.
 
 ## Customer promise
 
