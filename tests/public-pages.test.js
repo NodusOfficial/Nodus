@@ -27,18 +27,17 @@ test("public editorial pages use the shared dark design system",async()=>{
  assert.doesNotMatch(css,/color-scheme:light/);
 });
 
-test("homepage presents NODUS as a real intelligence and execution system",async()=>{
+test("homepage presents the current NODUS product with accurate capability boundaries",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","Execution with oversight","Outcomes with a record"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
- for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
- for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
+ for(const phrase of ["REVENUE OPERATIONS INTELLIGENCE","Pipeline diagnostics","Opportunity strategy","Sales enablement","Revenue review","CURRENT RELEASE","NOT YET ENABLED","Evidence-led priorities","Human-controlled execution"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["guaranteed revenue","continuous public-web ingestion is enabled","fully autonomous sales manager","synthetic customer"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not claim "+phrase);
+ for(const id of ["platform","intelligence","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
  assert.match(html,/href="\/nodus-redesign\.css"/);
  assert.match(html,/src="\/nodus-redesign\.js"/);
- assert.match(html,/href="\/nodus-system\.css"/);
- assert.match(html,/src="\/nodus-system\.js"/);
+ assert.doesNotMatch(html,/href="\/nodus-system\.css"/);
+ assert.doesNotMatch(html,/src="\/nodus-system\.js"/);
  assert.match(html,/assets\/nodus-logo\.png/);
 });
-
 test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
  const html=await readFile(resolve(root,"contact.html"),"utf8");
  assert.match(html,/id="lead-form"/);
