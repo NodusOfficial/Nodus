@@ -155,9 +155,9 @@ test("backend intelligence engines remain available for future continuity work",
 
 test("public workbench stays open while persistent business routes use the authenticated workspace",async()=>{
  const build=await read("scripts/build-worker.mjs");
- assert.match(build,/'"\/work":"index\.html"'/);
- assert.match(build,/'"\/access":"access\.html"'/);
- assert.match(build,/'"\/workspace":"workspace\.html"'/);
+ assert.ok(build.includes('"/work":"index.html"'));
+ assert.ok(build.includes('"/access":"access.html"'));
+ assert.ok(build.includes('"/workspace":"workspace.html"'));
  for(const route of ["/feed","/daily-briefings","/weekly-reports","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights","/assets","/intelligence"])assert.ok(build.includes('"'+route+'":"workspace.html"'),"persistent route must open authenticated workspace: "+route);
  const access=await read("access.html");
  const auth=await read("access.js");
