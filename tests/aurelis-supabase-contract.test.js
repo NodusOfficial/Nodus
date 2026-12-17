@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const sql = await readFile(new URL("../supabase/migrations/20261217155000_aurelis_control_plane.sql", import.meta.url), "utf8");
+const sql = await readFile(new URL("../supabase/migrations/20261217161505_aurelis_control_plane.sql", import.meta.url), "utf8");
 
 test("all Aurelis data tables enable RLS and expose member-read policies", () => {
   for (const table of ["aurelis_control_policies","aurelis_action_proposals","aurelis_control_events"]) {
