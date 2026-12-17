@@ -144,7 +144,7 @@ test("homepage begins with a usable first-use Intelligence composer and an hones
  const html=await readFile(resolve(root,"index.html"),"utf8");
  const js=await readFile(resolve(root,"nodus-redesign.js"),"utf8");
  const css=await readFile(resolve(root,"nodus-redesign.css"),"utf8");
- for(const phrase of ["Your business has work that matters.","Give it an intelligence that helps get it done.","What would you like Nodus to work on?","Attach files","Add business context","Use Nodus","Save and continue"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ for(const phrase of ["Your business has work that matters.","Give it an intelligence that helps get it done.","What would you like Nodus to work on?","Attach files","Add business context","Use Nodus","Export draft"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
  assert.match(html,/id="nodus-guest-form"/);
  assert.match(html,/id="nodus-files"[^>]*accept="\.csv,\.txt,\.md/);
  assert.match(js,/verificationStatus:"unverified"/);
@@ -153,6 +153,10 @@ test("homepage begins with a usable first-use Intelligence composer and an hones
  assert.match(js,/No private integration was accessed/);
  assert.match(js,/This draft exists only in the current browser tab/);
  assert.match(js,/uploadedRows/);
+ assert.match(js,/history:\[\{version:1/);
+ assert.match(js,/maintenancePolicyId:null/);
+ assert.match(js,/Export draft/);
+ assert.match(js,/URL.createObjectURL/);
  assert.match(css,/\.intelligence-composer/);
  assert.match(css,/\.guest-result/);
  assert.doesNotMatch(html,/href="\/access"[^>]*>Enter NODUS/);
