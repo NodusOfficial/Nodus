@@ -177,3 +177,19 @@ The product contract is now defined in [PRODUCT_DIRECTIVE.md](PRODUCT_DIRECTIVE.
 - [ ] Verify delivery failure alerting and retry behaviour.
 
 **Boundary:** The current Supabase report builder compiles structured database evidence into deterministic briefing sections. It is not yet an LLM-authored business analysis. A scheduled database job completing does not prove that a useful report was generated for a particular workspace; the workspace must have eligible access, sufficient records and a persisted report for the reporting period.
+
+
+## AI-assisted briefing interpretation (17 December 2026)
+
+- [x] Add an authenticated Cloudflare Workers AI endpoint for saved operational briefings.
+- [x] Validate the Supabase access token and derive the briefing through the authenticated user's RLS-visible records.
+- [x] Require the AI executive summary, priorities and patterns to cite record IDs already present in the persisted briefing.
+- [x] Reject uncited summaries and discard unsupported source references.
+- [x] Persist versioned interpretations in an organization-scoped table with RLS and actor attribution.
+- [x] Keep deterministic source facts, numeric calculations, lifecycle states and outcome verification outside model authority.
+- [x] Add an on-demand AI interpretation action to daily and weekly briefing cards.
+- [ ] Exercise the endpoint with a real authenticated workspace session and Workers AI in production.
+- [ ] Verify saved analysis readback under two different organization memberships.
+- [ ] Add automated generation and delivery only after production cost controls, failure alerts and report-quality acceptance are established.
+
+**Boundary:** AI interpretation is on demand, not part of the scheduled briefing cron. The daily and weekly report records remain deterministic SQL outputs. AI interpretation is not independent verification and requires human review. No external action is executed.
