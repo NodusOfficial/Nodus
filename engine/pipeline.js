@@ -48,7 +48,7 @@ export async function runPipeline(request, a = {}) {
    outcome_history: request.data?.outcome_history ?? request.context?.outcome_history ?? [],
    causal_graph: request.data?.causal_graph ?? request.context?.causal_graph ?? {},
    resource_budget: request.data?.resource_budget ?? request.context?.resource_budget,
-   max_actions: request.data?.max_actions ?? request.context?.max_actions ?? 1
+   max_actions: 1
   };
   const intelligence = await buildIntelligenceAssessment(baseline, decisionContext, { quantumBackend: a.quantumBackend });
   const comparison = a.compareOptions ? await a.compareOptions({ options, evidence, constraints, intelligence }) : intelligence.ranked_options;
@@ -61,7 +61,8 @@ export async function runPipeline(request, a = {}) {
   }));
 
   step = "select";
-  const selected = comparison.find(option => intelligence.portfolio.selected_ids.includes(option.id)) || comparison[0];
+  const selected = comparison.find(option => intelligence.portfolio.selected_ids.includes(option.id));
+  if (!selected) return { status: "no_action_warranted", objective, question, intelligence, reason: "No candidate satisfies the configured decision constraints.", trace: t };
   const permission = a.checkPermission ? await a.checkPermission(selected) : { decision: "approval_required", tier: classifyAction(selected.action?.type), reason: "No permission adapter configured; restrictive default applies." };
   t.push(trace(step, { selected_id: selected.id, permission }));
 
