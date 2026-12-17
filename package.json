@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check engine/commitments.js && node --check engine/intelligence.js && node --check engine/pipeline.js && node --check engine/guest-renewal.js && node --check workers/sales-agent.js && node --check scripts/build-worker.mjs && node --check workspace.js && node --check access.js && node --check billing-complete.js && node --check demo.js && node --check pipeline-check.js && node scripts/check-ui.mjs && node scripts/check-source.mjs && node scripts/check-claims.mjs",
+    "check": "node --check engine/commitments.js && node --check engine/intelligence.js && node --check engine/pipeline.js && node --check engine/guest-renewal.js && node --check workers/sales-agent.js && node --check scripts/build-worker.mjs && node --check micro-work.js && node --check workspace.js && node --check access.js && node --check billing-complete.js && node --check demo.js && node --check pipeline-check.js && node scripts/check-ui.mjs && node scripts/check-source.mjs && node scripts/check-claims.mjs",
     "test": "node --test tests/*.test.js",
     "build:react": "vite build --config react-site/vite.config.js",
-    "build": "npm run build:react && node scripts/build-worker.mjs && node --check _worker.js",
+    "build": "node scripts/build-worker.mjs && node --check _worker.js",
     "smoke": "node --test tests/engine.test.js tests/paypal.test.js",
     "test:demo": "node scripts/check-demo-endpoint.mjs"
   },
