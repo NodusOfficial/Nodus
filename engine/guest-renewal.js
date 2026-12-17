@@ -60,7 +60,9 @@ export async function handleGuestRenewal(request,env){
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const db=env.LEADS_DB||env.NODUS_DB;if(!db)return json({error:"Guest intelligence is temporarily unavailable"},503);
  const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return json({error:"Request too large"},413);
- let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}\n if(raw.length>9000)return json({error:"Request too large"},413);\n let body;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}
+ let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}
+ if(raw.length>9000)return json({error:"Request too large"},413);
+ let body;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}
  const objective=boundedText(body.objective,MAX_OBJECTIVE),context=boundedText(body.context,MAX_CONTEXT);
  if(objective.length<12)return json({error:"Describe the business work in at least 12 characters."},400);
  const allowedTypes=new Set(["customer_renewal_management","proposal_follow_through","delivery_commitment_management","operational_process","business_work_assessment"]);
