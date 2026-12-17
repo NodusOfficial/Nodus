@@ -191,4 +191,4 @@ jobs:
              process.exit(1);
            }
            console.log("PASS health: anonymous micro-work is available; continuity, integrations and external actions are not claimed.");
-           NODE
+          NODE
