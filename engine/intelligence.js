@@ -49,8 +49,9 @@ export function updateHypotheses(hypotheses = [], observations = []) {
 }
 
 export function analyzeCausalImpact(graph = {}, sourceIds = []) {
-  const nodes = new Set((graph.nodes || []).map(node => String(node.id)));
-  const edges = (graph.edges || []).filter(edge =>
+  const nodes = new Set((Array.isArray(graph.nodes) ? graph.nodes : []).map(node => String(node.id)));
+  const graphEdges = Array.isArray(graph.edges) ? graph.edges : [];
+  const edges = graphEdges.filter(edge =>
     edge && edge.type === "causes" && nodes.has(String(edge.from)) && nodes.has(String(edge.to))
   );
   const adjacency = new Map();
@@ -75,7 +76,7 @@ export function analyzeCausalImpact(graph = {}, sourceIds = []) {
   }
   return {
     method: "explicit_causal_edges_only",
-    correlation_edges_ignored: (graph.edges || []).filter(edge => edge?.type !== "causes").length,
+    correlation_edges_ignored: graphEdges.filter(edge => edge?.type !== "causes").length,
     impacts: [...impacts.entries()].map(([node_id, propagation_probability]) => ({ node_id, propagation_probability })).sort((a, b) => b.propagation_probability - a.propagation_probability)
   };
 }
@@ -94,7 +95,7 @@ export function optimizePortfolio(options = [], constraints = {}) {
     _cost: Math.max(0, finite(option.resource_cost, 0))
   })).filter(option => option.id);
   const maxActions = Math.max(1, Math.min(items.length || 1, Math.floor(finite(constraints.max_actions, 1))));
-  const budget = Number.isFinite(Number(constraints.resource_budget)) ? Math.max(0, Number(constraints.resource_budget)) : Infinity;
+  const budget = constraints.resource_budget !== undefined && constraints.resource_budget !== null && Number.isFinite(Number(constraints.resource_budget)) ? Math.max(0, Number(constraints.resource_budget)) : Infinity;
   const conflicts = new Set();
   for (const item of items) for (const other of item.conflicts || []) conflicts.add([String(item.id), String(other)].sort().join("|"));
   let best = { ids: [], utility: 0, resource_cost: 0 };
@@ -103,13 +104,13 @@ export function optimizePortfolio(options = [], constraints = {}) {
   if (items.length <= 20) {
     const visit = (index, chosen, utility, cost) => {
       examined++;
-      if (utility > best.utility) best = { ids: chosen.map(x => x.id), utility, resource_cost: cost };
+      const dependenciesSatisfied = chosen.every(item => (item.depends_on || []).every(id => chosen.some(existing => String(existing.id) === String(id))));
+      if (dependenciesSatisfied && utility > best.utility) best = { ids: chosen.map(x => x.id), utility, resource_cost: cost };
       if (index >= items.length || chosen.length >= maxActions) return;
       for (let i = index; i < items.length; i++) {
         const item = items[i];
         if (cost + item._cost > budget) continue;
         if (chosen.some(existing => conflicts.has([String(existing.id), String(item.id)].sort().join("|")))) continue;
-        if ((item.depends_on || []).some(id => !chosen.some(existing => String(existing.id) === String(id)))) continue;
         visit(i + 1, [...chosen, item], utility + item._utility, cost + item._cost);
       }
     };
@@ -184,20 +185,22 @@ export async function runQuantumBackend(qubo, backend) {
   if (!backend || typeof backend.solveQubo !== "function") {
     return { status: "not_configured", quantum_hardware_used: false, reason: "No provider adapter or quantum credentials are configured. No quantum job was submitted." };
   }
-  const raw = await backend.solveQubo(qubo);
+  let raw;
+  try { raw = await backend.solveQubo(qubo); }
+  catch (error) { return { status: "provider_error", quantum_hardware_used: false, reason: String(error?.message || error).slice(0, 300) }; }
   const allowed = new Set(qubo.variables);
   const selectedIds = Array.isArray(raw?.selected_ids) ? raw.selected_ids.map(String) : [];
   if (!selectedIds.every(id => allowed.has(id)) || new Set(selectedIds).size !== selectedIds.length || selectedIds.length > 1) {
     return { status: "rejected", quantum_hardware_used: false, reason: "Provider result violated the submitted QUBO variable or cardinality contract." };
   }
   const measuredEnergy = quboEnergy(qubo, selectedIds);
-  const declaredHardware = raw.execution_backend === "quantum_hardware";
+  const declaredHardware = raw.execution_backend === "quantum_hardware" && !!raw.job_id && !!raw.provider && !!raw.backend && raw.receipt_verified === true;
   return {
     status: "completed",
     provider: String(raw.provider || "unspecified"),
     backend: String(raw.backend || "unspecified"),
     job_id: raw.job_id ? String(raw.job_id) : null,
-    execution_backend: declaredHardware ? "quantum_hardware" : "quantum_simulator_or_unspecified",
+    execution_backend: declaredHardware ? "quantum_hardware_receipt_verified_by_adapter" : "quantum_simulator_or_unverified",
     quantum_hardware_used: declaredHardware,
     selected_ids: selectedIds,
     energy: measuredEnergy,
