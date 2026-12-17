@@ -49,7 +49,7 @@ dialog.className="workspace-command-dialog";
 dialog.setAttribute("aria-labelledby","workspace-command-title");
 const frame=document.createElement("div");frame.className="workspace-command-frame";
 const top=document.createElement("div");top.className="workspace-command-top";
-const heading=document.createElement("strong");heading.id="workspace-command-title";heading.textContent="NODUS / QUICK NAVIGATION";
+const heading=document.createElement("strong");heading.id="workspace-command-title";heading.textContent="SOVRETH / QUICK NAVIGATION";
 const close=document.createElement("button");close.type="button";close.className="workspace-command-close";close.setAttribute("aria-label","Close navigation");close.textContent="×";
 top.append(heading,close);
 const search=document.createElement("input");search.type="search";search.className="workspace-command-input";search.placeholder="Search sections or actions…";search.setAttribute("aria-label","Search workspace commands");search.autocomplete="off";
