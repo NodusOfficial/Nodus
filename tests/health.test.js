@@ -17,27 +17,38 @@ test("health describes the open public micro-work service and its actual limits"
   assert.equal(body.capabilities.externalActions, false);
 });
 
-test("public micro-work remains open while private operational routes use the authenticated workspace", async () => {
-  for (const path of ["/","/work"]) {
-    const response=await worker.fetch(new Request("https://nodus.example"+path),{});
-    assert.equal(response.status,200,path);
-    const html=await response.text();
-    assert.match(html,/PUBLIC MICRO-WORKBENCH/,path);
-    assert.match(html,/data-micro-form/,path);
-    assert.doesNotMatch(html,/secure sign-in|work email.*send|password recovery/i,path);
-  }
-  const access=await worker.fetch(new Request("https://nodus.example/access"),{});
-  const accessHtml=await access.text();
-  assert.equal(access.status,200);
-  assert.match(accessHtml,/Send secure sign-in link/);
-  assert.match(accessHtml,/id="access-form"/);
-  for(const path of ["/workspace","/feed","/daily-briefings","/weekly-reports"]) {
-    const response=await worker.fetch(new Request("https://nodus.example"+path),{});
-    assert.equal(response.status,200,path);
-    const html=await response.text();
-    assert.match(html,/NODUS — Intelligence workspace/,path);
-    assert.match(html,/workspace\.js/,path);
-    assert.doesNotMatch(html,/PUBLIC MICRO-WORKBENCH/,path);
+test("Sovreth homepage, public workbench and private workspace have distinct routes", async () => {
+  const homepage = await worker.fetch(new Request("https://nodus.example/"), {});
+  assert.equal(homepage.status, 200);
+  const homepageHtml = await homepage.text();
+  assert.match(homepageHtml, /Sovreth/i);
+  assert.match(homepageHtml, /href="\\/work"/);
+  assert.doesNotMatch(homepageHtml, /data-micro-form/);
+
+  const workbench = await worker.fetch(new Request("https://nodus.example/work"), {});
+  assert.equal(workbench.status, 200);
+  const workbenchHtml = await workbench.text();
+  assert.match(workbenchHtml, /SOVRETH — Public Intelligence Workbench/);
+  assert.match(workbenchHtml, /data-micro-form/);
+  assert.match(workbenchHtml, /name="task"/);
+  assert.match(workbenchHtml, /name="input"/);
+  assert.doesNotMatch(workbenchHtml, /secure sign-in|password recovery/i);
+
+  const access = await worker.fetch(new Request("https://nodus.example/access"), {});
+  const accessHtml = await access.text();
+  assert.equal(access.status, 200);
+  assert.match(accessHtml, /SOVRETH/i);
+  assert.match(accessHtml, /secure sign-in link/i);
+  assert.match(accessHtml, /id="access-form"/);
+  assert.doesNotMatch(accessHtml, /data-micro-form/);
+
+  for (const path of ["/workspace","/feed","/daily-briefings","/weekly-reports"]) {
+    const response = await worker.fetch(new Request("https://nodus.example"+path), {});
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.match(html, /NODUS — Intelligence workspace/, path);
+    assert.match(html, /workspace\\.js/, path);
+    assert.doesNotMatch(html, /data-micro-form/, path);
   }
 });
 
