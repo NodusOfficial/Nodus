@@ -9,7 +9,7 @@ Model UNO is the first bounded release, not a claim of general human-level langu
 
 NODUS is open to use before it is sold as a continuous operating service.
 
-- The public entry point is `/work`. It requires no account, sign-in, client invitation or payment.
+- The public entry point is `/` and `/work`. It requires no account, sign-in, client invitation or payment.
 - The public entry point is the NODUS Model UNO operating interface.
 - Model UNO analyses supplied business material for explicit commitments, deadlines, owners, monetary references and operational risk.
 - The public analysis path uses NODUS-owned deterministic reasoning and does not invoke an external language model. Inputs are limited to 12,000 characters.
@@ -28,7 +28,7 @@ This release is intentionally useful but bounded. The public workbench is a real
 - **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).
 - **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
 - **Founder console:** `/founder.html` uses the founder token for internal operating functions.
-- **Public product and enquiry pages:** `/platform.html`, `/agent.html`, `/architecture.html`, `/trust.html`, `/privacy.html` and `/terms.html`. `/agent.html#live-specialist-demo` runs the four Workers AI specialists against fixed synthetic data, with per-network and global daily usage limits. The founder sales desk remains at `/sales.html` and is not a public marketing page.
+- **Public product experience:** the operational interface is served through `/`, `/work`, `/product`, `/intelligence-system`, `/docs` and `/trust`. Legacy marketing/demo routes resolve to the same Model UNO experience. Privacy and terms remain draft policy files and are not represented as reviewed legal documents.
 - **Customer portal:** `/customer.html` supports one-time invitation activation, login, password reset, workspace updates, customer requests and JSON data export.
 - **Customer sales workspace:** `/customer-sales.html` provides a workspace-isolated pipeline-integrity workspace with lead and opportunity records, customer-entered activity tracking, deterministic operational prioritisation, evidence-backed recommendations, bounded AI analysis, internal task management, a four-specialist orchestration workbench with durable source-linked deliverables, and a tenant-scoped outcome ledger. Outcomes are operator-recorded feedback; they are not independently verified revenue or proof that NODUS caused a result. The current release supports one authorised operator; employee accounts, individual task assignment and notifications are not implemented.
 - **Desktop application:** `/desktop-download.html` links to platform build artifacts. `desktop/src-tauri/` is a Rust/Tauri 2 shell for the hosted customer workspace; it requires internet, restricts navigation to the official Pages origin and does not claim offline data storage. `.github/workflows/desktop-release.yml` builds Windows, macOS and Linux installers; first builds are unsigned and must be tested before distribution.
