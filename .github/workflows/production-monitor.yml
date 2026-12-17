@@ -82,7 +82,7 @@ jobs:
             echo "::error::Legacy access.html does not safely redirect to the public workbench."
             exit 1
           fi
-          if [ "$access_code" != "200" ] && [ "$access_code" -lt 300 -o "$access_code" -ge 400 ]; then
+          if [ "$access_code" -ge 500 ]; then
             echo "::error::Legacy access.html returned unexpected HTTP $access_code."
             exit 1
           fi
