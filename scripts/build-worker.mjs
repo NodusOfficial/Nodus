@@ -5,15 +5,22 @@ const paths = [
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
   "desktop-download.html",
-  "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg",
   "nodus-desk.css","nodus-desk.js",
   "how-it-works.html","operating-cycle.html","operating-cycle.js","product.html","intelligence.html","product-assets.html","docs.html",
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
-// Keep one canonical brand asset across every public and authenticated surface.
+// Use the exact supplied PNG mark everywhere. Do not substitute a recreated SVG or lockup.
+const suppliedLogo = `data:image/png;base64,${(await readFile("assets/nodus-logo.png")).toString("base64")}`;
 for (const [path, content] of Object.entries(assets)) {
-  if (path.endsWith(".html")) assets[path] = content.replaceAll("/assets/nodus-logo.png", "/assets/nodus-mark.svg");
+  if (/\.(html|css|js)$/.test(path)) {
+    assets[path] = content
+      .replaceAll("/assets/nodus-logo.png", suppliedLogo)
+      .replaceAll("/assets/nodus-mark.svg", suppliedLogo)
+      .replaceAll("/nodus-mark.svg", suppliedLogo)
+      .replaceAll("/nodus-lockup.svg", suppliedLogo)
+      .replaceAll('type="image/svg+xml"', 'type="image/png"');
+  }
 }
 // Shared finishing layer is intentionally limited to public pages; workspace and auth
 // surfaces keep their own interaction and styling contracts.
