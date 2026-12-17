@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install frontend build dependencies
+        run: npm install --no-audit --no-fund
       - name: Build current Cloudflare Worker asset manifest
         run: npm run build
       - name: Syntax and interface checks

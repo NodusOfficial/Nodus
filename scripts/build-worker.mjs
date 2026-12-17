@@ -1,7 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","nodus-theme.css","nodus-theme.js","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
@@ -18,7 +18,7 @@ for (const [path, content] of Object.entries(assets)) {
 // Shared finishing layer is intentionally limited to public pages; workspace and auth
 // surfaces keep their own interaction and styling contracts.
 const publicPages = [
-  "index.html","product.html","intelligence.html","product-assets.html","docs.html",
+  "product.html","intelligence.html","product-assets.html","docs.html",
   "trust.html","pricing.html","contact.html","agent.html","architecture.html",
   "assessment.html","system.html","pipeline-check.html","pilot.html","how-it-works.html",
   "operating-cycle.html","insights/pipeline-hygiene.html","privacy.html","terms.html"
@@ -38,7 +38,30 @@ for (const path of publicPages) {
   if (!assets[path].includes("/nodus-motion.js")) {
     assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-motion.js"></script>' + String.fromCharCode(10) + '</body>');
   }
+  if (!assets[path].includes("/nodus-theme.css")) {
+    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/nodus-theme.css">' + String.fromCharCode(10) + '</head>');
+  }
+  if (!assets[path].includes("/nodus-theme.js")) {
+    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-theme.js"></script>' + String.fromCharCode(10) + '</body>');
+  }
 }
+
+// The React homepage is built independently, then embedded into the same Worker manifest.
+// Other public URLs remain their existing documents and retain their current route contracts.
+const reactIndex = await readFile("react-dist/index.html", "utf8");
+assets["index.html"] = reactIndex;
+const addReactAssets = async (directory, prefix = "") => {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const relative = prefix ? prefix + "/" + entry.name : entry.name;
+    const fullPath = directory + "/" + entry.name;
+    if (entry.isDirectory()) {
+      await addReactAssets(fullPath, relative);
+    } else {
+      assets[relative] = await readFile(fullPath, "utf8");
+    }
+  }
+};
+await addReactAssets("react-dist");
 
 // The public live synthetic demonstration is handled by the Worker API route /api/demo/operating-cycle.
 const workerPath = "_worker.js";
