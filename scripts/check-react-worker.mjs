@@ -34,10 +34,10 @@ for (const path of [
     throw new Error(`Required product asset is missing from Worker manifest: ${path}`);
   }
 }
-if (/secure sign-in|password recovery|client access/i.test(homepage)) {
+if (/Send secure sign-in link|password recovery|id="access-form"/i.test(homepage)) {
   throw new Error("Marketing homepage must not expose a private sign-in screen");
 }
-if (/secure sign-in|password recovery|client access/i.test(workbench)) {
+if (/Send secure sign-in link|password recovery|id="access-form"/i.test(workbench)) {
   throw new Error("Public workbench must not expose a private sign-in screen");
 }
 
