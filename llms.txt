@@ -1,70 +1,42 @@
 # NODUS
 
-NODUS is a Business Reality & Execution System centred on business commitments. It connects obligations, counterparties, owners, deadlines, evidence, business context and outcomes so teams can see what matters and coordinate the next internal action.
+NODUS is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
 
-## Product thesis
-A business runs on promises: proposals to follow up, renewals to review, invoices to collect, project milestones to deliver, customer requests to answer and internal objectives to complete. NODUS makes those commitments inspectable and keeps their evidence and execution connected.
+## Public workbench
 
-## Primary product surfaces
-- Commitment Ledger: a structured view of obligations, counterparties, owners, deadlines, dependencies, evidence, status and outcomes.
-- Daily operating brief: what changed, what matters now, what is at risk and what needs attention.
-- Weekly reports: movement across commitments, risks, opportunities, work and recorded outcomes.
-- Opportunity intelligence: source-backed commercial findings and internal action briefs.
-- Risk register: operational and commercial exceptions linked to affected records.
-- Execution queue: internal tasks with ownership, priority and status.
-- Operational memory: workspace-scoped context, decisions, assumptions and history.
-- Outcome ledger: operator feedback, completed work, reported outcomes and verification state.
+The homepage is the working interface. It supports:
+- Analysis of supplied business or operational material.
+- Faithful summarisation.
+- Comparison of options against explicit criteria.
+- Small, ordered action plans.
+- Extraction of information explicitly present in supplied material.
+- Classification with stated criteria and uncertainty.
 
-## Operating model
-1. Establish business reality from authorised workspace records, events, activity and evidence.
-2. Apply deterministic analysis to supported conditions and priorities.
-3. Use bounded model interpretation for explanation and internal work preparation.
-4. Select specialist workstreams only where evidence justifies them.
-5. Verify output structure, source references, allowed fields and workspace scope.
-6. Persist reviewable assets and record feedback and outcomes.
+Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
 
-## Current controlled-preview scope
-- Workspace-scoped customers, opportunities, projects, tasks, commitments, activity, settings and recorded outcomes.
-- Deterministic analysis for supported sales and operational conditions, including overdue follow-ups, missing next steps and stalled records.
-- Evidence-linked recommendations with reason, confidence and source context.
-- Persistent briefing, asset, intelligence-history and operational-memory surfaces.
-- Bounded AI interpretation when the Workers AI binding is configured.
-- Internal task preparation and tracking within the current permission boundary.
-- Operator feedback stored with recommendation history for later operator review alongside source evidence and outcomes.
+## Current boundaries
 
-## Boundaries
-- NODUS is not a chatbot, CRM replacement or generic automation wrapper.
-- Missing evidence remains missing. The system must not invent customer events, revenue or outcomes.
-- A recommendation is not an executed action. A completed task is not automatically a verified business result.
-- Model output is advisory and cannot establish facts without source support.
-- External email, messaging and third-party CRM writes are not enabled in the current release.
-- Consequential external actions remain under human authority.
-- Controlled preview is not a security certification or independent audit.
-- Tenant-isolation validation, backup restoration, monitoring, incident ownership and support readiness remain launch requirements.
-- Privacy and terms pages are working drafts requiring legal review.
+- This release is a bounded task service, not continuous autonomous business monitoring.
+- It does not retain business memory between tasks.
+- It does not connect to a user's CRM, finance system, email or other business software.
+- It does not autonomously send messages, change third-party records or make financial decisions.
+- Model conclusions must be reviewed before consequential use.
+- Failures and unavailable service states must be shown as failures, not successful work.
 
-## Commercial access
-- Prospective customers begin at /contact.
-- Scope, deliverables and commercial terms are agreed directly.
-- Payment is arranged manually through the agreed PayPal.Me channel after scope is confirmed.
-- Payment instructions are shared directly; no public self-serve checkout or fixed public tiers are enabled.
-- Workspace access is provisioned after an authorised operator confirms the engagement and payment.
-- Existing customers use /access.
+## Commercial principle
 
-## Canonical pages
-- / — product overview and interactive synthetic demonstration.
-- /product — operating system architecture.
-- /intelligence-system — reasoning, specialist orchestration, verification and controlled adaptation.
-- /work-products — work product catalogue.
-- /docs — current operating guide.
+Individual bounded tasks are open to use. Payment is relevant only when NODUS can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
+
+## Public pages
+
+- / — live public workbench.
+- /work — the same workbench.
+- /product — explanation of the operating model and current boundaries.
 - /trust — evidence, authority and release boundaries.
-- /pricing — direct engagement model.
-- /contact — commercial enquiry.
-- /access — private customer sign-in.
 
 ## Runtime
-- Cloudflare Pages advanced-mode Worker serves static public pages and API routes.
-- Supabase-backed authenticated workspace retains its existing data contracts and browser client.
-- The public specialist demonstration uses a fixed synthetic dataset, a rate-limited API endpoint and the configured Workers AI binding. It does not access customer workspaces or execute external actions.
-- The scheduled sales Worker remains a separate runtime component where configured.
-- Build success, deployment success and customer acceptance are separate readiness states.
+
+- Cloudflare Pages Worker serves the public site and API.
+- /api/public/work performs bounded AI tasks.
+- /api/health reports whether the public task service and its protections are available.
+- The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
