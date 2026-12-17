@@ -46,3 +46,18 @@ test("scheduled intelligence cycles refresh all five persistent operational asse
   assert.match(migration, /scheduled_analysis_enabled=true/);
   assert.match(migration, /o\.access_status<>'suspended'/);
 });
+
+test("weekly reports compare consecutive full weeks and disclose interpretation limits",async()=>{
+ const migration=await read("../supabase/migrations/20261217150300_weekly_briefing_period_comparisons.sql");
+ const ui=await read("workspace.js");
+ assert.match(migration,/private\.refresh_weekly_briefing_comparisons/);
+ assert.match(migration,/'nodus-weekly-comparison'/);
+ assert.match(migration,/'40 2 \* \* 1'/);
+ assert.match(migration,/'period_comparison'/);
+ assert.match(migration,/'verified_outcomes'/);
+ assert.match(migration,/'missed_commitments'/);
+ assert.match(migration,/interpretation_limits/);
+ assert.match(ui,/Week-over-week comparison/);
+ assert.match(ui,/comparisonMarkup/);
+ assert.match(ui,/period_comparison/);
+});
