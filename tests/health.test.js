@@ -22,7 +22,7 @@ test("Sovreth homepage, public workbench and private workspace have distinct rou
   assert.equal(homepage.status, 200);
   const homepageHtml = await homepage.text();
   assert.match(homepageHtml, /Sovreth/i);
-  assert.match(homepageHtml, /href="\\/work"/);
+  assert.ok(homepageHtml.includes('href="/work"'));
   assert.doesNotMatch(homepageHtml, /data-micro-form/);
 
   const workbench = await worker.fetch(new Request("https://nodus.example/work"), {});
@@ -47,7 +47,7 @@ test("Sovreth homepage, public workbench and private workspace have distinct rou
     assert.equal(response.status, 200, path);
     const html = await response.text();
     assert.match(html, /NODUS — Intelligence workspace/, path);
-    assert.match(html, /workspace\\.js/, path);
+    assert.ok(html.includes("workspace.js"), path);
     assert.doesNotMatch(html, /data-micro-form/, path);
   }
 });
