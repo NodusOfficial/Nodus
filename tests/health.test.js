@@ -29,7 +29,7 @@ test("public workbench replaces legacy private entry routes", async () => {
   const oldPrivatePage = await worker.fetch(new Request("https://nodus.example/access.html"), {});
   const oldPrivateHtml = await oldPrivatePage.text();
   assert.doesNotMatch(oldPrivateHtml, /secure sign-in|Send secure sign-in link|password recovery/i);
-  if (oldPrivatePage.status === 200) assert.match(oldPrivateHtml, /http-equiv="refresh"/i);
+  if (oldPrivatePage.status === 200) assert.match(oldPrivateHtml, /data-micro-form/);
 });
 
 test("legacy invitation route is retired and admin workspace endpoints reject unauthenticated access", async () => {
@@ -58,7 +58,7 @@ test("public tasks do not expose billing or checkout pages", async () => {
   const billingFile = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
   const billingHtml = await billingFile.text();
   assert.doesNotMatch(billingHtml, /PayPal|checkout|subscription/i);
-  if (billingFile.status === 200) assert.match(billingHtml, /http-equiv="refresh"/i);
+  if (billingFile.status === 200) assert.match(billingHtml, /data-micro-form/);
   for (const path of ["/billing/return", "/billing/cancel", "/billing/complete"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
