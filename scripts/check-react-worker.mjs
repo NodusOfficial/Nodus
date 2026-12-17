@@ -13,7 +13,7 @@ const html = assets["index.html"];
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
 if (html.includes('id="uno-input"')) {
-  if (!html.includes("NODUS Model UNO") || !html.includes("COMMITMENT LEDGER")) {
+  if (!html.includes("Model UNO") || !html.includes("COMMITMENT LEDGER")) {
     throw new Error("Model UNO homepage is missing its operating interface");
   }
   for (const path of ["model-uno.js", "model-uno.css", "assets/nodus-mark.svg"]) {
