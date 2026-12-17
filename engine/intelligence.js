@@ -48,6 +48,11 @@ export function updateHypotheses(hypotheses = [], observations = []) {
   return scored.map((h, index) => ({ id: h.id, label: h.label || h.id, probability: weights[index] / total }));
 }
 
+export function shannonEntropy(probabilities = []) {
+  const valid = probabilities.map(value => clamp(finite(value, 0), 0, 1)).filter(value => value > 0);
+  return -valid.reduce((sum, probability) => sum + probability * Math.log2(probability), 0);
+}
+
 export function analyzeCausalImpact(graph = {}, sourceIds = []) {
   const nodes = new Set((Array.isArray(graph.nodes) ? graph.nodes : []).map(node => String(node.id)));
   const graphEdges = Array.isArray(graph.edges) ? graph.edges : [];
@@ -222,7 +227,12 @@ export async function buildIntelligenceAssessment(options = [], context = {}, in
     const utility = optionUtility(enriched);
     return { ...enriched, expected_utility: utility };
   });
-  const causal = analyzeCausalImpact(context.causal_graph || {}, options.map(option => option.lead_id || option.action?.lead_id).filter(Boolean));
+  const priorHypotheses = updateHypotheses(context.hypotheses || [], []);
+  const posteriorHypotheses = updateHypotheses(context.hypotheses || [], context.hypothesis_observations || []);
+  const priorEntropy = shannonEntropy(priorHypotheses.map(item => item.probability));
+  const posteriorEntropy = shannonEntropy(posteriorHypotheses.map(item => item.probability));
+  const sourceIds = options.map(option => option.lead_id || option.action?.lead_id).filter(Boolean).flatMap(id => [String(id), "lead:" + String(id)]);
+  const causal = analyzeCausalImpact(context.causal_graph || {}, sourceIds);
   const portfolio = optimizePortfolio(ranked, {
     max_actions: context.max_actions ?? 1,
     resource_budget: context.resource_budget
@@ -234,6 +244,7 @@ export async function buildIntelligenceAssessment(options = [], context = {}, in
   return {
     ranked_options: ranked.sort((a, b) => b.expected_utility - a.expected_utility),
     causal_impact: causal,
+    hypotheses: { prior: priorHypotheses, posterior: posteriorHypotheses, entropy_before_bits: priorEntropy, entropy_after_bits: posteriorEntropy, information_gain_bits: priorEntropy - posteriorEntropy },
     portfolio,
     optimization_benchmark: {
       classical_best_id: classicalBest?.id || null,
