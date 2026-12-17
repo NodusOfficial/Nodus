@@ -59,13 +59,13 @@ test("authenticated NODUS operating cycle persists evidence-selected work and en
   const alphaRun=await call(env,"/api/customer/sales/agent/orchestrate",{method:"POST",token:alpha.token,body:{objective:"Prepare evidence-backed opportunity work products."},ip:"198.51.100.11"});
   assert.equal(alphaRun.response.status,201,JSON.stringify(alphaRun.data));
   assert.equal(alphaRun.data.status,"completed");
-  assert.equal(alphaRun.data.completed_workstreams,3);
-  assert.equal(alphaRun.data.workstream_count,3);
-  assert.equal(alphaRun.data.assets.length,3);
+  assert.equal(alphaRun.data.completed_workstreams,4);
+  assert.equal(alphaRun.data.workstream_count,4);
+  assert.equal(alphaRun.data.assets.length,4);
   assert.ok(alphaRun.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id===alpha.leadId));
   const alphaAssets=await call(env,"/api/customer/sales/agent/assets",{token:alpha.token});
   const betaAssetsBefore=await call(env,"/api/customer/sales/agent/assets",{token:beta.token});
-  assert.equal(alphaAssets.data.assets.length,3);
+  assert.equal(alphaAssets.data.assets.length,4);
   assert.deepEqual(betaAssetsBefore.data.assets,[]);
   const crossTenantReview=await call(env,"/api/customer/sales/agent/assets",{method:"PATCH",token:beta.token,body:{id:alphaAssets.data.assets[0].id,review_status:"accepted"}});
   assert.equal(crossTenantReview.response.status,404);
@@ -73,7 +73,7 @@ test("authenticated NODUS operating cycle persists evidence-selected work and en
   assert.equal(betaRun.response.status,201,JSON.stringify(betaRun.data));
   const betaAssets=await call(env,"/api/customer/sales/agent/assets",{token:beta.token});
   const alphaAssetsAfter=await call(env,"/api/customer/sales/agent/assets",{token:alpha.token});
-  assert.equal(betaAssets.data.assets.length,3);
+  assert.equal(betaAssets.data.assets.length,4);
   assert.ok(betaAssets.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id===beta.leadId));
   assert.ok(alphaAssetsAfter.data.assets.every(asset=>asset.provenance.source_refs[0].lead_id===alpha.leadId));
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_jobs WHERE workspace_id=?").get(alpha.workspaceId).n,1);
