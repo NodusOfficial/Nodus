@@ -8,6 +8,7 @@ test("customer workspace exposes separate persisted daily and weekly briefing fe
   const ui = await read("../workspace.js");
   const html = await read("../workspace.html");
   const build = await read("../scripts/build-worker.mjs");
+  const worker = await read("../_worker.js");
   assert.ok(ui.includes("async function reportsPage(periodType=null)"));
   assert.ok(ui.includes('from("operational_briefings")'));
   assert.ok(ui.includes('path==="/daily-briefings"'));
@@ -25,6 +26,8 @@ test("customer workspace exposes separate persisted daily and weekly briefing fe
   assert.ok(html.includes('data-route="/weekly-reports"'));
   assert.ok(build.includes('"/daily-briefings":"workspace.html"'));
   assert.ok(build.includes('"/weekly-reports":"workspace.html"'));
+  assert.ok(worker.includes('"/daily-briefings":"workspace.html"'));
+  assert.ok(worker.includes('"/weekly-reports":"workspace.html"'));
 });
 
 test("weekly briefing schedule is independently registered for Monday UTC", async () => {
