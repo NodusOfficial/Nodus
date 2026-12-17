@@ -7,7 +7,7 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("the public workbench is the NODUS homepage",async()=>{
+test("the homepage leads with revenue pipeline control and preserves the public workbench",async()=>{
  const page=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
@@ -164,4 +164,14 @@ test("public workbench stays open while persistent business routes use the authe
  assert.match(auth,/new URL\("\/workspace",location.origin\)/);
  assert.match(auth,/shouldCreateUser:true/);
  assert.match(auth,/location\.replace\("\/workspace"\)/);
+});
+
+
+test("market research distinguishes willingness-to-pay evidence from NODUS product fit",async()=>{
+ const report=await read("docs/MARKET-DEMAND-AND-PAID-OFFER.md");
+ assert.match(report,/81%/);
+ assert.match(report,/Revenue Pipeline Control/);
+ assert.match(report,/not a NODUS price/i);
+ assert.match(report,/No verified invoice\/payment workflow/i);
+ assert.match(report,/validation gates/i);
 });
