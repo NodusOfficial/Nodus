@@ -76,6 +76,16 @@ if (!worker.includes(guestRoute)) {
   worker = worker.replace('  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);',
     '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);\n' + guestRoute);
 }
+// Public health describes the independent Model UNO runtime, not an external model binding.
+worker = worker.replace('const publicServiceReady = Boolean(db && env.AI && typeof env.AI.run === "function");','const publicServiceReady = Boolean(db);');
+worker = worker.replaceAll('"public-micro-work-available"', '"model-uno-available"');
+worker = worker.replaceAll('"open-public-micro-work"', '"independent-model-uno"');
+worker = worker.replace('publicMicroWork: publicServiceReady,','modelUno: publicServiceReady,\n        externalModels: false,');
+worker = worker.replace('taskTypes: ["analyze","summarize","compare","plan","extract","classify"],','taskTypes: ["commitment_detection","deadline_extraction","owner_detection","risk_triage"],');
+worker = worker.replace('maximumInputCharacters: 8000,','maximumInputCharacters: 12000,');
+worker = worker.replace('NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release.','NODUS Model UNO runs bounded deterministic business-reality analysis. It does not require an external model. Persistent business memory, continuous monitoring, integrations and external execution are not included in this release.');
+worker = worker.replace('The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available.','The Model UNO service is not ready. Database-backed usage protection must be available.');
+
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
