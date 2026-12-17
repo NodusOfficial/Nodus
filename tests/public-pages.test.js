@@ -53,6 +53,29 @@ test("contact form posts to the real lead intake and does not ask for confidenti
  assert.match(html,/fetch\('\/api\/leads'/);
 });
 
+test("Sovreth engagement page uses the shared navigation without invented contact details",async()=>{
+ const html=await readFile(resolve(root,"contact.html"),"utf8");
+ assert.match(html,/class="sv-topbar"/);
+ assert.match(html,/data-sv-menu/);
+ assert.match(html,/data-sv-mobile/);
+ assert.match(html,/class="sv-footer"/);
+ assert.match(html,/Discuss an engagement/);
+ assert.doesNotMatch(html,/hello@nodus\.ai|NODUS \/ COMMERCIAL ENQUIRIES/i);
+});
+
+test("homepage uses a traceable operating ledger rather than a decorative AI orb",async()=>{
+ const html=await readFile(resolve(root,"index.html"),"utf8");
+ const css=await readFile(resolve(root,"sovreth-site.css"),"utf8");
+ assert.match(html,/THE OPERATING RECORD/);
+ assert.match(html,/Signals &amp; records/);
+ assert.match(html,/Evidence &amp; context/);
+ assert.match(html,/Decisions &amp; work/);
+ assert.match(html,/Outcomes &amp; history/);
+ assert.match(css,/\.sv-ledger-row/);
+ assert.match(css,/\.sv-map-card/);
+ assert.match(css,/prefers-reduced-motion/);
+});
+
 test("Cloudflare build injects the Sovreth system across public pages and workspace",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  const workspace=await readFile(resolve(root,"workspace.html"),"utf8");
