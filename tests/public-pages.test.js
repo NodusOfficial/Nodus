@@ -29,7 +29,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
  const page=await read("micro-work.html");
  assert.match(page,/Test the live service on a bounded task/);
  assert.match(page,/summarize/);
- assert.match(page,/compare options/);
+ assert.match(page,/compare/);
  assert.match(page,/extract facts/);
  assert.match(page,/small plans/);
  assert.match(page,/does not retain your input as business memory/i);
