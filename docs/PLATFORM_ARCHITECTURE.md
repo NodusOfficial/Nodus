@@ -141,7 +141,7 @@ A green source CI run proves neither deployment nor production acceptance.
 
 ## 13. Decision intelligence and quantum-compute boundary
 
-The executable decision-intelligence implementation is in `engine/intelligence.js` and is integrated into `engine/pipeline.js`.
+The executable decision-intelligence implementation is in `engine/intelligence.js`, integrated into `engine/pipeline.js`, and called directly by the scheduled customer-sales Worker (`workers/sales-agent.js`).
 
 - Verified outcome history feeds Beta-Bernoulli posterior estimates; unverified records do not update calibration.
 - Hypothesis likelihoods are combined and normalized in log space; Shannon entropy quantifies uncertainty reduction from supplied evidence.
@@ -150,4 +150,4 @@ The executable decision-intelligence implementation is in `engine/intelligence.j
 - A one-action QUBO is generated and benchmarked with classical simulated annealing. This is quantum-inspired classical computation, not quantum hardware.
 - A provider-neutral quantum adapter contract validates provider output. No provider adapter or quantum credentials are configured in the current deployment, so the default state is `not_configured`; no QPU job is submitted. A physical-hardware result is only labelled as such when the adapter supplies a verified provider receipt.
 
-The pipeline passes prediction probability, calibration basis, posterior parameters and optimizer method to the decision-record persistence adapter. A durable feedback loop still requires tenant-scoped storage and retrieval of verified action outcomes; generic revenue outcomes are not silently reclassified as action success. See `docs/INTELLIGENCE_AND_QUANTUM.md`.
+The unified pipeline passes prediction probability, calibration basis, posterior parameters and optimizer method to its decision-record persistence adapter. The scheduled Worker applies a bounded top-ten assessment to independently verified proposals and uses its evidence-adjusted score to set internal task priority. A durable feedback loop still requires tenant-scoped storage and retrieval of verified action outcomes; generic revenue outcomes are not silently reclassified as action success. The scheduled Worker currently labels its probability estimate as prior-only until that ledger exists. See `docs/INTELLIGENCE_AND_QUANTUM.md`.

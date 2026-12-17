@@ -38,3 +38,11 @@ A provider label alone is not evidence of quantum advantage. Before any commerci
 ## Learning-data contract
 
 The pipeline records the predicted success probability, calibration basis, expected utility, posterior parameters and optimizer method in the decision record passed to the persistence adapter. The memory adapter also receives the complete intelligence assessment. A durable production feedback loop still requires a tenant-scoped persistence adapter to write verified action outcomes and retrieve them as `outcome_history`; the engine intentionally does not fabricate or infer that history from generic revenue outcomes.
+
+## Live scheduled-sales integration
+
+The 15-minute scheduled customer-sales Worker imports the same decision-intelligence engine and applies it to the top ten independently verified proposals per workspace. It uses the deterministic source priority as the utility scale and the verifier's evidence-confidence heuristic as a bounded risk penalty. It preserves the original source score and records the adjusted decision score, evidence-confidence score, prior-only probability basis and posterior in the run report. The adjusted score feeds the existing task-priority mapping.
+
+The Worker continues to create and verify all independently verified internal tasks; the ten-candidate limit bounds the additional optimization computation, not the set of issues recorded. No customer communication or external action is enabled.
+
+The Worker currently has no verified action-success history. Its probability estimate therefore remains an uncalibrated prior, and the run report says so. Existing revenue outcomes are not treated as action-success labels. A tenant-scoped, action-linked outcome ledger and operator feedback path are still required before the system can learn action effectiveness from production outcomes.
