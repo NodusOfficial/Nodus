@@ -78,7 +78,30 @@ jobs:
           fetch_page "/access" /tmp/nodus-monitor/access.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/access.html
           grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
-          echo "PASS Sovreth product homepage, separate live workbench and client access route."
+          grep -Fq 'id="access-form"' /tmp/nodus-monitor/access.html
+          if grep -Fq 'data-micro-form' /tmp/nodus-monitor/access.html; then
+            echo "::error::The access route must not render the public workbench."
+            exit 1
+          fi
+          fetch_page "/workspace" /tmp/nodus-monitor/workspace.html
+          grep -Fq 'NODUS — Intelligence workspace' /tmp/nodus-monitor/workspace.html
+          grep -Fq 'workspace.js' /tmp/nodus-monitor/workspace.html
+          if grep -Fq 'data-micro-form' /tmp/nodus-monitor/workspace.html; then
+            echo "::error::The persistent workspace route resolved to the public workbench."
+            exit 1
+          fi
+          for path in "/feed" "/daily-briefings" "/weekly-reports" "/assets" "/intelligence" "/commitments" "/opportunities" "/risks" "/clients" "/projects" "/tasks" "/memory" "/insights"; do
+            fetch_page "$path" /tmp/nodus-monitor/workspace-route.html
+            grep -Fq 'workspace.js' /tmp/nodus-monitor/workspace-route.html
+            if grep -Fq 'data-micro-form' /tmp/nodus-monitor/workspace-route.html; then
+              echo "::error::Operational route $path resolved to the public workbench."
+              exit 1
+            fi
+          done
+          for path in "/access.js" "/access.css" "/workspace.js" "/workspace.css" "/supabase-config.js"; do
+            fetch_page "$path" "/tmp/nodus-monitor/$(basename "$path")"
+          done
+          echo "PASS Sovreth public surfaces, passwordless access and authenticated workspace routes."
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
