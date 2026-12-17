@@ -13,9 +13,9 @@ test("the public workbench is the NODUS homepage",async()=>{
  const js=await read("micro-work.js");
  assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
  assert.match(page,/<title>NODUS — Public Intelligence Workbench<\/title>/);
- assert.match(page,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(page,/Give NODUS/);
- assert.match(page,/something real to work on/);
+ assert.match(page,/REVENUE OPERATIONS \/ EVIDENCE BEFORE CLAIMS/);
+ assert.match(page,/Revenue slips/);
+ assert.match(page,/Revenue pipeline control/);
  assert.match(page,/name="task"/);
  assert.match(page,/name="input"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
@@ -27,12 +27,12 @@ test("the public workbench is the NODUS homepage",async()=>{
 
 test("the public workbench explains its actual operating boundary",async()=>{
  const page=await read("micro-work.html");
- assert.match(page,/Analyze supplied material/);
+ assert.match(page,/Test the live service on a bounded task/);
  assert.match(page,/summarize/);
  assert.match(page,/compare options/);
  assert.match(page,/extract facts/);
  assert.match(page,/small plans/);
- assert.match(page,/does not provide persistent business memory/i);
+ assert.match(page,/does not retain your input as business memory/i);
  assert.match(page,/continuous monitoring/i);
  assert.match(page,/business-system integrations/i);
  assert.match(page,/consistently and verify the results/i);

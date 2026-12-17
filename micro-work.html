@@ -1,17 +1,35 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#06070a"><title>NODUS — Public Intelligence Workbench</title>
-<meta name="description" content="Run bounded analytical tasks on the live NODUS service. Inspect each result and its execution status.">
+<meta name="theme-color" content="#06070a"><title>NODUS — Revenue pipeline control</title>
+<meta name="description" content="Find overdue follow-through, missing ownership and pipeline data gaps. Turn recorded sales evidence into prioritised internal work.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/experience.css"><link rel="stylesheet" href="/micro-work.css"><script defer src="/micro-work.js"></script>
-</head><body>
-<div class="topline"><div class="wrap"><span>NODUS / PUBLIC INTELLIGENCE</span><span>OPEN WORKBENCH</span></div></div>
-<header class="site-header"><div class="wrap nav"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span class="brand-word"><strong>NODUS</strong></span></a><nav class="nav-links"><a href="/">Workbench</a><a href="/product">The system</a><a href="/trust">Trust</a></nav><div class="nav-actions"><span class="micro-public-status"><i></i> PUBLIC SERVICE</span></div><button class="mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-menu">Menu</button></div><nav class="mobile-menu" id="mobile-menu" data-mobile-menu hidden><a href="/">Overview</a><a href="/product">The system</a><a href="/trust">Trust</a></nav></header>
+<style>
+.commercial-hero{padding:82px 0 68px;background:radial-gradient(ellipse at 78% 20%,#1b222d 0%,#06070a 55%);border-bottom:1px solid #27313e}
+.commercial-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center}
+.commercial-hero .eyebrow,.workbench-intro .eyebrow{font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#e8b26d}
+.commercial-hero h1{font:600 clamp(48px,7vw,82px)/1 Manrope,sans-serif;letter-spacing:-.075em;margin:22px 0;color:#edf0f4}
+.commercial-hero h1 em{font-style:normal;color:#e8b26d}
+.commercial-hero p{max-width:640px;color:#b4bdc8;font-size:15px;line-height:1.85}
+.commercial-actions{display:flex;gap:22px;flex-wrap:wrap;margin:26px 0}
+.commercial-actions a{font-size:12px;color:#e8b26d;border:1px solid #6b563b;padding:11px 14px;border-radius:4px}
+.signal-panel{border:1px solid #2c3745;border-radius:8px;background:linear-gradient(145deg,#151b25,#0d1118);padding:20px}
+.signal-head,.signal-foot{color:#8f9bab;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.signal{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid #28313c}
+.signal>b{color:#e8b26d;font:10px 'DM Mono',monospace}.signal strong{font-size:12px}.signal p{font-size:10px;color:#9ba6b4;margin:4px 0 0}.signal small{font:8px 'DM Mono',monospace;color:#e8b26d}.signal-foot{padding-top:14px;font-size:7px}
+.workbench-intro{max-width:720px;margin:0 auto 26px}.workbench-intro h2{font:600 clamp(28px,4vw,42px)/1.1 Manrope,sans-serif;letter-spacing:-.05em;margin:12px 0}.workbench-intro p{color:#9ba6b4;font-size:12px;line-height:1.8}
+.micro-hero{padding-top:0;padding-bottom:0}.micro-boundary{padding-top:54px;padding-bottom:54px}
+@media(max-width:850px){.commercial-grid{grid-template-columns:1fr;gap:28px}}
+@media(max-width:560px){.commercial-hero{padding:55px 0}.commercial-hero h1{font-size:48px}.signal{grid-template-columns:22px 1fr}.signal small{grid-column:2}}
+</style></head><body>
+<div class="topline"><div class="wrap"><span>NODUS / REVENUE PIPELINE CONTROL</span><span>PUBLIC WORKBENCH</span></div></div>
+<header class="site-header"><div class="wrap nav"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span class="brand-word"><strong>NODUS</strong></span></a><nav class="nav-links"><a href="#method">How it works</a><a href="#scope">Current scope</a><a href="/product">System</a><a href="/trust">Trust</a></nav><div class="nav-actions"><a class="micro-public-status" href="/pipeline-check.html">RUN A PIPELINE CHECK ↗</a></div><button class="mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-menu">Menu</button></div><nav class="mobile-menu" id="mobile-menu" data-mobile-menu hidden><a href="/">Overview</a><a href="/product">The system</a><a href="/trust">Trust</a></nav></header>
 <main>
-<section class="micro-hero"><div class="wrap"><div class="eyebrow">A WORKING INTELLIGENCE SERVICE</div><h1>Give NODUS<br><em>something real to work on.</em></h1><p>Submit a bounded task and inspect the result produced by the live NODUS service. Each run is real; failures are shown.</p><div class="micro-proof"><span>LIVE INFERENCE</span><span>BOUNDED TASKS</span><span>NO TASK RETENTION</span><span>FAILURES SHOWN HONESTLY</span></div></div></section>
-<section class="micro-work-area"><div class="wrap micro-grid">
+<section class="micro-hero commercial-hero"><div class="wrap commercial-grid"><div><div class="eyebrow">REVENUE OPERATIONS / EVIDENCE BEFORE CLAIMS</div><h1>Revenue slips<br><em>between the steps.</em></h1><p>NODUS examines the sales records a team already has, finds overdue follow-through and missing ownership, then turns verified process gaps into prioritised internal work.</p><div class="commercial-actions"><a href="/pipeline-check.html">Check your pipeline ↗</a><a href="#method">See the operating method ↓</a></div><div class="micro-proof"><span>SOURCE-LINKED FINDINGS</span><span>CURRENCY-SAFE TOTALS</span><span>HUMAN-APPROVED ACTIONS</span></div></div><div class="signal-panel"><div class="signal-head">PIPELINE CONTROL / EXAMPLE SIGNALS</div><div class="signal"><b>01</b><div><strong>Follow-up is overdue</strong><p>A recorded next-action date has passed.</p></div><small>EVIDENCE</small></div><div class="signal"><b>02</b><div><strong>Opportunity has gone quiet</strong><p>No recent customer activity is recorded.</p></div><small>EVIDENCE</small></div><div class="signal"><b>03</b><div><strong>Next step has no owner</strong><p>The record lacks an accountable owner or action.</p></div><small>GAP</small></div><div class="signal-foot">ILLUSTRATIVE CONDITIONS — NOT CUSTOMER RESULTS</div></div></div></section>
+<section class="micro-boundary" id="method"><div class="wrap"><div><span class="eyebrow">01 / THE OPERATING METHOD</span><h2>From sales records to accountable work.</h2><p>NODUS starts with recorded evidence. Deterministic checks identify overdue follow-ups, quiet opportunities and incomplete records. The system ranks findings with visible reasons, proposes internal tasks, and verifies that those tasks were persisted. AI may interpret bounded evidence; it does not invent business facts.</p></div><div class="micro-boundary-grid"><article><b>01 / READ</b><p>Import pipeline records. Preserve source fields, dates, values and currency.</p></article><article><b>02 / DETECT</b><p>Find overdue follow-ups, stale records, missing owners and missing next steps.</p></article><article><b>03 / PRIORITISE</b><p>Explain why a finding matters and which source record supports it.</p></article><article><b>04 / VERIFY</b><p>Track internal task state and operator feedback. A proposal is not a completed action.</p></article></div></div></section>
+<section class="micro-work-area" id="workbench"><div class="wrap"><div class="workbench-intro"><span class="eyebrow">02 / PUBLIC MICRO-WORKBENCH</span><h2>Test the live service on a bounded task.</h2><p>The workbench runs a real inference request. It is stateless and does not retain your input as business memory. Use the browser-local pipeline check above for a CSV assessment. Do not submit confidential customer data.</p></div><div class="micro-grid">
 <form class="micro-form" data-micro-form>
 <div class="micro-form-head"><span>01 / DEFINE THE WORK</span><b>PUBLIC MICRO-WORKBENCH</b></div>
 <label class="micro-label" for="micro-task">Task type</label>
