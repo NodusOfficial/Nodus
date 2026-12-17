@@ -7,7 +7,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
 test("NODUS homepage explains the current product without overstating autonomy",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["REVENUE OPERATIONS INTELLIGENCE","Revenue moves","Signals &amp; evidence","Priorities &amp; risks","Work &amp; deliverables","Pipeline diagnostics","Opportunity strategy","Sales enablement","Revenue review","CURRENT RELEASE","NOT YET ENABLED","Continuous public-web ingestion","/pipeline-check.html","/customer.html"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["REVENUE OPERATIONS INTELLIGENCE","Revenue moves","Signals &amp; evidence","Priorities &amp; risks","Work &amp; deliverables","Pipeline diagnostics","Opportunity strategy","Sales enablement","Revenue review","CURRENT RELEASE","NOT YET ENABLED","Continuous external-web research and source ingestion","/pipeline-check.html","/customer.html"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const phrase of ["guaranteed revenue","fully autonomous sales manager","continuous internet learning is live","verified customer outcomes"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not claim "+phrase);
  for(const phrase of ["synthetic customer","sample pipeline","fake customer","illustrative data"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
  assert.match(html,/href="\/nodus-redesign\.css"/);
