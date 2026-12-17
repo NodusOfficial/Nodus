@@ -5,19 +5,17 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-const publicPages=["index.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
+const publicPages=["index.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html","status.html"];
 
-test("public editorial pages use the shared dark design system",async()=>{
- for(const file of ["agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pilot.html","insights/pipeline-hygiene.html"]){
+test("Sovreth public pages use the shared editorial design system",async()=>{
+ for(const file of ["product.html","intelligence.html","product-assets.html","how-it-works.html","trust.html","privacy.html","terms.html","pricing.html","docs.html","signup.html","contact.html","status.html"]){
   const html=await readFile(resolve(root,file),"utf8");
-  assert.match(html,/<title>[^<]+<\/title>/,file+" title");
-  assert.match(html,/href="\/site\.css"/,file+" shared stylesheet");
-  assert.match(html,/\/(?:assets\/)?nodus-mark\.svg/,file+" official mark");
-  assert.match(html,/data-menu/,file+" responsive navigation");
+  assert.ok(html.includes("<title>")&&html.includes("</title>"),file+" title");
+  assert.ok(html.includes('href="/sovreth.css"'),file+" shared stylesheet");
+  assert.ok(html.includes('href="/sovreth-pages.css"'),file+" page stylesheet");
+  assert.ok(html.includes("assets/nodus-mark.svg"),file+" brand mark");
+  assert.ok(html.includes("data-menu"),file+" responsive navigation");
  }
- const contact=await readFile(resolve(root,"contact.html"),"utf8");
- assert.match(contact,/href="\/nodus-home\.css"/);
- assert.match(contact,/href="\/nodus-spicrawl\.css"/);
  const billing=await readFile(resolve(root,"billing.html"),"utf8");
  assert.match(billing,/color-scheme:dark/);
  const css=await readFile(resolve(root,"site.css"),"utf8");
@@ -27,44 +25,41 @@ test("public editorial pages use the shared dark design system",async()=>{
  assert.doesNotMatch(css,/color-scheme:light/);
 });
 
-test("homepage presents NODUS as a real intelligence and execution system",async()=>{
+test("Sovreth homepage presents evidence-led operational intelligence",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","Execution with oversight","Outcomes with a record"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
- for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
- for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
- assert.match(html,/href="\/nodus-redesign\.css"/);
- assert.match(html,/src="\/nodus-redesign\.js"/);
- assert.match(html,/href="\/nodus-system\.css"/);
- assert.match(html,/src="\/nodus-system\.js"/);
- assert.match(html,/assets\/nodus-logo\.png/);
+ for(const phrase of ["Understanding business is only the beginning.","What matters is what gets done.","Fragmented context","Disconnected execution","Unverified understanding","Evidence","Assets","Execution","Outcomes","Customer Renewal System"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run","Aster Wholesale"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
+ assert.ok(html.includes('id="first-look"'));
+ assert.ok(html.includes('href="/sovreth.css"'));
+ assert.ok(html.includes('src="/sovreth.js"'));
+ assert.ok(html.includes("assets/nodus-mark.svg"));
 });
 
-test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
+test("contact form posts to the real lead intake and avoids confidential data",async()=>{
  const html=await readFile(resolve(root,"contact.html"),"utf8");
- assert.match(html,/id="lead-form"/);
- assert.match(html,/name="name"/);
- assert.match(html,/name="email"/);
- assert.match(html,/name="need"/);
- assert.match(html,/\/api\/leads/);
- assert.match(html,/Do not include customer names/);
- assert.match(html,/fetch\('\/api\/leads'/);
+ const js=await readFile(resolve(root,"sovreth.js"),"utf8");
+ assert.ok(html.includes('id="lead-form"'));
+ assert.ok(html.includes('name="name"'));
+ assert.ok(html.includes('name="email"'));
+ assert.ok(html.includes('name="need"'));
+ assert.ok(html.includes('data-endpoint="/api/leads"'));
+ assert.ok(html.includes("Do not submit passwords, payment credentials"));
+ assert.ok(js.includes('fetch("/api/leads"'));
 });
 
-test("shared NODUS design assets are included in the Cloudflare Worker build",async()=>{
+test("Sovreth design assets and status page are included in the Cloudflare Worker build",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- const pages=["index.html","contact.html","agent.html","architecture.html","trust.html","pipeline-check.html","assessment.html","pilot.html","system.html","privacy.html","terms.html","billing.html","billing-cancel.html","billing-return.html","customer.html","customer-sales.html","customers.html","operating-cycle.html","desktop-download.html","insights/pipeline-hygiene.html","sales.html"];
- assert.match(build,/"nodus-system\.css"/);
- assert.match(build,/"nodus-system\.js"/);
- for(const file of pages){
+ for(const asset of ['"sovreth.css"','"sovreth-pages.css"','"sovreth.js"','"status.html"'])assert.ok(build.includes(asset),"build missing "+asset);
+ for(const file of ["index.html","product.html","intelligence.html","product-assets.html","how-it-works.html","trust.html","privacy.html","terms.html","pricing.html","docs.html","signup.html","contact.html","status.html"]){
   const html=await readFile(resolve(root,file),"utf8");
-  assert.ok(html.includes('href="/nodus-system.css"'),file+" shared stylesheet");
-  assert.ok(html.includes('src="/nodus-system.js"'),file+" shared controller");
+  assert.ok(html.includes('href="/sovreth.css"'),file+" shared stylesheet");
+  assert.ok(html.includes('src="/sovreth.js"'),file+" shared controller");
  }
 });
 
 test("public pages and referenced local assets exist",async()=>{
  for(const file of publicPages)await access(resolve(root,file));
- for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","customer-workspace-ui.js","sales-engine.js"])await access(resolve(root,file));
+ for(const file of ["site.css","site.js","operating-cycle.js","nodus-home.css","nodus-home.js","pipeline-check.js","nodus-mark.svg","nodus-lockup.svg","customer-workspace.css","customer-workspace-ui.js","sales-engine.js","sovreth.css","sovreth-pages.css","sovreth.js"])await access(resolve(root,file));
 });
 
 test("product pages disclose the implemented operating boundary",async()=>{
@@ -119,7 +114,6 @@ test("operating-cycle proof invokes the same deterministic engine as the custome
  assert.match(js,/analyzeSalesPipeline/);
 });
 
-
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
  const privacy=await readFile(resolve(root,"privacy.html"),"utf8");
  const terms=await readFile(resolve(root,"terms.html"),"utf8");
@@ -128,7 +122,6 @@ test("privacy and terms pages remain clearly marked as unreviewed drafts",async(
   assert.match(html,/must be reviewed|must be completed|working draft/i,name+" review requirement");
  }
 });
-
 
 test("public agent page leads to the real customer workspace without synthetic demonstrations",async()=>{
  const page=await readFile(resolve(root,"agent.html"),"utf8");
