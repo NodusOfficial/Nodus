@@ -3,6 +3,20 @@
 **NODUS is a Revenue Operations Intelligence System for pipeline integrity and internal sales-operations review.** It reads authorised sales records, detects overdue follow-ups, missing next steps and gaps in recorded customer activity, prioritises internal review using deterministic rules, and creates idempotent tasks in the customer workspace. Workers AI powers four bounded, task-specific specialists—pipeline diagnostics, opportunity strategy, sales enablement and revenue review—coordinated by a tenant-scoped orchestrator. They produce source-linked reports, action briefs, meeting briefs and operator-reviewed follow-up drafts; a deterministic supervisor rejects unsupported source references. Drafts are stored as reviewable assets and are never sent. NODUS does not predict buyer intent, guarantee revenue, negotiate, close deals or assign work to employees. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
 
 
+## Current public product model — December 2026
+
+NODUS is open to use before it is sold as a continuous operating service.
+
+- The public entry point is `/work`. It requires no account, sign-in, client invitation or payment.
+- Public micro-work supports bounded analysis, summarisation, comparison, action planning, extraction and classification.
+- Each public task invokes the configured Workers AI model, is processed independently, and is not persisted as a user workspace or business memory. Inputs are limited to 8,000 characters.
+- Public task usage is rate-limited using hashed network identifiers and a global service budget. Raw prompt text is not stored by the public micro-work handler.
+- `/access`, `/workspace`, legacy workspace destinations and legacy customer portal entry routes resolve to the public workbench. The old authenticated workspace and customer-management source files remain in the repository as internal/legacy implementation; they are not the public product entry.
+- Commercial engagement is reserved for continuity: persistent authorised business context, recurring observation, integrations, operating cadence, accountable execution and verified outcomes. These capabilities must be implemented and accepted before they are offered as a paid service.
+- The public micro-work endpoint is not a claim of continuous autonomous business monitoring, persistent memory, external system access or autonomous external action.
+
+This release is intentionally useful but bounded. The public workbench is a real inference path, not a synthetic-data demonstration. The separate synthetic operating-cycle page remains labelled as a synthetic demonstration and must never be presented as a live customer result.
+
 ## Runtime architecture
 
 - **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
