@@ -65,6 +65,8 @@ jobs:
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/home.html
           grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
+          grep -Fq 'SYSTEM IN DEVELOPMENT' /tmp/nodus-monitor/home.html
+          grep -Fq 'connected operating system is still in development' /tmp/nodus-monitor/home.html
           grep -Fq 'ILLUSTRATIVE VIEW' /tmp/nodus-monitor/home.html
           grep -Fq 'NOT A LIVE WORKSPACE' /tmp/nodus-monitor/home.html
           grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/home.html
