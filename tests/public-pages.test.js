@@ -15,6 +15,8 @@ test("the Sovreth product homepage is distinct from the live public workbench",a
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
  assert.match(page,/<title>Sovreth — Commitment intelligence/);
  assert.match(page,/COMMITMENT INTELLIGENCE SYSTEM/);
+ assert.match(page,/SYSTEM IN DEVELOPMENT/);
+ assert.match(page,/connected operating system is still in development/);
  assert.match(page,/Commitment ledger/);
  assert.match(page,/ILLUSTRATIVE VIEW/);
  assert.match(page,/NOT A LIVE WORKSPACE/);
