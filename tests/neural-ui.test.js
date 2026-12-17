@@ -5,19 +5,22 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("the public homepage is the working NODUS task interface",async()=>{
+test("the public marketing homepage links to the separate working NODUS task interface",async()=>{
+ const homepage=await readFile(resolve(root,"index.html"),"utf8");
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
+ assert.match(homepage,/<title>NODUS — Business intelligence that moves work forward<\\/title>/);
+ assert.match(homepage,/href="\\/work"/);
+ assert.doesNotMatch(homepage,/data-micro-form/);
+ assert.match(build,/"\\/work":"micro-work\\.html"/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
+ assert.match(js,/fetch\\("\\/api\\/public\\/work"/);
  assert.match(js,/TASK NOT COMPLETED/);
  assert.match(js,/No successful result is being claimed/);
  assert.doesNotMatch(html,/client access|client gate|log in|sign in|login/i);
 });
-
 test("public task interaction exposes execution status and mobile navigation",async()=>{
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
