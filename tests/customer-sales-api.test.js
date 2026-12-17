@@ -139,7 +139,7 @@ test("NODUS operating cycle persists evidence-selected work in the authenticated
  assert.equal(body.ok,true);
  assert.ok(body.workstream_count>=1);
  assert.equal(body.assets.length,0);
- assert.ok(modelCalls>=1);
+ assert.equal(modelCalls,0);
  assert.ok(queries.some(q=>q.sql.includes("FROM customer_sales_leads WHERE workspace_id=?")&&q.values[0]==="workspace-a"));
  assert.ok(queries.some(q=>q.sql.includes("FROM customer_business_profiles WHERE workspace_id=?")&&q.values[0]==="workspace-a"));
  assert.ok(queries.some(q=>q.sql.includes("INSERT INTO customer_agent_jobs")&&q.values[1]==="workspace-a"));

@@ -192,32 +192,32 @@ test("paused workspaces record a heartbeat and rotate out of the dispatch head",
   assert.equal(result.results[0].status, "paused");
   assert.ok(calls.some(call => call.sql.includes("INSERT INTO customer_sales_agent_runs")));
 });
-test("valid model advice is schema-normalised and deterministic metrics remain authoritative", async () => {
+test("scheduled sales intelligence ignores configured external model advice", async () => {
   const { db, calls } = databaseFixture();
-  const advice = { executive_summary: "Review the overdue account.", qualification_gaps: [], priority_actions: [{ lead_id: "lead-a", action: "Review the buyer context" }], draft_follow_ups: [{ lead_id: "lead-a", body: "Draft only", evidence_used: ["Recorded overdue follow-up"] }], risks: [], metrics: { revenue: 999999 } };
-  const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => ({ response: JSON.stringify(advice) }) } }, new Date("2026-12-06T00:00:00.000Z"));
+  let aiCalls = 0;
+  const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => { aiCalls++; return { response: "untrusted model output" }; } } }, new Date("2026-12-06T00:00:00.000Z"));
   assert.equal(result.completed, 1);
-  assert.equal(result.results[0].ai_status, "completed");
-  const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.args?.[2] === "completed");
-  const report = JSON.parse(saved.args[5]);
-  assert.equal(report.strategic_analysis.advisory_only, true);
-  assert.equal(report.strategic_analysis.priority_actions[0].requires_approval, true);
-  assert.deepEqual(report.strategic_analysis.metrics, report.deterministic_review.summary);
-  assert.deepEqual(report.strategic_analysis.draft_follow_ups, []);
-  assert.equal(report.strategic_analysis.drafts_suppressed, 1);
-  assert.equal(report.strategic_analysis.metrics.revenue, undefined);
-});
-
-test("malformed model output falls back to deterministic analysis without failing the customer run", async () => {
-  const { db, calls } = databaseFixture();
-  const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => ({ response: "not valid JSON" }) } }, new Date("2026-12-06T00:00:00.000Z"));
-  assert.equal(result.completed, 1);
+  assert.equal(aiCalls, 0);
   assert.equal(result.results[0].model, "deterministic");
+  assert.equal(result.results[0].ai_status, "not_used_model_free");
   const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.args?.[2] === "completed");
   const report = JSON.parse(saved.args[5]);
-  assert.match(report.ai_status, /invalid_output/);
+  assert.equal(report.strategic_analysis, null);
+  assert.equal(report.engine_mode, "model_free");
   assert.equal(report.deterministic_review.proposals.length, 1);
 });
+
+test("scheduled sales intelligence runs without an AI binding", async () => {
+  const { db, calls } = databaseFixture();
+  const result = await runScheduledSalesAgent({ LEADS_DB: db }, new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.completed, 1);
+  assert.equal(result.results[0].ai_status, "not_used_model_free");
+  const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.args?.[2] === "completed");
+  const report = JSON.parse(saved.args[5]);
+  assert.equal(report.engine_mode, "model_free");
+  assert.equal(report.deterministic_review.proposals.length, 1);
+});
+
 test("scheduled agent fails closed when the D1 binding is absent", async () => {
   await assert.rejects(() => runScheduledSalesAgent({}), /LEADS_DB binding is required/);
 });
@@ -241,3 +241,6 @@ test("scheduled agent fails closed when persisted task state does not match its 
   assert.equal(runRecord.args[2], "failed");
   assert.match(runRecord.args[5], /verification_error/);
 });
+
+
+
