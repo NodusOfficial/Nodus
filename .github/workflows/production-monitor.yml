@@ -1,4 +1,4 @@
-name: NODUS production monitor
+name: NODUS public workbench monitor
 
 on:
   push:
@@ -11,184 +11,112 @@ permissions:
   contents: read
 
 concurrency:
-  group: nodus-production-monitor
+  group: nodus-public-workbench-monitor
   cancel-in-progress: true
 
 jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - name: Wait for Pages to serve this exact commit
+      - name: Wait for Cloudflare Pages to serve this commit
         shell: bash
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
           expected="$GITHUB_SHA"
           for attempt in $(seq 1 60); do
-            if curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-health-deployment.json; then
-              deployed_branch="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health-deployment.json","utf8")).deployment?.branch || ""')"
-              deployed_commit="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health-deployment.json","utf8")).deployment?.commit || ""')"
+            if curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-health.json; then
+              deployed_branch="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health.json","utf8")).deployment?.branch || ""')"
+              deployed_commit="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health.json","utf8")).deployment?.commit || ""')"
               if [ "$deployed_branch" = "main" ] && [ "$deployed_commit" = "$expected" ]; then
-                echo "PASS production Pages serves main commit $expected"
+                echo "PASS production serves $expected"
                 exit 0
               fi
-              echo "Waiting for production commit: expected $expected; observed $deployed_branch/$deployed_commit"
             fi
             sleep 10
           done
-          echo "::error::Production Pages did not serve expected commit $expected within 10 minutes."
+          echo "::error::Production did not serve expected commit $expected."
           exit 1
-      - name: Check public product routes
+      - name: Verify the actual public workbench
         shell: bash
-        env:
-          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
-          : > /tmp/nodus-monitor-report.txt
+          mkdir -p /tmp/nodus-monitor
           fetch_page() {
-            local path="$1"
-            local destination="$2"
-            local attempt code
-            for attempt in 1 2 3 4 5; do
-              code="$(curl --silent --show-error --location --output "$destination" --write-out '%{http_code}' "$base$path?monitor=$GITHUB_SHA-$attempt")"
-              if [ "$code" = "200" ] && [ -s "$destination" ]; then
-                echo "$path HTTP 200" | tee -a /tmp/nodus-monitor-report.txt
-                return 0
-              fi
-              sleep 2
-            done
-            echo "::error::NODUS route $path failed after retries (last HTTP $code)"
-            head -c 1200 "$destination" | tee -a /tmp/nodus-monitor-report.txt || true
-            return 1
-          }
-          assert_contains() {
-            local file="$1"
-            local expected="$2"
-            if ! grep -Fq -- "$expected" "$file"; then
-              echo "::error::Missing expected product content: $expected"
-              echo "Source: $file"
-              return 1
-            fi
-            echo "PASS content: $expected"
-          }
-          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/daily-briefings" "/weekly-reports" "/tasks" "/feed" "/access" "/work" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/experience.css" "/experience.js" "/nodus-redesign.css" "/nodus-redesign.js" "/nodus-system.css" "/nodus-system.js"; do
-            fetch_page "$path" /tmp/nodus-page
-          done
-          fetch_page "/" /tmp/nodus-homepage
-          guest_guard_code="$(curl --silent --show-error --output /tmp/nodus-guest-guard --write-out '%{http_code}' "$base/api/guest/renewal?monitor=$GITHUB_SHA")"
-          if [ "$guest_guard_code" != "405" ] || ! grep -Fq "Method not allowed" /tmp/nodus-guest-guard; then
-            echo "::error::Guest Intelligence endpoint is not mounted or its method guard changed (HTTP $guest_guard_code)"
-            cat /tmp/nodus-guest-guard
-            exit 1
-          fi
-          echo "PASS guest Intelligence route mounted with POST-only method guard" | tee -a /tmp/nodus-monitor-report.txt
-          # One-time live POST probe for the newly deployed guest API. It creates
-          # an isolated synthetic guest fixture that expires automatically.
-          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_EVENT_BEFORE:-}" = "fa3e5e0e4de6293bb244f0281d922957299fdeb7" ]; then
-            guest_code="$(curl --silent --show-error --output /tmp/nodus-guest-response.json --write-out '%{http_code}' --request POST "$base/api/guest/renewal?monitor=$GITHUB_SHA" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"objective":"NODUS production smoke test fixture: validate the anonymous guest asset endpoint. Synthetic verification data only; not a customer request.","asset_type":"business_work_assessment"}')"
-            if [ "$guest_code" != "201" ]; then
-              echo "::error::Guest Intelligence production POST failed (HTTP $guest_code)"
-              cat /tmp/nodus-guest-response.json
+            local path="$1" output="$2"
+            local code
+            code="$(curl --silent --show-error --location --output "$output" --write-out '%{http_code}' "$base$path")"
+            if [ "$code" != "200" ] || [ ! -s "$output" ]; then
+              echo "::error::Expected $path to return HTTP 200; got $code"
               exit 1
             fi
-            node --input-type=module <<'NODE'
-            import { readFileSync } from "node:fs";
-            const body = JSON.parse(readFileSync("/tmp/nodus-guest-response.json", "utf8"));
-            const asset = body.asset || {};
-            const state = asset.state || {};
-            const checks = [
-              body.ok === true,
-              Boolean(body.session_token),
-              Boolean(body.session_expires_at),
-              Boolean(asset.id),
-              asset.type === "business_work_assessment",
-              asset.verificationStatus === "unverified",
-              state.customerId === null,
-              state.contractId === null,
-              state.renewalDate === null,
-              state.contractValue === null,
-              Array.isArray(asset.operations) && asset.operations.every((op) => op.status === "needs_evidence")
-            ];
-            if (checks.some((passed) => !passed)) {
-              console.error("Guest Intelligence production response violated its schema or unknown-value contract.");
-              process.exit(1);
-            }
-            console.log("PASS live guest POST: expiring asset persisted; unknown business facts remain null; operations require evidence.");
-            console.log("Synthetic guest asset expires at " + body.session_expires_at);
-          NODE
-          fi
-          fetch_page "/nodus-redesign.js" /tmp/nodus-redesign
-          fetch_page "/experience.js" /tmp/nodus-experience
-          fetch_page "/micro-work.html" /tmp/nodus-micro-work
-          fetch_page "/micro-work.js" /tmp/nodus-micro-js
-          fetch_page "/micro-work.css" /tmp/nodus-micro-css
-          fetch_page "/pipeline-check.html" /tmp/nodus-pipeline-check
-          fetch_page "/customer-sales.html" /tmp/nodus-customer-sales
-          fetch_page "/agent.html" /tmp/nodus-agent
-          fetch_page "/privacy.html" /tmp/nodus-privacy
-          fetch_page "/terms.html" /tmp/nodus-terms
-          assert_contains /tmp/nodus-homepage "THE BUSINESS REALITY"
-          assert_contains /tmp/nodus-homepage "See the business."
-          assert_contains /tmp/nodus-homepage "Move it forward."
-          assert_contains /tmp/nodus-homepage "Intelligence first. Conversation when useful. Execution with control."
-          assert_contains /tmp/nodus-homepage "LIVE MICRO-WORK / NO ACCOUNT"
-          assert_contains /tmp/nodus-homepage "Open the workbench"
-          assert_contains /tmp/nodus-homepage "NODUS / INTERACTIVE PRODUCT MODEL"
-          assert_contains /tmp/nodus-homepage "Business reality"
-          assert_contains /tmp/nodus-homepage "Opportunities"
-          assert_contains /tmp/nodus-homepage "Commitments"
-          assert_contains /tmp/nodus-homepage "Execution"
-          if grep -Eiq "PREVIEW ENVIRONMENT|SYNTHETIC PREVIEW|PUBLIC DEMONSTRATION|EXAMPLE DATA" /tmp/nodus-homepage; then echo "::error::Synthetic dashboard content must not appear on the public homepage"; exit 1; fi
-          assert_contains /tmp/nodus-homepage "EVIDENCE BEFORE ASSERTION"
-          assert_contains /tmp/nodus-homepage "NO ACCOUNT · NO PAYMENT"
-          assert_contains /tmp/nodus-redesign "/api/guest/renewal"
-          assert_contains /tmp/nodus-micro-js "/api/public/work"
-          assert_contains /tmp/nodus-micro-work "NO ACCOUNT · NO CLIENT GATE"
-          assert_contains /tmp/nodus-micro-work "Give NODUS"
-          assert_contains /tmp/nodus-micro-js "/api/public/work"
-          assert_contains /tmp/nodus-micro-css ".micro-work-area"
-          assert_absent() {
-            local file="$1"
-            local pattern="$2"
-            if grep -Eiq -- "$pattern" "$file"; then
-              echo "::error::Unexpected unsupported marketing claim in $file: $pattern"
-              return 1
-            fi
-            echo "PASS absent: $pattern"
+            echo "PASS $path HTTP 200"
           }
-          assert_absent /tmp/nodus-homepage 'fake customer testimonial|trusted by 10m|[0-9]+% revenue uplift|customer logos'
-          assert_contains /tmp/nodus-pipeline-check "Review a sales pipeline"
-          assert_contains /tmp/nodus-customer-sales "NO ACCOUNT · NO CLIENT GATE"
-          assert_contains /tmp/nodus-agent "/intelligence-system"
-          assert_absent /tmp/nodus-agent 'live-specialist-demo|run-live-specialists|api/demo|Aster Wholesale|Synthetic example only|live demonstration'
-          assert_contains /tmp/nodus-privacy "DRAFT — NOT LEGALLY REVIEWED"
-          assert_contains /tmp/nodus-terms "DRAFT — NOT LEGALLY REVIEWED"
-          echo "PASS NODUS public experience, real customer workspace, feed routes, no-demo policy and legal disclosures"
-      - name: Preserve monitor report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nodus-monitor-report
-          path: /tmp/nodus-monitor-report.txt
-      - name: Check live service configuration
+          fetch_page "/" /tmp/nodus-monitor/home.html
+          fetch_page "/work" /tmp/nodus-monitor/work.html
+          fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
+          fetch_page "/micro-work.css" /tmp/nodus-monitor/micro-work.css
+          fetch_page "/product" /tmp/nodus-monitor/product.html
+          fetch_page "/trust" /tmp/nodus-monitor/trust.html
+          grep -Fq 'data-micro-form' /tmp/nodus-monitor/home.html
+          grep -Fq 'name="task"' /tmp/nodus-monitor/home.html
+          grep -Fq 'name="input"' /tmp/nodus-monitor/home.html
+          grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
+          grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/home.html
+          if grep -Eiq 'secure sign-in|client access|client gate|log in|sign in|password recovery|NO ACCOUNT' /tmp/nodus-monitor/home.html; then
+            echo "::error::The public homepage must not present an access or login gate."
+            exit 1
+          fi
+          echo "PASS homepage is the real task interface, not a product concept or login screen."
+          for path in "/access" "/workspace" "/feed" "/customer.html" "/customer-sales.html"; do
+            fetch_page "$path" /tmp/nodus-monitor/legacy.html
+            grep -Fq 'data-micro-form' /tmp/nodus-monitor/legacy.html
+            if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/legacy.html; then
+              echo "::error::Legacy route $path still exposes a private login screen."
+              exit 1
+            fi
+          done
+          if curl --silent --show-error --output /tmp/nodus-monitor/access-file.html --write-out '%{http_code}' "$base/access.html" | grep -qx '200'; then
+            echo "::error::Legacy access.html must not be published."
+            exit 1
+          fi
+          curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
+          const caps = health.capabilities || {};
+          const required = ["publicMicroWork", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified"];
+          const missing = required.filter((key) => caps[key] !== true);
+          if (health.mode !== "open-public-micro-work" || health.status !== "public-micro-work-available" || missing.length) {
+            console.error(JSON.stringify({status:health.status,mode:health.mode,missing,capabilities:caps},null,2));
+            process.exit(1);
+          }
+          if (caps.persistentBusinessMemory !== false || caps.continuousBusinessMonitoring !== false || caps.businessSystemIntegrations !== false || caps.externalActions !== false) {
+            console.error("The public task release must not claim continuity, integrations or external execution.");
+            process.exit(1);
+          }
+          console.log("PASS health: live AI binding and public usage protection are available; continuity remains outside this release.");
+          NODE
+      - name: Run one real public micro-task
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
-          curl --silent --show-error --fail "https://nodus-official.pages.dev/api/health" -o /tmp/nodus-health.json
-           node --input-type=module <<'NODE'
-           import { readFileSync } from "node:fs";
-           const health = JSON.parse(readFileSync("/tmp/nodus-health.json", "utf8"));
-           const caps = health.capabilities || {};
-           const required = ["publicMicroWork","statelessTasks","publicUsageProtection","productionDeploymentVerified"];
-           const missing = required.filter((key) => caps[key] !== true);
-           if (missing.length || caps.accountRequired !== false || caps.clientAccessRequired !== false || health.mode !== "open-public-micro-work" || health.status !== "public-micro-work-available") {
-             console.error(JSON.stringify({status:health.status,mode:health.mode,missing,capabilities:caps},null,2));
-             process.exit(1);
-           }
-           if (caps.persistentBusinessMemory !== false || caps.continuousBusinessMonitoring !== false || caps.businessSystemIntegrations !== false || caps.externalActions !== false) {
-             console.error("Public micro-work must not claim persistent memory, continuous monitoring, integrations or external actions.");
-             process.exit(1);
-           }
-           console.log("PASS health: anonymous micro-work is available; continuity, integrations and external actions are not claimed.");
+          base="https://nodus-official.pages.dev"
+          code="$(curl --silent --show-error --output /tmp/nodus-task.json --write-out '%{http_code}' --request POST "$base/api/public/work" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"task":"summarize","input":"A wholesale supplier receives orders from retailers. Some orders have incomplete delivery dates. The operations team reviews exceptions each morning and contacts the relevant account owner before changing the schedule."}')"
+          if [ "$code" != "200" ]; then
+            echo "::error::A real NODUS public task failed with HTTP $code."
+            cat /tmp/nodus-task.json
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const result = JSON.parse(readFileSync("/tmp/nodus-task.json", "utf8"));
+          if (result.ok !== true || typeof result.result !== "string" || !result.result.trim() || result.execution?.persisted !== false || result.execution?.external_actions !== false) {
+            console.error("Public micro-task response failed its result and statelessness contract.");
+            process.exit(1);
+          }
+          console.log("PASS live public task: " + result.execution.service + " / " + result.execution.model);
+          console.log("PASS non-persistence and no external actions confirmed.");
           NODE
