@@ -1,44 +1,70 @@
 # NODUS
 
-NODUS is an Autonomous Revenue Intelligence Platform. It continuously observes authorised business records, connects revenue context, prioritises opportunities, verifies recommendations and helps operators decide what should happen next.
+NODUS is a Business Reality & Execution System centred on business commitments. It connects obligations, counterparties, owners, deadlines, evidence, business context and outcomes so teams can see what matters and coordinate the next internal action.
 
-## Customer value
-- Revenue visibility across leads, opportunities, activities and recorded outcomes.
-- Prioritisation grounded in deal stage, recorded value, follow-up dates and customer activity.
-- Revenue-risk diagnostics for overdue follow-ups, stalled opportunities, missing next steps and weak data.
-- Recommendations with source records, evidence, deterministic rule checks and a confidence basis.
-- Accountable internal actions with human approval and outcome tracking.
+## Product thesis
+A business runs on promises: proposals to follow up, renewals to review, invoices to collect, project milestones to deliver, customer requests to answer and internal objectives to complete. NODUS makes those commitments inspectable and keeps their evidence and execution connected.
 
-## Product boundaries
-- NODUS is not a CRM, chatbot, generic automation tool or agent marketplace.
-- Cloudflare D1 stores workspace-scoped business memory and operating records.
-- A connected business graph links companies, opportunities and activities.
-- Deterministic rules remain authoritative for operational scoring.
-- Optional Workers AI interpretation is advisory and cannot invent records, outcomes or customer activity.
-- Every published operational recommendation must pass independent deterministic verification.
-- Confidence describes support for a stated condition in stored records; it is not a probability of winning a deal.
-- External email, WhatsApp, third-party CRM writes, price changes, discounts and commercial commitments are not autonomously executed.
-- Missing data remains unknown. A historical win-rate weighted pipeline baseline is shown only after at least 20 closed outcomes (including at least 5 wins and 5 losses); otherwise it is withheld. It is not a time-phased or calibrated revenue prediction.
+## Primary product surfaces
+- Commitment Ledger: a structured view of obligations, counterparties, owners, deadlines, dependencies, evidence, status and outcomes.
+- Daily operating brief: what changed, what matters now, what is at risk and what needs attention.
+- Weekly reports: movement across commitments, risks, opportunities, work and recorded outcomes.
+- Opportunity intelligence: source-backed commercial findings and internal action briefs.
+- Risk register: operational and commercial exceptions linked to affected records.
+- Execution queue: internal tasks with ownership, priority and status.
+- Operational memory: workspace-scoped context, decisions, assumptions and history.
+- Outcome ledger: operator feedback, completed work, reported outcomes and verification state.
 
-## Customer access
-- Prospective customers submit a business operating profile through /contact.html.
-- Scope and commercial terms are agreed directly with NODUS. Payment may be made manually through PayPal.Me and is verified by the operator outside the application.
-- After confirmation, the founder grants a time-bounded entitlement through /customers.html.
-- The system creates a unique, single-use, 72-hour invitation tied to the approved business email.
-- The customer activates at /customer.html, creates a password and receives an isolated workspace.
-- Workspace provisioning initializes Business Memory and default review settings.
-- No public prices, checkout, payment form or shared activation code are enabled.
+## Operating model
+1. Establish business reality from authorised workspace records, events, activity and evidence.
+2. Apply deterministic analysis to supported conditions and priorities.
+3. Use bounded model interpretation for explanation and internal work preparation.
+4. Select specialist workstreams only where evidence justifies them.
+5. Verify output structure, source references, allowed fields and workspace scope.
+6. Persist reviewable assets and record feedback and outcomes.
+
+## Current controlled-preview scope
+- Workspace-scoped customers, opportunities, projects, tasks, commitments, activity, settings and recorded outcomes.
+- Deterministic analysis for supported sales and operational conditions, including overdue follow-ups, missing next steps and stalled records.
+- Evidence-linked recommendations with reason, confidence and source context.
+- Persistent briefing, asset, intelligence-history and operational-memory surfaces.
+- Bounded AI interpretation when the Workers AI binding is configured.
+- Internal task preparation and tracking within the current permission boundary.
+- Operator feedback stored with recommendation history for later operator review alongside source evidence and outcomes.
+
+## Boundaries
+- NODUS is not a chatbot, CRM replacement or generic automation wrapper.
+- Missing evidence remains missing. The system must not invent customer events, revenue or outcomes.
+- A recommendation is not an executed action. A completed task is not automatically a verified business result.
+- Model output is advisory and cannot establish facts without source support.
+- External email, messaging and third-party CRM writes are not enabled in the current release.
+- Consequential external actions remain under human authority.
+- Controlled preview is not a security certification or independent audit.
+- Tenant-isolation validation, backup restoration, monitoring, incident ownership and support readiness remain launch requirements.
+- Privacy and terms pages are working drafts requiring legal review.
+
+## Commercial access
+- Prospective customers begin at /contact.
+- Scope, deliverables and commercial terms are agreed directly.
+- Payment is arranged manually through the agreed PayPal.Me channel after scope is confirmed.
+- Payment instructions are shared directly; no public self-serve checkout or fixed public tiers are enabled.
+- Workspace access is provisioned after an authorised operator confirms the engagement and payment.
+- Existing customers use /access.
+
+## Canonical pages
+- / — product overview and interactive synthetic demonstration.
+- /product — operating system architecture.
+- /intelligence-system — reasoning, specialist orchestration, verification and controlled adaptation.
+- /work-products — work product catalogue.
+- /docs — current operating guide.
+- /trust — evidence, authority and release boundaries.
+- /pricing — direct engagement model.
+- /contact — commercial enquiry.
+- /access — private customer sign-in.
 
 ## Runtime
-- Cloudflare Pages advanced-mode Worker: _worker.js.
-- D1 binding: LEADS_DB.
-- Optional Workers AI binding: AI.
-- Scheduled customer sales review: workers/sales-agent.js, configured separately with wrangler.sales-agent.toml.
-- The scheduled process creates internal follow-up tasks; it does not send external communications.
-- Customer onboarding and workspace operations are available at /customer-sales.html.
-
-## Current limitations
-- A real customer delivery, renewal and revenue outcome must be demonstrated before claiming commercial proof.
-- Founder access requires the production NODUS_ADMIN_TOKEN secret.
-- Independent security review, adversarial tenant-isolation testing, support operations and recovery acceptance remain required.
-- AI-assisted analysis depends on the configured Workers AI binding; deterministic analysis remains available independently.
+- Cloudflare Pages advanced-mode Worker serves static public pages and API routes.
+- Supabase-backed authenticated workspace retains its existing data contracts and browser client.
+- The public specialist demonstration uses a fixed synthetic dataset, a rate-limited API endpoint and the configured Workers AI binding. It does not access customer workspaces or execute external actions.
+- The scheduled sales Worker remains a separate runtime component where configured.
+- Build success, deployment success and customer acceptance are separate readiness states.
