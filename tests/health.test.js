@@ -18,14 +18,19 @@ test("health describes the open public micro-work service and its actual limits"
 });
 
 test("public micro-work remains open while private operational routes use the authenticated workspace", async () => {
-  for (const path of ["/","/work"]) {
-    const response=await worker.fetch(new Request("https://nodus.example"+path),{});
-    assert.equal(response.status,200,path);
-    const html=await response.text();
-    assert.match(html,/PUBLIC MICRO-WORKBENCH/,path);
-    assert.match(html,/data-micro-form/,path);
-    assert.doesNotMatch(html,/secure sign-in|work email.*send|password recovery/i,path);
-  }
+  const homepage = await worker.fetch(new Request("https://nodus.example/"), {});
+  assert.equal(homepage.status, 200);
+  const homepageHtml = await homepage.text();
+  assert.match(homepageHtml, /NODUS — Business intelligence that moves work forward/);
+  assert.match(homepageHtml, /href="\\/work"/);
+  assert.doesNotMatch(homepageHtml, /data-micro-form/);
+
+  const workbench = await worker.fetch(new Request("https://nodus.example/work"), {});
+  assert.equal(workbench.status, 200);
+  const workbenchHtml = await workbench.text();
+  assert.match(workbenchHtml, /NODUS — Public Intelligence Workbench/);
+  assert.match(workbenchHtml, /data-micro-form/);
+  assert.doesNotMatch(workbenchHtml,/secure sign-in|work email.*send|password recovery/i);
   const access=await worker.fetch(new Request("https://nodus.example/access"),{});
   const accessHtml=await access.text();
   assert.equal(access.status,200);
@@ -67,11 +72,11 @@ test("public tasks do not expose billing or checkout pages", async () => {
   const billingFile = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
   const billingHtml = await billingFile.text();
   assert.doesNotMatch(billingHtml, /PayPal|checkout|subscription/i);
-  if (billingFile.status === 200) assert.match(billingHtml, /data-micro-form/);
+  if (billingFile.status === 200) assert.match(billingHtml, /NODUS — Business intelligence that moves work forward/);
   for (const path of ["/billing/return", "/billing/cancel", "/billing/complete"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
-    assert.match(await response.text(), /data-micro-form/, path);
+    assert.match(await response.text(), /NODUS — Business intelligence that moves work forward/, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
   assert.equal(config.status, 200);
