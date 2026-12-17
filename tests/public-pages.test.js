@@ -168,3 +168,11 @@ test("authenticated workspace exposes the six primary operating destinations",as
  const expected=[["Today","/daily-briefings"],["Assets","/assets"],["Operations","/tasks"],["Reports","/weekly-reports"],["Activity","/feed"],["Intelligence","/intelligence"]];
  for(const [label,path] of expected)assert.ok(html.includes('href="'+path+'" data-route="'+path+'">'+label+'</a>'),"missing workspace destination "+label);
 });
+
+test("public product cards link to their real workspace destinations",async()=>{
+ const html=await readFile(resolve(root,"index.html"),"utf8");
+ for(const [label,path] of [["Today","/daily-briefings"],["Reports","/weekly-reports"],["Assets","/assets"],["Operations","/tasks"],["Activity","/feed"],["Intelligence","/intelligence"]]){
+  const card=html.slice(html.indexOf("<h3>"+label+"</h3>"));
+  assert.ok(card.includes('href="'+path+'"'),label+" does not link to its workspace route");
+ }
+});
