@@ -30,7 +30,7 @@ A business runs on promises: proposals to follow up, renewals to review, invoice
 - Persistent briefing, asset, intelligence-history and operational-memory surfaces.
 - Bounded AI interpretation when the Workers AI binding is configured.
 - Internal task preparation and tracking within the current permission boundary.
-- Operator feedback stored with recommendation history; current feedback adjusts future priority scoring by finding type.
+- Operator feedback stored with recommendation history for later operator review alongside source evidence and outcomes.
 
 ## Boundaries
 - NODUS is not a chatbot, CRM replacement or generic automation wrapper.
