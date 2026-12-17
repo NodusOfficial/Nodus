@@ -68,4 +68,5 @@ Adaptation: explain NODUS as a connected system of business records, determinist
 - Verify direct navigation and refresh for every clean route.
 - Test Supabase email-link authentication and the authenticated workspace after the public site changes.
 - Confirm the Cloudflare Pages build command regenerates _worker.js from scripts/build-worker.mjs before deployment.
+- Cloudflare Pages preview branch allowlisting now includes this rebuild branch; preview deployment must be checked before review.
 - Do not merge or claim production deployment until these checks pass.
