@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
@@ -11,12 +11,27 @@ const paths = [
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
-// The supplied logo is WebP data stored in a base64 sidecar. Inline it in every HTML
-// asset so advanced-mode routing never depends on an unlisted binary static asset.
-const nodusLogo = (await readFile("assets/nodus-logo.png.b64", "utf8")).replace(/\s+/g, "");
-const logoDataUri = "data:image/webp;base64," + nodusLogo;
+// Keep one canonical brand asset across every public and authenticated surface.
 for (const [path, content] of Object.entries(assets)) {
-  if (path.endsWith(".html")) assets[path] = content.replaceAll("/assets/nodus-logo.png", logoDataUri);
+  if (path.endsWith(".html")) assets[path] = content.replaceAll("/assets/nodus-logo.png", "/assets/nodus-mark.svg");
+}
+// Shared finishing layer is intentionally limited to public pages; workspace and auth
+// surfaces keep their own interaction and styling contracts.
+const publicPages = [
+  "index.html","product.html","intelligence.html","product-assets.html","docs.html",
+  "trust.html","pricing.html","contact.html","agent.html","architecture.html",
+  "assessment.html","system.html","pipeline-check.html","pilot.html","how-it-works.html",
+  "operating-cycle.html","insights/pipeline-hygiene.html","privacy.html","terms.html"
+];
+for (const path of publicPages) {
+  const html = assets[path];
+  if (!html || !html.includes("</head>")) continue;
+  if (!html.includes("/nodus-premium.css")) {
+    assets[path] = html.replace("</head>", '<link rel="stylesheet" href="/nodus-premium.css">\\n</head>');
+  }
+  if (!assets[path].includes("/nodus-premium.js")) {
+    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-premium.js"></script>\\n</body>');
+  }
 }
 
 // The public live synthetic demonstration is handled by the Worker API route /api/demo/operating-cycle.
