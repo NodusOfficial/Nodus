@@ -5,6 +5,7 @@
 // Deterministic code decides constraints, comparisons, permissions and verification.
 // AI text is never treated as proof that an action succeeded.
 import { classifyAction, evaluatePermission, evaluateSpendLimit } from "./permissions.js";
+import { buildIntelligenceAssessment } from "./intelligence.js";
 
 export const STEPS = ["understand", "retrieve", "gather_evidence", "constraints", "options", "compare", "select", "decompose", "execute", "verify", "record", "update_memory"];
 
@@ -13,7 +14,7 @@ const trace = (step, out) => ({ step, at: new Date().toISOString(), output: out 
 // request: {objective, question, context:{tenant_id, policy, currency}, data:{leads?, metrics?}, action_hint?}
 // Adapters (all optional): retrieve, gatherEvidence, buildConstraints, proposeOptions,
 // compareOptions, checkPermission, decompose, execute, verify, record, updateMemory.
-export async function runPipeline(request, a) {
+export async function runPipeline(request, a = {}) {
  const t = [];
  const fail = (step, error) => ({ status: "failed", failed_step: step, error: String(error?.message || error), trace: t });
 
@@ -41,11 +42,30 @@ export async function runPipeline(request, a) {
   t.push(trace(step, { option_count: options.length, options: options.map(o => ({ id: o.id, type: o.action?.type, title: o.title })) }));
 
   step = "compare";
-  const comparison = a.compareOptions ? await a.compareOptions({ options, evidence, constraints }) : compareOptions(options, request.context || {});
-  t.push(trace(step, { ranked: comparison.map(o => ({ id: o.id, priority_score: o.priority_score })) }));
+  const baseline = compareOptions(options, request.context || {});
+  const decisionContext = {
+   ...(request.context || {}),
+   outcome_history: request.data?.outcome_history ?? request.context?.outcome_history ?? [],
+   causal_graph: request.data?.causal_graph ?? request.context?.causal_graph ?? {},
+   hypotheses: request.data?.hypotheses ?? request.context?.hypotheses ?? [],
+   hypothesis_observations: request.data?.hypothesis_observations ?? request.context?.hypothesis_observations ?? [],
+   resource_budget: request.data?.resource_budget ?? request.context?.resource_budget,
+   max_actions: 1
+  };
+  const intelligence = await buildIntelligenceAssessment(baseline, decisionContext, { quantumBackend: a.quantumBackend });
+  const comparison = a.compareOptions ? await a.compareOptions({ options, evidence, constraints, intelligence }) : intelligence.ranked_options;
+  t.push(trace(step, {
+   ranked: comparison.map(o => ({ id: o.id, priority_score: o.priority_score, expected_utility: o.expected_utility })),
+   portfolio: intelligence.portfolio,
+   causal_impact_count: intelligence.causal_impact.impacts.length,
+   information_gain_bits: intelligence.hypotheses.information_gain_bits,
+   quantum: intelligence.optimization_benchmark.quantum_backend_status,
+   quantum_hardware_used: intelligence.optimization_benchmark.quantum_hardware_used
+  }));
 
   step = "select";
-  const selected = comparison[0];
+  const selected = comparison.find(option => intelligence.portfolio.selected_ids.includes(option.id));
+  if (!selected) return { status: "no_action_warranted", objective, question, intelligence, reason: "No candidate satisfies the configured decision constraints.", trace: t };
   const permission = a.checkPermission ? await a.checkPermission(selected) : { decision: "approval_required", tier: classifyAction(selected.action?.type), reason: "No permission adapter configured; restrictive default applies." };
   t.push(trace(step, { selected_id: selected.id, permission }));
 
@@ -77,19 +97,24 @@ export async function runPipeline(request, a) {
    selected_action: selected.action,
    policy_result: permission,
    confidence: selected.confidence ?? null,
+   predicted_success_probability: selected.success_probability ?? selected.confidence ?? null,
+   probability_basis: selected.probability_basis || "uncalibrated_option_confidence",
+   expected_utility: selected.expected_utility ?? null,
+   posterior: selected.posterior || null,
+   optimizer_method: intelligence.portfolio.method,
    outcome_status: verification?.verified === true ? "verified" : verification?.verified === false ? "failed" : "pending"
   };
   records = a.record ? await a.record({ record, run: request.run_id }) : { recorded: false, reason: "No recorder configured" };
   t.push(trace(step, { recorded: !!records.recorded, decision_record_id: records.id || null }));
 
   step = "update_memory";
-  memoryResult = a.updateMemory ? await a.updateMemory({ record, verification, evidence }) : { updated: false, reason: "No memory adapter configured" };
+  memoryResult = a.updateMemory ? await a.updateMemory({ record, verification, evidence, intelligence }) : { updated: false, reason: "No memory adapter configured" };
   t.push(trace(step, memoryResult));
 
   return {
    status: permission.decision === "execute" ? (verification?.verified === true ? "completed" : verification?.verified === false ? "failed" : "execution_unavailable") : permission.decision,
    objective, question, permission, execution: executed, verification,
-   decision_record: record, memory: memoryResult,
+   decision_record: record, memory: memoryResult, intelligence,
    summary: summarizeRun(permission, verification, evidence), trace: t
   };
  } catch (error) { return fail(step, error); }
