@@ -29,3 +29,9 @@ html[data-theme] .mobile-toggle{background:var(--nodus-surface)!important;color:
 html[data-theme] a:focus-visible,html[data-theme] button:focus-visible{outline-color:var(--nodus-blue)!important}
 html[data-theme] .progress i,html[data-theme] .progress-line i,html[data-theme] .sc-progress i{background:var(--nodus-blue)!important}
 html[data-theme] ::selection{background:var(--nodus-blue-soft);color:var(--nodus-ink)}
+
+.nodus-theme-toggle{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--nodus-line);border-radius:99px;background:var(--nodus-surface);color:var(--nodus-ink);font:11px "DM Sans",sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.nodus-theme-toggle:hover{border-color:var(--nodus-blue);background:var(--nodus-blue-soft)}
+.nodus-theme-toggle span{font-size:16px;color:var(--nodus-gold)}
+.nodus-theme-toggle b{font-weight:500}
+@media(max-width:760px){.nodus-theme-toggle{margin:8px 0}}
