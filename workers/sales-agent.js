@@ -195,6 +195,10 @@ export async function runScheduledSalesAgent(env, now = new Date()) {
   const db = env.LEADS_DB || env.NODUS_DB;
   if (!db) throw new Error("LEADS_DB binding is required");
   const timestamp = now.toISOString();
+  // Guest Intelligence sessions and their temporary operational assets are retained
+  // for two hours; the 15-minute Cron Trigger performs the scheduled expiry sweep.
+  await db.prepare("DELETE FROM guest_intelligence_sessions WHERE expires_at<=? OR status<>'active'").bind(timestamp).run();
+  await db.prepare("DELETE FROM guest_operational_assets WHERE expires_at<=?").bind(timestamp).run();
 
   // Least-recently-served ordering prevents the first 50 tenants from monopolising
   // every cron invocation. Failed runs are persisted too, so they do not starve peers.
