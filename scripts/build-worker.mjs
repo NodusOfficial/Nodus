@@ -1,4 +1,4 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
   "index.html","nodus-theme.css","nodus-theme.js","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
@@ -6,8 +6,8 @@ const paths = [
   "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
   "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg","customer.html","customer-sales.html",
-  "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css","customer-workspace-ui.js","nodus-desk.css","nodus-desk.js",
-  "access.html","access.js","workspace.html","workspace.js","workspace.css","supabase-config.js","billing-complete.html","billing-complete.js","how-it-works.html","operating-cycle.html","operating-cycle.js","pricing.html","product.html","intelligence.html","product-assets.html","docs.html","signup.html"
+  "nodus-desk.css","nodus-desk.js",
+  "access.html","workspace.html","billing-complete.html","how-it-works.html","operating-cycle.html","operating-cycle.js","pricing.html","product.html","intelligence.html","product-assets.html","docs.html","signup.html"
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
@@ -19,7 +19,7 @@ for (const [path, content] of Object.entries(assets)) {
 // surfaces keep their own interaction and styling contracts.
 const publicPages = [
   "product.html","intelligence.html","product-assets.html","docs.html",
-  "trust.html","pricing.html","contact.html","agent.html","architecture.html",
+  "trust.html","agent.html","architecture.html",
   "assessment.html","system.html","pipeline-check.html","pilot.html","how-it-works.html",
   "operating-cycle.html","insights/pipeline-hygiene.html","privacy.html","terms.html"
 ];
@@ -46,22 +46,8 @@ for (const path of publicPages) {
   }
 }
 
-// The React homepage is built independently, then embedded into the same Worker manifest.
-// Other public URLs remain their existing documents and retain their current route contracts.
-const reactIndex = await readFile("react-dist/index.html", "utf8");
-assets["index.html"] = reactIndex;
-const addReactAssets = async (directory, prefix = "") => {
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const relative = prefix ? prefix + "/" + entry.name : entry.name;
-    const fullPath = directory + "/" + entry.name;
-    if (entry.isDirectory()) {
-      await addReactAssets(fullPath, relative);
-    } else {
-      assets[relative] = await readFile(fullPath, "utf8");
-    }
-  }
-};
-await addReactAssets("react-dist");
+// The public workbench is the product homepage; no concept-dashboard shell is shipped.
+assets["index.html"] = assets["micro-work.html"];
 
 // The public live synthetic demonstration is handled by the Worker API route /api/demo/operating-cycle.
 const workerPath = "_worker.js";
@@ -81,7 +67,7 @@ if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must 
 const firstLineEnd = worker.indexOf("\n");
 if (firstLineEnd < 0) throw new Error("STATIC_ASSETS declaration must occupy one line");
 worker = marker + JSON.stringify(assets) + ";\n" + worker.slice(firstLineEnd + 1);
-const newRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"micro-work.html", "/work":"micro-work.html", "/workspace":"micro-work.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/commitments":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/reports":"workspace.html", "/daily-briefings":"workspace.html", "/weekly-reports":"workspace.html", "/settings":"workspace.html", "/assets":"workspace.html", "/intelligence":"workspace.html", "/customer.html":"micro-work.html", "/customer-sales.html":"micro-work.html", "/product":"product.html", "/intelligence-system":"intelligence.html", "/product-assets":"product-assets.html", "/work-products":"product-assets.html", "/docs":"docs.html", "/trust":"trust.html", "/signup":"contact.html", "/billing/complete":"billing-complete.html", "/how-it-works":"product.html", "/architecture":"product.html", "/system":"product.html", "/platform":"product.html", "/agent":"intelligence.html", "/engagement":"pricing.html", "/pricing":"pricing.html", "/demo":"index.html", "/contact":"contact.html" };'
+const newRoutes = 'const routeAssets = { "/billing/return":"index.html", "/billing/cancel":"index.html", "/access":"index.html", "/work":"index.html", "/workspace":"index.html", "/feed":"index.html", "/opportunities":"index.html", "/commitments":"index.html", "/risks":"index.html", "/clients":"index.html", "/projects":"index.html", "/tasks":"index.html", "/memory":"index.html", "/insights":"index.html", "/reports":"index.html", "/daily-briefings":"index.html", "/weekly-reports":"index.html", "/settings":"index.html", "/assets":"index.html", "/intelligence":"index.html", "/customer.html":"index.html", "/customer-sales.html":"index.html", "/product":"product.html", "/intelligence-system":"intelligence.html", "/product-assets":"product-assets.html", "/work-products":"product-assets.html", "/docs":"docs.html", "/trust":"trust.html", "/signup":"index.html", "/billing/complete":"index.html", "/how-it-works":"product.html", "/architecture":"product.html", "/system":"product.html", "/platform":"product.html", "/agent":"intelligence.html", "/engagement":"index.html", "/pricing":"index.html", "/demo":"index.html", "/contact":"index.html" };';
 const routeMapPattern = /const routeAssets = \{[^}]*\};/;
 if (!routeMapPattern.test(worker)) throw new Error("Expected routeAssets declaration was not found");
 worker = worker.replace(routeMapPattern, newRoutes);
