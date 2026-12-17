@@ -47,7 +47,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const route of ['"/access":"access.html"','"/work":"index.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
+ for(const route of ['"/access":"access.html"','"/work":"micro-work.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
  const redirects=await read("_redirects");
  assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
@@ -67,7 +67,7 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"product.html"','"/trust":"trust.html"','"/pricing":"index.html"','"/contact":"index.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"index.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
 test("the public product site explains its system and trust boundaries",async()=>{
@@ -89,14 +89,16 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
  assert.match(js,/analyzeSalesPipeline/);
 });
 
-test("public monitor verifies the workbench rather than a concept homepage",async()=>{
+test("production monitor checks the Sovreth site and separate live workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
- assert.match(workflow,/api\/health/);
+ assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
+ assert.match(workflow,/fetch_page "\/sovreth\.css"/);
+ assert.match(workflow,/fetch_page "\/sovreth\.js"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
- assert.match(workflow,/fetch_page "\/micro-work\.css"/);
  assert.match(workflow,/api\/public\/work/);
- assert.doesNotMatch(workflow,/NO ACCOUNT · NO CLIENT GATE|LIVE MICRO-WORK \/ NO ACCOUNT|NODUS \/ INTERACTIVE PRODUCT MODEL/);
+ assert.match(workflow,/COMMITMENT INTELLIGENCE SYSTEM/);
+ assert.match(workflow,/ILLUSTRATIVE VIEW/);
 });
 
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
@@ -160,7 +162,7 @@ test("backend intelligence engines remain available for future continuity work",
 
 test("public workbench stays open while persistent business routes use the authenticated workspace",async()=>{
  const build=await read("scripts/build-worker.mjs");
- assert.ok(build.includes('"/work":"index.html"'));
+ assert.ok(build.includes('"/work":"micro-work.html"'));
  assert.ok(build.includes('"/access":"access.html"'));
  assert.ok(build.includes('"/workspace":"workspace.html"'));
  for(const route of ["/feed","/daily-briefings","/weekly-reports","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights","/assets","/intelligence"])assert.ok(build.includes('"'+route+'":"workspace.html"'),"persistent route must open authenticated workspace: "+route);
