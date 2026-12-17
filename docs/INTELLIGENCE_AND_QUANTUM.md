@@ -5,7 +5,7 @@
 This release adds an executable decision-intelligence layer in `engine/intelligence.js`:
 
 - **Bayesian outcome estimation:** Beta-Bernoulli posterior estimates update only from records explicitly marked verified. Small samples remain labelled insufficient; the approximate interval is not presented as a formal exact credible interval.
-- **Hypothesis updating:** prior probabilities are combined with supplied likelihoods in log space and normalized.
+- **Hypothesis updating and information theory:** prior probabilities are combined with supplied likelihoods in log space, normalized, and evaluated with Shannon entropy to quantify information gain.
 - **Causal propagation:** only graph edges explicitly typed `causes` are traversed. Correlation and generic relationship edges are excluded. Edge strengths are model inputs, not discovered causal truths.
 - **Constrained portfolio optimization:** exact enumeration for up to 20 candidate actions, respecting action-count, resource-budget, conflict and dependency constraints. Larger sets use a labelled deterministic greedy fallback; no optimality claim is made.
 - **QUBO formulation and simulated annealing:** creates a one-action QUBO and solves it with a deterministic classical simulated-annealing implementation. This is quantum-inspired/classical computation, not a quantum processor.
@@ -23,7 +23,7 @@ Optional causal data is supplied through `context.causal_graph` with `nodes` and
 
 No quantum provider credentials, provider-specific SDK, QPU account, backend selection or production quantum job receipt were present in the inspected repository configuration. Therefore this implementation does **not** claim to have connected IBM Quantum, D-Wave or any physical quantum processor.
 
-To enable hardware execution, implement and inject a provider adapter with `solveQubo(qubo)`, backed by the provider's supported SDK/API and server-side credentials. The adapter must return provider, backend, job ID, execution class and selected variable IDs. Keep credentials out of source control and browser code. The pipeline must continue to benchmark against classical baselines and reject malformed results.
+To enable hardware execution, implement and inject a provider adapter with `solveQubo(qubo)`, backed by the provider's supported SDK/API and server-side credentials. The adapter must return provider, backend, job ID, execution class, selected variable IDs and `receipt_verified: true` after independently validating the provider job receipt. The engine will not label a result as physical-hardware execution based on a provider string alone. Keep credentials out of source control and browser code. The pipeline must continue to benchmark against classical baselines and reject malformed results. Provider errors must not interrupt the classical decision path.
 
 A provider label alone is not evidence of quantum advantage. Before any commercial claim, retain provider job receipts and repeatable benchmark data comparing solution quality, wall-clock time, queue time, cost and reliability against classical methods on representative customer workloads.
 
@@ -34,3 +34,7 @@ A provider label alone is not evidence of quantum advantage. Before any commerci
 - Resource costs and expected values must be supplied in consistent, documented units.
 - Causal edge strengths and outcome labels require provenance and validation.
 - The current application must not advertise quantum hardware usage or quantum advantage.
+
+## Learning-data contract
+
+The pipeline records the predicted success probability, calibration basis, expected utility, posterior parameters and optimizer method in the decision record passed to the persistence adapter. The memory adapter also receives the complete intelligence assessment. A durable production feedback loop still requires a tenant-scoped persistence adapter to write verified action outcomes and retrieve them as `outcome_history`; the engine intentionally does not fabricate or infer that history from generic revenue outcomes.
