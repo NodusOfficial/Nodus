@@ -11,6 +11,11 @@
   --nodus-ease:cubic-bezier(.22,1,.36,1);
 }
 html{scroll-behavior:smooth;scroll-padding-top:104px}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation: nodus-page-out .14s ease-in both}
+::view-transition-new(root){animation: nodus-page-in .28s cubic-bezier(.22,1,.36,1) both}
+@keyframes nodus-page-out{to{opacity:0;transform:translateY(-4px)}}
+@keyframes nodus-page-in{from{opacity:0;transform:translateY(8px)}}
 body{color:var(--nodus-ink);text-rendering:optimizeLegibility}
 ::selection{background:rgba(201,173,123,.3);color:#fff}
 :focus-visible{outline:2px solid var(--nodus-accent-soft);outline-offset:4px}
