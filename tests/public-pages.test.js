@@ -86,7 +86,7 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
 
 test("public monitor verifies the workbench rather than a concept homepage",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
- assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-homepage/);
+ assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
  assert.match(workflow,/api\/health/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/fetch_page "\/micro-work\.css"/);
