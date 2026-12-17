@@ -12,6 +12,7 @@ test("secondary canonical NODUS pages retain their responsive design system",asy
   const html=await read(file);
   assert.match(html,/<title>[^<]+<\/title>/,file+" title");
   assert.match(html,/href="\/nodus-site\.css"/,file+" stylesheet");
+  assert.match(html,/experience\.css/,file+" unified design system");
   assert.match(html,/src="\/nodus-site\.js"/,file+" controller");
   assert.match(html,/data-mobile-toggle/,file+" mobile toggle");
   assert.match(html,/data-mobile-nav/,file+" mobile nav");
