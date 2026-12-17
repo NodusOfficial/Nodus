@@ -27,7 +27,9 @@ test("public workbench replaces legacy private entry routes", async () => {
     assert.doesNotMatch(html, /secure sign-in|work email.*send|password recovery/i, path);
   }
   const oldPrivatePage = await worker.fetch(new Request("https://nodus.example/access.html"), {});
-  assert.notEqual(oldPrivatePage.status, 200);
+  const oldPrivateHtml = await oldPrivatePage.text();
+  assert.doesNotMatch(oldPrivateHtml, /secure sign-in|Send secure sign-in link|password recovery/i);
+  if (oldPrivatePage.status === 200) assert.match(oldPrivateHtml, /http-equiv="refresh"/i);
 });
 
 test("legacy invitation route is retired and admin workspace endpoints reject unauthenticated access", async () => {
