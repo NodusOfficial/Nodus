@@ -164,3 +164,16 @@ The product contract is now defined in [PRODUCT_DIRECTIVE.md](PRODUCT_DIRECTIVE.
 - [ ] Validate the first paid pilot against baseline and post-deployment commitment follow-through metrics.
 
 **Commercial boundary:** The first sellable vertical remains revenue-related commitments and sales follow-through. Broader email, CRM, meeting, calendar, project, service, invoice and contractual capture must not be advertised as live until the relevant source integrations and end-to-end tests exist. Revenue Protected and other derived metrics must not be shown until their definitions, data provenance and attribution rules are implemented.
+
+
+## Operational reporting delivery (17 December 2026)
+
+- [x] Persisted daily and weekly briefing feeds are exposed in the Supabase-backed workspace.
+- [x] Daily briefing generation is scheduled daily at 02:15 UTC.
+- [x] Weekly briefing generation is separately scheduled for Mondays at 02:30 UTC through migration `20261217183000_schedule_weekly_operational_briefings.sql`.
+- [x] Report coverage labels distinguish period event counts from current workspace inventory counts.
+- [ ] Verify the first scheduled weekly report is persisted for an eligible workspace.
+- [ ] Verify report source references, period boundaries, missing-data notes and tenant isolation against a populated synthetic workspace.
+- [ ] Verify delivery failure alerting and retry behaviour.
+
+**Boundary:** The current Supabase report builder compiles structured database evidence into deterministic briefing sections. It is not yet an LLM-authored business analysis. A scheduled database job completing does not prove that a useful report was generated for a particular workspace; the workspace must have eligible access, sufficient records and a persisted report for the reporting period.
