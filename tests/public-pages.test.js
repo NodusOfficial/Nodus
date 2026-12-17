@@ -183,7 +183,7 @@ test("NODUS public micro-work is usable without client access or login",async()=
  assert.match(build,/"micro-work\.js"/);
  assert.match(build,/"micro-work\.css"/);
  assert.match(build,/"\/work":"micro-work\.html"/);
- assert.match(build,/"\\/access":"access\\.html"/);
+ assert.match(build,/"\/access":"access\.html"/);
 });
 
 test("Cloudflare build keeps the public workbench separate from the authenticated intelligence workspace",async()=>{
