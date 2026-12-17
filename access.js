@@ -1,1 +1,35 @@
-(()=>{"use strict";const cfg=window.NODUS_SUPABASE_CONFIG;const status=document.getElementById("access-status");const form=document.getElementById("access-form");if(!window.supabase||!cfg||!form){if(status)status.textContent="Authentication could not be initialized. Refresh the page or contact NODUS support.";return;}const environmentNote=document.getElementById("environment-note");if(environmentNote&&["localhost","127.0.0.1"].includes(location.hostname))environmentNote.textContent="Local development mode: sign-in links return to this same local address. Keep the local app running and open the email link in this browser. For normal access, use nodus-official.pages.dev.";const client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"pkce"}});(async()=>{const {data}=await client.auth.getSession();if(data.session){location.replace("/daily-briefings");return;}})();form.addEventListener("submit",async e=>{e.preventDefault();const email=document.getElementById("email").value.trim();const button=form.querySelector("button");button.disabled=true;status.textContent="Sending secure link…";const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL("/daily-briefings",location.origin).toString(),shouldCreateUser:true,data:{}}});button.disabled=false;if(error){status.textContent=error.message;return;}status.textContent="Secure link sent. Open it in this same browser and on this device to complete sign-in.";const note=document.getElementById("environment-note");if(note&&["localhost","127.0.0.1"].includes(location.hostname))note.textContent="Development environment detected. This link returns to this local address; keep the local app running. For normal access, request a fresh link from nodus-official.pages.dev.";});})();
+(()=>{"use strict";
+const cfg=window.NODUS_SUPABASE_CONFIG;
+const status=document.getElementById("access-status");
+const form=document.getElementById("access-form");
+if(!window.supabase||!cfg||!form){
+  if(status)status.textContent="Authentication could not be initialized. Refresh the page or contact support.";
+  return;
+}
+const environmentNote=document.getElementById("environment-note");
+const localHost=["localhost","127.0.0.1"].includes(location.hostname);
+if(environmentNote&&localHost)environmentNote.textContent="Local development: sign-in links return to this same address. Keep this app open and complete sign-in in the same browser.";
+const client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"pkce"}});
+(async()=>{
+  const {data,error}=await client.auth.getSession();
+  if(!error&&data?.session)location.replace("/daily-briefings");
+})();
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const email=document.getElementById("email").value.trim();
+  const button=form.querySelector("button");
+  if(!email){status.textContent="Enter your email address.";return;}
+  button.disabled=true;
+  status.textContent="Sending secure sign-in link…";
+  try{
+    const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL("/auth/callback",location.origin).toString(),shouldCreateUser:true,data:{}}});
+    if(error)throw error;
+    status.textContent="Secure link sent. Open it in the same browser where you requested it. NODUS will confirm your session before opening the workspace.";
+    if(environmentNote&&localHost)environmentNote.textContent="Local development: the callback returns to this address. Keep this app open while completing sign-in.";
+  }catch(error){
+    status.textContent=String(error?.message||"The sign-in link could not be sent.");
+  }finally{
+    button.disabled=false;
+  }
+});
+})();
