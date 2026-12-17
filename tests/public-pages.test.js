@@ -7,22 +7,29 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("the public workbench is the NODUS homepage",async()=>{
- const page=await read("micro-work.html");
+test("the Sovreth product homepage is distinct from the live public workbench",async()=>{
+ const page=await read("index.html");
+ const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
- assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Public Intelligence Workbench<\/title>/);
- assert.match(page,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(page,/Give NODUS/);
- assert.match(page,/something real to work on/);
- assert.match(page,/name="task"/);
- assert.match(page,/name="input"/);
+ assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
+ assert.match(page,/<title>Sovreth — Commitment intelligence/);
+ assert.match(page,/COMMITMENT INTELLIGENCE SYSTEM/);
+ assert.match(page,/Commitment ledger/);
+ assert.match(page,/ILLUSTRATIVE VIEW/);
+ assert.match(page,/NOT A LIVE WORKSPACE/);
+ assert.match(page,/data:image\/png;base64,/);
+ assert.match(build,/"\/work":"micro-work.html"/);
+ assert.match(work,/<title>SOVRETH — Public Intelligence Workbench<\/title>/);
+ assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
+ assert.match(work,/Give SOVRETH/);
+ assert.match(work,/something real to work on/);
+ assert.match(work,/name="task"/);
+ assert.match(work,/name="input"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(page,/LIVE INFERENCE/);
- assert.match(page,/FAILURES SHOWN HONESTLY/);
- assert.doesNotMatch(page,/client access|client gate|log in|sign in|login/i);
- assert.doesNotMatch(page,/sales call|pricing tier|checkout/i);
+ assert.match(work,/LIVE INFERENCE/);
+ assert.match(work,/FAILURES SHOWN HONESTLY/);
+ assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
 
 test("the public workbench explains its actual operating boundary",async()=>{
@@ -63,13 +70,13 @@ test("the public asset manifest keeps only the pages needed to explain and use N
  for(const route of ['"/product":"product.html"','"/trust":"trust.html"','"/pricing":"index.html"','"/contact":"index.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
-test("product and trust pages remain available as supporting explanations",async()=>{
- const product=await read("product.html");
- const trust=await read("trust.html");
- assert.match(product,/deterministic engines/i);
- assert.match(product,/external customer messages/i);
- assert.match(trust,/not a security certification/i);
- assert.match(trust,/tenant-isolation acceptance testing/i);
+test("the public product site explains its system and trust boundaries",async()=>{
+ const page=await read("index.html");
+ assert.match(page,/Four connected layers/);
+ assert.match(page,/supporting evidence and confidence/i);
+ assert.match(page,/NOT CLAIMED AS LIVE/);
+ assert.match(page,/No autonomous customer messages or financial actions/);
+ assert.match(page,/No guaranteed revenue or outcome claims/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
