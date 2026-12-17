@@ -242,7 +242,7 @@ async function completeAuthCallback(){
  const code=url.searchParams.get("code");
  if(errorMessage){history.replaceState({},"",url.pathname);throw new Error(errorMessage);}
  if(!code)return;
- loading.innerHTML='<div class="loading-mark"><img src="/assets/nodus-mark.svg" alt="SOVRETH"></div><p>Securing your SOVRETH session…</p>';
+ loading.innerHTML='<div class="loading-mark"><img src="/sovreth-mark.svg" alt="SOVRETH"></div><p>Securing your SOVRETH session…</p>';
  const flowId=url.searchParams.get("sb_flow_id");
  const {data,error}=await sb.auth.exchangeCodeForSession(code,flowId?{flowId}:undefined);
  history.replaceState({},"",url.pathname);
@@ -264,7 +264,7 @@ async function boot(){
   const message=/code verifier|pkce|flow state|verifier/i.test(raw)
    ?"This sign-in link belongs to a different browser session. Return to SOVRETH, request a fresh link, then open it in the same browser and device."
    :raw;
-  loading.innerHTML='<div class="auth-failure"><img src="/assets/nodus-mark.svg" alt=""><span class="eyebrow">SOVRETH / ACCESS</span><h1>Session not established.</h1><p>'+esc(message)+'</p><a class="button button-primary" href="/access">Request a new sign-in link</a><a class="auth-home" href="/">Return to SOVRETH</a></div>';
+  loading.innerHTML='<div class="auth-failure"><img src="/sovreth-mark.svg" alt=""><span class="eyebrow">SOVRETH / ACCESS</span><h1>Session not established.</h1><p>'+esc(message)+'</p><a class="button button-primary" href="/access">Request a new sign-in link</a><a class="auth-home" href="/">Return to SOVRETH</a></div>';
  }
 }
 sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")location.replace("/access");});
