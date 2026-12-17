@@ -3,20 +3,19 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 const paths = [
   "index.html","nodus-theme.css","nodus-theme.js","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
-  "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
-  "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
-  "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg","customer.html","customer-sales.html",
-  "customer-sales-import.js","customer-sales-template.csv","customer-workspace.css","customer-workspace-ui.js","nodus-desk.css","nodus-desk.js",
-  "access.html","access.js","workspace.html","workspace.js","workspace.css","supabase-config.js","billing-complete.html","billing-complete.js","how-it-works.html","operating-cycle.html","operating-cycle.js","pricing.html","product.html","intelligence.html","product-assets.html","docs.html","signup.html"
+  "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
+  "desktop-download.html",
+  "assets/nodus-mark.svg","nodus-mark.svg","nodus-lockup.svg",
+  "nodus-desk.css","nodus-desk.js",
+  "how-it-works.html","operating-cycle.html","operating-cycle.js","product.html","intelligence.html","product-assets.html","docs.html",
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
-// Keep one canonical brand asset across every public and authenticated surface.
+// Keep one canonical brand asset across the public site.
 for (const [path, content] of Object.entries(assets)) {
   if (path.endsWith(".html")) assets[path] = content.replaceAll("/assets/nodus-logo.png", "/assets/nodus-mark.svg");
 }
-// Shared finishing layer is intentionally limited to public pages; workspace and auth
-// surfaces keep their own interaction and styling contracts.
+// Apply the shared finishing layer only to public informational pages.
 const publicPages = [
   "product.html","intelligence.html","product-assets.html","docs.html",
   "trust.html","pricing.html","contact.html","agent.html","architecture.html",
