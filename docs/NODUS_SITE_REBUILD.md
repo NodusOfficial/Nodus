@@ -41,7 +41,7 @@ Adaptation: explain NODUS as a connected system of business records, determinist
 2. A real interaction comes before decorative motion. Homepage ledger filters and row inspection are functional. The live synthetic run invokes the existing public specialist endpoint. Navigation, mobile menu, page index and contact submission are functional.
 3. The public story follows the product architecture. Product, Intelligence, Work Products, Documentation, Trust and Engagement each have a dedicated page and a shared navigation system.
 4. No invented proof. The site contains no fabricated customer logos, testimonials, revenue metrics, uptime claims or live customer activity. Sample ledger rows are explicitly illustrative. The specialist demonstration uses synthetic inputs and discloses its limits.
-5. No false autonomy. The Intelligence page describes feedback-driven priority adjustment as controlled adaptation. It does not claim autonomous code changes, model-weight updates or permission expansion.
+5. No false autonomy. The Intelligence page describes persisted operator feedback as a review record, not automatic model training or priority adjustment. It does not claim autonomous code changes, model-weight updates or permission expansion.
 6. The commercial flow matches the actual process. Prospects contact the team, agree scope and terms, arrange manual PayPal.Me payment and receive access after operator confirmation. No public tier prices or automated checkout are introduced.
 7. The product remains intact. The rewrite changes the public website and public routes. It preserves access/authentication, the workspace, workspace JavaScript and CSS, the Supabase client, API routes, deterministic engines and scheduled worker.
 
