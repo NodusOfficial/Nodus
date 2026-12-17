@@ -47,8 +47,6 @@ for (const path of publicPages) {
 
 // The React homepage is built independently, then embedded into the same Worker manifest.
 // Other public URLs remain their existing documents and retain their current route contracts.
-// The public workbench is the product homepage. The React concept site is not the entry point.
-assets["index.html"] = assets["micro-work.html"];
 const addReactAssets = async (directory, prefix = "") => {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const relative = prefix ? prefix + "/" + entry.name : entry.name;
@@ -61,6 +59,8 @@ const addReactAssets = async (directory, prefix = "") => {
   }
 };
 await addReactAssets("react-dist");
+// The public workbench is the product homepage. The React concept site is not the entry point.
+assets["index.html"] = assets["micro-work.html"];
 
 // The public live synthetic demonstration is handled by the Worker API route /api/demo/operating-cycle.
 const workerPath = "_worker.js";
