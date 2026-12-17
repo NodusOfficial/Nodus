@@ -44,8 +44,8 @@ test("only pipeline diagnostics run when no verified actions or continuity signa
  assert.equal(aiCalls,0);
  assert.equal(result.workstream_count,1);
  assert.equal(result.steps[0].workstream_key,"pipeline_diagnostics");
- assert.equal(result.assets.length,2);
- assert.ok(result.assets.every(asset=>["pipeline_exception_report","data_quality_checklist"].includes(asset.asset_type)));
+ assert.equal(result.assets.length,1);
+ assert.ok(result.assets.every(asset=>asset.asset_type==="pipeline_exception_report"));
  assert.equal(result.skipped_workstreams.length,3);
 });
 
