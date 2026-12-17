@@ -204,12 +204,9 @@ function sourceRefsFor(leadId, sourceIndex, preferred = []) {
   const id = String(leadId || "");
   const available = sourceIndex.get(id);
   if (!available) return [];
-  const fields = [...preferred, ...available].filter((field, index, all) =>
-    available.has(field) && all.indexOf(field) === index
-  );
+  const fields = [...preferred, ...available].filter((field, index, all) => available.has(field) && all.indexOf(field) === index);
   return fields.slice(0, 12).map(field => ({ lead_id: id, field }));
 }
-
 function proposalPriority(proposal) {
   const supplied = String(proposal?.priority || "").toLowerCase();
   if (["urgent", "high", "normal", "low"].includes(supplied)) return supplied;
@@ -219,7 +216,6 @@ function proposalPriority(proposal) {
   if (Number.isFinite(score) && score >= 20) return "normal";
   return "low";
 }
-
 function proposalReason(reason) {
   const labels = {
     overdue_follow_up: "The recorded next follow-up date is overdue.",
@@ -231,7 +227,6 @@ function proposalReason(reason) {
   };
   return labels[String(reason || "")] || "Central Intelligence independently verified an operational recommendation against the supplied workspace records.";
 }
-
 function buildDeterministicPipelineDiagnostics({ leads, sourceIndex, now }) {
   const issueRows = [];
   const findings = [];
@@ -245,7 +240,77 @@ function buildDeterministicPipelineDiagnostics({ leads, sourceIndex, now }) {
     const followUpTime = followUp ? Date.parse(followUp) : NaN;
     if (Number.isFinite(followUpTime) && followUpTime < now.getTime()) issues.push({ title: "Recorded follow-up is overdue", detail: "The supplied next_follow_up_at value is earlier than this review time. Confirm whether the commitment remains active.", priority: "high" });
     if (!safeText(lead.last_contacted_at, 100)) issues.push({ title: "Contact date not supplied", detail: "No last_contacted_at value is present in the supplied record. This does not establish that contact did not occur.", priority: "low" });
-    if (!safeText(lead.stage, 80)) issues.push({ title: "Opportunity stage not supplied", detail: "The supplied record has no stage value. Conexport async function runNodusOperatingCycle({ objective, workspaceId, leads=[], activities=[], outcomes=[], businessProfile=null, deterministicReview, now=new Date()}={}) {
+    if (!safeText(lead.stage, 80)) issues.push({ title: "Opportunity stage not supplied", detail: "The supplied record has no stage value. Confirm the current stage against the source system.", priority: "low" });
+    if (issues.length) {
+      issueRows.push({ leadId, label: safeText(lead.company || lead.name, 100) || "Opportunity " + leadId, issues });
+      for (const issue of issues) {
+        if (findings.length >= MAX_FINDINGS) break;
+        findings.push({ ...issue, lead_id: leadId, source_refs: refs });
+      }
+    }
+  }
+  const portfolioRefs = leads.slice(0, 8).flatMap(lead => sourceRefsFor(lead.id, sourceIndex, ["stage", "next_action", "next_follow_up_at", "last_contacted_at", "deal_value", "company", "name"])).slice(0, 12);
+  if (!portfolioRefs.length) return { summary: "No source fields were available for deterministic pipeline diagnostics.", findings: [], assets: [] };
+  const exceptionLines = issueRows.length ? issueRows.map(row => "- " + row.label + ": " + row.issues.map(issue => issue.title + " — " + issue.detail).join(" ")) : ["- No configured follow-up or data-quality exception was detected in the supplied fields."];
+  const report = ["## Pipeline exceptions", "Records reviewed: " + leads.length + ". Records with configured exceptions: " + issueRows.length + ".", ...exceptionLines, "", "## Interpretation limits", "This report checks only the supplied fields and deterministic date rules. Missing fields are data-quality gaps, not proof that an event did not occur. No revenue or customer statement was independently verified."].join("\n");
+  const checklist = ["## Record-quality checks", "- Confirm each opportunity has a current stage.", "- Confirm each active opportunity has a specific next action.", "- Reconcile next_follow_up_at against the authoritative calendar or CRM.", "- Reconcile last_contacted_at against recorded activity.", "- Confirm deal value and currency before using them in forecasts.", "", "## Records flagged", ...(issueRows.length ? issueRows.map(row => "- " + row.label + ": " + row.issues.map(issue => issue.title).join("; ")) : ["- No configured record-quality gap was detected."]), "", "These checks do not replace reconciliation with the source system."].join("\n");
+  return { summary: "Deterministically reviewed " + leads.length + " pipeline record(s); " + issueRows.length + " contained configured data-quality or follow-up exceptions.", findings, assets: [
+    { asset_type: "pipeline_exception_report", title: "Pipeline exception report", content_markdown: report, lead_id: null, source_refs: portfolioRefs },
+    { asset_type: "data_quality_checklist", title: "Pipeline data-quality checklist", content_markdown: checklist, lead_id: null, source_refs: portfolioRefs }
+  ] };
+}
+function buildDeterministicOpportunityStrategy({ leads, deterministicReview, sourceIndex }) {
+  const leadById = new Map(leads.map(lead => [String(lead.id), lead]));
+  const proposals = Array.isArray(deterministicReview?.proposals) ? deterministicReview.proposals : [];
+  const findings = [], assets = [];
+  for (const proposal of proposals.slice(0, MAX_ASSETS)) {
+    const leadId = String(proposal?.lead_id || ""), lead = leadById.get(leadId);
+    const refs = sourceRefsFor(leadId, sourceIndex, ["stage", "next_action", "next_follow_up_at", "last_contacted_at", "deal_value", "company", "name", "sales_notes"]);
+    if (!lead || !refs.length) continue;
+    const reason = proposalReason(proposal.reason);
+    const observed = safeText(proposal.verification?.observed || proposal.observed, 300);
+    const evidence = safeText(proposal.verification?.evidence || proposal.evidence, 360);
+    const nextStep = safeText(proposal.verification?.expected_outcome || proposal.next_step || lead.next_action, 360) || "Confirm a specific internal next step and owner against the source record.";
+    const title = safeText(proposal.title, 160) || "Verified opportunity action";
+    const stage = safeText(lead.stage, 80) || "not supplied";
+    const followUp = safeText(lead.next_follow_up_at, 100) || "not supplied";
+    const value = lead.deal_value === undefined || lead.deal_value === null ? "not supplied" : String(lead.deal_value) + " " + (safeText(lead.currency, 12) || "currency not supplied");
+    const content = ["## Verified signal", reason, observed ? "Observed: " + observed : "", evidence ? "Verification evidence: " + evidence : "", "", "## Supplied opportunity fields", "Stage: " + stage + ".", "Next action: " + (safeText(lead.next_action, 240) || "not supplied") + ".", "Next follow-up: " + followUp + ".", "Recorded value: " + value + ".", "", "## Internal next step", nextStep, "", "This is an internal recommendation. Human approval is required; no customer communication or external action is performed."].filter(Boolean).join("\n");
+    assets.push({ asset_type: "opportunity_action_brief", title, content_markdown: content, lead_id: leadId, source_refs: refs });
+    if (findings.length < MAX_FINDINGS) findings.push({ title, detail: [reason, observed, evidence].filter(Boolean).join(" "), priority: proposalPriority(proposal), lead_id: leadId, source_refs: refs });
+  }
+  return { summary: "Prepared " + assets.length + " deterministic opportunity action brief(s) from independently verified Central Intelligence proposals.", findings, assets };
+}
+function buildDeterministicCustomerContinuity({ leads, activities, deterministicReview, sourceIndex }) {
+  const leadById = new Map(leads.map(lead => [String(lead.id), lead]));
+  const proposals = Array.isArray(deterministicReview?.proposals) ? deterministicReview.proposals : [];
+  const reasons = new Set(["overdue_follow_up", "no_recent_customer_activity", "missing_next_step", "missing_next_action"]);
+  const ids = [...new Set([...activities.map(activity => String(activity.lead_id || "")), ...proposals.filter(proposal => reasons.has(String(proposal.reason || ""))).map(proposal => String(proposal.lead_id || ""))])].filter(Boolean);
+  const assets = [];
+  for (const leadId of ids.slice(0, MAX_ASSETS)) {
+    const lead = leadById.get(leadId);
+    const refs = sourceRefsFor(leadId, sourceIndex, ["activity_type", "activity_body", "activity_created_at", "last_contacted_at", "next_action", "next_follow_up_at", "stage", "company", "name"]);
+    if (!lead || !refs.length) continue;
+    const history = activities.filter(activity => String(activity.lead_id || "") === leadId).slice(0, 5);
+    const historyLines = history.length ? history.map(activity => "- " + (safeText(activity.activity_type, 80) || "Activity") + ": " + (safeText(activity.activity_body, 300) || "No activity detail supplied") + " (" + (safeText(activity.activity_created_at, 100) || "date not supplied") + ").") : ["- No activity rows were supplied for this opportunity."];
+    const gaps = [];
+    if (!safeText(lead.last_contacted_at, 100)) gaps.push("Last-contacted date is not supplied.");
+    if (!safeText(lead.next_action, 240)) gaps.push("Next action is not supplied.");
+    if (!safeText(lead.next_follow_up_at, 100)) gaps.push("Next follow-up date is not supplied.");
+    const label = safeText(lead.company || lead.name, 120) || "Opportunity " + leadId;
+    const content = ["## Recorded customer context", ...historyLines, "", "## Readiness gaps", ...(gaps.length ? gaps.map(item => "- " + item) : ["- No configured contact-readiness gap was detected in the supplied fields."]), "", "## Operator review", "- Reconcile the recorded history with the authorised source system.", "- Confirm the owner, next action and follow-up date before contacting the customer.", "- Do not treat missing fields as proof that an interaction did not occur.", "", "No customer-facing message was generated."].join("\n");
+    assets.push({ asset_type: "contact_readiness_brief", title: "Contact readiness: " + label, content_markdown: content, lead_id: leadId, source_refs: refs });
+  }
+  return { summary: "Prepared " + assets.length + " source-linked contact-readiness brief(s) from recorded activity and verified follow-through signals.", findings: [], assets };
+}
+function buildDeterministicWorkstream(workstream, context) {
+  if (workstream.key === "pipeline_diagnostics") return buildDeterministicPipelineDiagnostics(context);
+  if (workstream.key === "opportunity_strategy") return buildDeterministicOpportunityStrategy(context);
+  if (workstream.key === "customer_continuity") return buildDeterministicCustomerContinuity(context);
+  return { summary: "No deterministic implementation is registered for this workstream.", findings: [], assets: [] };
+}
+
+export async function runNodusOperatingCycle({ objective, workspaceId, leads=[], activities=[], outcomes=[], deterministicReview, now=new Date()}={}) {
   if (!workspaceId) throw new Error("Authenticated workspace is required");
   if (!Array.isArray(leads) || !Array.isArray(activities) || !Array.isArray(outcomes)) throw new Error("Invalid operating-cycle input");
   const timestamp = now instanceof Date ? now : new Date(now);
@@ -281,15 +346,13 @@ function buildDeterministicPipelineDiagnostics({ leads, sourceIndex, now }) {
     ...(outcome.occurred_at !== undefined ? { outcome_occurred_at: outcome.occurred_at } : {}),
     ...(outcome.verification_status !== undefined ? { verification_status: safeText(outcome.verification_status, 80) } : {})
   }));
-  if (!scopedLeads.length) {
-    return {
-      job_status: "completed", readiness: "insufficient_data", model: "deterministic", engine_mode: "model_free",
-      workstream_count: 0, completed_workstreams: 0, failed_workstreams: 0,
-      generated_at: timestamp.toISOString(), objective: safeObjective, steps: [], assets: [],
-      skipped_workstreams: WORKSTREAMS.map(item => ({ workstream_key: item.key, reason: "No opportunity records are available." })),
-      supervisor: { status: "completed", checks: ["No external model calls were made.", "No specialist work was fabricated without source opportunity records."], human_review_required: true }
-    };
-  }
+  if (!scopedLeads.length) return {
+    job_status: "completed", readiness: "insufficient_data", model: "deterministic", engine_mode: "model_free",
+    workstream_count: 0, completed_workstreams: 0, failed_workstreams: 0, generated_at: timestamp.toISOString(),
+    objective: safeObjective, steps: [], assets: [],
+    skipped_workstreams: WORKSTREAMS.map(item => ({ workstream_key: item.key, reason: "No opportunity records are available." })),
+    supervisor: { status: "completed", checks: ["No external model calls were made.", "No specialist work was fabricated without source opportunity records."], human_review_required: true }
+  };
   const selection = selectWorkstreams({ leads: scopedLeads, activities: activityRows, outcomes: outcomeRows, deterministicReview });
   const sourceIndex = sourceIndexFor(scopedLeads, activityRows, outcomeRows);
   const context = { leads: scopedLeads, activities: activityRows, outcomes: outcomeRows, deterministicReview, sourceIndex, now: timestamp };
@@ -300,47 +363,33 @@ function buildDeterministicPipelineDiagnostics({ leads, sourceIndex, now }) {
       if (workstream.key === "revenue_review") {
         raw = buildDeterministicRevenueMemo({ leads: scopedLeads, outcomes: outcomeRows, sourceIndex });
         if (!raw) throw new Error("No source-linked recorded outcome is available for the revenue memo");
-      } else {
-        raw = buildDeterministicWorkstream(workstream, context);
-      }
+      } else raw = buildDeterministicWorkstream(workstream, context);
       const validated = validateWorkstreamOutput(workstream, raw, sourceIndex);
-      if (workstream.key === "revenue_review" && (!validated.assets.length || !validated.assets[0].source_refs.some(ref => ref.field === "outcome_type"))) {
-        throw new Error("Revenue memo failed deterministic outcome provenance checks");
-      }
+      if (workstream.key === "revenue_review" && (!validated.assets.length || !validated.assets[0].source_refs.some(ref => ref.field === "outcome_type"))) throw new Error("Revenue memo failed deterministic outcome provenance checks");
       return { agent_key: workstream.key, workstream_key: workstream.key, title: workstream.title, status: "completed", model: "deterministic", started_at: startedAt, completed_at: timestamp.toISOString(), output: validated };
     } catch (error) {
       return { agent_key: workstream.key, workstream_key: workstream.key, title: workstream.title, status: "failed", model: "deterministic", started_at: startedAt, completed_at: timestamp.toISOString(), error: safeText(error?.message || "Workstream failed", 300), output: { summary: "Workstream did not complete. No deliverable was fabricated.", findings: [], assets: [] } };
     }
   });
-  const assets = outputs.flatMap(step => step.output.assets.map(asset => ({
-    ...asset, agent_key: step.agent_key, workstream_key: step.workstream_key, workstream_title: step.title,
-    provenance: { source: "authenticated_workspace_records", verification: "operator_review_required", source_refs: asset.source_refs }
-  })));
+  const assets = outputs.flatMap(step => step.output.assets.map(asset => ({ ...asset, agent_key: step.agent_key, workstream_key: step.workstream_key, workstream_title: step.title, provenance: { source: "authenticated_workspace_records", verification: "operator_review_required", source_refs: asset.source_refs } })));
   const successful = outputs.filter(step => step.status === "completed").length;
   const failed = outputs.length - successful;
   return {
     job_status: failed === 0 ? "completed" : successful > 0 ? "partial_failure" : "failed",
-    readiness: assets.length ? "review_ready" : "insufficient_data",
-    model: "deterministic", engine_mode: "model_free",
+    readiness: assets.length ? "review_ready" : "insufficient_data", model: "deterministic", engine_mode: "model_free",
     agent_count: outputs.length, completed_agents: successful, failed_agents: failed,
     workstream_count: outputs.length, completed_workstreams: successful, failed_workstreams: failed,
-    generated_at: timestamp.toISOString(), objective: safeObjective,
-    steps: outputs, assets, skipped_workstreams: selection.skipped,
-    supervisor: {
-      status: "completed",
-      checks: [
-        "Central Intelligence selected workstreams from the canonical workspace state; no fixed agent bundle ran.",
-        "No external model calls were made; every work product was generated by deterministic domain rules.",
-        "Every retained source reference points to a field present in the authenticated workspace input.",
-        "Unrecognised lead references, unavailable fields and unsupported asset types were discarded.",
-        "Revenue outcome memos are compiled from recorded outcome rows and retain explicit verification limits.",
-        "Customer-facing messages and external actions were not generated or executed."
-      ],
-      human_review_required: true
-    }
+    generated_at: timestamp.toISOString(), objective: safeObjective, steps: outputs, assets, skipped_workstreams: selection.skipped,
+    supervisor: { status: "completed", checks: [
+      "Central Intelligence selected workstreams from the canonical workspace state; no fixed agent bundle ran.",
+      "No external model calls were made; every work product was generated by deterministic domain rules.",
+      "Every retained source reference points to a field present in the authenticated workspace input.",
+      "Unrecognised lead references, unavailable fields and unsupported asset types were discarded.",
+      "Revenue outcome memos are compiled from recorded outcome rows and retain explicit verification limits.",
+      "Customer-facing messages and external actions were not generated or executed."
+    ], human_review_required: true }
   };
 }
-
 export const runSpecialistTeam = runNodusOperatingCycle;
 export const nodusWorkstreamRegistry = WORKSTREAMS.map(({key,title,purpose,assetTypes})=>({key,title,purpose,assetTypes}));
 export const specialistAgentRegistry = nodusWorkstreamRegistry;
