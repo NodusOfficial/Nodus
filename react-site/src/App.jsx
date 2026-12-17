@@ -1,3 +1,4 @@
+import React from "react";
 import { useEffect, useState } from "react";
 import BlurText from "./components/BlurText/BlurText";
 import AnimatedContent from "./components/AnimatedContent/AnimatedContent";
