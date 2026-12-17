@@ -52,7 +52,8 @@ for (const [path, content] of Object.entries(assets)) {
   if (!path.endsWith(".html")) continue;
   let html = content;
   html = html.replace(/<title>([^<]*)<\/title>/i, (_m, title) => "<title>" + title.replaceAll("NODUS", "SOVRETH") + "</title>");
-  html = html.replace(/<(h1|h2|h3|p|button|small|span|a|label)([^>]*)>([^<]*)<\/\1>/gi, (_m, tag, attrs, text) => "<" + tag + attrs + ">" + text.replaceAll("NODUS", "SOVRETH") + "</" + tag + ">");
+  html = html.replace(/<(h1|h2|h3|h4|p|button|small|span|a|label|strong|em|li|div)([^>]*)>([^<]*)<\/\1>/gi, (_m, tag, attrs, text) => "<" + tag + attrs + ">" + text.replaceAll("NODUS", "SOVRETH") + "</" + tag + ">");
+  html = html.replace(/(<meta\\b[^>]*\\bcontent=")([^"]*)(")/gi, (_m, prefix, value, suffix) => prefix + value.replaceAll("NODUS", "SOVRETH") + suffix);
   html = html.replace(/class="brand-word">N<span>O<\/span>DUS<\/span>/g, 'class="brand-word">SOVRETH</span>');
   html = html.replaceAll('alt="NODUS"', 'alt="SOVRETH"');
   html = html.replaceAll(logoDataUri, "/sovreth-mark.svg").replaceAll("/nodus-mark.svg", "/sovreth-mark.svg");
