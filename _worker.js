@@ -1004,7 +1004,7 @@ async function handleApi(request, env) {
   }
 
   if(path==="/api/billing/config"&&method==="GET"){
-    return json({access_model:"direct_engagement",public_pricing:false,payment_intake:false,checkout_enabled:false});
+    return json({access_model:"public_tasks_open",public_pricing:false,payment_intake:false,checkout_enabled:false});
   }
 
 
