@@ -2,29 +2,29 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../_worker.js";
 
-test("health endpoint never represents preview execution as autonomous or production-ready", async () => {
+test("health describes the open public micro-work service and its actual limits", async () => {
   const response = await worker.fetch(new Request("https://nodus.example/api/health"), {});
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.equal(body.capabilities.customerAuth, false);
-  assert.equal(body.capabilities.customerWorkspace, false);
-  assert.equal(body.capabilities.customerPasswordRecovery, false);
-  assert.equal(body.capabilities.customerDataExport, false);
-  assert.equal(body.capabilities.customerDataDeletion, false);
-  assert.equal(body.capabilities.livePaymentVerified, false);
-  assert.equal(body.capabilities.productionDeploymentVerified, false);
-  assert.equal(body.capabilities.autonomousExecution, false);
+  assert.equal(body.service, "nodus-public-intelligence");
+  assert.equal(body.mode, "open-public-micro-work");
+  assert.equal(body.status, "public-service-unavailable");
+  assert.equal(body.capabilities.accountRequired, false);
+  assert.equal(body.capabilities.clientAccessRequired, false);
+  assert.equal(body.capabilities.statelessTasks, true);
+  assert.equal(body.capabilities.persistentBusinessMemory, false);
+  assert.equal(body.capabilities.continuousBusinessMonitoring, false);
   assert.equal(body.capabilities.externalActions, false);
-  assert.equal(body.capabilities.supervisedInternalExecution, false);
-  assert.equal(body.status, "not-configured");
 });
 
-test("customer and founder customer-operations portals are embedded in the Worker", async () => {
-  for (const path of ["/customer.html","/customers.html"]) {
+test("public workbench replaces legacy customer login routes", async () => {
+  for (const path of ["/customer.html","/customer-sales.html","/access","/workspace"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
-    assert.match(response.headers.get("content-type"), /text\/html/);
+    assert.match(await response.text(), /NO ACCOUNT · NO CLIENT GATE/, path);
   }
+  const founder = await worker.fetch(new Request("https://nodus.example/customers.html"), {});
+  assert.equal(founder.status, 200);
 });
 
 test("legacy invitation route is retired and admin workspace endpoints reject unauthenticated access", async () => {
@@ -75,7 +75,7 @@ test("customer data deletion is founder-token protected", async () => {
   assert.equal(response.status,401);
 });
 
-test("health rejects partially applied customer and billing schemas", async () => {
+test("health reports public task protection independently of legacy customer schemas", async () => {
   const available = new Set(["customer_accounts", "customer_sales_leads", "billing_orders"]);
   const db = {
     prepare(sql) {
@@ -84,23 +84,17 @@ test("health rejects partially applied customer and billing schemas", async () =
         async all() {
           if (!available.has(table)) throw new Error("no such table: " + table);
           return { results: [] };
-        }
+        },
+        async run() { return { success: true }; },
+        async first() { return null; }
       };
     }
   };
-  const response = await worker.fetch(new Request("https://nodus.example/api/health"), {
-    LEADS_DB: db,
-    NODUS_ADMIN_TOKEN: "test-admin-token",
-    PAYPAL_CLIENT_ID: "configured",
-    PAYPAL_CLIENT_SECRET: "configured",
-    PAYPAL_WEBHOOK_ID: "configured",
-    NODUS_PRICE_USD: "99.00"
-  });
+  const response = await worker.fetch(new Request("https://nodus.example/api/health"), { LEADS_DB: db });
   const body = await response.json();
-  assert.equal(body.capabilities.customerAuth, false);
-  assert.equal(body.capabilities.customerSalesAgent, false);
-  assert.equal(body.capabilities.revenueOutcomeFeedback, false);
-  assert.equal(body.capabilities.billing, false);
+  assert.equal(body.capabilities.publicUsageProtection, true);
+  assert.equal(body.capabilities.publicMicroWork, false);
+  assert.equal(body.capabilities.persistentBusinessMemory, false);
 });
 
 
