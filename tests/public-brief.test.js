@@ -19,7 +19,7 @@ test("public brief keeps only exact source-matched facts and cited actions",asyn
  assert.equal(result.asset.actions.length,1);
  assert.equal(result.asset.lifecycle,"ephemeral_preview");
  assert.equal(result.verification.external_truth_verified,false);
- assert.match(result.asset.markdown,/not independently established/);
+ assert.match(result.asset.markdown,/have not been independently established/);
 });
 test("public brief rejects model output with unsupported source quotations",async()=>{
  const AI={async run(){return {response:"not valid JSON"}}};
