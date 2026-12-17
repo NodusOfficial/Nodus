@@ -12,19 +12,19 @@ const html = assets["index.html"];
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
-if (html.includes('data-micro-form')) {
-  if (!html.includes('name="task"') || !html.includes('name="input"')) {
-    throw new Error("Public workbench is missing its task controls");
+if (html.includes('id="uno-input"')) {
+  if (!html.includes("NODUS Model UNO") || !html.includes("COMMITMENT LEDGER")) {
+    throw new Error("Model UNO homepage is missing its operating interface");
   }
-  for (const path of ["micro-work.js", "micro-work.css", "experience.css", "product.html", "trust.html"]) {
+  for (const path of ["model-uno.js", "model-uno.css", "assets/nodus-mark.svg"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
-      throw new Error(`Public workbench asset is missing from Worker manifest: ${path}`);
+      throw new Error(`Model UNO asset is missing from Worker manifest: ${path}`);
     }
   }
-  if (/secure sign-in|client access|NO ACCOUNT · NO CLIENT GATE/i.test(html)) {
-    throw new Error("Public workbench contains a private access or login message");
+  if (!worker.includes("/api/model-uno/analyse") || !worker.includes("This model-backed endpoint has been retired")) {
+    throw new Error("Worker is missing the independent Model UNO API or still exposes the old public model route");
   }
-  console.log("Verified the live public workbench homepage and its assets in the Worker manifest.");
+  console.log("Verified the independent Model UNO homepage, assets and API in the Worker manifest.");
 } else if (html.includes('id="root"')) {
   const scripts = [...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map((match) => match[1]);
   const styles = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map((match) => match[1]);
