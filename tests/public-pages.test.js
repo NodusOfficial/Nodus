@@ -198,6 +198,13 @@ test("Cloudflare build keeps the public workbench separate from the authenticate
  assert.doesNotMatch(build,/"\/(daily-briefings|weekly-reports|feed|assets|intelligence)":"micro-work.html"/);
 });
 
+test("workspace commercial settings do not expose public subscription checkout",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/Commercial engagement/);
+ assert.match(ui,/directly/);
+ assert.doesNotMatch(ui,/Starter · \$99|Growth · \$299|startCheckout\(plan\)|data-checkout/);
+});
+
 test("workspace briefing and operational assets can be exported with source data preserved",async()=>{
  const ui=await read("workspace.js");
  assert.match(ui,/const briefingDocument=/);
