@@ -151,3 +151,14 @@ test("operating-cycle proof continues to use the deterministic sales engine",asy
  assert.match(js,/from "\.\/sales-engine\.js"/);
  assert.match(js,/analyzeSalesPipeline/);
 });
+
+
+test("production monitor validates the redesigned NODUS homepage and assets",async()=>{
+ const workflow=await read(".github/workflows/production-monitor.yml");
+ for(const phrase of ["See the business.","Move it forward.","A BUSINESS VIEW, NOT A CHAT WINDOW.","/experience.css","/experience.js","/api/demo/operating-cycle"])assert.ok(workflow.includes(phrase),"production monitor missing "+phrase);
+ assert.doesNotMatch(workflow,/Your business has work that matters\.|What would you like Nodus to work on\?|Unknowns stay unknown/);
+ const lines=workflow.split("\n");
+ const command=lines.findIndex(line=>line.includes("node --input-type=module <<'NODE'"));
+ assert.ok(command>=0,"guest POST verification script exists");
+ assert.equal(lines.slice(command+1).find(line=>line.trim()==="NODE"),"          NODE","shell heredoc terminator must begin at the run-block indentation");
+});
