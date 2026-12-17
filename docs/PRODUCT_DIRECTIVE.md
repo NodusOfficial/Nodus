@@ -1,13 +1,19 @@
-# NODUS Product Directive
+# SOVRETH Product Directive — NODUS Operating Core
 
 **Effective:** 15 December 2026  
-**Product:** Commitment Intelligence and Execution System
+**Product:** Business Intelligence, Execution & Assurance Infrastructure
 
 ## Product definition
 
-NODUS continuously maintains, verifies, prioritizes and drives business-critical commitments toward completion. A commitment is an obligation or expected outcome whose failure has material business consequences: opportunity follow-up, proposal delivery, renewal, invoice collection, project milestone, service obligation or contractual requirement.
+SOVRETH uses the NODUS operating core to maintain a verified picture of business reality and drive business-critical commitments toward completion. A commitment is an obligation or expected outcome whose failure has material business consequences: opportunity follow-up, proposal delivery, renewal, invoice collection, project milestone, service obligation or contractual requirement. The unified product combines business intelligence and supervised execution with the Aurelis governance and assurance control plane: organisation-scoped identity, policy evaluation, autonomy boundaries, evidence references and auditability. Its intended operating loop is observe → understand → decide → govern → execute → verify → learn. Each capability must be implemented and tested before it is represented as available.
 
 NODUS is not sold as a chatbot, CRM, generic agent framework or dashboard. The customer buys operational continuity: fewer consequential commitments forgotten, earlier visibility into risk, clearer ownership, evidence-backed priorities and verified outcomes.
+
+## Aurelis governance and assurance
+
+Aurelis is an integrated SOVRETH subsystem over the NODUS operating core, not a second product. It evaluates action proposals through organisation-scoped policies and L1/L2/L3 autonomy tiers, records policy decisions and audit events, and preserves evidence references. Policy assessment is not execution. Unknown actions remain L3; external actions remain approval-required until an authorised connector, approval state machine, provider receipt and post-condition verifier are implemented and tested.
+
+See [AURELIS_CONTROL_PLANE.md](./AURELIS_CONTROL_PLANE.md) for the integrated control-plane implementation and its release boundary.
 
 ## Customer promise
 
