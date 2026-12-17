@@ -60,7 +60,7 @@ export async function handleGuestRenewal(request,env){
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const db=env.LEADS_DB||env.NODUS_DB;if(!db)return json({error:"Guest intelligence is temporarily unavailable"},503);
  const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return json({error:"Request too large"},413);
- let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
+ let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}\n if(raw.length>9000)return json({error:"Request too large"},413);\n let body;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}
  const objective=boundedText(body.objective,MAX_OBJECTIVE),context=boundedText(body.context,MAX_CONTEXT);
  if(objective.length<12)return json({error:"Describe the business work in at least 12 characters."},400);
  const allowedTypes=new Set(["customer_renewal_management","proposal_follow_through","delivery_commitment_management","operational_process","business_work_assessment"]);
@@ -70,7 +70,7 @@ export async function handleGuestRenewal(request,env){
  let limit;try{limit=await rateLimit(request,db,env)}catch{return json({error:"Guest session protection is unavailable. No session was created."},503)}
  if(!limit.allowed)return json({error:"Guest usage limit reached. Try again later or request a secure workspace."},429,{"retry-after":String(limit.retryAfter||3600)});
  const now=new Date(),createdAt=now.toISOString(),expiresAt=new Date(now.getTime()+SESSION_TTL_MS).toISOString();
- const sessionId=id(),sessionToken=token(),assetId=id(),ipHash=await sha(request.headers.get("CF-Connecting-IP"));
+ const sessionId=id(),sessionToken=token(),assetId=id(),ipHash=await sha(String(env.NODUS_RATE_LIMIT_SECRET||env.NODUS_ADMIN_TOKEN||"nodus-guest-session-v1")+":"+request.headers.get("CF-Connecting-IP"));
  const purpose=assetType==="customer_renewal_management"?"Maintain an evidence-backed view of customer renewal obligations and follow-through.":"Establish a bounded operational view from the request and available evidence.";
  const interpretation=await interpret(env,objective,context,assetType);
  const operations=interpretation.initial_operations.map((description,index)=>({id:id(),kind:"evidence_or_review",description,status:"needs_evidence",approval_required:true,sequence:index+1}));
