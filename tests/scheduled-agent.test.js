@@ -68,6 +68,8 @@ test("scheduled agent reviews only active paid workspaces and creates idempotent
   assert.equal(result.results[0].tasks_created, 1);
   assert.equal(result.results[0].verification_passed, true);
   assert.equal(result.results[0].verified_tasks, 1);
+  assert.equal(result.results[0].intelligence_candidates, 1);
+  assert.equal(result.results[0].quantum_hardware_used, false);
 
   const leadQuery = calls.find(call => call.sql.includes("FROM customer_sales_leads"));
   assert.deepEqual(leadQuery.args, ["workspace-a", now.toISOString(), 150]);
@@ -95,6 +97,10 @@ test("scheduled Central Intelligence consumes the workspace Business Memory prof
   const report=JSON.parse(run.args[5]);
   assert.equal(report.deterministic_review.central_intelligence.business_context.industry,"Wholesale distribution");
   assert.equal(report.deterministic_review.central_intelligence.business_context.profile_status,"complete");
+  assert.equal(report.decision_intelligence.candidate_count,1);
+  assert.equal(report.decision_intelligence.optimization_benchmark.quantum_hardware_used,false);
+  assert.equal(report.deterministic_review.proposals[0].decision_intelligence.probability_basis,"insufficient_verified_history");
+  assert.ok(report.deterministic_review.proposals[0].decision_intelligence.evidence_confidence_score>0);
 });
 
 test("scheduled agent automatically resolves only obsolete NODUS tasks and verifies the write", async () => {
