@@ -30,7 +30,9 @@ test("new homepage positions NODUS as business intelligence, not a chat-first as
  const html=await read("index.html");
  const js=await read("experience.js");
  const css=await read("experience.css");
- for(const phrase of ["See the business.","Move it forward.","BUSINESS REALITY &amp; EXECUTION SYSTEM","Intelligence first. Conversation when useful. Execution with control.","A BUSINESS VIEW, NOT A CHAT WINDOW.","PUBLIC DEMONSTRATION · SYNTHETIC INPUTS"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ for(const phrase of ["See the business.","Move it forward.","BUSINESS REALITY &amp; EXECUTION SYSTEM","Intelligence first. Conversation when useful. Execution with control.","LIVE MICRO-WORK / NO ACCOUNT","Open the workbench"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ assert.match(html,/href="\\/work"/);
+ assert.doesNotMatch(html,/PREVIEW ENVIRONMENT|SYNTHETIC PREVIEW|PUBLIC DEMONSTRATION|EXAMPLE DATA/);
  assert.match(html,/href="\/experience\.css"/);
  assert.match(html,/src="\/experience\.js"/);
  assert.match(html,/data-experience-tab="reality"/);
@@ -155,7 +157,7 @@ test("operating-cycle proof continues to use the deterministic sales engine",asy
 
 test("production monitor validates the redesigned NODUS homepage and assets",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
- for(const phrase of ["See the business.","Move it forward.","A BUSINESS VIEW, NOT A CHAT WINDOW.","/experience.css","/experience.js","/api/demo/operating-cycle"])assert.ok(workflow.includes(phrase),"production monitor missing "+phrase);
+ for(const phrase of ["See the business.","Move it forward.","LIVE MICRO-WORK / NO ACCOUNT","Open the workbench","/experience.css","/experience.js","/api/public/work"])assert.ok(workflow.includes(phrase),"production monitor missing "+phrase);
  assert.doesNotMatch(workflow,/Your business has work that matters\.|What would you like Nodus to work on\?|Unknowns stay unknown/);
  const lines=workflow.split("\n");
  const command=lines.findIndex(line=>line.includes("node --input-type=module <<'NODE'"));
