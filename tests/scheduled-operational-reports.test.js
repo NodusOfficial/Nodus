@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("customer workspace exposes separate persisted daily and weekly briefing feeds", async () => {
+test("legacy briefing implementation is retained internally while public routes stay open", async () => {
   const ui = await read("../workspace.js");
   const html = await read("../workspace.html");
   const build = await read("../scripts/build-worker.mjs");
@@ -24,10 +24,10 @@ test("customer workspace exposes separate persisted daily and weekly briefing fe
   assert.ok(ui.includes("Opportunities in workspace"));
   assert.ok(html.includes('data-route="/daily-briefings"'));
   assert.ok(html.includes('data-route="/weekly-reports"'));
-  assert.ok(build.includes('"/daily-briefings":"workspace.html"'));
-  assert.ok(build.includes('"/weekly-reports":"workspace.html"'));
-  assert.ok(worker.includes('"/daily-briefings":"workspace.html"'));
-  assert.ok(worker.includes('"/weekly-reports":"workspace.html"'));
+  assert.ok(build.includes('"/daily-briefings":"micro-work.html"'));
+  assert.ok(build.includes('"/weekly-reports":"micro-work.html"'));
+  assert.ok(worker.includes('"/daily-briefings":"micro-work.html"'));
+  assert.ok(worker.includes('"/weekly-reports":"micro-work.html"'));
 });
 
 test("weekly briefing schedule is independently registered for Monday UTC", async () => {
