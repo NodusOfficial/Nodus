@@ -33,6 +33,10 @@ test("Sovreth homepage presents the operating system and real workspace surfaces
  for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run","data-console-tab","/api/demo"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
  for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
  assert.match(html,/href="\/sovreth-site\.css"/);
+ assert.match(html,/what changed, what matters and what comes next/i);
+ const assets=await readFile(resolve(root,"product-assets.html"),"utf8");
+ assert.match(assets,/COMMITMENT LEDGER/);
+ assert.match(assets,/provenance/);
  assert.match(html,/src="\/sovreth-site\.js"/);
  assert.match(html,/SOVRETH/);
  assert.match(html,/NOT LIVE CUSTOMER DATA/);
