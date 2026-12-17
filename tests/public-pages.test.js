@@ -29,14 +29,14 @@ test("public editorial pages use the shared dark design system",async()=>{
 
 test("homepage presents NODUS as a real intelligence and execution system",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","Execution with oversight","Outcomes with a record"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["OPERATIONAL INTELLIGENCE","evidence-linked operational work","Evidence before assertion","bounded specialist analysis","REVIEW REQUIRED","Pay for continuity"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
  for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
- assert.match(html,/href="\/nodus-redesign\.css"/);
- assert.match(html,/src="\/nodus-redesign\.js"/);
- assert.match(html,/href="\/nodus-system\.css"/);
+ assert.match(html,/href="\/sovreth\.css"/);
+ assert.match(html,/src="\/sovreth\.js"/);
+ assert.match(html,/href="\/sovreth\.css"/);
  assert.match(html,/src="\/nodus-system\.js"/);
- assert.match(html,/assets\/nodus-logo\.png/);
+ assert.match(html,/SOVRETH/);\n assert.match(html,/id="first-work"/);\n assert.match(html,/api\/public\/brief/);\n assert.match(html,/No account required/);
 });
 
 test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
