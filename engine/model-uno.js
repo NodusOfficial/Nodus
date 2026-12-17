@@ -76,5 +76,5 @@ export function runModelUnoCycle(records=[],{now=new Date()}={}){
   const analyses=list.map((record,index)=>({record_id:String(record?.id??index),analysis:analyzeBusinessReality(record,{now})}));
   const commitments=analyses.flatMap(x=>x.analysis.commitments.map(c=>({...c,record_id:x.record_id})));
   const risks=commitments.filter(c=>c.risk.score>=65||c.missing_fields.length).sort((a,b)=>b.risk.score-a.risk.score);
-  return {engine:"NODUS Model UNO",version:"0.1.0",status:"cycle_completed",records_reviewed:list.length,commitments,risks,generated_at:now.toISOString(),execution:{external_actions:0,internal_actions_proposed:risks.length,verified_external_outcomes:0},limitations:["This cycle analyses only the records passed to it.","A scheduled trigger and durable source connector are required for continuous autonomous operation."]};
+  return {engine:"NODUS Model UNO",version:"0.1.0",status:"cycle_completed",external_models_used:false,records_reviewed:list.length,commitments,risks,generated_at:now.toISOString(),execution:{external_actions:0,internal_actions_proposed:risks.length,verified_external_outcomes:0},limitations:["This cycle analyses only the records passed to it.","A scheduled trigger and durable source connector are required for continuous autonomous operation."]};
 }
