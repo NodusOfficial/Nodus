@@ -14,7 +14,7 @@ Sovreth is a business reality and execution intelligence system. It connects bus
 - Workspace-scoped business context, including customers, opportunities, projects, tasks, activity and organisation settings.
 - Deterministic findings for supported sales and operating conditions, including overdue follow-ups, missing next steps and stale or stalled records.
 - Evidence references and verification checks for supported recommendations and work products.
-- Persistent daily and weekly briefing surfaces, generated assets, intelligence history and operational memory.
+- Persistent daily and weekly briefing surfaces, the Commitment Ledger, generated assets, intelligence history and operational memory.
 - Bounded AI interpretation of saved briefing evidence. Model output is advisory and cannot become verified fact by itself.
 - Internal task preparation and tracking within the current permission boundary.
 
