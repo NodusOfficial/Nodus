@@ -188,6 +188,7 @@ export async function runQuantumBackend(qubo, backend) {
   let raw;
   try { raw = await backend.solveQubo(qubo); }
   catch (error) { return { status: "provider_error", quantum_hardware_used: false, reason: String(error?.message || error).slice(0, 300) }; }
+  if (!raw || typeof raw !== "object") return { status: "rejected", quantum_hardware_used: false, reason: "Provider returned no structured result." };
   const allowed = new Set(qubo.variables);
   const selectedIds = Array.isArray(raw?.selected_ids) ? raw.selected_ids.map(String) : [];
   if (!selectedIds.every(id => allowed.has(id)) || new Set(selectedIds).size !== selectedIds.length || selectedIds.length > 1) {
