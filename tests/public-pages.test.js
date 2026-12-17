@@ -150,7 +150,8 @@ test("backend intelligence engines remain available for future continuity work",
  const modelUno=await read("engine/model-uno.js");
  const centralEngine=await read("engine/central-intelligence.js");
  assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
- assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
+ assert.ok(customerEngine.includes('from "./model-uno.js"'));
+ assert.ok(modelUno.includes('from "./central-intelligence.js"'));
  assert.match(centralEngine,/from "\.\/sales-agent\.js"/);
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ["workspace.html","workspace.css","workspace.js","supabase-config.js","access.html","access.css","access.js"])assert.ok(build.includes('"'+asset+'"'),"private workspace asset must be embedded: "+asset);
