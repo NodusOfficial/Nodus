@@ -77,8 +77,13 @@ jobs:
               exit 1
             fi
           done
-          if curl --silent --show-error --output /tmp/nodus-monitor/access-file.html --write-out '%{http_code}' "$base/access.html" | grep -qx '200'; then
-            echo "::error::Legacy access.html must not be published."
+          access_code="$(curl --silent --show-error --output /tmp/nodus-monitor/access-file.html --write-out '%{http_code}' "$base/access.html")"
+          if [ "$access_code" = "200" ] && ! grep -Eiq 'http-equiv="refresh"|Open the NODUS workbench' /tmp/nodus-monitor/access-file.html; then
+            echo "::error::Legacy access.html does not safely redirect to the public workbench."
+            exit 1
+          fi
+          if [ "$access_code" != "200" ] && [ "$access_code" -lt 300 -o "$access_code" -ge 400 ]; then
+            echo "::error::Legacy access.html returned unexpected HTTP $access_code."
             exit 1
           fi
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
