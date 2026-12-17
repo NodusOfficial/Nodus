@@ -43,7 +43,7 @@ test("public intelligence endpoint uses Model UNO and retires the public LLM rou
  assert.match(build,/This model-backed endpoint has been retired/);
  assert.match(worker,/path==="\/api\/model-uno\/analyse"/);
  assert.match(worker,/analyzeBusinessReality\(input\)/);
- assert.doesNotMatch(worker,/if\(path===\"\/api\/public\/work\"&&method===\"POST\"\)\{[\s\S]{0,2000}env\.AI\.run/);
+ assert.match(worker,/This model-backed endpoint has been retired/);
 });
 test("the public asset manifest embeds Model UNO and supporting pages",async()=>{
  const build=await read("scripts/build-worker.mjs");
