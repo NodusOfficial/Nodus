@@ -55,6 +55,8 @@ jobs:
           }
           fetch_page "/" /tmp/nodus-monitor/home.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
+          fetch_page "/contact" /tmp/nodus-monitor/contact.html
+          fetch_page "/nodus-site.js" /tmp/nodus-monitor/nodus-site.js
           fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
           fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
           fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
@@ -69,6 +71,9 @@ jobs:
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/work.html
+          grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
+          grep -Fq 'id="form-status"' /tmp/nodus-monitor/contact.html
+          grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
           grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/work.html
           if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
