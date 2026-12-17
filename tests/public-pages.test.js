@@ -183,7 +183,7 @@ test("NODUS public micro-work is usable without client access or login",async()=
  assert.match(build,/"micro-work\.js"/);
  assert.match(build,/"micro-work\.css"/);
  assert.match(build,/"\/work":"micro-work\.html"/);
- assert.match(build,/"\/access":"access\.html"/);
+ assert.match(build,/"\/access":"micro-work\.html"/);
 });
 
 test("Cloudflare build keeps the public workbench separate from the authenticated intelligence workspace",async()=>{
@@ -191,7 +191,7 @@ test("Cloudflare build keeps the public workbench separate from the authenticate
  const worker=await read("_worker.js");
  for(const route of ["/workspace","/feed","/daily-briefings","/weekly-reports","/assets","/intelligence","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights","/settings","/reports"])assert.ok(build.includes('"'+route+'":"workspace.html"'),"authenticated route must load workspace: "+route);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(build,/"\/access":"access.html"/);
+ assert.match(build,/"\/access":"micro-work\.html"/);
  assert.match(worker,/"\/daily-briefings":"workspace.html"/);
  assert.match(worker,/"\/weekly-reports":"workspace.html"/);
  assert.doesNotMatch(build,/"\/(daily-briefings|weekly-reports|workspace|feed|assets|intelligence)":"micro-work.html"/);
