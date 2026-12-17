@@ -67,6 +67,8 @@ jobs:
           grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
           grep -Fq 'ILLUSTRATIVE VIEW' /tmp/nodus-monitor/home.html
           grep -Fq 'NOT A LIVE WORKSPACE' /tmp/nodus-monitor/home.html
+          grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/home.html
+          grep -Fq 'has not yet deployed an independently trained foundation model' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
