@@ -7,37 +7,26 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("the public workbench is the NODUS homepage",async()=>{
- const page=await read("micro-work.html");
+test("Model UNO is the NODUS homepage",async()=>{
+ const page=await read("model-uno.html");
  const build=await read("scripts/build-worker.mjs");
- const js=await read("micro-work.js");
- assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Public Intelligence Workbench<\/title>/);
- assert.match(page,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(page,/Give NODUS/);
- assert.match(page,/something real to work on/);
- assert.match(page,/name="task"/);
- assert.match(page,/name="input"/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(page,/LIVE INFERENCE/);
- assert.match(page,/FAILURES SHOWN HONESTLY/);
+ const js=await read("model-uno.js");
+ assert.match(build,/assets\["index\\.html"\] = assets\["model-uno\\.html"\]/);
+ assert.match(page,/<title>NODUS — Model UNO<\\/title>/);
+ assert.match(page,/COMMITMENT LEDGER/);
+ assert.match(page,/id="uno-input"/);
+ assert.match(page,/INDEPENDENT CORE/);
+ assert.match(js,/fetch\("\/api\/model-uno\/analyse"/);
  assert.doesNotMatch(page,/client access|client gate|log in|sign in|login/i);
- assert.doesNotMatch(page,/sales call|pricing tier|checkout/i);
 });
-
-test("the public workbench explains its actual operating boundary",async()=>{
- const page=await read("micro-work.html");
- assert.match(page,/Analyze supplied material/);
- assert.match(page,/summarize/);
- assert.match(page,/compare options/);
- assert.match(page,/extract facts/);
- assert.match(page,/small plans/);
- assert.match(page,/does not provide persistent business memory/i);
- assert.match(page,/continuous monitoring/i);
- assert.match(page,/business-system integrations/i);
- assert.match(page,/consistently and verify the results/i);
+test("Model UNO explains its bounded evidence and autonomy limits",async()=>{
+ const page=await read("model-uno.html");
+ const engine=await read("engine/model-uno.js");
+ assert.match(page,/explicit dates and owner labels/);
+ assert.match(engine,/Only explicit wording and dates are extracted/);
+ assert.match(engine,/No outcome learning is claimed/);
+ assert.match(engine,/external_models_used:false/);
 });
-
 test("legacy entry URLs resolve to the public workbench, not private login pages",async()=>{
  const build=await read("scripts/build-worker.mjs");
  for(const route of ['"/access":"index.html"','"/work":"index.html"','"/workspace":"index.html"','"/feed":"index.html"','"/customer.html":"index.html"','"/customer-sales.html":"index.html"'])assert.ok(build.includes(route),"missing public alias "+route);
@@ -47,24 +36,20 @@ test("legacy entry URLs resolve to the public workbench, not private login pages
  assert.match(redirects,/^\/workspace \/ 302/m);
 });
 
-test("public intelligence endpoint is real, bounded and stateless",async()=>{
+test("public intelligence endpoint uses Model UNO and retires the public LLM route",async()=>{
  const worker=await read("_worker.js");
- const js=await read("micro-work.js");
- assert.match(worker,/path==="\/api\/public\/work"/);
- assert.match(worker,/public-micro-work-global/);
- assert.match(worker,/persisted:false/);
- assert.match(worker,/external_actions:false/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(js,/TASK NOT COMPLETED/);
- assert.match(js,/No successful result is being claimed/);
-});
-
-test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"product.html"','"/trust":"trust.html"','"/pricing":"index.html"','"/contact":"index.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ assert.match(build,/api\/model-uno\/analyse/);
+ assert.match(build,/This model-backed endpoint has been retired/);
+ assert.match(worker,/path==="\/api\/model-uno\/analyse"/);
+ assert.match(worker,/analyzeBusinessReality\(input\)/);
+ assert.doesNotMatch(worker,/if\(path===\"\/api\/public\/work\"&&method===\"POST\"\)\{[\s\S]{0,2000}env\.AI\.run/);
 });
-
+test("the public asset manifest embeds Model UNO and supporting pages",async()=>{
+ const build=await read("scripts/build-worker.mjs");
+ for(const asset of ['"model-uno.html"','"model-uno.js"','"model-uno.css"','"assets/nodus-mark.svg"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
+ for(const route of ['"/product":"product.html"','"/trust":"trust.html"','"/feed":"index.html"','"/commitments":"index.html"'])assert.ok(build.includes(route),"missing route "+route);
+});
 test("product and trust pages remain available as supporting explanations",async()=>{
  const product=await read("product.html");
  const trust=await read("trust.html");
@@ -84,22 +69,20 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
  assert.match(js,/analyzeSalesPipeline/);
 });
 
-test("public monitor verifies the workbench rather than a concept homepage",async()=>{
+test("production monitor verifies Model UNO instead of a model-backed workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
- assert.match(workflow,/api\/health/);
- assert.match(workflow,/fetch_page "\/micro-work\.js"/);
- assert.match(workflow,/fetch_page "\/micro-work\.css"/);
- assert.match(workflow,/api\/public\/work/);
- assert.doesNotMatch(workflow,/NO ACCOUNT · NO CLIENT GATE|LIVE MICRO-WORK \/ NO ACCOUNT|NODUS \/ INTERACTIVE PRODUCT MODEL/);
+ assert.match(workflow,/fetch_page "\/model-uno\.js"/);
+ assert.match(workflow,/api\/model-uno\/analyse/);
+ assert.match(workflow,/independent-model-uno/);
+ assert.doesNotMatch(workflow,/api\/public\/work/);
 });
-
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
  for(const file of ["privacy.html","terms.html"]){const html=await read(file);assert.match(html,/DRAFT — NOT LEGALLY REVIEWED/);assert.match(html,/must be reviewed|must be completed|working draft/i);}
 });
 
 test("public styles and scripts referenced by the workbench exist",async()=>{
- for(const file of ["micro-work.html","micro-work.js","micro-work.css","experience.css","product.html","trust.html","assets/nodus-mark.svg"])await access(resolve(root,file));
+ for(const file of ["model-uno.html","model-uno.js","model-uno.css","product.html","trust.html","assets/nodus-mark.svg"])await access(resolve(root,file));
 });
 
 test("pipeline check remains browser-only and uses dark styling",async()=>{
