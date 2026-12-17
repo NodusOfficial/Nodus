@@ -27,15 +27,15 @@ test("public editorial pages use the shared dark design system",async()=>{
  assert.doesNotMatch(css,/color-scheme:light/);
 });
 
-test("homepage presents the current NODUS revenue-operations experience",async()=>{
+test("homepage presents NODUS as a real intelligence and execution system",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["Revenue Operations Intelligence","NODUS","ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","Business memory","Signal detection","Decision support","Human authority remains explicit","Customer-facing message generation and outbound communication are disabled"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
- for(const phrase of ["Lead intelligence","Where should the operator","Employee accounts, individual assignment and notifications are not implemented."])assert.ok(html.includes(phrase),"homepage missing "+phrase);
- for(const id of ["agent","capabilities","how-it-works","access"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
- assert.match(html,/data-console-tab=/);
- assert.match(html,/data-feature=/);
- assert.match(html,/href="\/nodus-home\.css"/);
- assert.match(html,/src="\/nodus-home\.js"/);
+ for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","Execution with oversight","Outcomes with a record"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
+ for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
+ assert.match(html,/href="\/nodus-redesign\.css"/);
+ assert.match(html,/src="\/nodus-redesign\.js"/);
+ assert.match(html,/href="\/nodus-system\.css"/);
+ assert.match(html,/src="\/nodus-system\.js"/);
  assert.match(html,/assets\/nodus-logo\.png/);
 });
 
@@ -130,20 +130,12 @@ test("privacy and terms pages remain clearly marked as unreviewed drafts",async(
 });
 
 
-test("public agent page exposes a live synthetic NODUS operating demonstration",async()=>{
+test("public agent page leads to the real customer workspace without synthetic demonstrations",async()=>{
  const page=await readFile(resolve(root,"agent.html"),"utf8");
- const worker=await readFile(resolve(root,"_worker.js"),"utf8");
- assert.match(page,/id="live-specialist-demo"/);
- assert.match(page,/id="run-live-specialists"/);
- assert.match(page,/\/api\/demo\/operating-cycle/);
- assert.match(page,/Synthetic example only/);
- assert.match(worker,/path==="\/api\/demo\/specialists"/);
- assert.match(worker,/demoObjective/);
- assert.match(worker,/objective:demoObjective/);
- assert.match(worker,/public-specialist-demo/);
- assert.match(worker,/public-specialist-demo-global/);
- assert.match(worker,/global-demo-budget/);
- assert.match(worker,/Aster Wholesale/);
- const specialists=await readFile(resolve(root,"engine/specialist-agents.js"),"utf8");
- assert.match(specialists,/Customer-facing messages and external actions were not generated or executed/);
+ const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
+ assert.match(page,/id="customer-workspace"/);
+ assert.match(page,/href="\/access"/);
+ assert.match(page,/href="\/contact"/);
+ assert.doesNotMatch(page,/live-specialist-demo|run-live-specialists|api\/demo|Aster Wholesale|Synthetic example only|live demonstration/i);
+ assert.doesNotMatch(build,/"operating-cycle\.html"|"demo\.html"/);
 });
