@@ -70,7 +70,7 @@ jobs:
             fi
             echo "PASS content: $expected"
           }
-          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/access" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-home.css" "/nodus-experience.css" "/nodus-home.js" "/nodus-spicrawl.css" "/nodus-reference.css" "/nodus-reference.js" "/operating-cycle.html" "/operating-cycle.js"; do
+          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/daily-briefings" "/weekly-reports" "/access" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-redesign.css" "/nodus-redesign.js" "/nodus-system.css" "/nodus-system.js"; do
             fetch_page "$path" /tmp/nodus-page
           done
           fetch_page "/" /tmp/nodus-homepage
@@ -79,22 +79,36 @@ jobs:
           fetch_page "/agent.html" /tmp/nodus-agent
           fetch_page "/privacy.html" /tmp/nodus-privacy
           fetch_page "/terms.html" /tmp/nodus-terms
-          assert_contains /tmp/nodus-homepage "Revenue Operations"
-          assert_contains /tmp/nodus-homepage "Lead intelligence"
-          assert_contains /tmp/nodus-homepage "Where should the operator look?"
-          assert_contains /tmp/nodus-homepage "RECOMMENDED NEXT MOVE"
-          assert_contains /tmp/nodus-homepage "Human authority remains explicit"
-          assert_contains /tmp/nodus-homepage "Customer-facing message generation and outbound communication are disabled"
-          assert_contains /tmp/nodus-homepage "Employee accounts, individual assignment and notifications are not implemented."
+          assert_contains /tmp/nodus-homepage "BUSINESS REALITY"
+          assert_contains /tmp/nodus-homepage "Daily Briefings"
+          assert_contains /tmp/nodus-homepage "Weekly Reports"
+          assert_contains /tmp/nodus-homepage "Generated Assets"
+          assert_contains /tmp/nodus-homepage "Intelligence"
+          assert_contains /tmp/nodus-homepage "Evidence before assertion"
+          assert_contains /tmp/nodus-homepage "Execution with oversight"
+          assert_contains /tmp/nodus-homepage "Outcomes with a record"
+          assert_absent() {
+            local file="$1"
+            local pattern="$2"
+            if grep -Eiq -- "$pattern" "$file"; then
+              echo "::error::Unexpected demo or synthetic content in $file: $pattern"
+              return 1
+            fi
+            echo "PASS absent: $pattern"
+          }
+          assert_absent /tmp/nodus-homepage 'ILLUSTRATIVE PREVIEW|ILLUSTRATIVE DATA|/api/demo|sample pipeline|synthetic run'
           assert_contains /tmp/nodus-pipeline-check "Review a sales pipeline"
           assert_contains /tmp/nodus-customer-sales "Record a commercial outcome"
           assert_contains /tmp/nodus-customer-sales "Outcome history"
           assert_contains /tmp/nodus-customer-sales "Run NODUS operating cycle"
           assert_contains /tmp/nodus-customer-sales "NODUS OPERATING SYSTEM / EVIDENCE-SELECTED WORKSTREAMS"
-          assert_contains /tmp/nodus-agent "Run live NODUS cycle"
+          assert_contains /tmp/nodus-agent "CUSTOMER WORKSPACE"
+          assert_contains /tmp/nodus-agent "Enter your workspace."
+          assert_contains /tmp/nodus-agent "Request access"
+          assert_absent /tmp/nodus-agent 'live-specialist-demo|run-live-specialists|api/demo|Aster Wholesale|Synthetic example only|live demonstration'
           assert_contains /tmp/nodus-privacy "DRAFT — NOT LEGALLY REVIEWED"
           assert_contains /tmp/nodus-terms "DRAFT — NOT LEGALLY REVIEWED"
-          echo "PASS NODUS public experience, customer workspace, demo, legal disclosures and new routes"
+          echo "PASS NODUS public experience, real customer workspace, feed routes, no-demo policy and legal disclosures"
       - name: Preserve monitor report
         if: always()
         uses: actions/upload-artifact@v4
