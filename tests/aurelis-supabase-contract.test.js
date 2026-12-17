@@ -32,3 +32,8 @@ test("assessments are idempotent and never claim execution", () => {
   assert.match(sql, /execution_status text not null default 'not_executed'/i);
   assert.match(sql, /'execution_status', 'not_executed'/i);
 });
+
+test("the generated Worker serves the Aurelis control workspace route", async () => {
+  const buildScript = await readFile(new URL("../scripts/build-worker.mjs", import.meta.url), "utf8");
+  assert.match(buildScript, /"\/control":"workspace\.html"/);
+});
