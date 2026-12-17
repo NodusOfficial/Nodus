@@ -61,7 +61,7 @@ test("public first look creates an ephemeral brief and retains only exact quoted
     assert.equal(data.status,"draft");
     assert.equal(data.persistence,"not-saved");
     assert.equal(data.confirmed_inputs.length,1);
-    assert.equal(data.confirmed_inputs[0].quote,"we missed two renewals");
+    assert.equal(data.confirmed_inputs[0].quote,"We missed two renewals");
     assert.equal(data.verification.quoted_facts,1);
     assert.equal(data.verification.external_records_checked,false);
     assert.equal(data.asset_blueprint.title,"Renewal continuity register");
