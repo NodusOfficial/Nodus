@@ -101,3 +101,50 @@ test("privacy and terms pages remain clearly marked as unreviewed drafts",async(
 test("public styles and scripts referenced by the workbench exist",async()=>{
  for(const file of ["micro-work.html","micro-work.js","micro-work.css","experience.css","product.html","trust.html","assets/nodus-mark.svg"])await access(resolve(root,file));
 });
+
+test("pipeline check remains browser-only and uses dark styling",async()=>{
+ const html=await read("pipeline-check.html");
+ const js=await read("pipeline-check.js");
+ assert.match(html,/file stays on this device|customer records remain on this device/i);
+ assert.match(html,/color-scheme:dark/);
+ assert.match(js,/function parseCSV/);
+ assert.doesNotMatch(js,/\bfetch\s*\(/);
+});
+
+test("workspace commercial settings do not expose public subscription checkout",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/Commercial engagement/);
+ assert.match(ui,/directly/);
+ assert.doesNotMatch(ui,/Starter · \$99|Growth · \$299|startCheckout\(plan\)|data-checkout/);
+});
+
+test("workspace briefing and operational assets can be exported with source data preserved",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/const briefingDocument=/);
+ assert.match(ui,/const assetDocument=/);
+ assert.match(ui,/data-export-briefing=/);
+ assert.match(ui,/data-export-asset=/);
+ assert.match(ui,/async function wireDocumentDownloads\(\)/);
+ assert.match(ui,/operational_briefing_analyses/);
+ assert.match(ui,/source_refs/);
+ assert.match(ui,/application\/json;charset=utf-8/);
+ assert.match(ui,/text\/markdown;charset=utf-8/);
+});
+
+
+test("backend intelligence engines remain available for future continuity work",async()=>{
+ const worker=await read("_worker.js");
+ const customerEngine=await read("engine/customer-sales.js");
+ const centralEngine=await read("engine/central-intelligence.js");
+ assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
+ assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
+ assert.match(centralEngine,/from "\.\/sales-agent\.js"/);
+ const build=await read("scripts/build-worker.mjs");
+ assert.doesNotMatch(build,/"customer-workspace-ui\.js"|"customer-workspace\.css"|"access\.js"|"workspace\.js"/);
+});
+
+test("legacy workspace URLs resolve to the public task interface while private browser assets stay unpublished",async()=>{
+ const build=await read("scripts/build-worker.mjs");
+ for(const route of ["/access","/workspace","/feed","/daily-briefings","/weekly-reports","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights"])assert.ok(build.includes('"'+route+'":"index.html"'),"legacy route should open public workbench: "+route);
+ assert.doesNotMatch(build,/"access\.js"|"workspace\.js"|"workspace\.css"|"supabase-config\.js"/);
+});
