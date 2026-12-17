@@ -1,8 +1,8 @@
-import { buildCentralIntelligenceReview } from "./central-intelligence.js";
+import { runModelUno } from "./model-uno.js";
 
 export function buildCustomerSalesReview({workspaceId,leads,activities=[],outcomes=[],businessProfile=null,now=new Date(),staleAfterDays=7,objective}={}) {
- const review=buildCentralIntelligenceReview({workspaceId,leads,activities,outcomes,businessProfile,now,staleAfterDays,objective});
- const {central,businessTwin,commercial,sales,verification,forecast,outcomeSummary}=review;
+ const review=runModelUno({workspaceId,leads,activities,outcomes,businessProfile,now,staleAfterDays,objective});
+ const {central,businessTwin,commercial,sales,verification,forecast,outcomeSummary,model_uno}=review;
  return {
   generated_at:sales.generated_at,
   summary:sales.summary,
@@ -13,6 +13,7 @@ export function buildCustomerSalesReview({workspaceId,leads,activities=[],outcom
   business_twin:businessTwin,
   commercial_intelligence:commercial,
   central_intelligence:central,
+  model_uno,
   outcome_feedback:outcomeSummary,
   autonomy:sales.autonomy
  };

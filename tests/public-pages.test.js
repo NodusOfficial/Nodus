@@ -7,24 +7,28 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("the public workbench is the NODUS homepage",async()=>{
+test("the marketing homepage and public workbench are distinct NODUS surfaces",async()=>{
  const page=await read("micro-work.html");
+ const homepage=await read("index.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
- assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Public Intelligence Workbench<\/title>/);
+ assert.ok(homepage.includes("<title>NODUS — Business intelligence that moves work forward</title>"));
+ assert.ok(homepage.includes('href="/work"'));
+ assert.doesNotMatch(homepage,/data-micro-form/);
+ assert.ok(build.includes("Preserve the real marketing homepage at /."));
+ assert.ok(build.includes('"/work":"micro-work.html"'));
+ assert.ok(page.includes("<title>NODUS — Public Intelligence Workbench</title>"));
  assert.match(page,/A WORKING INTELLIGENCE SERVICE/);
  assert.match(page,/Give NODUS/);
  assert.match(page,/something real to work on/);
  assert.match(page,/name="task"/);
  assert.match(page,/name="input"/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
+ assert.ok(js.includes('fetch("/api/public/work"'));
  assert.match(page,/LIVE INFERENCE/);
  assert.match(page,/FAILURES SHOWN HONESTLY/);
  assert.doesNotMatch(page,/client access|client gate|log in|sign in|login/i);
  assert.doesNotMatch(page,/sales call|pricing tier|checkout/i);
 });
-
 test("the public workbench explains its actual operating boundary",async()=>{
  const page=await read("micro-work.html");
  assert.match(page,/Analyze supplied material/);
@@ -40,7 +44,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const route of ['"/access":"access.html"','"/work":"index.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
+ for(const route of ['"/access":"access.html"','"/work":"micro-work.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
  const redirects=await read("_redirects");
  assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
@@ -143,9 +147,11 @@ test("workspace briefing and operational assets can be exported with source data
 test("backend intelligence engines remain available for future continuity work",async()=>{
  const worker=await read("_worker.js");
  const customerEngine=await read("engine/customer-sales.js");
+ const modelUno=await read("engine/model-uno.js");
  const centralEngine=await read("engine/central-intelligence.js");
  assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
- assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
+ assert.ok(customerEngine.includes('from "./model-uno.js"'));
+ assert.ok(modelUno.includes('from "./central-intelligence.js"'));
  assert.match(centralEngine,/from "\.\/sales-agent\.js"/);
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ["workspace.html","workspace.css","workspace.js","supabase-config.js","access.html","access.css","access.js"])assert.ok(build.includes('"'+asset+'"'),"private workspace asset must be embedded: "+asset);
@@ -153,7 +159,7 @@ test("backend intelligence engines remain available for future continuity work",
 
 test("public workbench stays open while persistent business routes use the authenticated workspace",async()=>{
  const build=await read("scripts/build-worker.mjs");
- assert.ok(build.includes('"/work":"index.html"'));
+ assert.ok(build.includes('"/work":"micro-work.html"'));
  assert.ok(build.includes('"/access":"access.html"'));
  assert.ok(build.includes('"/workspace":"workspace.html"'));
  for(const route of ["/feed","/daily-briefings","/weekly-reports","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights","/assets","/intelligence"])assert.ok(build.includes('"'+route+'":"workspace.html"'),"persistent route must open authenticated workspace: "+route);

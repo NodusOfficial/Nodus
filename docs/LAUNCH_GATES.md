@@ -193,3 +193,18 @@ The product contract is now defined in [PRODUCT_DIRECTIVE.md](PRODUCT_DIRECTIVE.
 - [ ] Add automated generation and delivery only after production cost controls, failure alerts and report-quality acceptance are established.
 
 **Boundary:** AI interpretation is on demand, not part of the scheduled briefing cron. The daily and weekly report records remain deterministic SQL outputs. AI interpretation is not independent verification and requires human review. No external action is executed.
+
+
+## Model Uno and public-site routing (17 December 2026)
+
+- [x] Add the first-party deterministic Model Uno kernel at `engine/model-uno.js`.
+- [x] Route customer sales reviews through Model Uno and expose its independence, evidence and authority metadata.
+- [x] Add tests for supported evidence, insufficient-data handling and declared limitations.
+- [x] Document the independence boundary: canonical business decisions do not require hosted language-model inference; the separate public micro-workbench still uses Workers AI.
+- [x] Preserve the marketing website at the root route and move the live anonymous workbench to `/work` in the Worker build manifest.
+- [ ] Run the full repository syntax and test suites in CI.
+- [ ] Verify the Pages build serves the marketing homepage at `/` and the actual workbench at `/work`.
+- [ ] Deploy the reviewed Worker and verify Model Uno metadata through an authenticated customer-sales review.
+- [ ] Complete the remaining deployed security, tenant-isolation, lifecycle and customer-acceptance gates above.
+
+**Boundary:** Model Uno v0.1.0 is a deterministic, specialised business-intelligence kernel. It is not a newly trained neural foundation model, does not self-train or self-modify, and does not provide general-purpose language understanding without a language model. The code changes are on a review branch; no production deployment or paid customer result is claimed.

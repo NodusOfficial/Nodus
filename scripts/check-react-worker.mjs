@@ -12,19 +12,31 @@ const html = assets["index.html"];
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
-if (html.includes('data-micro-form')) {
-  if (!html.includes('name="task"') || !html.includes('name="input"')) {
+function verifyWorkbench(workbench) {
+  if (typeof workbench !== "string" || !workbench.includes("data-micro-form")) {
+    throw new Error("Public workbench is missing from the Worker manifest");
+  }
+  if (!workbench.includes('name="task"') || !workbench.includes('name="input"')) {
     throw new Error("Public workbench is missing its task controls");
   }
-  for (const path of ["micro-work.js", "micro-work.css", "experience.css", "product.html", "trust.html"]) {
+  for (const path of ["micro-work.js", "micro-work.css", "experience.css"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`Public workbench asset is missing from Worker manifest: ${path}`);
     }
   }
-  if (/secure sign-in|client access|NO ACCOUNT · NO CLIENT GATE/i.test(html)) {
+  if (/secure sign-in|client access|NO ACCOUNT · NO CLIENT GATE/i.test(workbench)) {
     throw new Error("Public workbench contains a private access or login message");
   }
-  console.log("Verified the live public workbench homepage and its assets in the Worker manifest.");
+}
+
+if (html.includes('data-micro-form')) {
+  verifyWorkbench(html);
+  for (const path of ["product.html", "trust.html"]) {
+    if (typeof assets[path] !== "string" || assets[path].length === 0) {
+      throw new Error(`Public workbench supporting page is missing from Worker manifest: ${path}`);
+    }
+  }
+  console.log("Verified the legacy public workbench homepage and its assets in the Worker manifest.");
 } else if (html.includes('id="root"')) {
   const scripts = [...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map((match) => match[1]);
   const styles = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map((match) => match[1]);
@@ -35,5 +47,15 @@ if (html.includes('data-micro-form')) {
   }
   console.log(`Verified legacy React homepage and ${scripts.length} JS / ${styles.length} CSS bundle(s) in Worker manifest.`);
 } else {
-  throw new Error("Worker homepage is neither the public task interface nor a valid legacy React entry");
+  if (!html.includes("NODUS") || !html.includes('href="/work"')) {
+    throw new Error("Marketing homepage must identify NODUS and link to /work");
+  }
+  const workbench = assets["micro-work.html"];
+  verifyWorkbench(workbench);
+  const routeMatch = worker.match(/const routeAssets = (\{[^;]+\});/);
+  if (!routeMatch || !/"\/work"\s*:\s*"micro-work\.html"/.test(routeMatch[1])) {
+    throw new Error("The /work route must resolve to micro-work.html");
+  }
+  if (html === workbench) throw new Error("Marketing homepage and public workbench must be distinct surfaces");
+  console.log("Verified the marketing homepage at / and the working public workbench at /work.");
 }
