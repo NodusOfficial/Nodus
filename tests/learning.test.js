@@ -41,3 +41,15 @@ test("requires tenant scope and valid inputs", () => {
  assert.throws(()=>deriveLearningProfile([]),/tenantId/);
  assert.throws(()=>deriveLearningProfile({}, {tenantId:"a"}),/array/);
 });
+
+import { analyzeSalesPipeline } from "../engine/sales-agent.js";
+test("learned review preference changes ordering without changing evidence", () => {
+ const leads=[{id:"deal-a",company:"Acme",stage:"proposal",next_follow_up_at:"2026-12-01T10:00:00Z"}];
+ const feedback=Array.from({length:10},(_,i)=>({tenant_id:"tenant-a",recommendation_type:"overdue_follow_up",feedback_status:"accepted",created_at:"2026-12-16T10:00:00.000Z"}));
+ const baseline=analyzeSalesPipeline({tenantId:"tenant-a",leads,now:NOW});
+ const learned=analyzeSalesPipeline({tenantId:"tenant-a",leads,feedback,now:NOW});
+ assert.ok(learned.proposals[0].priority_score>baseline.proposals[0].priority_score);
+ assert.equal(learned.proposals[0].evidence[0].finding,"follow_up_overdue");
+ assert.equal(learned.proposals[0].requires_human_approval,true);
+ assert.equal(learned.autonomy.performed_external_actions,false);
+});
