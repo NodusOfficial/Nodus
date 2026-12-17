@@ -162,3 +162,27 @@ test("production monitor validates the redesigned NODUS homepage and assets",asy
  assert.ok(command>=0,"guest POST verification script exists");
  assert.equal(lines.slice(command+1).find(line=>line.trim()==="NODE"),"          NODE","shell heredoc terminator must begin at the run-block indentation");
 });
+
+
+test("NODUS public micro-work is usable without client access or login",async()=>{
+ const html=await read("micro-work.html");
+ const js=await read("micro-work.js");
+ const worker=await read("_worker.js");
+ const build=await read("scripts/build-worker.mjs");
+ const home=await read("index.html");
+ assert.match(home,/href="\\/work"/);
+ assert.doesNotMatch(home,/Client access|href="\\/access"|Log in|Sign in/i);
+ assert.match(html,/NO ACCOUNT · NO CLIENT GATE/);
+ assert.match(html,/name="task"/);
+ assert.match(html,/name="input"/);
+ assert.match(js,/fetch\("\/api\/public\/work"/);
+ assert.match(worker,/path==="\/api\/public\/work"/);
+ assert.match(worker,/persisted:false/);
+ assert.match(worker,/external_actions:false/);
+ assert.match(worker,/public-micro-work-global/);
+ assert.match(build,/"micro-work\.html"/);
+ assert.match(build,/"micro-work\.js"/);
+ assert.match(build,/"micro-work\.css"/);
+ assert.match(build,/"\/work":"micro-work\.html"/);
+ assert.match(build,/"\/access":"micro-work\.html"/);
+});
