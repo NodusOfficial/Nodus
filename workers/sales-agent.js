@@ -58,7 +58,6 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     const evidenceConfidence = Number.isFinite(rawEvidenceConfidence)
       ? Math.max(0, Math.min(1, rawEvidenceConfidence / 100))
       : 0.5;
-    const expectedValue = sourceScore / 100;
     return {
       id: String(proposal.idempotency_key || proposal.id),
       title: proposal.title,
