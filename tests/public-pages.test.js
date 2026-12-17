@@ -116,3 +116,31 @@ test("authenticated workspace retains its operating destinations",async()=>{
  const html=await read("workspace.html");
  for(const route of ["/daily-briefings","/weekly-reports","/assets","/intelligence","/feed","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights"])assert.ok(html.includes('data-route="'+route+'"'),"missing workspace route "+route);
 });
+
+
+test("Cloudflare Worker build retains every customer workspace browser asset and engine",async()=>{
+ const build=await read("scripts/build-worker.mjs");
+ const worker=await read("_worker.js");
+ const customerEngine=await read("engine/customer-sales.js");
+ const centralEngine=await read("engine/central-intelligence.js");
+ const customerPage=await read("customer-sales.html");
+ assert.ok(build.includes('"customer-workspace-ui.js"'));
+ assert.ok(build.includes('"customer-workspace.css"'));
+ assert.ok(build.includes('"nodus-site.css"'));
+ assert.ok(build.includes('"nodus-site.js"'));
+ assert.match(customerPage,/src="\/customer-workspace-ui\.js"/);
+ assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
+ assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
+ assert.match(centralEngine,/from "\.\/sales-agent\.js"/);
+ assert.match(build,/for \(const \[path, content\] of Object\.entries\(assets\)\)/);
+});
+
+test("operating-cycle proof continues to use the deterministic sales engine",async()=>{
+ const html=await read("operating-cycle.html");
+ const js=await read("operating-cycle.js");
+ assert.match(html,/Run the operating cycle/);
+ assert.match(html,/VALUE UNDER REVIEW/);
+ assert.match(html,/does not prove that revenue was recovered/i);
+ assert.match(js,/from "\.\/sales-engine\.js"/);
+ assert.match(js,/analyzeSalesPipeline/);
+});
