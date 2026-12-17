@@ -78,7 +78,7 @@ jobs:
             fi
           done
           access_code="$(curl --silent --show-error --output /tmp/nodus-monitor/access-file.html --write-out '%{http_code}' "$base/access.html")"
-          if [ "$access_code" = "200" ] && ! grep -Eiq 'http-equiv="refresh"|Open the NODUS workbench' /tmp/nodus-monitor/access-file.html; then
+          if [ "$access_code" = "200" ] && ! grep -Eiq 'data-micro-form' /tmp/nodus-monitor/access-file.html; then
             echo "::error::Legacy access.html does not safely redirect to the public workbench."
             exit 1
           fi
