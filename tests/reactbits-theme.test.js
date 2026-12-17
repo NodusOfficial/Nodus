@@ -32,9 +32,9 @@ test("React homepage preserves existing NODUS destinations and key product bound
 
 test("Cloudflare build keeps the Sovreth homepage separate from the public workbench", async () => {
   const build = await read("scripts/build-worker.mjs");
-  assert.doesNotMatch(build, /assets\\["index\\.html"\\] = assets\\["micro-work\\.html"\\]/);
-  assert.match(build, /"\\/work":"micro-work\\.html"/);
+  assert.equal(build.includes('assets["index.html"] = assets["micro-work.html"]'), false);
+  assert.ok(build.includes('"/work":"micro-work.html"'));
   assert.doesNotMatch(build, /react-dist/);
-  assert.match(build, /micro-work\\.js/);
-  assert.match(build, /micro-work\\.css/);
+  assert.ok(build.includes("micro-work.js"));
+  assert.ok(build.includes("micro-work.css"));
 });
