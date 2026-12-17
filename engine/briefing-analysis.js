@@ -6,7 +6,7 @@ export function collectBriefingSourceIds(value, out=new Set()) {
     for (const item of value) collectBriefingSourceIds(item, out);
   } else if (value && typeof value === "object") {
     for (const [key, item] of Object.entries(value)) {
-      if ((key === "id" || key === "entity_id") && typeof item === "string" && item.length <= 80) out.add(item);
+      if ((key === "id" || key === "entity_id" || key.endsWith("_id")) && typeof item === "string" && item.length <= 80) out.add(item);
       else if (item && typeof item === "object") collectBriefingSourceIds(item, out);
     }
   }
