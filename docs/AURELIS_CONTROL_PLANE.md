@@ -36,7 +36,7 @@ The browser uses its existing Supabase session. Public RPC wrappers are SECURITY
 
 ## Migration
 
-`supabase/migrations/20261217161505_aurelis_control_plane.sql`
+`supabase/migrations/20261217161505_aurelis_control_plane.sql` and `supabase/migrations/20261217162000_aurelis_control_foreign_key_indexes.sql`.
 
 The migration creates three RLS-protected tables, private role-checked functions, and authenticated SECURITY INVOKER RPC wrappers.
 
