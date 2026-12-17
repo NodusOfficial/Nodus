@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-const publicPages=["index.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
+const publicPages=["index.html","auth-callback.html","pricing.html","signup.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
 
 test("public editorial pages use the shared dark design system",async()=>{
  for(const file of ["agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pilot.html","insights/pipeline-hygiene.html"]){
@@ -27,18 +27,17 @@ test("public editorial pages use the shared dark design system",async()=>{
  assert.doesNotMatch(css,/color-scheme:light/);
 });
 
-test("homepage presents NODUS as a real intelligence and execution system",async()=>{
+test("homepage presents the current NODUS product with accurate capability boundaries",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","Execution with oversight","Outcomes with a record"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
- for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
- for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
+ for(const phrase of ["REVENUE OPERATIONS INTELLIGENCE","Pipeline diagnostics","Opportunity strategy","Sales enablement","Revenue review","CURRENT RELEASE","NOT YET ENABLED","Evidence-linked priorities","Human-controlled execution"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["guaranteed revenue","continuous public-web ingestion is enabled","fully autonomous sales manager","synthetic customer"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not claim "+phrase);
+ for(const id of ["platform","intelligence","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
  assert.match(html,/href="\/nodus-redesign\.css"/);
  assert.match(html,/src="\/nodus-redesign\.js"/);
- assert.match(html,/href="\/nodus-system\.css"/);
- assert.match(html,/src="\/nodus-system\.js"/);
+ assert.doesNotMatch(html,/href="\/nodus-system\.css"/);
+ assert.doesNotMatch(html,/src="\/nodus-system\.js"/);
  assert.match(html,/assets\/nodus-logo\.png/);
 });
-
 test("contact form posts to the real lead intake and does not ask for confidential data",async()=>{
  const html=await readFile(resolve(root,"contact.html"),"utf8");
  assert.match(html,/id="lead-form"/);
@@ -52,7 +51,7 @@ test("contact form posts to the real lead intake and does not ask for confidenti
 
 test("shared NODUS design assets are included in the Cloudflare Worker build",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- const pages=["index.html","contact.html","agent.html","architecture.html","trust.html","pipeline-check.html","assessment.html","pilot.html","system.html","privacy.html","terms.html","billing.html","billing-cancel.html","billing-return.html","customer.html","customer-sales.html","customers.html","operating-cycle.html","desktop-download.html","insights/pipeline-hygiene.html","sales.html"];
+ const pages=["contact.html","agent.html","architecture.html","trust.html","pipeline-check.html","assessment.html","pilot.html","system.html","privacy.html","terms.html","billing.html","billing-cancel.html","billing-return.html","customer.html","customer-sales.html","customers.html","operating-cycle.html","desktop-download.html","insights/pipeline-hygiene.html","sales.html"];
  assert.match(build,/"nodus-system\.css"/);
  assert.match(build,/"nodus-system\.js"/);
  for(const file of pages){
@@ -138,4 +137,16 @@ test("public agent page leads to the real customer workspace without synthetic d
  assert.match(page,/href="\/contact"/);
  assert.doesNotMatch(page,/live-specialist-demo|run-live-specialists|api\/demo|Aster Wholesale|Synthetic example only|live demonstration/i);
  assert.doesNotMatch(build,/"operating-cycle\.html"|"demo\.html"/);
+});
+
+
+test("NODUS public access model separates free workspace use from paid recurring delivery",async()=>{
+ const pricing=await readFile(resolve(root,"pricing.html"),"utf8");
+ const signup=await readFile(resolve(root,"signup.html"),"utf8");
+ const access=await readFile(resolve(root,"access.html"),"utf8");
+ assert.match(pricing,/core NODUS workspace is available without payment/i);
+ assert.match(pricing,/recurring business briefings/i);
+ assert.match(pricing,/generated operational assets/i);
+ assert.match(signup,/Your workspace is free/i);
+ assert.match(access,/No payment is required for core product use/i);
 });

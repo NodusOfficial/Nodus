@@ -102,6 +102,10 @@ All engine and founder operations require `Authorization: Bearer <NODUS_ADMIN_TO
 
 The deterministic engine and the Workers AI copilot are separate: model output is advisory, while permissions, execution and verification are enforced by code.
 
+## Continuous intelligence roadmap
+
+[Continuous Intelligence and Improvement Loop](./docs/CONTINUOUS_INTELLIGENCE.md) defines the governed path for external knowledge ingestion, source provenance, tenant-safe retrieval, feedback, evaluation and approval-gated self-correction. Public-web ingestion and automated evaluation are not yet implemented; the document distinguishes the current product from the target architecture.
+
 ## Engineering and trust documentation
 
 - [Platform architecture](./docs/PLATFORM_ARCHITECTURE.md) — current runtime, data flow, boundaries and readiness model.
