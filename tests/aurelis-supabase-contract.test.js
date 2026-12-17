@@ -37,3 +37,11 @@ test("the generated Worker serves the Aurelis control workspace route", async ()
   const buildScript = await readFile(new URL("../scripts/build-worker.mjs", import.meta.url), "utf8");
   assert.match(buildScript, /"\/control":"workspace\.html"/);
 });
+
+
+test("browser-facing roles cannot truncate public tables or regain maintenance grants on new tables", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217161810_revoke_public_table_maintenance_privileges.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("REVOKE TRUNCATE, REFERENCES, TRIGGER, MAINTAIN"));
+  assert.ok(migration.includes("ALTER DEFAULT PRIVILEGES FOR ROLE postgres"));
+  assert.ok(migration.includes("FROM PUBLIC, anon, authenticated"));
+});
