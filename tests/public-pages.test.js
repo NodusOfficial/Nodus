@@ -12,18 +12,18 @@ test("the marketing homepage and public workbench are distinct NODUS surfaces",a
  const homepage=await read("index.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
- assert.match(homepage,/<title>NODUS — Business intelligence that moves work forward<\\/title>/);
- assert.match(homepage,/href="\\/work"/);
+ assert.ok(homepage.includes("<title>NODUS — Business intelligence that moves work forward</title>"));
+ assert.ok(homepage.includes('href="/work"'));
  assert.doesNotMatch(homepage,/data-micro-form/);
- assert.match(build,/Preserve the real marketing homepage at \\//);
- assert.match(build,/"\\/work":"micro-work\\.html"/);
- assert.match(page,/<title>NODUS — Public Intelligence Workbench<\\/title>/);
+ assert.ok(build.includes("Preserve the real marketing homepage at /."));
+ assert.ok(build.includes('"/work":"micro-work.html"'));
+ assert.ok(page.includes("<title>NODUS — Public Intelligence Workbench</title>"));
  assert.match(page,/A WORKING INTELLIGENCE SERVICE/);
  assert.match(page,/Give NODUS/);
  assert.match(page,/something real to work on/);
  assert.match(page,/name="task"/);
  assert.match(page,/name="input"/);
- assert.match(js,/fetch\\("\\/api\\/public\\/work"/);
+ assert.ok(js.includes('fetch("/api/public/work"'));
  assert.match(page,/LIVE INFERENCE/);
  assert.match(page,/FAILURES SHOWN HONESTLY/);
  assert.doesNotMatch(page,/client access|client gate|log in|sign in|login/i);
@@ -147,6 +147,7 @@ test("workspace briefing and operational assets can be exported with source data
 test("backend intelligence engines remain available for future continuity work",async()=>{
  const worker=await read("_worker.js");
  const customerEngine=await read("engine/customer-sales.js");
+ const modelUno=await read("engine/model-uno.js");
  const modelUno=await read("engine/model-uno.js");
  const centralEngine=await read("engine/central-intelligence.js");
  assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
