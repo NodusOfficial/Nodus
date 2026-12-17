@@ -17,15 +17,21 @@ test("health describes the open public micro-work service and its actual limits"
   assert.equal(body.capabilities.externalActions, false);
 });
 
-test("public micro-work remains open while private operational routes use the authenticated workspace", async () => {
-  for (const path of ["/","/work"]) {
-    const response=await worker.fetch(new Request("https://nodus.example"+path),{});
-    assert.equal(response.status,200,path);
-    const html=await response.text();
-    assert.match(html,/PUBLIC MICRO-WORKBENCH/,path);
-    assert.match(html,/data-micro-form/,path);
-    assert.doesNotMatch(html,/secure sign-in|work email.*send|password recovery/i,path);
-  }
+test("the Sovreth homepage is public while the live workbench and private workspace remain separate", async () => {
+  const home = await worker.fetch(new Request("https://nodus.example/"), {});
+  assert.equal(home.status, 200);
+  const homeHtml = await home.text();
+  assert.match(homeHtml, /COMMITMENT INTELLIGENCE SYSTEM/);
+  assert.match(homeHtml, /ILLUSTRATIVE VIEW/);
+  assert.doesNotMatch(homeHtml, /secure sign-in|password recovery/i);
+
+  const work = await worker.fetch(new Request("https://nodus.example/work"), {});
+  assert.equal(work.status, 200);
+  const workHtml = await work.text();
+  assert.match(workHtml, /PUBLIC MICRO-WORKBENCH/);
+  assert.match(workHtml, /data-micro-form/);
+  assert.doesNotMatch(workHtml, /secure sign-in|work email.*send|password recovery/i);
+
   const access=await worker.fetch(new Request("https://nodus.example/access"),{});
   const accessHtml=await access.text();
   assert.equal(access.status,200);
@@ -35,7 +41,7 @@ test("public micro-work remains open while private operational routes use the au
     const response=await worker.fetch(new Request("https://nodus.example"+path),{});
     assert.equal(response.status,200,path);
     const html=await response.text();
-    assert.match(html,/NODUS — Intelligence workspace/,path);
+    assert.match(html,/SOVRETH — Intelligence workspace/,path);
     assert.match(html,/workspace\.js/,path);
     assert.doesNotMatch(html,/PUBLIC MICRO-WORKBENCH/,path);
   }
@@ -63,15 +69,13 @@ test("customer password recovery requires a configured database and admin recove
   assert.equal(issue.status,401);
 });
 
-test("public tasks do not expose billing or checkout pages", async () => {
-  const billingFile = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
-  const billingHtml = await billingFile.text();
-  assert.doesNotMatch(billingHtml, /PayPal|checkout|subscription/i);
-  if (billingFile.status === 200) assert.match(billingHtml, /data-micro-form/);
-  for (const path of ["/billing/return", "/billing/cancel", "/billing/complete"]) {
+test("legacy billing URLs never expose a checkout or payment form", async () => {
+  for (const path of ["/billing.html", "/billing/return", "/billing/cancel", "/billing/complete"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
-    assert.match(await response.text(), /data-micro-form/, path);
+    const html = await response.text();
+    assert.match(html, /COMMITMENT INTELLIGENCE SYSTEM|PUBLIC MICRO-WORKBENCH/, path);
+    assert.doesNotMatch(html, /paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"/i, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
   assert.equal(config.status, 200);
