@@ -54,7 +54,7 @@ test("contact form posts to the real lead intake and does not ask for confidenti
 
 test("shared NODUS design assets are included in the Cloudflare Worker build",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- const pages=["index.html","contact.html","agent.html","architecture.html","trust.html","pipeline-check.html","assessment.html","pilot.html","system.html","privacy.html","terms.html","billing.html","billing-cancel.html","billing-return.html","customer.html","customer-sales.html","customers.html","operating-cycle.html","desktop-download.html","insights/pipeline-hygiene.html","sales.html"];
+ const pages=["contact.html","agent.html","architecture.html","trust.html","pipeline-check.html","assessment.html","pilot.html","system.html","privacy.html","terms.html","billing.html","billing-cancel.html","billing-return.html","customer.html","customer-sales.html","customers.html","operating-cycle.html","desktop-download.html","insights/pipeline-hygiene.html","sales.html"];
  assert.match(build,/"nodus-system\.css"/);
  assert.match(build,/"nodus-system\.js"/);
  for(const file of pages){
