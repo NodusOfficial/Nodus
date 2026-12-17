@@ -1,0 +1,16 @@
+(()=>{"use strict";
+const key="nodus-theme";
+const root=document.documentElement;
+const read=()=>{try{return localStorage.getItem(key)}catch{return null}};
+const apply=value=>{const theme=value==="light"?"light":"dark";root.dataset.theme=theme;try{localStorage.setItem(key,theme)}catch{};document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#090d15":"#f7f9fd");return theme};
+apply(read()||root.dataset.theme||"dark");
+if(document.querySelector("#root"))return;
+const header=document.querySelector(".nav-actions")||document.querySelector(".nav-inner")||document.querySelector(".nav");
+if(!header||header.querySelector("[data-theme-toggle]"))return;
+const button=document.createElement("button");
+button.type="button";button.dataset.themeToggle="";button.className="nodus-theme-toggle";
+button.addEventListener("click",()=>{const next=apply(root.dataset.theme==="dark"?"light":"dark");button.setAttribute("aria-label","Switch to "+(next==="dark"?"light":"dark")+" theme");button.querySelector("span").textContent=next==="dark"?"☼":"◐";button.querySelector("b").textContent=next==="dark"?"Light":"Dark"});
+button.innerHTML='<span aria-hidden="true">☼</span><b>Light</b>';
+button.setAttribute("aria-label","Switch to light theme");
+header.append(button);
+})();
