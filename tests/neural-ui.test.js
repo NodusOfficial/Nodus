@@ -12,10 +12,8 @@ test("NODUS homepage exposes the real public workbench instead of a synthetic da
  assert.match(html,/href="\\/work"/);
  assert.doesNotMatch(html,/PREVIEW ENVIRONMENT|SYNTHETIC PREVIEW|PUBLIC DEMONSTRATION|EXAMPLE DATA/);
  assert.match(html,/data-experience-tab/);
- assert.match(html,/data-demo-form/);
+ assert.doesNotMatch(html,/data-demo-form|data-demo-output/);
  assert.match(js,/fetch\("\/api\/demo\/operating-cycle"/);
- assert.match(js,/completed_workstreams/);
- assert.match(js,/failed_workstreams/);
  assert.doesNotMatch(html,/fake customer testimonial|trusted by 10m|[0-9]+% revenue uplift/i);
 });
 
