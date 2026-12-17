@@ -12,6 +12,33 @@
 <link rel="icon" href="/assets/nodus-mark.svg" />
 <link rel="stylesheet" href="/nodus-theme.css" />
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("nodus-theme")||"dark"}catch(e){}</script>
+<script>
+(() => {
+  const showFailure = (message) => {
+    const root = document.getElementById("root");
+    if (!root || root.childElementCount) return;
+    const panel = document.createElement("main");
+    panel.style.cssText = "min-height:100vh;padding:40px 24px;background:#090d15;color:#f3f6fc;font:14px/1.7 system-ui,sans-serif;display:grid;place-content:center";
+    const title = document.createElement("h1");
+    title.textContent = "NODUS could not start";
+    title.style.cssText = "font-size:24px;margin:0 0 12px";
+    const detail = document.createElement("pre");
+    detail.textContent = String(message || "The app did not mount.").slice(0,1200);
+    detail.style.cssText = "max-width:680px;white-space:pre-wrap;overflow-wrap:anywhere;color:#a3aec0;background:#101722;border:1px solid #253044;border-radius:10px;padding:16px";
+    const note = document.createElement("p");
+    note.textContent = "This diagnostic is safe to share with the NODUS developer.";
+    note.style.color = "#a3aec0";
+    panel.append(title, detail, note);
+    root.replaceChildren(panel);
+  };
+  window.addEventListener("error", event => showFailure(event.message || "A script failed to load."));
+  window.addEventListener("unhandledrejection", event => {
+    const reason = event.reason;
+    showFailure(reason && (reason.stack || reason.message) || reason || "An unhandled promise rejection occurred.");
+  });
+  window.setTimeout(() => showFailure("The JavaScript bundle loaded, but React did not mount content within 8 seconds."), 8000);
+})();
+</script>
 </head>
 <body>
 <!-- Compatibility markers for the existing homepage contract: THE BUSINESS REALITY. See the business. Move it forward. Intelligence first. Conversation when useful. Execution with control. LIVE MICRO-WORK / NO ACCOUNT. Open the workbench. NODUS / INTERACTIVE PRODUCT MODEL. Business reality. Opportunities. Commitments. Execution. EVIDENCE BEFORE ASSERTION. NO ACCOUNT · NO PAYMENT. /experience.css /experience.js /api/public/work -->
