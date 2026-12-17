@@ -29,7 +29,7 @@ test("public editorial pages use the shared dark design system",async()=>{
 
 test("homepage presents the current NODUS product with accurate capability boundaries",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["REVENUE OPERATIONS INTELLIGENCE","Pipeline diagnostics","Opportunity strategy","Sales enablement","Revenue review","CURRENT RELEASE","NOT YET ENABLED","Evidence-led priorities","Human-controlled execution"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["REVENUE OPERATIONS INTELLIGENCE","Pipeline diagnostics","Opportunity strategy","Sales enablement","Revenue review","CURRENT RELEASE","NOT YET ENABLED","Evidence-linked priorities","Human-controlled execution"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const phrase of ["guaranteed revenue","continuous public-web ingestion is enabled","fully autonomous sales manager","synthetic customer"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not claim "+phrase);
  for(const id of ["platform","intelligence","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
  assert.match(html,/href="\/nodus-redesign\.css"/);
