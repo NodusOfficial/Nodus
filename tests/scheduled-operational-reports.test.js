@@ -22,3 +22,11 @@ test("customer workspace exposes separate persisted daily and weekly briefing fe
   assert.ok(build.includes('"/daily-briefings":"workspace.html"'));
   assert.ok(build.includes('"/weekly-reports":"workspace.html"'));
 });
+
+test("weekly briefing schedule is independently registered for Monday UTC", async () => {
+  const migration = await read("../supabase/migrations/20261217183000_schedule_weekly_operational_briefings.sql");
+  assert.match(migration, /cron\.schedule\(/);
+  assert.match(migration, /'nodus-weekly-briefing'/);
+  assert.match(migration, /'30 2 \* \* 1'/);
+  assert.match(migration, /private\.refresh_operational_briefings\(\)/);
+});
