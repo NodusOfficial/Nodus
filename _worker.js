@@ -310,6 +310,7 @@ async function handleApi(request, env) {
       revenueOutcomeFeedback: Boolean(customerSchemaReady && customerSalesReady && customerOutcomeReady),
       customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.AI),
       customerSpecialistAgents: Boolean(customerSchemaReady && customerSalesReady && customerAgentRuntimeReady && env.AI),
+      briefingAiAnalysis: Boolean(env.AI),
       customerAgentAssets: Boolean(customerSchemaReady && customerAgentRuntimeReady),
       billing: false,
       manualPaymentIntake: false,
