@@ -170,8 +170,8 @@ test("NODUS public micro-work is usable without client access or login",async()=
  const worker=await read("_worker.js");
  const build=await read("scripts/build-worker.mjs");
  const home=await read("index.html");
- assert.match(home,/href="\\/work"/);
- assert.doesNotMatch(home,/Client access|href="\\/access"|Log in|Sign in/i);
+ assert.match(home,/href="\/work"/);
+ assert.doesNotMatch(home,/Client access|href="\/access"|Log in|Sign in/i);
  assert.match(html,/NO ACCOUNT · NO CLIENT GATE/);
  assert.match(html,/name="task"/);
  assert.match(html,/name="input"/);
