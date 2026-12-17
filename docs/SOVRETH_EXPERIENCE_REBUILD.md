@@ -40,3 +40,22 @@ Preserve the current Supabase authentication, organization membership, database 
 7. Mobile navigation, keyboard focus, reduced motion and form states are tested.
 8. Run npm run check, npm test and npm run build, then route/health checks.
 9. Deploy only through the existing Cloudflare Pages workflow after branch review; do not use Vercel for production.
+
+
+## Observations from the live reference sites
+
+| Reference | What the live site actually does | Sovreth adaptation |
+|---|---|---|
+| Anthropic | Leads with a clear mission and gives research, policy, commitments and product work their own navigable spaces. | Lead with the operating thesis; make product scope, trust and limitations first-class pages. |
+| Claude | Organises capabilities, extensions, models, enterprise, departments and industries as distinct pathways rather than one long feature list. | Separate System, Intelligence, Assets, Documentation and Trust; do not imply every capability is active. |
+| Linear | Shows real work context—issue, status, owners, resources and project direction—inside the product narrative. Its Intake → Plan → Build → Review sequence is easy to follow. | Use an operating ledger and evidence-to-outcome lifecycle. Use actual workspace surfaces; never fabricate a customer dashboard. |
+| Emergent | Makes its product understandable through a simple Describe → Refine → Launch progression. | Translate that clarity into Establish → Understand → Prepare → Verify. |
+| Spicrawl | Uses a capability taxonomy and makes API, SDK, CLI, integrations, documentation and quickstarts easy to discover. | Give the product a clear information architecture and keep documentation, access and trust close to the product story. |
+| Grok | Separates chat, teammates, code agents and other product surfaces; shows permissioned handoffs, review and work returned to a person. | Make authority, review, evidence and work status visible. Do not copy its autonomous external actions or claim them for Sovreth. |
+| Vercel | Explains its platform through distinct infrastructure layers, deployment, CI, compute, delivery, observability, workflows and security. | Connect the product, runtime, trust and operating boundaries as one coherent system. Keep Cloudflare as the deployment target. |
+
+### What must not be copied
+No copied layouts, logos, names, color systems, product claims, customer logos, testimonials, usage metrics, screenshots or pricing. A reference is useful only when its underlying design decision solves a real Sovreth problem.
+
+### Sovreth's distinctive visual decision
+The public experience uses an operating ledger rather than an AI orb or fake dashboard. The workspace uses a compact operational shell, evidence-first typography, low-noise surfaces and explicit state. Repeated feature cards are replaced with editorial rows wherever a list communicates the system better.
