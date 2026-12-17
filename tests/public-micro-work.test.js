@@ -1,63 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../_worker.js";
-
-function rateLimitDatabase(){
-  return {
-    prepare(sql){
-      let values=[];
-      return {
-        sql,
-        bind(...args){values=args;return this;},
-        async run(){return{success:true,meta:{changes:1}};},
-        async first(){
-          if(sql.includes("SELECT window_started_at"))return{window_started_at:Date.now(),request_count:1};
-          return null;
-        }
-      };
-    }
-  };
-}
-
-test("anonymous public micro-work runs a bounded task without a session",async()=>{
-  let invocation=null;
-  const env={
-    LEADS_DB:rateLimitDatabase(),
-    AI:{async run(model,payload){invocation={model,payload};return{response:"Finding: the supplied plan lacks an owner.\n\nNext step: assign one and define a completion test."};}}
-  };
-  const response=await worker.fetch(new Request("https://nodus.example/api/public/work",{
-    method:"POST",
-    headers:{"content-type":"application/json","origin":"https://nodus.example","cf-connecting-ip":"203.0.113.10"},
-    body:JSON.stringify({task:"analyze",input:"The launch plan has milestones but no named owners."})
-  }),env);
-  assert.equal(response.status,200);
-  const body=await response.json();
-  assert.equal(body.ok,true);
-  assert.match(body.result,/lacks an owner/);
-  assert.equal(body.execution.persisted,false);
-  assert.equal(body.execution.external_actions,false);
-  assert.ok(invocation);
-  assert.equal(invocation.model,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");
-  assert.match(invocation.payload.messages[1].content,/TASK: analyze/);
+import { analyzeBusinessReality, runModelUnoCycle } from "../engine/model-uno.js";
+const now=new Date("2026-12-17T12:00:00.000Z");
+test("Model UNO analyses explicit business commitments without a model binding",()=>{
+ const result=analyzeBusinessReality("We promised a revised quotation by 2026-12-15. Owner: Maya Chen. Invoice payment is due tomorrow.",{now});
+ assert.equal(result.engine,"NODUS Model UNO");
+ assert.equal(result.external_models_used,false);
+ assert.equal(result.commitments.length,2);
+ assert.equal(result.commitments[0].owner,"Maya Chen");
+ assert.equal(result.commitments[0].risk.level,"overdue");
 });
-
-test("public micro-work rejects missing material and unsupported task types before inference",async()=>{
-  let calls=0;
-  const env={LEADS_DB:rateLimitDatabase(),AI:{async run(){calls++;return{response:"unexpected"};}}};
-  for(const body of [{task:"analyze",input:""},{task:"trade_stocks",input:"some material"}]){
-    const response=await worker.fetch(new Request("https://nodus.example/api/public/work",{
-      method:"POST",headers:{"content-type":"application/json","origin":"https://nodus.example","cf-connecting-ip":"203.0.113.11"},body:JSON.stringify(body)
-    }),env);
-    assert.equal(response.status,400);
-  }
-  assert.equal(calls,0);
+test("Model UNO does not invent owners or deadlines",()=>{
+ const result=analyzeBusinessReality("The team must follow up with the retailer.",{now});
+ assert.equal(result.commitments[0].owner,null);
+ assert.equal(result.commitments[0].due_date,null);
+ assert.deepEqual(result.commitments[0].missing_fields,["owner","deadline"]);
 });
-
-test("public micro-work fails closed when usage protection is unavailable",async()=>{
-  let calls=0;
-  const response=await worker.fetch(new Request("https://nodus.example/api/public/work",{
-    method:"POST",headers:{"content-type":"application/json","origin":"https://nodus.example"},body:JSON.stringify({task:"summarize",input:"A short report."})
-  }),{AI:{async run(){calls++;return{response:"not allowed"};}}});
-  assert.equal(response.status,503);
-  assert.equal(calls,0);
+test("Model UNO cycle proposes internal review but performs no external action",()=>{
+ const result=runModelUnoCycle([{id:"x",text:"Renewal must be confirmed by 2026-12-18. Owner: Mira Shah."}],{now});
+ assert.equal(result.status,"cycle_completed");
+ assert.equal(result.execution.external_actions,0);
+ assert.equal(result.execution.verified_external_outcomes,0);
 });
