@@ -32,6 +32,8 @@ test("the Sovreth product homepage is distinct from the live public workbench",a
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(work,/LIVE INFERENCE/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
+ assert.match(page,/Meta Llama 3\.3 70B Instruct/);
+ assert.match(work,/has not yet deployed an independently trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
 
