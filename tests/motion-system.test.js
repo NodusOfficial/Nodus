@@ -19,7 +19,7 @@ test("motion system uses accessible, performant reveal and navigation primitives
  const js=await read("nodus-motion.js");
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/@view-transition/);
- assert.match(css,/--ease:cubic-bezier/);
+ assert.match(css,/--motion-ease:cubic-bezier/);
  assert.match(js,/IntersectionObserver/);
  assert.match(js,/requestAnimationFrame/);
  assert.match(js,/prefers-reduced-motion/);
