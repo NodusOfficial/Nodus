@@ -5,24 +5,19 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("NODUS product preview is clearly illustrative and interactive",async()=>{
+test("NODUS homepage exposes real operating feeds without a demonstration UI",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- assert.match(html,/ILLUSTRATIVE PREVIEW/);
- assert.match(html,/ILLUSTRATIVE DATA/);
- assert.match(html,/data-console-tab=/);
- assert.match(html,/data-signal=/);
- assert.match(html,/RECOMMENDED NEXT MOVE/);
- assert.match(html,/Human authority remains explicit/);
- assert.match(html,/Customer-facing message generation and outbound communication are disabled/);
+ for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","verified outcomes"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ assert.doesNotMatch(html,/ILLUSTRATIVE PREVIEW|ILLUSTRATIVE DATA|data-console-tab|data-signal|\/api\/demo|synthetic/i);
+ assert.match(html,/href="\/access"/);
+ assert.match(html,/href="\/contact"/);
 });
 
-test("homepage interactions support product tabs, signals and responsive navigation",async()=>{
- const home=await readFile(resolve(root,"nodus-home.js"),"utf8");
- const motion=await readFile(resolve(root,"nodus-motion.js"),"utf8");
- const site=await readFile(resolve(root,"site.js"),"utf8");
- assert.match(home,/data-console-tab/);
- assert.match(home,/data-signal/);
+test("homepage navigation and motion respect reduced-motion preferences",async()=>{
+ const home=await readFile(resolve(root,"nodus-redesign.js"),"utf8");
+ const css=await readFile(resolve(root,"nodus-redesign.css"),"utf8");
  assert.match(home,/mobile-toggle/);
- assert.match(motion,/prefers-reduced-motion/);
- assert.match(site,/data-menu/);
+ assert.match(home,/IntersectionObserver/);
+ assert.match(home,/prefers-reduced-motion/);
+ assert.match(css,/prefers-reduced-motion/);
 });
