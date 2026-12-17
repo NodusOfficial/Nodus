@@ -49,7 +49,7 @@ test("scheduled intelligence cycles refresh all five persistent operational asse
 
 test("weekly reports compare consecutive full weeks and disclose interpretation limits",async()=>{
  const migration=await read("../supabase/migrations/20261217150300_weekly_briefing_period_comparisons.sql");
- const ui=await read("workspace.js");
+ const ui=await read("../workspace.js");
  assert.match(migration,/private\.refresh_weekly_briefing_comparisons/);
  assert.match(migration,/'nodus-weekly-comparison'/);
  assert.match(migration,/'40 2 \* \* 1'/);
