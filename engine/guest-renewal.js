@@ -25,7 +25,7 @@ async function interpret(env,objective,context,assetType){
   objective:assetType==="customer_renewal_management"?"Establish a source-backed view of renewal obligations and follow-through.":"Establish a bounded operational view from the request and available evidence.",
   scope:["Record the request as an unverified user statement","Keep customer, contract, date and value fields empty until supported by source evidence","Track evidence gaps and proposed internal follow-through"],
   missing_information:["Customer and account identities","Authoritative contract and renewal records","Renewal dates, notice periods and values","Named owner and approved next step"],
-  initial_operations:["Collect authorised source records","Extract candidate facts with source references","Validate and reconcile before changing operational state"],
+  initial_operations:["Collect authorised source records and capture their provenance","Validate and reconcile candidate facts before changing operational state"],
   mode:"model_free_deterministic"
  };
 }
