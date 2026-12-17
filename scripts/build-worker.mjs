@@ -39,7 +39,7 @@ for (const path of publicPages) {
   html = html.replace(/<span>NODUS<\/span>/g, "<span>SOVRETH</span>");
   html = html.replace(/<span class="brand-word">NODUS<\/span>/g, '<span class="brand-word">SOVRETH</span>');
   html = html.replace(/class="brand-word">N<span>O<\/span>DUS<\/span>/g, 'class="brand-word">SOVRETH</span>');
-  html = html.replaceAll("/nodus-mark.svg", "/sovreth-mark.svg");
+  html = html.replaceAll("/nodus-mark.svg", "/sovreth-mark.svg").replaceAll('href="/customer.html"', 'href="/access"');
   assets[path] = html;
 }
 let workspace = assets["workspace.html"];
