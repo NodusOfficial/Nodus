@@ -38,13 +38,11 @@ test("the public workbench explains its actual operating boundary",async()=>{
  assert.match(page,/consistently and verify the results/i);
 });
 
-test("legacy entry URLs resolve to the public workbench, not private login pages",async()=>{
+test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const route of ['"/access":"index.html"','"/work":"index.html"','"/workspace":"index.html"','"/feed":"index.html"','"/customer.html":"index.html"','"/customer-sales.html":"index.html"'])assert.ok(build.includes(route),"missing public alias "+route);
- for(const file of ['"access.html"','"access.js"','"workspace.html"','"workspace.js"','"workspace.css"','"supabase-config.js"','"customer-sales.html"','"customer-workspace-ui.js"','"billing-complete.html"'])assert.ok(!build.includes(file),"legacy private asset is still published: "+file);
+ for(const route of ['"/access":"access.html"','"/work":"index.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
  const redirects=await read("_redirects");
- assert.match(redirects,/^\/access \/ 302/m);
- assert.match(redirects,/^\/workspace \/ 302/m);
+ assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
 
 test("public intelligence endpoint is real, bounded and stateless",async()=>{
