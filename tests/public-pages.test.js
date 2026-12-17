@@ -163,3 +163,9 @@ test("homepage begins with a usable first-use Intelligence composer and an hones
  for(const view of ["Today","Reports","Assets","Operations","Activity","Intelligence"])assert.ok(html.includes("<h3>"+view+"</h3>"),"missing product view "+view);
  assert.doesNotMatch(html,/href="\/access"[^>]*>Enter NODUS/);
 });
+
+test("authenticated workspace exposes the six primary operating destinations",async()=>{
+ const html=await readFile(resolve(root,"workspace.html"),"utf8");
+ const expected=[["Today","/daily-briefings"],["Assets","/assets"],["Operations","/tasks"],["Reports","/weekly-reports"],["Activity","/feed"],["Intelligence","/intelligence"]];
+ for(const [label,path] of expected)assert.ok(html.includes('href="'+path+'" data-route="'+path+'">'+label+'</a>'),"missing workspace destination "+label);
+});
