@@ -6,6 +6,7 @@ on:
     paths:
       - "workers/sales-agent.js"
       - "engine/customer-sales.js"
+      - "engine/model-uno.js"
       - "engine/sales-agent-output.js"
       - "wrangler.sales-agent.toml"
       - ".github/workflows/deploy-sales-agent.yml"
