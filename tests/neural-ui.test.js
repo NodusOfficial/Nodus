@@ -30,7 +30,7 @@ test("public task interaction exposes execution status and mobile navigation",as
  assert.match(html,/aria-live="polite"/);
  assert.match(html,/data-mobile-toggle/);
  assert.match(js,/aria-expanded/);
- assert.match(js,/NODUS is working/);
+ assert.match(js,/SOVRETH is working/);
  assert.match(js,/COMPLETED/);
  assert.match(js,/FAILED/);
 });
