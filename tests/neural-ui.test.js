@@ -5,24 +5,27 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("NODUS homepage exposes the real public workbench instead of a synthetic dashboard",async()=>{
- const html=await readFile(resolve(root,"index.html"),"utf8");
- const js=await readFile(resolve(root,"experience.js"),"utf8");
- for(const phrase of ["See the business.","Move it forward.","BUSINESS REALITY &amp; EXECUTION SYSTEM","LIVE MICRO-WORK / NO ACCOUNT","Open the workbench"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
- assert.match(html,/href="\/work"/);
- assert.doesNotMatch(html,/PREVIEW ENVIRONMENT|SYNTHETIC PREVIEW|PUBLIC DEMONSTRATION|EXAMPLE DATA/);
- assert.match(html,/data-experience-tab/);
- assert.doesNotMatch(html,/data-demo-form|data-demo-output/);
- assert.doesNotMatch(js,/api\/demo\/operating-cycle/);
- assert.doesNotMatch(html,/fake customer testimonial|trusted by 10m|[0-9]+% revenue uplift/i);
+test("the public homepage is the working NODUS task interface",async()=>{
+ const html=await readFile(resolve(root,"micro-work.html"),"utf8");
+ const js=await readFile(resolve(root,"micro-work.js"),"utf8");
+ const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
+ assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
+ assert.match(html,/data-micro-form/);
+ assert.match(html,/data-micro-result/);
+ assert.match(js,/fetch\("\/api\/public\/work"/);
+ assert.match(js,/TASK NOT COMPLETED/);
+ assert.match(js,/No successful result is being claimed/);
+ assert.doesNotMatch(html,/client access|client gate|log in|sign in|login/i);
 });
 
-test("homepage navigation and motion respect reduced-motion preferences",async()=>{
- const js=await readFile(resolve(root,"experience.js"),"utf8");
- const css=await readFile(resolve(root,"experience.css"),"utf8");
- assert.match(js,/data-mobile-toggle/);
- assert.match(js,/IntersectionObserver/);
- assert.match(js,/prefers-reduced-motion/);
- assert.match(css,/prefers-reduced-motion/);
- assert.match(css,/\.product-frame/);
+test("public task interaction exposes execution status and mobile navigation",async()=>{
+ const html=await readFile(resolve(root,"micro-work.html"),"utf8");
+ const js=await readFile(resolve(root,"micro-work.js"),"utf8");
+ assert.match(html,/data-run-state/);
+ assert.match(html,/aria-live="polite"/);
+ assert.match(html,/data-mobile-toggle/);
+ assert.match(js,/aria-expanded/);
+ assert.match(js,/NODUS is working/);
+ assert.match(js,/COMPLETED/);
+ assert.match(js,/FAILED/);
 });
