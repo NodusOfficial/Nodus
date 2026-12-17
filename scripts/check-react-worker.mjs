@@ -12,7 +12,17 @@ const html = assets["index.html"];
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
-if (html.includes('data-micro-form')) {
+if (html.includes("COMMITMENT INTELLIGENCE SYSTEM") && html.includes("SOVRETH")) {
+  for (const path of ["sovreth.css", "sovreth.js"]) {
+    if (typeof assets[path] !== "string" || assets[path].length === 0) {
+      throw new Error(`Sovreth website asset is missing from Worker manifest: ${path}`);
+    }
+  }
+  if (/data-micro-form|name="task"/i.test(html)) {
+    throw new Error("The product homepage must not masquerade as the live workbench.");
+  }
+  console.log("Verified the Sovreth product homepage and its CSS / JS assets in the Worker manifest.");
+} else if (html.includes('data-micro-form')) {
   if (!html.includes('name="task"') || !html.includes('name="input"')) {
     throw new Error("Public workbench is missing its task controls");
   }
