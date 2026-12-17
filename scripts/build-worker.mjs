@@ -54,11 +54,11 @@ const workerPath = "_worker.js";
 let worker = await readFile(workerPath, "utf8");
 const guestImport = 'import { handleGuestRenewal } from "./engine/guest-renewal.js";';
 const unoImport = 'import { analyzeBusinessReality } from "./engine/model-uno.js";';
-if (!worker.includes(unoImport)) worker = worker.replace(guestImport, guestImport + "\\n" + unoImport);
 if (!worker.includes(guestImport)) {
   worker = worker.replace('import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";',
-    'import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";\n' + guestImport);
+    'import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";\\n' + guestImport);
 }
+if (!worker.includes(unoImport)) worker = worker.replace(guestImport, guestImport + '\\n' + unoImport);
 const unoRoute = "  if(path===\"/api/model-uno/analyse\"&&method===\"POST\"){\n    const origin=request.headers.get(\"Origin\");\n    if(origin){try{if(new URL(origin).origin!==url.origin)return json({error:\"Origin not allowed\"},403)}catch{return json({error:\"Invalid origin\"},403)}}\n    if(!(request.headers.get(\"content-type\")||\"\").toLowerCase().includes(\"application/json\"))return json({error:\"JSON required\"},415);\n    const rate=await enforceRateLimit(request,db,env,\"model-uno-analysis\",8,60*60*1000);\n    if(rate.unavailable)return json({error:\"NODUS usage protection is unavailable. No analysis was started.\"},503);\n    if(!rate.allowed)return json({error:\"Analysis allowance used for this hour. Try again later.\"},429,{\"retry-after\":String(rate.retryAfter)});\n    let body;try{body=await readJson(request,14000)}catch(error){return json({error:error.message},400)}\n    const input=typeof body?.input===\"string\"?body.input.trim():\"\";\n    if(!input||input.length>12000)return json({error:\"Supply business material between 1 and 12,000 characters.\"},400);\n    const analysis=analyzeBusinessReality(input);\n    return json({ok:true,analysis});\n  }";
 if (!worker.includes('/api/model-uno/analyse')) worker = worker.replace("  if(path===\"/api/public/work\"&&method===\"POST\"){", unoRoute + "\\n" + "  if(path===\"/api/public/work\"&&method===\"POST\"){");
 const guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
