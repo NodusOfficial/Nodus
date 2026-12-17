@@ -37,13 +37,27 @@ jobs:
       - name: Commit generated Worker assets for Pages deployment
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          if ! git diff --quiet -- _worker.js; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            npm run build
+            if git diff --quiet -- _worker.js; then
+              echo "Generated Worker manifest is already current."
+              exit 0
+            fi
             git add _worker.js
-            git commit -m "chore: refresh generated Worker assets"
-            git push
-          fi
+            git commit -m "chore: refresh generated Worker assets [skip ci]"
+            if git push origin HEAD:main; then
+              echo "Published generated Worker manifest."
+              exit 0
+            fi
+            echo "main moved during publication; rebuilding from the latest main (attempt $attempt)."
+          done
+          echo "::error::Could not publish the generated Worker manifest after three attempts."
+          exit 1
       - name: Preserve test output
         if: always()
         uses: actions/upload-artifact@v4

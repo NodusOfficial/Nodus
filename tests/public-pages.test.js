@@ -199,6 +199,16 @@ test("Cloudflare build keeps the public workbench separate from the authenticate
  assert.doesNotMatch(build,/"\/(daily-briefings|weekly-reports|feed|assets|intelligence)":"micro-work.html"/);
 });
 
+test("Cloudflare Worker asset publication rebases and rebuilds after concurrent main updates",async()=>{
+ const workflow=await read(".github/workflows/checks.yml");
+ assert.match(workflow,/for attempt in 1 2 3/);
+ assert.match(workflow,/git fetch origin main/);
+ assert.match(workflow,/git reset --hard origin\/main/);
+ assert.match(workflow,/npm run build/);
+ assert.match(workflow,/git push origin HEAD:main/);
+ assert.match(workflow,/Could not publish the generated Worker manifest/);
+});
+
 test("workspace commercial settings do not expose public subscription checkout",async()=>{
  const ui=await read("workspace.js");
  assert.match(ui,/Commercial engagement/);
