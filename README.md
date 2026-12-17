@@ -1,13 +1,12 @@
 # NODUS
 
-**NODUS is a Revenue Operations Intelligence System for pipeline integrity and internal sales-operations review.** It reads authorised sales records, detects overdue follow-ups, missing next steps and gaps in recorded customer activity, prioritises internal review using deterministic rules, and creates idempotent tasks in the customer workspace. Workers AI powers four bounded, task-specific specialists—pipeline diagnostics, opportunity strategy, sales enablement and revenue review—coordinated by a tenant-scoped orchestrator. They produce source-linked reports, action briefs, meeting briefs and operator-reviewed follow-up drafts; a deterministic supervisor rejects unsupported source references. Drafts are stored as reviewable assets and are never sent. NODUS does not predict buyer intent, guarantee revenue, negotiate, close deals or assign work to employees. The complete public system overview and current implementation boundaries are documented at [nodus-official.pages.dev/system.html](https://nodus-official.pages.dev/system.html).
-
+**NODUS is a business reality and execution system, with an initial commercial focus on revenue operations and commitment integrity.** Its first-party Model Uno kernel composes deterministic business rules, a Business Digital Twin, source-linked evidence checks and independent recommendation verification. Canonical pipeline decisions do not require a hosted language model. Optional Workers AI specialists provide bounded advisory interpretation only; they cannot override canonical facts, evidence, priorities or permissions. NODUS detects supported operational exceptions, explains their source basis and proposes reviewable internal work. It does not predict buyer intent, guarantee revenue, negotiate, close deals, send customer messages or autonomously mutate external systems. See [Model Uno](./docs/MODEL_UNO.md) for its exact capabilities and limits.
 
 ## Current public product model — December 2026
 
 NODUS is open to use before it is sold as a continuous operating service.
 
-- The public entry point is `/work`. It requires no account, sign-in, client invitation or payment.
+- The root route `/` is the public marketing website. The working public task surface is `/work`; it requires no account, sign-in, client invitation or payment.
 - Public micro-work supports bounded analysis, summarisation, comparison, action planning, extraction and classification.
 - Each public task invokes the configured Workers AI model, is processed independently, and is not persisted as a user workspace or business memory. Inputs are limited to 8,000 characters.
 - Public task usage is rate-limited using hashed network identifiers and a global service budget. Raw prompt text is not stored by the public micro-work handler.
@@ -21,7 +20,7 @@ This release is intentionally useful but bounded. The public workbench is a real
 
 - **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
 - **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions and customer entitlements.
-- **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
+- **Model Uno:** first-party deterministic decision kernel for canonical business review; see [docs/MODEL_UNO.md](./docs/MODEL_UNO.md).\n- **Workers AI:** optional advisory interpretation through the `AI` binding. The anonymous public micro-workbench still uses configured Workers AI inference and is not part of Model Uno's independent decision path.
 - **Scheduled sales agent:** `workers/sales-agent.js` is a separate Cloudflare Worker configured by `wrangler.sales-agent.toml`. Its 15-minute Cron Trigger reviews active paid workspaces, applies deterministic follow-up rules, and creates idempotent internal tasks. It uses optional Workers AI for advisory strategy; external communication remains disabled.
 - **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).
 - **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
