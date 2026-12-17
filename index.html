@@ -1,66 +1,77 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06070A">
-<title>NODUS — Business intelligence that moves work forward</title>
-<meta name="description" content="NODUS connects business commitments, evidence and execution. Daily briefings, weekly reports and verified operational assets in one workspace.">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080a0d">
+<title>NODUS — Keep every commitment in view</title><meta name="description" content="NODUS connects business commitments, evidence and execution in one operating system.">
 <link rel="icon" href="/assets/nodus-logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/nodus-system.css"><link rel="stylesheet" href="/nodus-redesign.css"><script defer src="/nodus-system.js"></script><script defer src="/nodus-redesign.js"></script>
-</head>
-<body>
-<div class="ambient" aria-hidden="true"></div>
-<header class="site-header">
-<a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
-<nav class="main-nav" aria-label="Main navigation"><a href="#system">Intelligence</a><a href="#feeds">What it maintains</a><a href="#method">How it works</a></nav>
-<div class="nav-actions"><a class="login-link" href="/access">Client login</a><a class="button button-gold" href="#nodus-guest-form">Use Nodus <span>↗</span></a></div>
-<button class="mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
-</header>
-<nav class="mobile-nav" hidden aria-label="Mobile navigation"><a href="#system">Intelligence</a><a href="#feeds">What it maintains</a><a href="#method">How it works</a><a href="/access">Client login</a><a href="#nodus-guest-form">Use Nodus</a></nav>
-<main>
-<section class="hero hero-composer" id="system">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/nodus-site.css"><script defer src="/nodus-site.js"></script></head>
+<body id="top"><a class="skip-link" href="#main">Skip to content</a>
+<div class="announcement"><div class="announcement-inner"><i class="announcement-mark"></i><span>BUSINESS REALITY / COMMITMENT INTELLIGENCE</span><a href="/docs">Read the operating guide ↗</a></div></div>
+<header class="site-header"><div class="nav-inner">
+<a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span class="brand-title">NODUS</span></a>
+<nav class="main-nav" aria-label="Primary navigation">
+<div class="nav-group"><button class="nav-trigger" data-nav-trigger aria-expanded="false" aria-controls="nav-platform">Platform <span>⌄</span></button><div class="nav-menu" id="nav-platform" hidden><a href="/product"><b>The operating system</b><small>How business context becomes accountable work</small></a><a href="/intelligence-system"><b>Intelligence</b><small>Evidence, reasoning and controlled adaptation</small></a><a href="/work-products"><b>Work products</b><small>The ledger, briefings and persistent assets</small></a></div></div>
+<a href="/product">How it works</a><a href="/trust">Trust</a><a href="/docs">Documentation</a>
+</nav>
+<div class="nav-actions"><a class="login-link" href="/access">Client access</a><a class="button button-gold button-small" href="/contact">Discuss your operation ↗</a></div>
+<button class="mobile-toggle" data-mobile-toggle type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+</div><nav class="mobile-nav" id="mobile-nav" data-mobile-nav hidden aria-label="Mobile navigation"><a href="/product">Platform</a><a href="/intelligence-system">Intelligence</a><a href="/work-products">Work products</a><a href="/trust">Trust</a><a href="/docs">Documentation</a><a href="/access">Client access</a><a href="/contact">Discuss your operation</a></nav></header>
+<main id="main">
+<section class="hero"><div class="container hero-grid">
 <div class="hero-copy">
-<div class="eyebrow"><i></i> BUSINESS REALITY &amp; EXECUTION INTELLIGENCE</div>
-<h1>Your business has work that matters. <em>Give it an intelligence that helps get it done.</em></h1>
-<p class="hero-lede">Understand your business, develop useful operational assets, coordinate essential work, and keep improving them as reality changes.</p>
-<div class="hero-proof"><span>Evidence before assertion</span><span>Unknowns stay unknown</span><span>Human approval for consequential actions</span></div>
+<div class="eyebrow">THE BUSINESS COMMITMENT SYSTEM</div>
+<h1>Keep every commitment <em>in view.</em></h1>
+<p class="hero-lede">NODUS connects the promises a business makes — to customers, partners and its own teams — with the people responsible, the evidence behind them and the work required to move them forward.</p>
+<div class="hero-actions"><a class="button button-gold button-large" href="/product">Explore the system <span>↗</span></a><a class="text-link" href="#live-run">See NODUS work <span>↓</span></a></div>
+<div class="hero-proof"><span>One connected business context</span><span>Evidence-linked priorities</span><span>Human-controlled execution</span></div>
 </div>
-<section class="intelligence-composer" aria-labelledby="composer-title">
-<div class="composer-top"><div><span class="composer-kicker">NODUS / INTELLIGENCE</span><h2 id="composer-title">Start with the work.</h2></div><span class="composer-mode">GUEST SESSION · 2 HOUR RETENTION</span></div>
-<form id="nodus-guest-form">
-<label class="sr-only" for="nodus-command">What would you like Nodus to work on?</label>
-<textarea id="nodus-command" name="objective" maxlength="2400" required placeholder="What would you like Nodus to work on?&#10;&#10;For example: We run a software consultancy. We keep losing track of customer renewals." aria-describedby="composer-boundary"></textarea>
-<div class="composer-controls">
-<label class="composer-file" for="nodus-files">＋ Attach files <input id="nodus-files" type="file" accept=".csv,.txt,.md,text/csv,text/plain,text/markdown" multiple></label>
-<label class="composer-context" for="nodus-context">Add business context</label>
-<select id="nodus-work-type" aria-label="Select a type of work"><option value="auto">Determine the work type</option><option value="renewals">Customer renewals</option><option value="proposals">Proposal follow-through</option><option value="delivery">Delivery commitments</option><option value="operations">Operational process</option></select>
+<div class="ledger-window" aria-label="Interactive illustrative commitment ledger">
+<div class="window-top"><div class="window-dots"><i></i><i></i><i></i></div><span class="window-title">NODUS / COMMITMENT LEDGER</span><span class="window-state">OPERATING VIEW</span></div>
+<div class="ledger-body">
+<div class="ledger-heading"><div><h2>Commitments in motion</h2><p>Owner · next obligation · evidence · status</p></div><span class="sample-tag">ILLUSTRATIVE RECORDS</span></div>
+<div class="ledger-toolbar" role="group" aria-label="Filter illustrative commitments"><button class="filter-button" data-ledger-filter="all" aria-pressed="true">All 04</button><button class="filter-button" data-ledger-filter="risk" aria-pressed="false">At risk 01</button><button class="filter-button" data-ledger-filter="review" aria-pressed="false">Needs review 01</button><button class="filter-button" data-ledger-filter="watch" aria-pressed="false">Upcoming 01</button></div>
+<div class="ledger-columns"><span>Commitment</span><span>Owner</span><span>Due</span><span>State</span></div>
+<button class="ledger-row" data-ledger-row data-filter="risk" data-title="Proposal revision" data-company="Northstar Retail" data-state="At risk" data-reason="The recorded follow-up date has passed. NODUS would connect the overdue obligation to its opportunity, owner and last recorded customer activity before recommending a next step." data-evidence="opportunity.next_follow_up_at|activity.last_customer_contact" aria-pressed="true"><span class="ledger-company"><b>Proposal revision</b><small>Northstar Retail · Opportunity</small></span><span class="ledger-owner">Sales lead</span><span class="ledger-due">7d late</span><span class="status status-risk">At risk</span></button>
+<button class="ledger-row" data-ledger-row data-filter="review" data-title="Assign next step" data-company="Meridian Stores" data-state="Needs review" data-reason="The opportunity has no recorded next action. The missing field is visible; no customer intention or event is inferred. An operator can assign an owner and a concrete next step." data-evidence="opportunity.next_action · missing|opportunity.owner · unassigned" aria-pressed="false"><span class="ledger-company"><b>Assign next step</b><small>Meridian Stores · Opportunity</small></span><span class="ledger-owner">Unassigned</span><span class="ledger-due">Not set</span><span class="status status-watch">Review</span></button>
+<button class="ledger-row" data-ledger-row data-filter="watch" data-title="Renewal review" data-company="Atlas Distribution" data-state="Upcoming" data-reason="A renewal date is approaching. NODUS brings the renewal commitment together with known account context and recorded activity so the owner can prepare a review." data-evidence="customer.renewal_date|account.activity_history" aria-pressed="false"><span class="ledger-company"><b>Renewal review</b><small>Atlas Distribution · Customer</small></span><span class="ledger-owner">Account owner</span><span class="ledger-due">12d</span><span class="status status-watch">Watch</span></button>
+<button class="ledger-row" data-ledger-row data-filter="clear" data-title="Delivery milestone" data-company="Harbor Foods" data-state="On track" data-reason="The milestone has a recorded owner and future due date. This example is shown as on track because the supplied sample fields do not indicate an exception." data-evidence="project.owner|project.due_at" aria-pressed="false"><span class="ledger-company"><b>Delivery milestone</b><small>Harbor Foods · Project</small></span><span class="ledger-owner">Project lead</span><span class="ledger-due">3d</span><span class="status status-clear">On track</span></button>
+<div class="ledger-detail" data-ledger-detail aria-live="polite"></div>
+</div><div class="window-foot"><span>ILLUSTRATIVE INTERFACE · FICTIONAL RECORDS</span><span>SELECT A ROW TO INSPECT</span></div>
 </div>
-<textarea id="nodus-context" class="composer-context-input" rows="2" maxlength="1200" placeholder="Optional: business model, team, process or constraints" aria-label="Additional business context"></textarea>
-<div id="nodus-file-list" class="composer-file-list" aria-live="polite">CSV, TXT and Markdown files are read in this browser tab. Files are not uploaded.</div>
-<div class="composer-submit"><p id="composer-boundary">A limited first-use workspace. No account needed to create this temporary draft. Do not enter passwords, payment details or highly sensitive records.</p><button class="button button-gold button-large" type="submit">Use Nodus <span>↗</span></button></div>
-</form>
-<div id="nodus-result" class="guest-result" aria-live="polite" hidden></div>
-</section>
-</section>
-<section class="statement"><div class="eyebrow">THE PRODUCT</div><p>Not another place to ask an AI a question. <strong>A system that keeps business reality visible and turns intelligence into accountable work.</strong></p></section>
-<section class="feeds-section" id="feeds"><div class="section-heading"><div><div class="eyebrow">THE OPERATING EXPERIENCE</div><h2>Six connected views.<br><em>One business context.</em></h2></div><p>Each view has a distinct job. All six draw from the same organization-scoped records, evidence and intelligence cycle.</p></div>
-<div class="feed-grid">
-<article class="feed-card feed-featured"><div class="feed-index">01 / DAILY</div><div class="feed-icon">◷</div><h3>Today</h3><p>What changed. What matters now. What needs attention. A concise operating brief grounded in the latest recorded business activity.</p><div class="feed-meta"><span>Priorities</span><span>Risks</span><span>Next actions</span></div><a href="/daily-briefings">Open Today <span>↗</span></a></article>
-<article class="feed-card"><div class="feed-index">02 / WEEKLY</div><div class="feed-icon">▤</div><h3>Reports</h3><p>Patterns and movement across the week: commitments advanced, exposure changed, opportunities emerged and outcomes recorded.</p><div class="feed-meta"><span>Trends</span><span>Performance</span><span>Outcomes</span></div><a href="/weekly-reports">Open reports <span>↗</span></a></article>
-<article class="feed-card"><div class="feed-index">03 / DELIVERY</div><div class="feed-icon">▧</div><h3>Assets</h3><p>Review generated work products and their source references. In this release, deliverables are reviewable outputs; structured, continuously maintained assets are still being built.</p><div class="feed-meta"><span>Reviewable</span><span>Source-linked</span><span>Structured</span></div><a href="/assets">Open assets <span>↗</span></a></article>
-<article class="feed-card"><div class="feed-index">04 / EXECUTION</div><div class="feed-icon">→</div><h3>Operations</h3><p>Internal task queue and recorded execution state. Linked commitments remain separately inspectable; external actions are not performed in this release.</p><div class="feed-meta"><span>Work queue</span><span>Approvals</span><span>Blockers</span></div><a href="/tasks">Open operations <span>↗</span></a></article>
-<article class="feed-card"><div class="feed-index">05 / AUDIT TRAIL</div><div class="feed-icon">⌁</div><h3>Activity</h3><p>Recent recorded business events and the latest operating state. Inspect the activity and business context available to the workspace.</p><div class="feed-meta"><span>Events</span><span>Changes</span><span>History</span></div><a href="/feed">Open activity <span>↗</span></a></article>
-<article class="feed-card"><div class="feed-index">06 / INTERACTION</div><div class="feed-icon">⌁</div><h3>Intelligence</h3><p>A conversational control surface for examining evidence, introducing business signals and directing the system. Useful, but never the whole product.</p><div class="feed-meta"><span>Investigate</span><span>Instruct</span><span>Review</span></div><a href="/intelligence">Open Intelligence <span>↗</span></a></article>
-</div><p class="integrity-note"><span>↳</span> Customer feeds use only the records and evidence available to their workspace. Missing evidence stays visible as missing; business data is never fabricated.</p>
-</section>
-<section class="method-section" id="method"><div class="section-heading"><div><div class="eyebrow">HOW NODUS OPERATES</div><h2>From business signals<br><em>to verified outcomes.</em></h2></div><p>Conversation is one input channel. The operating system continues to work from persisted records, observed events and scheduled analysis.</p></div>
-<div class="method-list">
-<article><span>01</span><div><h3>Establish reality</h3><p>Connect customers, opportunities, projects, commitments, events and supporting evidence.</p></div><b>RECORD</b></article>
-<article><span>02</span><div><h3>Determine what matters</h3><p>Assess priority, deadlines, business impact, risk and evidence quality. Keep uncertainty explicit.</p></div><b>INTELLIGENCE</b></article>
-<article><span>03</span><div><h3>Prepare the work</h3><p>Assign bounded internal work, generate useful assets and route consequential actions for review.</p></div><b>EXECUTION</b></article>
-<article><span>04</span><div><h3>Verify the result</h3><p>Record what happened, attach evidence and distinguish completed work from verified outcomes.</p></div><b>VERIFICATION</b></article>
 </div></section>
-<section class="access-section"><div><div class="eyebrow">NODUS / CUSTOMER WORKSPACE</div><h2>See your business<br><em>as it actually is.</em></h2><p>Start with a limited operational draft. Request a secure workspace only when you choose to save private business records or enable ongoing maintenance.</p></div><div class="access-actions"><a class="button button-gold button-large" href="#nodus-guest-form">Use Nodus <span>↗</span></a><a class="text-link" href="/access">Already have access? Log in →</a></div></section>
+<section class="statement"><div class="container"><div class="eyebrow">WHY NODUS EXISTS</div><p>A business does not lose momentum because it lacks another dashboard. It loses momentum when <strong>a promise, an owner, a deadline or a piece of evidence falls out of the operating picture.</strong></p></div></section>
+<section class="section"><div class="container"><div class="section-head"><div><div class="section-kicker">ONE BUSINESS CONTEXT</div><h2>Different views.<br><em>One operating truth.</em></h2></div><p>NODUS is organised around the work a business must keep moving. Each surface reads from the same authorised records and preserves the connection between a finding and its source.</p></div>
+<div class="surface-list">
+<a class="surface-row" href="/work-products"><span class="surface-index">01 / LEDGER</span><h3>Commitment Ledger</h3><p>Every obligation with its counterparty, owner, value where known, deadline, dependencies, evidence and outcome.</p><span class="surface-arrow">↗</span></a>
+<a class="surface-row" href="/work-products"><span class="surface-index">02 / BRIEFING</span><h3>Daily operating brief</h3><p>What changed, what matters now, what is at risk and which internal action deserves attention next.</p><span class="surface-arrow">↗</span></a>
+<a class="surface-row" href="/work-products"><span class="surface-index">03 / INTELLIGENCE</span><h3>Opportunity and risk findings</h3><p>Commercial and operational exceptions ranked with a reason, source evidence, confidence and review state.</p><span class="surface-arrow">↗</span></a>
+<a class="surface-row" href="/work-products"><span class="surface-index">04 / DELIVERY</span><h3>Persistent work products</h3><p>Execution queues, customer briefs, risk registers, project continuity and operational memory that remain available after a conversation ends.</p><span class="surface-arrow">↗</span></a>
+<a class="surface-row" href="/work-products"><span class="surface-index">05 / OUTCOMES</span><h3>Verification and outcome history</h3><p>What was proposed, what was completed, what was checked and what the business actually recorded as the result.</p><span class="surface-arrow">↗</span></a>
+</div></div></section>
+<section class="section"><div class="container"><div class="section-head"><div><div class="section-kicker">THE OPERATING CYCLE</div><h2>From scattered records<br><em>to accountable work.</em></h2></div><p>NODUS does not wait for someone to ask the right question. It evaluates the authorised business context, identifies justified work and keeps the result inspectable.</p></div>
+<div class="process">
+<article class="process-step"><span class="number">01</span><span class="verb">OBSERVE</span><h3>Establish reality</h3><p>Read customers, opportunities, projects, tasks, commitments, events and available evidence.</p></article>
+<article class="process-step"><span class="number">02</span><span class="verb">INTERPRET</span><h3>Find what matters</h3><p>Apply deterministic checks, assess urgency and impact, and keep missing information explicit.</p></article>
+<article class="process-step"><span class="number">03</span><span class="verb">COORDINATE</span><h3>Prepare the work</h3><p>Route justified tasks to specialist analysis and prepare reviewable internal work products.</p></article>
+<article class="process-step"><span class="number">04</span><span class="verb">VERIFY</span><h3>Record the outcome</h3><p>Check provenance and persistence. Distinguish a recommendation from completed work and a verified result.</p></article>
+</div></div></section>
+<section class="section demo-section" id="live-run"><div class="container"><div class="section-head"><div><div class="section-kicker">A WORKING DEMONSTRATION</div><h2>See the intelligence<br><em>do a real cycle.</em></h2></div><p>This public demonstration invokes the live specialist endpoint against a fixed synthetic wholesale business. It does not read customer data or execute external actions.</p></div>
+<div class="demo-panel"><div class="demo-head"><strong>NODUS / SPECIALIST OPERATING CYCLE</strong><span>LIVE SERVICE · SYNTHETIC INPUTS ONLY</span></div>
+<form class="demo-controls" data-demo-form><label>What should the system examine?<input name="objective" maxlength="240" required value="Review the synthetic wholesale pipeline and prepare the most useful internal work products."></label><button class="button button-gold" data-demo-submit type="submit">Run the analysis ↗</button></form>
+<p class="demo-note">The result depends on the configured AI service and public demo rate limits. A failed run is shown as a failure; no result is invented.</p><div class="demo-output" data-demo-output aria-live="polite"></div></div>
+</div></section>
+<section class="section"><div class="container"><div class="section-head"><div><div class="section-kicker">BUILT WITH RESTRAINT</div><h2>Intelligence without<br><em>fiction.</em></h2></div><p>The system must earn trust through the quality of its evidence and the limits it respects — not through claims of autonomy it cannot support.</p></div>
+<div class="integrity-grid">
+<article class="integrity-item"><small>01 / SOURCE</small><h3>Evidence stays attached</h3><p>Findings point back to known records and fields. Missing source data remains missing.</p></article>
+<article class="integrity-item"><small>02 / AUTHORITY</small><h3>People retain control</h3><p>NODUS prepares internal work. It does not autonomously send customer messages or make external commitments.</p></article>
+<article class="integrity-item"><small>03 / OUTCOME</small><h3>Completion is not success</h3><p>A task marked complete is not treated as proof of revenue recovered or a customer outcome achieved.</p></article>
+</div></div></section>
+<section class="section"><div class="container"><div class="callout"><div><div class="section-kicker">FOR BUSINESSES READY TO OPERATE WITH CLARITY</div><h2>Bring the real operation.<br>Start with what matters.</h2><p>We scope the operating problem, agree the data and deliverables, then provision a private workspace after the engagement is confirmed.</p></div><a class="button button-gold button-large" href="/contact">Discuss your operation ↗</a></div></div></section>
 </main>
-<footer class="site-footer"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a><span>Business reality. Intelligence. Execution.</span><a href="/contact">Contact ↗</a><span>© 2026 NODUS</span></footer>
+<footer class="site-footer"><div class="container"><div class="footer-main">
+<div class="footer-brand"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span class="brand-title">NODUS</span></a><p>Business reality, kept in view. Commitments, evidence and execution in one connected operating system.</p></div>
+<div class="footer-col"><b>THE SYSTEM</b><a href="/product">How it works</a><a href="/intelligence-system">Intelligence</a><a href="/work-products">Work products</a><a href="/#live-run">Live demonstration</a></div>
+<div class="footer-col"><b>OPERATE</b><a href="/docs">Documentation</a><a href="/trust">Trust and control</a><a href="/access">Client access</a><a href="/contact">Contact</a></div>
+<div class="footer-col"><b>POLICIES</b><a href="/privacy.html">Privacy draft</a><a href="/terms.html">Terms draft</a><a href="/pricing">Engagement</a></div>
+</div><div class="footer-bottom"><span>© 2026 NODUS</span><span>CONTROLLED PREVIEW · EVIDENCE BEFORE ASSERTION</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">BACK TO TOP ↑</a></div></div></footer>
 </body></html>
