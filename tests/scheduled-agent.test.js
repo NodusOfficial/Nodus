@@ -192,32 +192,37 @@ test("paused workspaces record a heartbeat and rotate out of the dispatch head",
   assert.equal(result.results[0].status, "paused");
   assert.ok(calls.some(call => call.sql.includes("INSERT INTO customer_sales_agent_runs")));
 });
-test("valid model advice is schema-normalised and deterministic metrics remain authoritative", async () => {
-  const { db, calls } = databaseFixture();
-  const advice = { executive_summary: "Review the overdue account.", qualification_gaps: [], priority_actions: [{ lead_id: "lead-a", action: "Review the buyer context" }], draft_follow_ups: [{ lead_id: "lead-a", body: "Draft only", evidence_used: ["Recorded overdue follow-up"] }], risks: [], metrics: { revenue: 999999 } };
-  const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => ({ response: JSON.stringify(advice) }) } }, new Date("2026-12-06T00:00:00.000Z"));
+test("scheduled agent runs Model UNO without invoking an external model", async () => {
+  const { db, calls } = databaseFixture({ leads: [{
+    id: "lead-a", name: "Buyer", company: "Acme", need: "Reduce fulfilment cost",
+    stage: "qualified", next_follow_up_at: "2026-12-01T00:00:00.000Z",
+    next_action: "Send the revised proposal", deal_value: null, currency: "USD"
+  }] });
+  let modelCalls = 0;
+  const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => { modelCalls++; throw new Error("must not be called"); } } }, new Date("2026-12-06T00:00:00.000Z"));
   assert.equal(result.completed, 1);
-  assert.equal(result.results[0].ai_status, "completed");
+  assert.equal(result.results[0].external_models_used, false);
+  assert.equal(modelCalls, 0);
   const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.args?.[2] === "completed");
   const report = JSON.parse(saved.args[5]);
-  assert.equal(report.strategic_analysis.advisory_only, true);
-  assert.equal(report.strategic_analysis.priority_actions[0].requires_approval, true);
-  assert.deepEqual(report.strategic_analysis.metrics, report.deterministic_review.summary);
-  assert.deepEqual(report.strategic_analysis.draft_follow_ups, []);
-  assert.equal(report.strategic_analysis.drafts_suppressed, 1);
-  assert.equal(report.strategic_analysis.metrics.revenue, undefined);
+  assert.equal(report.external_models_used, false);
+  assert.equal(report.model_uno.engine, "NODUS Model UNO");
+  assert.equal(report.model_uno.status, "cycle_completed");
+  assert.ok(report.model_uno.commitments.length >= 1);
 });
 
-test("malformed model output falls back to deterministic analysis without failing the customer run", async () => {
+test("scheduled agent remains fully deterministic when no model binding exists", async () => {
   const { db, calls } = databaseFixture();
-  const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { run: async () => ({ response: "not valid JSON" }) } }, new Date("2026-12-06T00:00:00.000Z"));
+  const result = await runScheduledSalesAgent({ LEADS_DB: db }, new Date("2026-12-06T00:00:00.000Z"));
   assert.equal(result.completed, 1);
-  assert.equal(result.results[0].model, "deterministic");
+  assert.equal(result.results[0].external_models_used, false);
   const saved = calls.find(call => call.sql.includes("INSERT INTO customer_sales_agent_runs") && call.args?.[2] === "completed");
   const report = JSON.parse(saved.args[5]);
-  assert.match(report.ai_status, /invalid_output/);
-  assert.equal(report.deterministic_review.proposals.length, 1);
+  assert.equal(report.model_uno.external_models_used, false);
+  assert.equal(report.model_uno.execution.external_actions, 0);
+  assert.equal(report.verification.passed, true);
 });
+
 test("scheduled agent fails closed when the D1 binding is absent", async () => {
   await assert.rejects(() => runScheduledSalesAgent({}), /LEADS_DB binding is required/);
 });
