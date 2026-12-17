@@ -12,7 +12,7 @@ test("the public workbench is the NODUS homepage",async()=>{
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
  assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Public Intelligence Workbench<\/title>/);
+ assert.match(page,/<title>NODUS — Revenue pipeline control<\/title>/);
  assert.match(page,/REVENUE OPERATIONS \/ EVIDENCE BEFORE CLAIMS/);
  assert.match(page,/Revenue slips/);
  assert.match(page,/Revenue pipeline control/);
