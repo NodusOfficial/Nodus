@@ -70,23 +70,36 @@ jobs:
             fi
             echo "PASS content: $expected"
           }
-          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/daily-briefings" "/weekly-reports" "/access" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-redesign.css" "/nodus-redesign.js" "/nodus-system.css" "/nodus-system.js"; do
+          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/daily-briefings" "/weekly-reports" "/tasks" "/feed" "/access" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/nodus-redesign.css" "/nodus-redesign.js" "/nodus-system.css" "/nodus-system.js"; do
             fetch_page "$path" /tmp/nodus-page
           done
           fetch_page "/" /tmp/nodus-homepage
+          guest_guard_code="$(curl --silent --show-error --output /tmp/nodus-guest-guard --write-out '%{http_code}' "$base/api/guest/renewal?monitor=$GITHUB_SHA")"
+          if [ "$guest_guard_code" != "405" ] || ! grep -Fq "Method not allowed" /tmp/nodus-guest-guard; then
+            echo "::error::Guest Intelligence endpoint is not mounted or its method guard changed (HTTP $guest_guard_code)"
+            cat /tmp/nodus-guest-guard
+            exit 1
+          fi
+          echo "PASS guest Intelligence route mounted with POST-only method guard" | tee -a /tmp/nodus-monitor-report.txt
+          fetch_page "/nodus-redesign.js" /tmp/nodus-redesign
           fetch_page "/pipeline-check.html" /tmp/nodus-pipeline-check
           fetch_page "/customer-sales.html" /tmp/nodus-customer-sales
           fetch_page "/agent.html" /tmp/nodus-agent
           fetch_page "/privacy.html" /tmp/nodus-privacy
           fetch_page "/terms.html" /tmp/nodus-terms
           assert_contains /tmp/nodus-homepage "BUSINESS REALITY"
-          assert_contains /tmp/nodus-homepage "Daily Briefings"
-          assert_contains /tmp/nodus-homepage "Weekly Reports"
-          assert_contains /tmp/nodus-homepage "Generated Assets"
+          assert_contains /tmp/nodus-homepage "Your business has work that matters."
+          assert_contains /tmp/nodus-homepage "What would you like Nodus to work on?"
+          assert_contains /tmp/nodus-homepage "Today"
+          assert_contains /tmp/nodus-homepage "Reports"
+          assert_contains /tmp/nodus-homepage "Assets"
+          assert_contains /tmp/nodus-homepage "Operations"
+          assert_contains /tmp/nodus-homepage "Activity"
           assert_contains /tmp/nodus-homepage "Intelligence"
           assert_contains /tmp/nodus-homepage "Evidence before assertion"
-          assert_contains /tmp/nodus-homepage "Execution with oversight"
-          assert_contains /tmp/nodus-homepage "Outcomes with a record"
+          assert_contains /tmp/nodus-homepage "Unknowns stay unknown"
+          assert_contains /tmp/nodus-homepage "Human approval for consequential actions"
+          assert_contains /tmp/nodus-redesign "/api/guest/renewal"
           assert_absent() {
             local file="$1"
             local pattern="$2"
