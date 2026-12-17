@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const $=(s,r=document)=>r.querySelector(s),nav=$(".nav"),toggle=$(".nav-toggle"),mobile=$(".mobile-nav");
+const $=(s,r=document)=>r.querySelector(s),nav=$(".nav"),toggle=$(".nav-toggle,.nx-menu"),mobile=$(".mobile-nav,.nx-mobile");
 let queued=false;const scroll=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{nav?.classList.toggle("scrolled",scrollY>30);queued=false})};addEventListener("scroll",scroll,{passive:true});scroll();
 if(toggle&&mobile){toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(open));mobile.hidden=!open});mobile.addEventListener("click",e=>{if(e.target.closest("a")){mobile.hidden=true;toggle.setAttribute("aria-expanded","false")}})}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;const reveal=[...document.querySelectorAll(".reveal,.signature")];if(reduce||!("IntersectionObserver"in window))reveal.forEach(x=>x.classList.add("visible"));else{const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target)}}),{threshold:.12});reveal.forEach(x=>io.observe(x))}
