@@ -218,3 +218,45 @@ test("workspace briefing and operational assets can be exported with source data
  assert.match(ui,/application\/json;charset=utf-8/);
  assert.match(ui,/text\/markdown;charset=utf-8/);
 });
+
+test("pipeline check remains browser-only and uses dark styling",async()=>{
+ const html=await read("pipeline-check.html");
+ const js=await read("pipeline-check.js");
+ assert.match(html,/file stays on this device|customer records remain on this device/i);
+ assert.match(html,/color-scheme:dark/);
+ assert.match(js,/function parseCSV/);
+ assert.doesNotMatch(js,/\bfetch\s*\(/);
+});
+
+test("workspace commercial settings do not expose public subscription checkout",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/Commercial engagement/);
+ assert.match(ui,/directly/);
+ assert.doesNotMatch(ui,/Starter · \$99|Growth · \$299|startCheckout\(plan\)|data-checkout/);
+});
+
+test("workspace briefing and operational assets can be exported with source data preserved",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/const briefingDocument=/);
+ assert.match(ui,/const assetDocument=/);
+ assert.match(ui,/data-export-briefing=/);
+ assert.match(ui,/data-export-asset=/);
+ assert.match(ui,/async function wireDocumentDownloads\(\)/);
+ assert.match(ui,/operational_briefing_analyses/);
+ assert.match(ui,/source_refs/);
+ assert.match(ui,/application\/json;charset=utf-8/);
+ assert.match(ui,/text\/markdown;charset=utf-8/);
+});
+
+
+test("backend intelligence engines remain available for future continuity work",async()=>{
+ const worker=await read("_worker.js");
+ const customerEngine=await read("engine/customer-sales.js");
+ const centralEngine=await read("engine/central-intelligence.js");
+ assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
+ assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
+ assert.match(centralEngine,/from "\.\/sales-agent\.js"/);
+ const build=await read("scripts/build-worker.mjs");
+ assert.doesNotMatch(build,/"customer-workspace-ui\.js"|"customer-workspace\.css"|"access\.js"|"workspace\.js"/);
+});
+
