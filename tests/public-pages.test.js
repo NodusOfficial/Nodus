@@ -150,11 +150,20 @@ test("backend intelligence engines remain available for future continuity work",
  assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
  assert.match(centralEngine,/from "\.\/sales-agent\.js"/);
  const build=await read("scripts/build-worker.mjs");
- assert.doesNotMatch(build,/"customer-workspace-ui\.js"|"customer-workspace\.css"|"access\.js"|"workspace\.js"/);
+ for(const asset of ["workspace.html","workspace.css","workspace.js","supabase-config.js","access.html","access.css","access.js"])assert.ok(build.includes('"'+asset+'"'),"private workspace asset must be embedded: "+asset);
 });
 
-test("legacy workspace URLs resolve to the public task interface while private browser assets stay unpublished",async()=>{
+test("public workbench stays open while persistent business routes use the authenticated workspace",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const route of ["/access","/workspace","/feed","/daily-briefings","/weekly-reports","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights"])assert.ok(build.includes('"'+route+'":"index.html"'),"legacy route should open public workbench: "+route);
- assert.doesNotMatch(build,/"access\.js"|"workspace\.js"|"workspace\.css"|"supabase-config\.js"/);
+ assert.match(build,/'"\/work":"index\.html"'/);
+ assert.match(build,/'"\/access":"access\.html"'/);
+ assert.match(build,/'"\/workspace":"workspace\.html"'/);
+ for(const route of ["/feed","/daily-briefings","/weekly-reports","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights","/assets","/intelligence"])assert.ok(build.includes('"'+route+'":"workspace.html"'),"persistent route must open authenticated workspace: "+route);
+ const access=await read("access.html");
+ const auth=await read("access.js");
+ assert.match(access,/id="access-form"/);
+ assert.match(auth,/signInWithOtp/);
+ assert.match(auth,/new URL\("\/workspace",location.origin\)/);
+ assert.match(auth,/shouldCreateUser:true/);
+ assert.match(auth,/location\.replace\("\/workspace"\)/);
 });
