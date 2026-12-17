@@ -12,28 +12,42 @@
 <div class="ambient" aria-hidden="true"></div>
 <header class="site-header">
 <a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
-<nav class="main-nav" aria-label="Main navigation"><a href="#system">System</a><a href="#feeds">Feeds</a><a href="#method">Method</a></nav>
-<div class="nav-actions"><a class="login-link" href="/access">Log in</a><a class="button button-gold" href="/contact">Request access <span>↗</span></a></div>
+<nav class="main-nav" aria-label="Main navigation"><a href="#system">Intelligence</a><a href="#feeds">What it maintains</a><a href="#method">How it works</a></nav>
+<div class="nav-actions"><a class="login-link" href="/access">Client login</a><a class="button button-gold" href="#nodus-guest-form">Use Nodus <span>↗</span></a></div>
 <button class="mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
 </header>
-<nav class="mobile-nav" hidden aria-label="Mobile navigation"><a href="#system">System</a><a href="#feeds">Feeds</a><a href="#method">Method</a><a href="/access">Log in</a><a href="/contact">Request access</a></nav>
+<nav class="mobile-nav" hidden aria-label="Mobile navigation"><a href="#system">Intelligence</a><a href="#feeds">What it maintains</a><a href="#method">How it works</a><a href="/access">Client login</a></nav>
 <main>
-<section class="hero" id="system"><div class="hero-copy">
-<div class="eyebrow"><i></i> BUSINESS REALITY &amp; EXECUTION SYSTEM</div>
-<h1>Know what matters.<br><em>Move it forward.</em></h1>
-<p class="hero-lede">NODUS maintains a connected view of business commitments, evidence and execution — then delivers the intelligence and work products needed to act.</p>
-<div class="hero-actions"><a class="button button-gold button-large" href="/access">Enter NODUS <span>↗</span></a><a class="text-link" href="#feeds">Explore the operating feeds <span>↓</span></a></div>
-<div class="hero-foot"><span>Evidence before assertion</span><span>Execution with oversight</span><span>Outcomes with a record</span></div>
-</div><div class="hero-art" aria-label="NODUS system architecture">
-<div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span><small>INTELLIGENCE ENGINE</small></div>
-<div class="node node-top"><small>01 / SIGNALS</small><b>Business reality</b><span>Events · evidence · context</span></div><div class="node node-right"><small>02 / REASONING</small><b>What matters</b><span>Priority · risk · opportunity</span></div><div class="node node-bottom"><small>03 / EXECUTION</small><b>Work advanced</b><span>Assets · review · outcomes</span></div><div class="orbit-caption">A CONTINUOUS OPERATING LOOP</div>
-</div></section>
+<section class="hero hero-composer" id="system">
+<div class="hero-copy">
+<div class="eyebrow"><i></i> BUSINESS REALITY &amp; EXECUTION INTELLIGENCE</div>
+<h1>Your business has work that matters. <em>Give it an intelligence that helps get it done.</em></h1>
+<p class="hero-lede">Understand your business, develop useful operational assets, coordinate essential work, and keep improving them as reality changes.</p>
+<div class="hero-proof"><span>Evidence before assertion</span><span>Unknowns stay unknown</span><span>Human approval for consequential actions</span></div>
+</div>
+<section class="intelligence-composer" aria-labelledby="composer-title">
+<div class="composer-top"><div><span class="composer-kicker">NODUS / INTELLIGENCE</span><h2 id="composer-title">Start with the work.</h2></div><span class="composer-mode">PRIVATE DATA NOT REQUIRED</span></div>
+<form id="nodus-guest-form">
+<label class="sr-only" for="nodus-command">What would you like Nodus to work on?</label>
+<textarea id="nodus-command" name="objective" maxlength="2400" required placeholder="What would you like Nodus to work on?&#10;&#10;For example: We run a software consultancy. We keep losing track of customer renewals." aria-describedby="composer-boundary"></textarea>
+<div class="composer-controls">
+<label class="composer-file" for="nodus-files">＋ Attach files <input id="nodus-files" type="file" accept=".csv,.txt,.md,text/csv,text/plain,text/markdown" multiple></label>
+<label class="composer-context" for="nodus-context">Add business context</label>
+<select id="nodus-work-type" aria-label="Select a type of work"><option value="auto">Determine the work type</option><option value="renewals">Customer renewals</option><option value="proposals">Proposal follow-through</option><option value="delivery">Delivery commitments</option><option value="operations">Operational process</option></select>
+</div>
+<textarea id="nodus-context" class="composer-context-input" rows="2" maxlength="1200" placeholder="Optional: business model, team, process or constraints" aria-label="Additional business context"></textarea>
+<div id="nodus-file-list" class="composer-file-list" aria-live="polite">CSV, TXT and Markdown files are read in this browser tab. Files are not uploaded.</div>
+<div class="composer-submit"><p id="composer-boundary">A limited first-use workspace. No account needed to create this temporary draft. Do not enter passwords, payment details or highly sensitive records.</p><button class="button button-gold button-large" type="submit">Use Nodus <span>↗</span></button></div>
+</form>
+<div id="nodus-result" class="guest-result" aria-live="polite" hidden></div>
+</section>
+</section>
 <section class="statement"><div class="eyebrow">THE PRODUCT</div><p>Not another place to ask an AI a question. <strong>A system that keeps business reality visible and turns intelligence into accountable work.</strong></p></section>
-<section class="feeds-section" id="feeds"><div class="section-heading"><div><div class="eyebrow">THE OPERATING EXPERIENCE</div><h2>Four feeds.<br><em>One business context.</em></h2></div><p>Each feed has a distinct job. All four draw from the same organization-scoped records, evidence and intelligence cycle.</p></div>
+<section class="feeds-section" id="feeds"><div class="section-heading"><div><div class="eyebrow">THE OPERATING EXPERIENCE</div><h2>Six connected views.<br><em>One business context.</em></h2></div><p>Each feed has a distinct job. All four draw from the same organization-scoped records, evidence and intelligence cycle.</p></div>
 <div class="feed-grid">
-<article class="feed-card feed-featured"><div class="feed-index">01 / DAILY</div><div class="feed-icon">◷</div><h3>Daily Briefings</h3><p>What changed. What matters now. What needs attention. A concise operating brief grounded in the latest recorded business activity.</p><div class="feed-meta"><span>Priorities</span><span>Risks</span><span>Next actions</span></div><a href="/access">Open workspace <span>↗</span></a></article>
-<article class="feed-card"><div class="feed-index">02 / WEEKLY</div><div class="feed-icon">▤</div><h3>Weekly Reports</h3><p>Patterns and movement across the week: commitments advanced, exposure changed, opportunities emerged and outcomes recorded.</p><div class="feed-meta"><span>Trends</span><span>Performance</span><span>Outcomes</span></div><a href="/access">Open workspace <span>↗</span></a></article>
-<article class="feed-card"><div class="feed-index">03 / DELIVERY</div><div class="feed-icon">▧</div><h3>Generated Assets</h3><p>Persistent business work products: commitment maps, execution queues, risk registers, operational memory and outcome records.</p><div class="feed-meta"><span>Generated</span><span>Source-linked</span><span>Maintained</span></div><a href="/access">Open workspace <span>↗</span></a></article>
+<article class="feed-card feed-featured"><div class="feed-index">01 / DAILY</div><div class="feed-icon">◷</div><h3>Today</h3><p>What changed. What matters now. What needs attention. A concise operating brief grounded in the latest recorded business activity.</p><div class="feed-meta"><span>Priorities</span><span>Risks</span><span>Next actions</span></div><a href="/access">Open workspace <span>↗</span></a></article>
+<article class="feed-card"><div class="feed-index">02 / WEEKLY</div><div class="feed-icon">▤</div><h3>Reports</h3><p>Patterns and movement across the week: commitments advanced, exposure changed, opportunities emerged and outcomes recorded.</p><div class="feed-meta"><span>Trends</span><span>Performance</span><span>Outcomes</span></div><a href="/access">Open workspace <span>↗</span></a></article>
+<article class="feed-card"><div class="feed-index">03 / DELIVERY</div><div class="feed-icon">▧</div><h3>Assets</h3><p>Persistent business work products: commitment maps, execution queues, risk registers, operational memory and outcome records.</p><div class="feed-meta"><span>Generated</span><span>Source-linked</span><span>Maintained</span></div><a href="/access">Open workspace <span>↗</span></a></article>
 <article class="feed-card"><div class="feed-index">04 / INTERACTION</div><div class="feed-icon">⌁</div><h3>Intelligence</h3><p>A conversational control surface for examining evidence, introducing business signals and directing the system. Useful, but never the whole product.</p><div class="feed-meta"><span>Investigate</span><span>Instruct</span><span>Review</span></div><a href="/access">Open workspace <span>↗</span></a></article>
 </div><p class="integrity-note"><span>↳</span> Customer feeds use only the records and evidence available to their workspace. Missing evidence stays visible as missing; business data is never fabricated.</p>
 </section>
@@ -44,7 +58,7 @@
 <article><span>03</span><div><h3>Prepare the work</h3><p>Assign bounded internal work, generate useful assets and route consequential actions for review.</p></div><b>EXECUTION</b></article>
 <article><span>04</span><div><h3>Verify the result</h3><p>Record what happened, attach evidence and distinguish completed work from verified outcomes.</p></div><b>VERIFICATION</b></article>
 </div></section>
-<section class="access-section"><div><div class="eyebrow">NODUS / CUSTOMER WORKSPACE</div><h2>See your business<br><em>as it actually is.</em></h2><p>Access is provisioned directly. Daily briefings, weekly reports and maintained operational assets are part of the paid service — built from your business context, not a public sample environment.</p></div><div class="access-actions"><a class="button button-gold button-large" href="/contact">Request access <span>↗</span></a><a class="text-link" href="/access">Already have access? Log in →</a></div></section>
+<section class="access-section"><div><div class="eyebrow">NODUS / CUSTOMER WORKSPACE</div><h2>See your business<br><em>as it actually is.</em></h2><p>Start with a limited operational draft. Create a secure account only when you choose to save private business records or enable ongoing maintenance.</p></div><div class="access-actions"><a class="button button-gold button-large" href="#nodus-guest-form">Use Nodus <span>↗</span></a><a class="text-link" href="/access">Already have access? Log in →</a></div></section>
 </main>
 <footer class="site-footer"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a><span>Business reality. Intelligence. Execution.</span><a href="/contact">Contact ↗</a><span>© 2026 NODUS</span></footer>
 </body></html>
