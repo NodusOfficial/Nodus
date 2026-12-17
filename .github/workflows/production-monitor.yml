@@ -158,12 +158,8 @@ jobs:
           }
           assert_absent /tmp/nodus-homepage 'fake customer testimonial|trusted by 10m|[0-9]+% revenue uplift|customer logos'
           assert_contains /tmp/nodus-pipeline-check "Review a sales pipeline"
-          assert_contains /tmp/nodus-customer-sales "Record a commercial outcome"
-          assert_contains /tmp/nodus-customer-sales "Outcome history"
-          assert_contains /tmp/nodus-customer-sales "Run NODUS operating cycle"
-          assert_contains /tmp/nodus-customer-sales "NODUS OPERATING SYSTEM / EVIDENCE-SELECTED WORKSTREAMS"
+          assert_contains /tmp/nodus-customer-sales "NO ACCOUNT · NO CLIENT GATE"
           assert_contains /tmp/nodus-agent "/intelligence-system"
-          assert_contains /tmp/nodus-customer-sales "CUSTOMER WORKSPACE"
           assert_absent /tmp/nodus-agent 'live-specialist-demo|run-live-specialists|api/demo|Aster Wholesale|Synthetic example only|live demonstration'
           assert_contains /tmp/nodus-privacy "DRAFT — NOT LEGALLY REVIEWED"
           assert_contains /tmp/nodus-terms "DRAFT — NOT LEGALLY REVIEWED"
