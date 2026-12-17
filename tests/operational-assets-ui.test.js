@@ -11,7 +11,7 @@ test("operational assets expose provenance, version history, verification and ou
  assert.match(workspace,/data-asset-verify/);
  assert.match(workspace,/wireAssetVerifications\(\)/);
  assert.match(workspace,/Add an evidence reference when scoring outcome improvement/);
- assert.match(workspace,/No aggregate confidence score/);
+ assert.match(workspace,/invent an aggregate confidence score/);
  assert.match(styles,/\.asset-verify-form/);
  assert.match(styles,/\.asset-history/);
 });
