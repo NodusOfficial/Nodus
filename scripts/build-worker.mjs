@@ -50,16 +50,12 @@ workspace = workspace.replaceAll("NODUS", "SOVRETH");
 assets["workspace.html"] = workspace;
 for (const [path, content] of Object.entries(assets)) {
   if (!path.endsWith(".html")) continue;
-  const scripts = [];
-  let html = content.replace(/<script\\b[\\s\\S]*?<\\/script>/gi, block => {
-    scripts.push(block);
-    return "__SOVRETH_SCRIPT_" + (scripts.length - 1) + "__";
-  });
-  html = html.replace(/<title>([^<]*)<\\/title>/i, (_m, title) => "<title>" + title.replaceAll("NODUS", "SOVRETH") + "</title>");
-  html = html.replace(/>([^<>]*?)NODUS([^<>]*?)</g, (_m, before, after) => ">" + before + "SOVRETH" + after + "<");
+  let html = content;
+  html = html.replace(/<title>([^<]*)<\/title>/i, (_m, title) => "<title>" + title.replaceAll("NODUS", "SOVRETH") + "</title>");
+  html = html.replace(/<(h1|h2|h3|p|button|small|span|a|label)([^>]*)>([^<]*)<\/\1>/gi, (_m, tag, attrs, text) => "<" + tag + attrs + ">" + text.replaceAll("NODUS", "SOVRETH") + "</" + tag + ">");
+  html = html.replace(/class="brand-word">N<span>O<\/span>DUS<\/span>/g, 'class="brand-word">SOVRETH</span>');
   html = html.replaceAll('alt="NODUS"', 'alt="SOVRETH"');
   html = html.replaceAll(logoDataUri, "/sovreth-mark.svg").replaceAll("/nodus-mark.svg", "/sovreth-mark.svg");
-  html = html.replace(/__SOVRETH_SCRIPT_(\\d+)__/g, (_m, index) => scripts[Number(index)]);
   assets[path] = html;
 }
 
