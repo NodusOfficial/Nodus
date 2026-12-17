@@ -37,7 +37,7 @@ jobs:
           done
           echo "::error::Production did not serve expected commit $expected."
           exit 1
-      - name: Verify the actual public workbench
+      - name: Verify the Sovreth website and public workbench
         shell: bash
         run: |
           set -euo pipefail
@@ -55,37 +55,30 @@ jobs:
           }
           fetch_page "/" /tmp/nodus-monitor/home.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
+          fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
+          fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
           fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
           fetch_page "/micro-work.css" /tmp/nodus-monitor/micro-work.css
           fetch_page "/product" /tmp/nodus-monitor/product.html
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
-          grep -Fq 'data-micro-form' /tmp/nodus-monitor/home.html
-          grep -Fq 'name="task"' /tmp/nodus-monitor/home.html
-          grep -Fq 'name="input"' /tmp/nodus-monitor/home.html
+          grep -Fq 'SOVRETH' /tmp/nodus-monitor/home.html
+          grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
+          grep -Fq 'ILLUSTRATIVE VIEW' /tmp/nodus-monitor/home.html
+          grep -Fq 'NOT A LIVE WORKSPACE' /tmp/nodus-monitor/home.html
+          grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
+          grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
+          grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
+          grep -Fq 'SOVRETH' /tmp/nodus-monitor/work.html
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
-          grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/home.html
-          if grep -Eiq 'secure sign-in|client access|client gate|log in|sign in|password recovery|NO ACCOUNT' /tmp/nodus-monitor/home.html; then
-            echo "::error::The public homepage must not present an access or login gate."
+          grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/work.html
+          if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
+            echo "::error::The public homepage must not be a private login screen."
             exit 1
           fi
-          echo "PASS homepage is the real task interface, not a product concept or login screen."
-          for path in "/access" "/workspace" "/feed" "/customer.html" "/customer-sales.html"; do
-            fetch_page "$path" /tmp/nodus-monitor/legacy.html
-            grep -Fq 'data-micro-form' /tmp/nodus-monitor/legacy.html
-            if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/legacy.html; then
-              echo "::error::Legacy route $path still exposes a private login screen."
-              exit 1
-            fi
-          done
-          access_code="$(curl --silent --show-error --output /tmp/nodus-monitor/access-file.html --write-out '%{http_code}' "$base/access.html")"
-          if grep -Eiq 'secure sign-in|Send secure sign-in link|password recovery|client access' /tmp/nodus-monitor/access-file.html; then
-            echo "::error::Legacy access.html still exposes a private access screen."
-            exit 1
-          fi
-          if [ "$access_code" -ge 500 ]; then
-            echo "::error::Legacy access.html returned unexpected HTTP $access_code."
-            exit 1
-          fi
+          fetch_page "/access" /tmp/nodus-monitor/access.html
+          grep -Fq 'SOVRETH' /tmp/nodus-monitor/access.html
+          grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
+          echo "PASS Sovreth product homepage, separate live workbench and client access route."
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
