@@ -123,3 +123,13 @@ body.sovreth-public .content-card ul{padding-left:18px!important}
  body.sovreth-public .nav-wrap .nav-actions{display:none!important}
  body.sovreth-public .nav-wrap .menu-toggle{display:block!important;margin-left:auto!important;background:transparent!important;border:1px solid var(--sv-strong)!important;color:var(--sv-ink)!important;padding:8px 11px!important}
 }
+
+/* Replace generic card grids with an editorial operating index. */
+.sv-map{display:block;border-top:1px solid var(--sv-line)}
+.sv-map-card{display:grid;grid-template-columns:minmax(160px,.34fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:6vw;row-gap:7px;align-items:start;min-height:0;padding:24px 0;border:0;border-bottom:1px solid var(--sv-line);border-radius:0;background:transparent;transform:none!important}
+.sv-map-card:hover{border-color:var(--sv-line-strong);transform:none}
+.sv-map-card small{grid-column:1;grid-row:1;padding-top:5px}
+.sv-map-card h3{grid-column:2;grid-row:1;margin:0}
+.sv-map-card p{grid-column:2;max-width:720px}
+.sv-map-card-wide{grid-column:auto;min-height:0}
+@media(max-width:680px){.sv-map-card{grid-template-columns:1fr;row-gap:7px;padding:19px 0}.sv-map-card small,.sv-map-card h3,.sv-map-card p{grid-column:1}.sv-map-card small{grid-row:auto}.sv-map-card h3{font-size:21px}}
