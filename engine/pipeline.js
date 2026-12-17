@@ -5,6 +5,7 @@
 // Deterministic code decides constraints, comparisons, permissions and verification.
 // AI text is never treated as proof that an action succeeded.
 import { classifyAction, evaluatePermission, evaluateSpendLimit } from "./permissions.js";
+import { buildIntelligenceAssessment } from "./intelligence.js";
 
 export const STEPS = ["understand", "retrieve", "gather_evidence", "constraints", "options", "compare", "select", "decompose", "execute", "verify", "record", "update_memory"];
 
@@ -41,11 +42,26 @@ export async function runPipeline(request, a) {
   t.push(trace(step, { option_count: options.length, options: options.map(o => ({ id: o.id, type: o.action?.type, title: o.title })) }));
 
   step = "compare";
-  const comparison = a.compareOptions ? await a.compareOptions({ options, evidence, constraints }) : compareOptions(options, request.context || {});
-  t.push(trace(step, { ranked: comparison.map(o => ({ id: o.id, priority_score: o.priority_score })) }));
+  const baseline = compareOptions(options, request.context || {});
+  const decisionContext = {
+   ...(request.context || {}),
+   outcome_history: request.data?.outcome_history ?? request.context?.outcome_history ?? [],
+   causal_graph: request.data?.causal_graph ?? request.context?.causal_graph ?? {},
+   resource_budget: request.data?.resource_budget ?? request.context?.resource_budget,
+   max_actions: request.data?.max_actions ?? request.context?.max_actions ?? 1
+  };
+  const intelligence = await buildIntelligenceAssessment(baseline, decisionContext, { quantumBackend: a.quantumBackend });
+  const comparison = a.compareOptions ? await a.compareOptions({ options, evidence, constraints, intelligence }) : intelligence.ranked_options;
+  t.push(trace(step, {
+   ranked: comparison.map(o => ({ id: o.id, priority_score: o.priority_score, expected_utility: o.expected_utility })),
+   portfolio: intelligence.portfolio,
+   causal_impact_count: intelligence.causal_impact.impacts.length,
+   quantum: intelligence.optimization_benchmark.quantum_backend_status,
+   quantum_hardware_used: intelligence.optimization_benchmark.quantum_hardware_used
+  }));
 
   step = "select";
-  const selected = comparison[0];
+  const selected = comparison.find(option => intelligence.portfolio.selected_ids.includes(option.id)) || comparison[0];
   const permission = a.checkPermission ? await a.checkPermission(selected) : { decision: "approval_required", tier: classifyAction(selected.action?.type), reason: "No permission adapter configured; restrictive default applies." };
   t.push(trace(step, { selected_id: selected.id, permission }));
 
