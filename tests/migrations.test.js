@@ -45,3 +45,16 @@ test("specialist runtime stores tenant-scoped jobs, steps and reviewable assets"
  assert.match(sql,/review_status IN \('draft','accepted','rejected'\)/);
  assert.match(sql,/customer_agent_assets_workspace_idx/);
 });
+
+test("guest intelligence asset migration is isolated, typed and expiring",async()=>{
+ const sql=await readFile(new URL("../schema/0022_guest_intelligence_assets.sql",import.meta.url),"utf8");
+ assert.match(sql,/guest_intelligence_sessions/);
+ assert.match(sql,/guest_operational_assets/);
+ assert.match(sql,/guest_session_id TEXT NOT NULL REFERENCES guest_intelligence_sessions\(id\) ON DELETE CASCADE/);
+ assert.match(sql,/customer_id TEXT/);
+ assert.match(sql,/contract_id TEXT/);
+ assert.match(sql,/renewal_date TEXT/);
+ assert.match(sql,/contract_value REAL/);
+ assert.match(sql,/verification_status TEXT NOT NULL DEFAULT 'unverified'/);
+ assert.match(sql,/expires_at TEXT NOT NULL/);
+});

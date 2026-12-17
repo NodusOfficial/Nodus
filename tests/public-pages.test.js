@@ -29,7 +29,7 @@ test("public editorial pages use the shared dark design system",async()=>{
 
 test("homepage presents NODUS as a real intelligence and execution system",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","Execution with oversight","Outcomes with a record"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["BUSINESS REALITY &amp; EXECUTION INTELLIGENCE","Today","Reports","Assets","Intelligence","Evidence before assertion","Unknowns stay unknown","Human approval for consequential actions"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
  for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
  assert.match(html,/href="\/nodus-redesign\.css"/);
@@ -138,4 +138,33 @@ test("public agent page leads to the real customer workspace without synthetic d
  assert.match(page,/href="\/contact"/);
  assert.doesNotMatch(page,/live-specialist-demo|run-live-specialists|api\/demo|Aster Wholesale|Synthetic example only|live demonstration/i);
  assert.doesNotMatch(build,/"operating-cycle\.html"|"demo\.html"/);
+});
+
+test("homepage begins with a usable first-use Intelligence composer connected to the guest asset API",async()=>{
+ const html=await readFile(resolve(root,"index.html"),"utf8");
+ const js=await readFile(resolve(root,"nodus-redesign.js"),"utf8");
+ const css=await readFile(resolve(root,"nodus-redesign.css"),"utf8");
+ const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
+ for(const phrase of ["Your business has work that matters.","Give it an intelligence that helps get it done.","What would you like Nodus to work on?","Attach files","Add business context","Use Nodus"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ assert.match(html,/id="nodus-guest-form"/);
+ assert.match(html,/id="nodus-files"[^>]*accept="\.csv,\.txt,\.md/);
+ assert.match(js,/fetch\("\/api\/guest\/renewal"/);
+ assert.match(js,/asset\.interpretation/);
+ assert.match(js,/localAttachments/);
+ assert.match(js,/No customer account or private integration was accessed/);
+ assert.match(js,/session expires after two hours/);
+ assert.match(js,/Export draft/);
+ assert.match(js,/URL\.createObjectURL/);
+ assert.match(css,/\.intelligence-composer/);
+ assert.match(css,/\.guest-result/);
+ assert.match(build,/handleGuestRenewal/);
+ assert.match(build,/api\/guest\/renewal/);
+ for(const view of ["Today","Reports","Assets","Operations","Activity","Intelligence"])assert.ok(html.includes("<h3>"+view+"</h3>"),"missing product view "+view);
+ assert.doesNotMatch(html,/href="\/access"[^>]*>Enter NODUS/);
+});
+
+test("authenticated workspace exposes the six primary operating destinations",async()=>{
+ const html=await readFile(resolve(root,"workspace.html"),"utf8");
+ const expected=[["Today","/daily-briefings"],["Assets","/assets"],["Operations","/tasks"],["Reports","/weekly-reports"],["Activity","/feed"],["Intelligence","/intelligence"]];
+ for(const [label,path] of expected)assert.ok(html.includes('href="'+path+'" data-route="'+path+'">'+label+'</a>'),"missing workspace destination "+label);
 });
