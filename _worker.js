@@ -266,6 +266,7 @@ async function handleApi(request, env) {
       status: publicServiceReady ? "public-micro-work-available" : "public-service-unavailable",
       mode: "open-public-micro-work",
       capabilities: {
+        productionDeploymentVerified,
         publicMicroWork: publicServiceReady,
         accountRequired: false,
         clientAccessRequired: false,
