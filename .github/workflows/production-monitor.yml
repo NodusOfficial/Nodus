@@ -1,4 +1,4 @@
-name: NODUS public workbench monitor
+name: NODUS Model UNO production monitor
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nodus-public-workbench-monitor
+  group: nodus-model-uno-monitor
   cancel-in-progress: true
 
 jobs:
@@ -55,15 +55,14 @@ jobs:
           }
           fetch_page "/" /tmp/nodus-monitor/home.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
-          fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
-          fetch_page "/micro-work.css" /tmp/nodus-monitor/micro-work.css
+          fetch_page "/model-uno.js" /tmp/nodus-monitor/model-uno.js
+          fetch_page "/model-uno.css" /tmp/nodus-monitor/model-uno.css
           fetch_page "/product" /tmp/nodus-monitor/product.html
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
-          grep -Fq 'data-micro-form' /tmp/nodus-monitor/home.html
-          grep -Fq 'name="task"' /tmp/nodus-monitor/home.html
-          grep -Fq 'name="input"' /tmp/nodus-monitor/home.html
-          grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
-          grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/home.html
+          grep -Fq 'id="uno-input"' /tmp/nodus-monitor/home.html
+          grep -Fq 'MODEL UNO' /tmp/nodus-monitor/home.html
+          grep -Fq 'api/model-uno/analyse' /tmp/nodus-monitor/model-uno.js
+          grep -Fq 'INDEPENDENT CORE' /tmp/nodus-monitor/home.html
           if grep -Eiq 'secure sign-in|client access|client gate|log in|sign in|password recovery|NO ACCOUNT' /tmp/nodus-monitor/home.html; then
             echo "::error::The public homepage must not present an access or login gate."
             exit 1
@@ -71,7 +70,7 @@ jobs:
           echo "PASS homepage is the real task interface, not a product concept or login screen."
           for path in "/access" "/workspace" "/feed" "/customer.html" "/customer-sales.html"; do
             fetch_page "$path" /tmp/nodus-monitor/legacy.html
-            grep -Fq 'data-micro-form' /tmp/nodus-monitor/legacy.html
+            grep -Fq 'id="uno-input"' /tmp/nodus-monitor/legacy.html
             if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/legacy.html; then
               echo "::error::Legacy route $path still exposes a private login screen."
               exit 1
@@ -91,9 +90,9 @@ jobs:
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
           const caps = health.capabilities || {};
-          const required = ["publicMicroWork", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified"];
+          const required = ["modelUno", "externalModels", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified"];
           const missing = required.filter((key) => caps[key] !== true);
-          if (health.mode !== "open-public-micro-work" || health.status !== "public-micro-work-available" || missing.length) {
+          if (health.mode !== "independent-model-uno" || health.status !== "model-uno-available" || missing.length || caps.externalModels !== false) {
             console.error(JSON.stringify({status:health.status,mode:health.mode,missing,capabilities:caps},null,2));
             process.exit(1);
           }
@@ -101,15 +100,15 @@ jobs:
             console.error("The public task release must not claim continuity, integrations or external execution.");
             process.exit(1);
           }
-          console.log("PASS health: live AI binding and public usage protection are available; continuity remains outside this release.");
+          console.log("PASS health: independent Model UNO and public usage protection are available; external models are not required.");
           NODE
-      - name: Run one real public micro-task
+      - name: Run one real Model UNO analysis
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
-          code="$(curl --silent --show-error --output /tmp/nodus-task.json --write-out '%{http_code}' --request POST "$base/api/public/work" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"task":"summarize","input":"A wholesale supplier receives orders from retailers. Some orders have incomplete delivery dates. The operations team reviews exceptions each morning and contacts the relevant account owner before changing the schedule."}')"
+          code="$(curl --silent --show-error --output /tmp/nodus-task.json --write-out '%{http_code}' --request POST "$base/api/model-uno/analyse" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"input":"A wholesale supplier promised a revised quotation by 2026-12-15. Owner: Maya Chen. The invoice payment is due tomorrow."}')"
           if [ "$code" != "200" ]; then
             echo "::error::A real NODUS public task failed with HTTP $code."
             cat /tmp/nodus-task.json
@@ -118,10 +117,10 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const result = JSON.parse(readFileSync("/tmp/nodus-task.json", "utf8"));
-          if (result.ok !== true || typeof result.result !== "string" || !result.result.trim() || result.execution?.persisted !== false || result.execution?.external_actions !== false) {
+          if (result.ok !== true || result.analysis?.engine !== "NODUS Model UNO" || result.analysis?.external_models_used !== false || result.analysis?.commitments?.length !== 2) {
             console.error("Public micro-task response failed its result and statelessness contract.");
             process.exit(1);
           }
-          console.log("PASS live public task: " + result.execution.service + " / " + result.execution.model);
-          console.log("PASS non-persistence and no external actions confirmed.");
+          console.log("PASS live independent analysis: " + result.analysis.engine + " / " + result.analysis.method);
+          console.log("PASS no external model dependency; no external actions claimed.");
           NODE
