@@ -48,8 +48,8 @@ for (const path of publicPages) {
 
 // The React homepage is built independently, then embedded into the same Worker manifest.
 // Other public URLs remain their existing documents and retain their current route contracts.
-const reactIndex = await readFile("react-dist/index.html", "utf8");
-assets["index.html"] = reactIndex;
+// The public workbench is the product homepage. The React concept site is not the entry point.
+assets["index.html"] = assets["micro-work.html"];
 const addReactAssets = async (directory, prefix = "") => {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const relative = prefix ? prefix + "/" + entry.name : entry.name;
@@ -81,7 +81,7 @@ if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must 
 const firstLineEnd = worker.indexOf("\n");
 if (firstLineEnd < 0) throw new Error("STATIC_ASSETS declaration must occupy one line");
 worker = marker + JSON.stringify(assets) + ";\n" + worker.slice(firstLineEnd + 1);
-const newRoutes = 'const routeAssets = { "/billing/return":"billing-return.html", "/billing/cancel":"billing-cancel.html", "/access":"micro-work.html", "/work":"micro-work.html", "/workspace":"micro-work.html", "/feed":"micro-work.html", "/opportunities":"micro-work.html", "/commitments":"micro-work.html", "/risks":"micro-work.html", "/clients":"micro-work.html", "/projects":"micro-work.html", "/tasks":"micro-work.html", "/memory":"micro-work.html", "/insights":"micro-work.html", "/reports":"micro-work.html", "/daily-briefings":"micro-work.html", "/weekly-reports":"micro-work.html", "/settings":"micro-work.html", "/assets":"micro-work.html", "/intelligence":"micro-work.html", "/customer.html":"micro-work.html", "/customer-sales.html":"micro-work.html", "/product":"product.html", "/intelligence-system":"intelligence.html", "/product-assets":"product-assets.html", "/work-products":"product-assets.html", "/docs":"docs.html", "/trust":"trust.html", "/signup":"contact.html", "/billing/complete":"billing-complete.html", "/how-it-works":"product.html", "/architecture":"product.html", "/system":"product.html", "/platform":"product.html", "/agent":"intelligence.html", "/engagement":"pricing.html", "/pricing":"pricing.html", "/demo":"index.html", "/contact":"contact.html" };';
+const newRoutes = 'const routeAssets = { "/access":"index.html", "/work":"index.html", "/workspace":"index.html", "/feed":"index.html", "/opportunities":"index.html", "/commitments":"index.html", "/risks":"index.html", "/clients":"index.html", "/projects":"index.html", "/tasks":"index.html", "/memory":"index.html", "/insights":"index.html", "/reports":"index.html", "/daily-briefings":"index.html", "/weekly-reports":"index.html", "/settings":"index.html", "/assets":"index.html", "/intelligence":"index.html", "/customer.html":"index.html", "/customer-sales.html":"index.html", "/product":"product.html", "/intelligence-system":"intelligence.html", "/product-assets":"product-assets.html", "/work-products":"product-assets.html", "/docs":"docs.html", "/trust":"trust.html", "/signup":"index.html", "/billing/return":"index.html", "/billing/cancel":"index.html", "/billing/complete":"index.html", "/how-it-works":"product.html", "/architecture":"product.html", "/system":"product.html", "/platform":"product.html", "/agent":"intelligence.html", "/engagement":"index.html", "/pricing":"index.html", "/demo":"index.html", "/contact":"index.html" };';
 const routeMapPattern = /const routeAssets = \{[^}]*\};/;
 if (!routeMapPattern.test(worker)) throw new Error("Expected routeAssets declaration was not found");
 worker = worker.replace(routeMapPattern, newRoutes);
