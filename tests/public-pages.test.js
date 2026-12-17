@@ -140,26 +140,25 @@ test("public agent page leads to the real customer workspace without synthetic d
  assert.doesNotMatch(build,/"operating-cycle\.html"|"demo\.html"/);
 });
 
-test("homepage begins with a usable first-use Intelligence composer and an honest ephemeral asset",async()=>{
+test("homepage begins with a usable first-use Intelligence composer connected to the guest asset API",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
  const js=await readFile(resolve(root,"nodus-redesign.js"),"utf8");
  const css=await readFile(resolve(root,"nodus-redesign.css"),"utf8");
- for(const phrase of ["Your business has work that matters.","Give it an intelligence that helps get it done.","What would you like Nodus to work on?","Attach files","Add business context","Use Nodus","Export draft"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
+ for(const phrase of ["Your business has work that matters.","Give it an intelligence that helps get it done.","What would you like Nodus to work on?","Attach files","Add business context","Use Nodus"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
  assert.match(html,/id="nodus-guest-form"/);
  assert.match(html,/id="nodus-files"[^>]*accept="\.csv,\.txt,\.md/);
- assert.match(js,/verificationStatus:"unverified"/);
- assert.match(js,/contractId:null/);
- assert.match(js,/renewalDate:null/);
- assert.match(js,/No private integration was accessed/);
- assert.match(js,/Ephemeral browser memory/);
- assert.match(js,/Export is local/);
- assert.match(js,/uploadedRows/);
- assert.match(js,/history:\[\{version:1/);
- assert.match(js,/maintenancePolicyId:null/);
+ assert.match(js,/fetch\("\/api\/guest\/renewal"/);
+ assert.match(js,/asset\.interpretation/);
+ assert.match(js,/localAttachments/);
+ assert.match(js,/No customer account or private integration was accessed/);
+ assert.match(js,/session expires after two hours/);
  assert.match(js,/Export draft/);
- assert.match(js,/URL.createObjectURL/);
+ assert.match(js,/URL\.createObjectURL/);
  assert.match(css,/\.intelligence-composer/);
  assert.match(css,/\.guest-result/);
+ assert.match(build,/handleGuestRenewal/);
+ assert.match(build,/api\/guest\/renewal/);
  for(const view of ["Today","Reports","Assets","Operations","Activity","Intelligence"])assert.ok(html.includes("<h3>"+view+"</h3>"),"missing product view "+view);
  assert.doesNotMatch(html,/href="\/access"[^>]*>Enter NODUS/);
 });
