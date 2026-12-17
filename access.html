@@ -1,2 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><link rel="canonical" href="/"><title>NODUS — Public Workbench</title></head><body><p><a href="/">Open the NODUS workbench</a></p></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06070A"><meta name="robots" content="noindex,nofollow">
+<title>NODUS — Secure workspace access</title>
+<link rel="icon" href="/assets/nodus-mark.svg">
+<link rel="stylesheet" href="/access.css">
+</head>
+<body>
+<main class="access-shell">
+<a class="access-brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-mark.svg" alt=""><span>NODUS</span></a>
+<section class="access-panel">
+<p class="eyebrow">PRIVATE BUSINESS WORKSPACE</p>
+<h1>Continue to your operations.</h1>
+<p class="access-intro">Use your email to receive a secure sign-in link. Your business records stay inside your authenticated workspace.</p>
+<form id="access-form">
+<label for="email">Work email</label>
+<input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254" required>
+<button id="submit-access" type="submit">Send secure sign-in link</button>
+<p id="access-status" class="access-status" role="status" aria-live="polite"></p>
+</form>
+<p class="access-note">No password is collected here. The sign-in link expires. Do not forward it to anyone.</p>
+<a class="back-link" href="/">← Return to the public NODUS workbench</a>
+</section>
+<footer>Persistent business intelligence requires an authenticated, isolated workspace.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
+<script src="/access.js"></script>
+</body>
+</html>

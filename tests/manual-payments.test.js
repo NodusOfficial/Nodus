@@ -48,5 +48,5 @@ test("legacy customer activation is retained internally but no longer exposed as
  const source=await readFile(new URL("../customer.html",import.meta.url),"utf8");
  assert.match(source,/Activate your private workspace/);assert.match(source,/accept-invite/);assert.doesNotMatch(source,/redeem-code|access code/i);
  const r=await worker.fetch(new Request("https://nodus.example/customer.html?invite=example"),{});const html=await r.text();
- assert.match(html,/data-micro-form/);assert.doesNotMatch(html,/secure sign-in|password recovery|client access/i);
+ assert.match(html,/NODUS — Intelligence workspace/);assert.match(html,/workspace\.js/);assert.doesNotMatch(html,/Activate your private workspace|accept-invite/);
 });

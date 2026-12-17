@@ -24,10 +24,10 @@ test("legacy briefing implementation is retained internally while public routes 
   assert.ok(ui.includes("Opportunities in workspace"));
   assert.ok(html.includes('data-route="/daily-briefings"'));
   assert.ok(html.includes('data-route="/weekly-reports"'));
-  assert.ok(build.includes('"/daily-briefings":"index.html"'));
-  assert.ok(build.includes('"/weekly-reports":"index.html"'));
-  assert.ok(worker.includes('"/daily-briefings":"index.html"'));
-  assert.ok(worker.includes('"/weekly-reports":"index.html"'));
+  assert.ok(build.includes('"/daily-briefings":"workspace.html"'));
+  assert.ok(build.includes('"/weekly-reports":"workspace.html"'));
+  assert.ok(worker.includes('"/daily-briefings":"workspace.html"'));
+  assert.ok(worker.includes('"/weekly-reports":"workspace.html"'));
 });
 
 test("weekly briefing schedule is independently registered for Monday UTC", async () => {
