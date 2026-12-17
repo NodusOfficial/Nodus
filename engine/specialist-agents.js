@@ -255,15 +255,14 @@ function buildDeterministicPipelineDiagnostics({ leads, sourceIndex, now }) {
   const report = ["## Pipeline exceptions", "Records reviewed: " + leads.length + ". Records with configured exceptions: " + issueRows.length + ".", ...exceptionLines, "", "## Interpretation limits", "This report checks only the supplied fields and deterministic date rules. Missing fields are data-quality gaps, not proof that an event did not occur. No revenue or customer statement was independently verified."].join("\n");
   const checklist = ["## Record-quality checks", "- Confirm each opportunity has a current stage.", "- Confirm each active opportunity has a specific next action.", "- Reconcile next_follow_up_at against the authoritative calendar or CRM.", "- Reconcile last_contacted_at against recorded activity.", "- Confirm deal value and currency before using them in forecasts.", "", "## Records flagged", ...(issueRows.length ? issueRows.map(row => "- " + row.label + ": " + row.issues.map(issue => issue.title).join("; ")) : ["- No configured record-quality gap was detected."]), "", "These checks do not replace reconciliation with the source system."].join("\n");
   return { summary: "Deterministically reviewed " + leads.length + " pipeline record(s); " + issueRows.length + " contained configured data-quality or follow-up exceptions.", findings, assets: [
-    { asset_type: "pipeline_exception_report", title: "Pipeline exception report", content_markdown: report, lead_id: null, source_refs: portfolioRefs },
-    { asset_type: "data_quality_checklist", title: "Pipeline data-quality checklist", content_markdown: checklist, lead_id: null, source_refs: portfolioRefs }
+    { asset_type: "pipeline_exception_report", title: "Pipeline exception report", content_markdown: report + "\n\n" + checklist, lead_id: null, source_refs: portfolioRefs }
   ] };
 }
 function buildDeterministicOpportunityStrategy({ leads, deterministicReview, sourceIndex }) {
   const leadById = new Map(leads.map(lead => [String(lead.id), lead]));
   const proposals = Array.isArray(deterministicReview?.proposals) ? deterministicReview.proposals : [];
   const findings = [], assets = [];
-  for (const proposal of proposals.slice(0, MAX_ASSETS)) {
+  for (const proposal of proposals.slice(0, 1)) {
     const leadId = String(proposal?.lead_id || ""), lead = leadById.get(leadId);
     const refs = sourceRefsFor(leadId, sourceIndex, ["stage", "next_action", "next_follow_up_at", "last_contacted_at", "deal_value", "company", "name", "sales_notes"]);
     if (!lead || !refs.length) continue;
@@ -287,7 +286,7 @@ function buildDeterministicCustomerContinuity({ leads, activities, deterministic
   const reasons = new Set(["overdue_follow_up", "no_recent_customer_activity", "missing_next_step", "missing_next_action"]);
   const ids = [...new Set([...activities.map(activity => String(activity.lead_id || "")), ...proposals.filter(proposal => reasons.has(String(proposal.reason || ""))).map(proposal => String(proposal.lead_id || ""))])].filter(Boolean);
   const assets = [];
-  for (const leadId of ids.slice(0, MAX_ASSETS)) {
+  for (const leadId of ids.slice(0, 1)) {
     const lead = leadById.get(leadId);
     const refs = sourceRefsFor(leadId, sourceIndex, ["activity_type", "activity_body", "activity_created_at", "last_contacted_at", "next_action", "next_follow_up_at", "stage", "company", "name"]);
     if (!lead || !refs.length) continue;
