@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../_worker.js";
 import { webcrypto } from "node:crypto";
+import { readFile } from "node:fs/promises";
 if (!globalThis.crypto) Object.defineProperty(globalThis, "crypto", { value: webcrypto });
 function database(){
  const writes=[];
