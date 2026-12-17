@@ -53,7 +53,7 @@ function parseSentence(sentence,index,now){
   const missing=[];
   if(!owner)missing.push("owner");
   if(!due)missing.push("deadline");
-  const confidence=Math.min(.96,.48+(explicitVerb?.2:0)+(due?.18:0)+(owner?.1:0)+(money?.1:0));
+  const confidence=Math.min(.96,.48+(explicitVerb ? 0.2 : 0)+(due ? 0.18 : 0)+(owner ? 0.1 : 0)+(money ? 0.1 : 0));
   const title=sentence.length>110?sentence.slice(0,107)+"…":sentence;
   const value=money?Number(money[1].replace(/,/g,"")):null;
   return {id:stableId(index+":"+sentence),title,kind:classify(sentence),status:"open",owner,due_date:due,value,source:{type:"supplied_text",index,snippet:sentence},confidence,risk:{level:missing.length&&risk.score<60?"incomplete":risk.level,score:Math.max(risk.score,missing.length?55:0),reason:[risk.reason,...missing.map(x=>"No "+x+" was identified.")].join(" ")},missing_fields:missing};
