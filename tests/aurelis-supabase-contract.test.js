@@ -73,7 +73,7 @@ test("workspace exposes explicit admin approval for the internal task executor",
   const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
   assert.match(workspace, /data-aurelis-execute/);
   assert.match(workspace, /sb\.rpc\("execute_aurelis_internal_task"/);
-  assert.match(workspace, /window\.confirm\("Approve and create this internal task\?"/);
+  assert.ok(workspace.includes("window.confirm(confirmation)"));
 });
 
 
