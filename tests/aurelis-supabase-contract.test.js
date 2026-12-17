@@ -75,3 +75,26 @@ test("workspace exposes explicit admin approval for the internal task executor",
   assert.match(workspace, /sb\.rpc\("execute_aurelis_internal_task"/);
   assert.match(workspace, /window\.confirm\("Approve and create this internal task\?"/);
 });
+
+
+test("only an explicitly approved L1 task proposal can execute", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217162244_aurelis_internal_task_executor.sql", import.meta.url), "utf8");
+  for (const token of ["private.is_org_admin(p_organization_id)", "v_proposal.action_type <> 'task.create'", "v_proposal.autonomy_tier <> 'L1'", "insert into public.tasks", "'action_executed'", "idempotent_replay"]) {
+    assert.ok(migration.includes(token), token);
+  }
+});
+
+test("task execution locks the current policy and returns a safe execution preview", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217162646_aurelis_task_execution_policy_lock_and_preview.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("for update;"));
+  assert.ok(migration.includes("'execution_preview'"));
+  assert.ok(migration.includes("action_payload->>'description'"));
+});
+
+test("workspace shows the exact internal task preview and detailed admin confirmation", async () => {
+  const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+  assert.ok(workspace.includes("data-task-description"));
+  assert.ok(workspace.includes("Evidence status:"));
+  assert.ok(workspace.includes('Description: "+description'));
+  assert.ok(workspace.includes("This creates an internal task only"));
+});
