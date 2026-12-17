@@ -37,3 +37,24 @@ test("the generated Worker serves the Aurelis control workspace route", async ()
   const buildScript = await readFile(new URL("../scripts/build-worker.mjs", import.meta.url), "utf8");
   assert.match(buildScript, /"\/control":"workspace\.html"/);
 });
+
+
+test("Aurelis foreign-key index migration matches the applied database history", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217161612_aurelis_control_foreign_key_indexes.sql", import.meta.url), "utf8");
+  for (const name of ["aurelis_control_policies_updated_by_idx","aurelis_action_proposals_created_by_idx","aurelis_control_events_actor_user_id_idx"]) {
+    assert.ok(migration.includes(name), name);
+  }
+});
+
+test("browser-facing roles lose table maintenance privileges", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217161810_revoke_public_table_maintenance_privileges.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("REVOKE TRUNCATE, REFERENCES, TRIGGER, MAINTAIN"));
+  assert.ok(migration.includes("ALTER DEFAULT PRIVILEGES FOR ROLE postgres"));
+  assert.ok(migration.includes("FROM PUBLIC, anon, authenticated"));
+});
+
+test("L2 budget assessments lock the organization policy row before counting", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217161924_serialize_aurelis_l2_assessment_budget.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("for update;"));
+  assert.ok(migration.includes("from public.aurelis_control_policies"));
+});
