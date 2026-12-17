@@ -8,32 +8,37 @@ if (!firstLine.startsWith("const STATIC_ASSETS = ") || !firstLine.endsWith(";"))
 }
 
 const assets = JSON.parse(firstLine.slice("const STATIC_ASSETS = ".length, -1));
-const html = assets["index.html"];
+const homepage = assets["index.html"];
+const workbench = assets["micro-work.html"];
 
-if (typeof html !== "string") throw new Error("Worker homepage is missing");
-
-if (html.includes('data-micro-form')) {
-  if (!html.includes('name="task"') || !html.includes('name="input"')) {
-    throw new Error("Public workbench is missing its task controls");
-  }
-  for (const path of ["micro-work.js", "micro-work.css", "experience.css", "product.html", "trust.html"]) {
-    if (typeof assets[path] !== "string" || assets[path].length === 0) {
-      throw new Error(`Public workbench asset is missing from Worker manifest: ${path}`);
-    }
-  }
-  if (/secure sign-in|client access|NO ACCOUNT · NO CLIENT GATE/i.test(html)) {
-    throw new Error("Public workbench contains a private access or login message");
-  }
-  console.log("Verified the live public workbench homepage and its assets in the Worker manifest.");
-} else if (html.includes('id="root"')) {
-  const scripts = [...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map((match) => match[1]);
-  const styles = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map((match) => match[1]);
-  if (scripts.length === 0 || styles.length === 0) throw new Error("React homepage is missing its built JS or CSS bundle");
-  for (const path of [...scripts, ...styles]) {
-    const key = path.replace(/^\//, "");
-    if (typeof assets[key] !== "string" || assets[key].length === 0) throw new Error(`React bundle is missing from Worker manifest: ${key}`);
-  }
-  console.log(`Verified legacy React homepage and ${scripts.length} JS / ${styles.length} CSS bundle(s) in Worker manifest.`);
-} else {
-  throw new Error("Worker homepage is neither the public task interface nor a valid legacy React entry");
+if (typeof homepage !== "string" || !/Sovreth/i.test(homepage)) {
+  throw new Error("Sovreth marketing homepage is missing from the Worker manifest");
 }
+if (!homepage.includes('href="/work"') || homepage.includes("data-micro-form")) {
+  throw new Error("Marketing homepage must link to a separate public workbench");
+}
+if (typeof workbench !== "string" || !workbench.includes("data-micro-form")) {
+  throw new Error("Public workbench is missing from the Worker manifest");
+}
+if (!workbench.includes('name="task"') || !workbench.includes('name="input"')) {
+  throw new Error("Public workbench is missing its task controls");
+}
+
+for (const path of [
+  "sovreth.css", "sovreth.js",
+  "micro-work.js", "micro-work.css", "experience.css",
+  "workspace.html", "workspace.js", "workspace.css",
+  "access.html", "access.js", "access.css", "supabase-config.js"
+]) {
+  if (typeof assets[path] !== "string" || assets[path].length === 0) {
+    throw new Error(`Required product asset is missing from Worker manifest: ${path}`);
+  }
+}
+if (/secure sign-in|password recovery|client access/i.test(homepage)) {
+  throw new Error("Marketing homepage must not expose a private sign-in screen");
+}
+if (/secure sign-in|password recovery|client access/i.test(workbench)) {
+  throw new Error("Public workbench must not expose a private sign-in screen");
+}
+
+console.log("Verified Sovreth homepage, separate public workbench and authenticated workspace assets in the Worker manifest.");
