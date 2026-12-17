@@ -148,7 +148,6 @@ test("backend intelligence engines remain available for future continuity work",
  const worker=await read("_worker.js");
  const customerEngine=await read("engine/customer-sales.js");
  const modelUno=await read("engine/model-uno.js");
- const modelUno=await read("engine/model-uno.js");
  const centralEngine=await read("engine/central-intelligence.js");
  assert.match(worker,/from "\.\/engine\/customer-sales\.js"/);
  assert.match(customerEngine,/from "\.\/central-intelligence\.js"/);
