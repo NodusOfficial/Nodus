@@ -78,8 +78,8 @@ jobs:
             fi
           done
           access_code="$(curl --silent --show-error --output /tmp/nodus-monitor/access-file.html --write-out '%{http_code}' "$base/access.html")"
-          if [ "$access_code" = "200" ] && ! grep -Eiq 'data-micro-form' /tmp/nodus-monitor/access-file.html; then
-            echo "::error::Legacy access.html does not safely redirect to the public workbench."
+          if grep -Eiq 'secure sign-in|Send secure sign-in link|password recovery|client access' /tmp/nodus-monitor/access-file.html; then
+            echo "::error::Legacy access.html still exposes a private access screen."
             exit 1
           fi
           if [ "$access_code" -ge 500 ]; then
