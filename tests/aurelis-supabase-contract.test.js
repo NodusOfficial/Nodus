@@ -45,3 +45,10 @@ test("browser-facing roles cannot truncate public tables or regain maintenance g
   assert.ok(migration.includes("ALTER DEFAULT PRIVILEGES FOR ROLE postgres"));
   assert.ok(migration.includes("FROM PUBLIC, anon, authenticated"));
 });
+
+
+test("L2 budget assessment locks the organization policy row before counting", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217161924_serialize_aurelis_l2_assessment_budget.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("for update;"));
+  assert.ok(migration.includes("from public.aurelis_control_policies"));
+});
