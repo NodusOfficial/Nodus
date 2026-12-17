@@ -141,7 +141,7 @@ jobs:
           assert_contains /tmp/nodus-homepage "Execution"
           if grep -Eiq "PREVIEW ENVIRONMENT|SYNTHETIC PREVIEW|PUBLIC DEMONSTRATION|EXAMPLE DATA" /tmp/nodus-homepage; then echo "::error::Synthetic dashboard content must not appear on the public homepage"; exit 1; fi
           assert_contains /tmp/nodus-homepage "EVIDENCE BEFORE ASSERTION"
-          assert_contains /tmp/nodus-homepage "HUMAN REVIEW RETAINED"
+          assert_contains /tmp/nodus-homepage "NO ACCOUNT · NO PAYMENT"
           assert_contains /tmp/nodus-redesign "/api/guest/renewal"
           assert_contains /tmp/nodus-micro-js "/api/public/work"
           assert_contains /tmp/nodus-micro-work "NO ACCOUNT · NO CLIENT GATE"
