@@ -2,7 +2,7 @@ const MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const SESSION_TTL_MS=2*60*60*1000;
 const MAX_OBJECTIVE=2400;
 const MAX_CONTEXT=1200;
-const json=(body,status=200)=>Response.json(body,{status,headers:{"cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer"}});
+const json=(body,status=200,extraHeaders={})=>Response.json(body,{status,headers:{"cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer",...extraHeaders}});
 const id=()=>globalThis.crypto.randomUUID();
 const token=()=>{const bytes=new Uint8Array(32);globalThis.crypto.getRandomValues(bytes);let raw="";for(const byte of bytes)raw+=String.fromCharCode(byte);return btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"")};
 async function sha(value){const bytes=await globalThis.crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("")}
