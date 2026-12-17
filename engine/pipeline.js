@@ -14,7 +14,7 @@ const trace = (step, out) => ({ step, at: new Date().toISOString(), output: out 
 // request: {objective, question, context:{tenant_id, policy, currency}, data:{leads?, metrics?}, action_hint?}
 // Adapters (all optional): retrieve, gatherEvidence, buildConstraints, proposeOptions,
 // compareOptions, checkPermission, decompose, execute, verify, record, updateMemory.
-export async function runPipeline(request, a) {
+export async function runPipeline(request, a = {}) {
  const t = [];
  const fail = (step, error) => ({ status: "failed", failed_step: step, error: String(error?.message || error), trace: t });
 
@@ -105,7 +105,7 @@ export async function runPipeline(request, a) {
   return {
    status: permission.decision === "execute" ? (verification?.verified === true ? "completed" : verification?.verified === false ? "failed" : "execution_unavailable") : permission.decision,
    objective, question, permission, execution: executed, verification,
-   decision_record: record, memory: memoryResult,
+   decision_record: record, memory: memoryResult, intelligence,
    summary: summarizeRun(permission, verification, evidence), trace: t
   };
  } catch (error) { return fail(step, error); }
