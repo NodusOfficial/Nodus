@@ -13,7 +13,7 @@ function invitationDatabase(invitation){
  return{writes,prepare(sql){let values=[];return{sql,get values(){return values},bind(...args){values=args;return this},async all(){return{results:[]}},async first(){if(sql.includes("SELECT window_started_at"))return{window_started_at:Date.now(),request_count:1};if(sql.includes("FROM customer_invitations"))return invitation;if(sql.includes("FROM customer_entitlements"))return{id:"entitlement-1"};if(sql.includes("FROM customer_accounts"))return null;return null},async run(){writes.push({sql,values});return{success:true,meta:{changes:1}}}}},async batch(statements){for(const statement of statements)writes.push({sql:statement.sql,values:statement.values});return statements.map(()=>({success:true,meta:{changes:1}}))}};
 }
 test("public commercial configuration exposes direct engagement only",async()=>{
- const r=await worker.fetch(new Request("https://nodus.example/api/billing/config"),{});assert.equal(r.status,200);assert.deepEqual(await r.json(),{access_model:"direct_engagement",public_pricing:false,payment_intake:false,checkout_enabled:false});
+ const r=await worker.fetch(new Request("https://nodus.example/api/billing/config"),{});assert.equal(r.status,200);assert.deepEqual(await r.json(),{access_model:"public_tasks_open",public_pricing:false,payment_intake:false,checkout_enabled:false});
 });
 test("public payment submission endpoint is disabled",async()=>{
  const r=await worker.fetch(new Request("https://nodus.example/api/billing/manual/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tier:"starter",email:"client@example.com",reference:"ABC123456"})}),{LEADS_DB:database(),NODUS_ADMIN_TOKEN:"admin",NODUS_PAYPAL_ME_URL:"https://www.paypal.me/example"});
@@ -48,5 +48,5 @@ test("legacy customer activation is retained internally but no longer exposed as
  const source=await readFile(new URL("../customer.html",import.meta.url),"utf8");
  assert.match(source,/Activate your private workspace/);assert.match(source,/accept-invite/);assert.doesNotMatch(source,/redeem-code|access code/i);
  const r=await worker.fetch(new Request("https://nodus.example/customer.html?invite=example"),{});const html=await r.text();
- assert.match(html,/NO ACCOUNT · NO CLIENT GATE/);assert.match(html,/something real to work on/);
+ assert.match(html,/data-micro-form/);assert.doesNotMatch(html,/secure sign-in|password recovery|client access/i);
 });
