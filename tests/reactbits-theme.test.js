@@ -30,9 +30,10 @@ test("React homepage preserves existing NODUS destinations and key product bound
   }
 });
 
-test("Cloudflare build embeds the React homepage bundle and shared theme assets", async () => {
+test("Cloudflare build serves the working public task interface instead of the concept homepage", async () => {
   const build = await read("scripts/build-worker.mjs");
-  assert.match(build, /react-dist/);
-  assert.match(build, /nodus-theme\.css/);
-  assert.match(build, /nodus-theme\.js/);
+  assert.match(build, /assets\["index\.html"\] = assets\["micro-work\.html"\]/);
+  assert.doesNotMatch(build, /react-dist/);
+  assert.match(build, /micro-work\.js/);
+  assert.match(build, /micro-work\.css/);
 });
