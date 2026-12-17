@@ -34,7 +34,7 @@ test("Cloudflare build keeps the marketing homepage separate from the public tas
   const build = await read("scripts/build-worker.mjs");
   assert.ok(!build.includes('assets["index.html"] = assets["micro-work.html"]'));
   assert.ok(build.includes('"/work":"micro-work.html"'));
-  assert.ok(build.includes("Preserve the real marketing homepage at /. " ) || build.includes("Preserve the real marketing homepage at /. The"));
+  assert.ok(build.includes("Preserve the real marketing homepage at /. The"));
   assert.doesNotMatch(build, /react-dist/);
   assert.ok(build.includes("micro-work.js"));
   assert.ok(build.includes("micro-work.css"));
