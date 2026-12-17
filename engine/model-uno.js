@@ -23,7 +23,7 @@ export function runModelUno(input = {}) {
     throw new Error("Model Uno requires an input object.");
   }
   if (typeof input.workspaceId !== "string" || !input.workspaceId.trim()) {
-    throw new Error("Model Uno requires an authenticated workspace identity.");
+    throw new Error("Model Uno requires workspaceId as an authenticated workspace identity.");
   }
   if (!Array.isArray(input.leads) || !Array.isArray(input.activities ?? [])) {
     throw new Error("Model Uno requires leads and activities arrays.");
