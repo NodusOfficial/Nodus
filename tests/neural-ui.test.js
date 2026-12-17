@@ -9,7 +9,7 @@ test("NODUS homepage exposes the real public workbench instead of a synthetic da
  const html=await readFile(resolve(root,"index.html"),"utf8");
  const js=await readFile(resolve(root,"experience.js"),"utf8");
  for(const phrase of ["See the business.","Move it forward.","BUSINESS REALITY &amp; EXECUTION SYSTEM","LIVE MICRO-WORK / NO ACCOUNT","Open the workbench"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
- assert.match(html,/href="\\/work"/);
+ assert.match(html,/href="\/work"/);
  assert.doesNotMatch(html,/PREVIEW ENVIRONMENT|SYNTHETIC PREVIEW|PUBLIC DEMONSTRATION|EXAMPLE DATA/);
  assert.match(html,/data-experience-tab/);
  assert.doesNotMatch(html,/data-demo-form|data-demo-output/);
