@@ -11,13 +11,13 @@ test("Sovreth marketing homepage links to a separate live public workbench",asyn
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.match(homepage,/<title>Sovreth — Commitment intelligence/);
- assert.match(homepage,/href="\\/work"/);
+ assert.ok(homepage.includes('href="/work"'));
  assert.doesNotMatch(homepage,/data-micro-form/);
- assert.match(build,/"\\/work":"micro-work\\.html"/);
- assert.match(html,/<title>SOVRETH — Public Intelligence Workbench<\\/title>/);
+ assert.ok(build.includes('"/work":"micro-work.html"'));
+ assert.ok(html.includes("<title>SOVRETH — Public Intelligence Workbench</title>"));
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
- assert.match(js,/fetch\\("\\/api\\/public\\/work"/);
+ assert.ok(js.includes('fetch("/api/public/work"'));
  assert.match(js,/TASK NOT COMPLETED/);
  assert.match(js,/No successful result is being claimed/);
  assert.doesNotMatch(html,/client access|client gate|log in|sign in|login/i);
