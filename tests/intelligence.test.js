@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runPipeline } from "../engine/pipeline.js";
 import {
-  betaPosterior, updateHypotheses, analyzeCausalImpact, optimizePortfolio,
+  betaPosterior, updateHypotheses, shannonEntropy, analyzeCausalImpact, optimizePortfolio,
   buildQubo, quboEnergy, solveQuboAnnealing, runQuantumBackend, buildIntelligenceAssessment
 } from "../engine/intelligence.js";
 
@@ -118,4 +118,14 @@ test("quantum provider failures do not interrupt classical intelligence", async 
   assert.equal(result.ranked_options[0].id, "candidate");
   assert.equal(result.optimization_benchmark.quantum_backend_status, "provider_error");
   assert.equal(result.optimization_benchmark.quantum_hardware_used, false);
+});
+
+test("information theory measures uncertainty before and after evidence", async () => {
+  const assessment = await buildIntelligenceAssessment([{ id: "x", confidence: 0.7 }], {
+    hypotheses: [{ id: "delay", prior: 0.5 }, { id: "churn", prior: 0.5 }],
+    hypothesis_observations: [{ likelihoods: { delay: 0.9, churn: 0.1 } }]
+  });
+  assert.equal(shannonEntropy([0.5, 0.5]), 1);
+  assert.ok(assessment.hypotheses.information_gain_bits > 0);
+  assert.ok(assessment.hypotheses.entropy_after_bits < assessment.hypotheses.entropy_before_bits);
 });
