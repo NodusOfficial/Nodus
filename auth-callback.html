@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06070A">
+  <title>Confirming access — NODUS</title>
+  <link rel="icon" href="/nodus-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/nodus-system.css">
+</head>
+<body class="access-body">
+  <main class="access-shell">
+    <a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span class="brand-word">NODUS</span></a>
+    <section class="access-card" aria-live="polite">
+      <p class="eyebrow">NODUS / EMAIL VERIFICATION</p>
+      <h1 id="callback-title">Confirming your email.</h1>
+      <p id="callback-status" class="muted" role="status">Exchanging your secure sign-in code for a workspace session…</p>
+      <p id="callback-error" class="status" role="alert"></p>
+      <a id="callback-retry" class="button button-primary" href="/access" hidden>Request a fresh link</a>
+    </section>
+    <a class="back-link" href="/">← Back to NODUS</a>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/auth-callback.js"></script>
+</body>
+</html>
