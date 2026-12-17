@@ -153,3 +153,51 @@ input,select,textarea{background:#11120f;border-color:rgba(221,211,188,.2);color
 @media(max-width:520px){.side-nav{grid-template-columns:1fr 1fr}.side-nav a{font-size:10px;padding:8px}.page-content{padding:24px 14px 50px}.top-actions{margin-left:auto}.primary-nav{gap:14px}}
 
 .asset-delivery-feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.asset-feed-card{margin:0;min-width:0}.asset-feed-excerpt{max-height:190px;overflow:hidden;padding:12px;border:1px solid var(--border);border-radius:9px;background:#0b0f15;color:#aab4c2;font:10px/1.65 "DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}.asset-feed-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;color:#7f8a99;font:9px "DM Mono",monospace}.asset-feed-card details{margin-top:12px}.asset-feed-card details pre{max-height:360px;overflow:auto}@media(max-width:850px){.asset-delivery-feed{grid-template-columns:1fr}}
+
+/* Persistent asset review and operational briefing presentation */
+
+.asset-verify-form{display:grid;gap:8px;margin:14px 0;padding:13px;border:1px solid var(--border);border-radius:9px;background:#11151d}
+
+.asset-verify-form label{font:9px 'DM Mono';letter-spacing:.08em;text-transform:uppercase;color:#929EAE}
+
+.asset-verify-form select,.asset-verify-form textarea{width:100%;min-width:0;border:1px solid #293342;background:#080C12;color:var(--text);border-radius:8px;padding:10px;font:11px/1.5 'DM Sans',sans-serif}
+
+.asset-verify-form textarea{min-height:65px;resize:vertical}
+
+.asset-history{display:grid;gap:9px;margin:12px 0;padding-left:18px}
+
+.asset-history li{font-size:10px;color:var(--muted)}
+
+.asset-history li strong{display:block;color:var(--text);font-size:10px}
+
+.asset-history li span{display:block;margin-top:3px}
+
+.asset-history li p{margin:5px 0 0;font-size:10px;white-space:pre-wrap}
+
+
+.briefing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+
+.briefing-panel{min-width:0;padding:18px;background:var(--surface,#11151D);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px}
+
+.briefing-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+
+.briefing-head h2{font-size:16px;margin:5px 0 0}
+
+.briefing-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+.briefing-section{padding:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:7px;min-width:0}
+
+.briefing-section h3{font-size:11px;margin:0 0 8px;color:var(--gold,#E8B26D)}
+
+.briefing-section ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+
+.briefing-section li{font-size:11px;overflow-wrap:anywhere}
+
+.briefing-section li small{display:block;color:var(--muted,#9CA3AF);font-size:10px;margin-top:2px}
+
+.briefing-section p{font-size:10px;margin:0}
+
+.briefing-note{font-size:10px;line-height:1.5;color:var(--muted,#9CA3AF);margin:12px 0 0}
+
+.briefing-empty{margin:18px 0}
+@media(max-width:760px){.briefing-grid{grid-template-columns:1fr}.briefing-sections{grid-template-columns:1fr}.briefing-head{flex-direction:column}}
