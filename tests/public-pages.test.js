@@ -40,7 +40,7 @@ test("new homepage positions NODUS as business intelligence, not a chat-first as
  assert.match(html,/data-experience-tab="commitments"/);
  assert.match(html,/data-experience-tab="execution"/);
  assert.doesNotMatch(html,/data-demo-form|data-demo-output/);
- assert.match(js,/fetch\("\/api\/demo\/operating-cycle"/);
+ assert.doesNotMatch(js,/api\/demo\/operating-cycle/);
  assert.match(css,/--bg:#06070a/);
  assert.match(css,/--gold:#e8b26d/);
  assert.match(css,/prefers-reduced-motion/);
