@@ -17,13 +17,6 @@
       "test_name": "pipeline does not report a missing executor as completed"
     },
     {
-      "id": "lead-intake",
-      "claim": "Commercial enquiries are validated and persisted through the lead intake endpoint.",
-      "source": "functions/api/leads.js",
-      "test_file": "tests/public-pages.test.js",
-      "test_name": "contact form posts to the real lead intake and does not ask for confidential data"
-    },
-    {
       "id": "sample-labelled",
       "claim": "Illustrative pipeline data is labelled as sample data and not represented as customer evidence.",
       "source": "pipeline-check.html",
