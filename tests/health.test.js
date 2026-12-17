@@ -85,7 +85,7 @@ test("billing aliases do not expose checkout and remain on the public product si
     assert.equal(response.status, 200, path);
     const html = await response.text();
     assert.match(html, /Sovreth/i, path);
-    assert.doesNotMatch(html, /data-checkout|startCheckout|PayPal checkout/i, path);
+    assert.doesNotMatch(html, /data-checkout|startCheckout|PayPal checkout/i);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
   assert.equal(config.status, 200);
