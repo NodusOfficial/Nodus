@@ -182,7 +182,8 @@ test("NODUS public micro-work is usable without client access or login",async()=
  assert.match(build,/"micro-work\.html"/);
  assert.match(build,/"micro-work\.js"/);
  assert.match(build,/"micro-work\.css"/);
- assert.match(build,/"\/work":"micro-work\.html"/);\n assert.match(build,/"\/workspace":"micro-work\.html"/);
+ assert.match(build,/"\/work":"micro-work\.html"/);
+ assert.match(build,/"\/workspace":"micro-work\.html"/);
  assert.match(build,/"\/access":"micro-work\.html"/);
 });
 
