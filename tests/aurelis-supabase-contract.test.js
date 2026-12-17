@@ -37,3 +37,21 @@ test("the generated Worker serves the Aurelis control workspace route", async ()
   const buildScript = await readFile(new URL("../scripts/build-worker.mjs", import.meta.url), "utf8");
   assert.match(buildScript, /"\/control":"workspace\.html"/);
 });
+
+test("only an explicitly approved L1 task proposal can execute", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217162244_aurelis_internal_task_executor.sql", import.meta.url), "utf8");
+  assert.match(migration, /private\.is_org_admin\(p_organization_id\)/i);
+  assert.match(migration, /v_proposal\.action_type <> 'task\.create' or v_proposal\.autonomy_tier <> 'L1'/i);
+  assert.match(migration, /if v_pause_all or v_proposal\.action_type = any/i);
+  assert.match(migration, /insert into public\.tasks\(organization_id,title,description,status,priority\)/i);
+  assert.match(migration, /'action_executed'/i);
+  assert.match(migration, /idempotent_replay/i);
+  assert.match(migration, /execute_aurelis_internal_task/);
+});
+
+test("workspace exposes explicit admin approval for the internal task executor", async () => {
+  const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+  assert.match(workspace, /data-aurelis-execute/);
+  assert.match(workspace, /sb\.rpc\("execute_aurelis_internal_task"/);
+  assert.match(workspace, /window\.confirm\("Approve and create this internal task\?"/);
+});
