@@ -1,4 +1,5 @@
 /access /access.html 200
+/auth/callback /auth-callback.html 200
 /feed /workspace.html 200
 /opportunities /workspace.html 200
 /risks /workspace.html 200
