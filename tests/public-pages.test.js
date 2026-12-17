@@ -48,15 +48,15 @@ test("public intelligence endpoint uses Model UNO and retires the public LLM rou
 test("the public asset manifest embeds Model UNO and supporting pages",async()=>{
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ['"model-uno.html"','"model-uno.js"','"model-uno.css"','"assets/nodus-mark.svg"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"product.html"','"/trust":"trust.html"','"/feed":"index.html"','"/commitments":"index.html"'])assert.ok(build.includes(route),"missing route "+route);
+ for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/docs":"index.html"','"/agent":"index.html"','"/feed":"index.html"','"/commitments":"index.html"'])assert.ok(build.includes(route),"missing route "+route);
 });
-test("product and trust pages remain available as supporting explanations",async()=>{
- const product=await read("product.html");
- const trust=await read("trust.html");
- assert.match(product,/deterministic engines/i);
- assert.match(product,/external customer messages/i);
- assert.match(trust,/not a security certification/i);
- assert.match(trust,/tenant-isolation acceptance testing/i);
+test("legacy product and trust URLs enter the unified Model UNO interface",async()=>{
+ const build=await read("scripts/build-worker.mjs");
+ assert.match(build,/"\/product":"index\.html"/);
+ assert.match(build,/"\/trust":"index\.html"/);
+ const page=await read("model-uno.html");
+ assert.match(page,/id="trust"/);
+ assert.match(page,/What UNO is allowed to claim/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
