@@ -17,7 +17,7 @@ test("secondary canonical NODUS pages retain their responsive design system",asy
   assert.match(html,/data-mobile-toggle/,file+" mobile toggle");
   assert.match(html,/data-mobile-nav/,file+" mobile nav");
   assert.match(html,/class="site-footer"/,file+" footer");
-  assert.match(html,/href="\/work"/,file+" account-free public workbench");
+ assert.match(html,/href="\/work"/);
  }
  const css=await read("nodus-site.css");
  assert.match(css,/prefers-reduced-motion/);
@@ -31,7 +31,7 @@ test("new homepage positions NODUS as business intelligence, not a chat-first as
  const js=await read("experience.js");
  const css=await read("experience.css");
  for(const phrase of ["See the business.","Move it forward.","BUSINESS REALITY &amp; EXECUTION SYSTEM","Intelligence first. Conversation when useful. Execution with control.","LIVE MICRO-WORK / NO ACCOUNT","Open the workbench"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
- assert.match(html,/href="\\/work"/);
+ assert.match(html,/href="\/work"/);
  assert.doesNotMatch(html,/PREVIEW ENVIRONMENT|SYNTHETIC PREVIEW|PUBLIC DEMONSTRATION|EXAMPLE DATA/);
  assert.match(html,/href="\/experience\.css"/);
  assert.match(html,/src="\/experience\.js"/);
@@ -39,7 +39,6 @@ test("new homepage positions NODUS as business intelligence, not a chat-first as
  assert.match(html,/data-experience-tab="opportunities"/);
  assert.match(html,/data-experience-tab="commitments"/);
  assert.match(html,/data-experience-tab="execution"/);
- assert.doesNotMatch(html,/data-demo-form|data-demo-output/);
  assert.doesNotMatch(html,/data-demo-form|data-demo-output/);
  assert.match(js,/fetch\("\/api\/demo\/operating-cycle"/);
  assert.match(css,/--bg:#06070a/);
