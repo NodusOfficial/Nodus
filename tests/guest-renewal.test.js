@@ -19,7 +19,7 @@ class D1 {
 }
 async function setup(){
   const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
-  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(x=>/^\\d+_.+\\.sql$/.test(x)).sort();
+  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(x=>/^\d+_.+\.sql$/.test(x)).sort();
   for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
   let aiCalls=0;
   const env={LEADS_DB:new D1(sqlite),NODUS_TEST_MODE:true,AI:{async run(model,input){
