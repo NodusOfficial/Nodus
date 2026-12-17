@@ -5,17 +5,22 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("the public homepage is the working NODUS task interface",async()=>{
+test("the Sovreth homepage introduces the product and the workbench remains independently usable",async()=>{
+ const home=await readFile(resolve(root,"index.html"),"utf8");
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- assert.match(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
+ assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
+ assert.match(home,/COMMITMENT INTELLIGENCE SYSTEM/);
+ assert.match(home,/ILLUSTRATIVE VIEW/);
+ assert.match(home,/NOT A LIVE WORKSPACE/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
+ assert.match(build,/"\/work":"micro-work.html"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(js,/TASK NOT COMPLETED/);
  assert.match(js,/No successful result is being claimed/);
- assert.doesNotMatch(html,/client access|client gate|log in|sign in|login/i);
+ assert.doesNotMatch(home,/secure sign-in|password recovery/i);
 });
 
 test("public task interaction exposes execution status and mobile navigation",async()=>{
