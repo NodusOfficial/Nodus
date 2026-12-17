@@ -7,7 +7,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
 test("NODUS homepage exposes real operating feeds without a demonstration UI",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","verified outcomes"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ for(const phrase of ["BUSINESS REALITY &amp; EXECUTION INTELLIGENCE","Today","Reports","Assets","Operations","Activity","Intelligence","Evidence before assertion","verified outcomes"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
  assert.doesNotMatch(html,/ILLUSTRATIVE PREVIEW|ILLUSTRATIVE DATA|data-console-tab|data-signal|\/api\/demo|synthetic/i);
  assert.match(html,/href="\/access"/);
  assert.match(html,/href="\/contact"/);
