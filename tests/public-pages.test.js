@@ -19,6 +19,9 @@ test("the Sovreth product homepage is distinct from the live public workbench",a
  assert.match(page,/ILLUSTRATIVE VIEW/);
  assert.match(page,/NOT A LIVE WORKSPACE/);
  assert.match(page,/data:image\/png;base64,/);
+ assert.match(build,/toString\("base64"\)/);
+ assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
+ assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
  assert.match(work,/<title>SOVRETH — Public Intelligence Workbench<\/title>/);
  assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
