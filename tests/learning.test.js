@@ -32,7 +32,7 @@ test("unverified completion and ignored feedback do not train the model", () => 
 });
 test("old feedback decays and future feedback is ignored", () => {
  const p=deriveLearningProfile([
-  ...Array.from({length:10},()=>row("accepted",1)),
+  ...Array.from({length:10},()=>({tenant_id:"a",recommendation_type:"overdue_follow_up",feedback_status:"accepted",created_at:"2026-06-01T12:00:00.000Z"})),
   row("rejected",20)
  ],{tenantId:"a",now:NOW});
  assert.equal(p.profile.overdue_follow_up.eligible,false);
