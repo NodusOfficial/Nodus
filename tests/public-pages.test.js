@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-const publicPages=["index.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
+const publicPages=["index.html","auth-callback.html","pricing.html","signup.html","operating-cycle.html","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pipeline-check.html","platform.html","pilot.html","contact.html","billing.html","insights/pipeline-hygiene.html","customer.html","customer-sales.html","customers.html","desktop-download.html"];
 
 test("public editorial pages use the shared dark design system",async()=>{
  for(const file of ["agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html","system.html","pilot.html","insights/pipeline-hygiene.html"]){
@@ -137,4 +137,16 @@ test("public agent page leads to the real customer workspace without synthetic d
  assert.match(page,/href="\/contact"/);
  assert.doesNotMatch(page,/live-specialist-demo|run-live-specialists|api\/demo|Aster Wholesale|Synthetic example only|live demonstration/i);
  assert.doesNotMatch(build,/"operating-cycle\.html"|"demo\.html"/);
+});
+
+
+test("NODUS public access model separates free workspace use from paid recurring delivery",async()=>{
+ const pricing=await readFile(resolve(root,"pricing.html"),"utf8");
+ const signup=await readFile(resolve(root,"signup.html"),"utf8");
+ const access=await readFile(resolve(root,"access.html"),"utf8");
+ assert.match(pricing,/core NODUS workspace is available without payment/i);
+ assert.match(pricing,/recurring business briefings/i);
+ assert.match(pricing,/generated operational assets/i);
+ assert.match(signup,/Your workspace is free/i);
+ assert.match(access,/No payment is required for core product use/i);
 });
