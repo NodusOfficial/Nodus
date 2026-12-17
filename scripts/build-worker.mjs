@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","sovreth-site.css","sovreth-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","sovreth-site.css","sovreth-site.js","sovreth-app.css","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "contact.html","robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html","founder.html","sales.html",
   "customers.html","billing.html","billing-return.html","billing-cancel.html","desktop-download.html",
@@ -16,6 +16,27 @@ const logoDataUri = "data:image/webp;base64," + nodusLogo;
 for (const [path, content] of Object.entries(assets)) {
   if (path.endsWith(".html")) assets[path] = content.replaceAll("/assets/nodus-logo.png", logoDataUri);
 }
+
+const publicPages = ["product.html","intelligence.html","product-assets.html","docs.html","pricing.html","trust.html","contact.html","how-it-works.html","architecture.html","assessment.html","system.html","pilot.html","privacy.html","terms.html","signup.html","access.html"];
+for (const path of publicPages) {
+  let html = assets[path];
+  if (!html) continue;
+  html = html.replace(/<body([^>]*)>/i, (_match, attrs) => "<body" + attrs.replace(/\sclass=(["']).*?\1/i, "") + ' class="sovreth-public">');
+  if (!html.includes("/sovreth-site.css")) html = html.replace("</head>", '<link rel="stylesheet" href="/sovreth-site.css"><script defer src="/sovreth-site.js"></script></head>');
+  html = html.replace(/<link rel="icon" href="[^"]*"/i, '<link rel="icon" href="/sovreth-mark.svg"');
+  html = html.replace(/<title>([^<]*)<\/title>/i, (_m, title) => "<title>" + title.replaceAll("NODUS", "SOVRETH") + "</title>");
+  html = html.replace(/<span>NODUS<\/span>/g, "<span>SOVRETH</span>");
+  html = html.replace(/class="brand-word">N<span>O<\/span>DUS<\/span>/g, 'class="brand-word">SOVRETH</span>');
+  html = html.replaceAll("/assets/nodus-logo.png", "/sovreth-mark.svg").replaceAll("/nodus-mark.svg", "/sovreth-mark.svg");
+  assets[path] = html;
+}
+let workspace = assets["workspace.html"];
+workspace = workspace.replace(/<body([^>]*)>/i, (_match, attrs) => "<body" + attrs.replace(/\sclass=(["']).*?\1/i, "") + ' class="sovreth-app">');
+workspace = workspace.replace("</head>", '<link rel="stylesheet" href="/sovreth-app.css"></head>');
+workspace = workspace.replace(/<title>[^<]*<\/title>/i, "<title>Sovreth — Intelligence workspace</title>");
+workspace = workspace.replaceAll("/assets/nodus-logo.png", "/sovreth-mark.svg").replaceAll("alt=\"NODUS\"", "alt=\"SOVRETH\"").replaceAll(">NODUS<", ">SOVRETH<");
+assets["workspace.html"] = workspace;
+
 const workerPath = "_worker.js";
 let worker = await readFile(workerPath, "utf8");
 const marker = "const STATIC_ASSETS = ";
