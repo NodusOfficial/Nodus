@@ -52,7 +52,8 @@ test("guest renewal request creates a short-lived typed asset without inventing 
     assert.equal(data.asset.relationships.customer_ids.length,0);
     assert.equal(data.asset.operations.length,2);
     assert.ok(data.asset.operations.every(x=>x.status==="needs_evidence"&&x.approval_required===true));
-    assert.equal(data.asset.interpretation.mode,"workers_ai");
+    assert.equal(data.asset.interpretation.mode,"model_free_deterministic");
+    assert.equal(env.aiCalls,0);
     const session=sqlite.prepare("SELECT token_hash,expires_at FROM guest_intelligence_sessions").get();
     const asset=sqlite.prepare("SELECT asset_type,customer_id,contract_id,renewal_date,contract_value,verification_status,version FROM guest_operational_assets").get();
     assert.notEqual(session.token_hash,data.session_token);
