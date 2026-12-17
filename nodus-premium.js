@@ -15,15 +15,6 @@ if(!reduce&&"IntersectionObserver"in window){
  }),{threshold:.07,rootMargin:"0px 0px -36px 0px"});
  candidates.forEach((el,i)=>{el.style.setProperty("--reveal-index",String(Math.min(i,5)));observer.observe(el)});
 }else candidates.forEach(el=>el.classList.add("premium-reveal","is-visible"));
-if(!reduce&&"startViewTransition"in document){
- document.addEventListener("click",event=>{
-  const link=event.target.closest("a[href]");
-  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute("download"))return;
-  const url=new URL(link.href,location.href);
-  if(url.origin!==location.origin||url.pathname===location.pathname&&url.hash)return;
-  // Native navigation owns history; view transitions are progressively enhanced by CSS.
- });
-}
 if(fine&&!reduce){
  document.querySelectorAll(".signal-card,.content-card,.feature-card").forEach(el=>{
   el.addEventListener("pointermove",event=>{
