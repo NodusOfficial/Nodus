@@ -137,3 +137,17 @@ A green source CI run proves neither deployment nor production acceptance.
 - docs/AGENT_RUNTIME_CONTRACT.md — sales-agent contract and acceptance gates.
 - docs/LAUNCH_GATES.md — release acceptance checklist.
 - OPERATIONS-RUNBOOK.md — deployment and operations procedure.
+
+
+## 13. Decision intelligence and quantum-compute boundary
+
+The executable decision-intelligence implementation is in `engine/intelligence.js` and is integrated into `engine/pipeline.js`.
+
+- Verified outcome history feeds Beta-Bernoulli posterior estimates; unverified records do not update calibration.
+- Hypothesis likelihoods are combined and normalized in log space.
+- Causal impact propagation traverses only explicitly typed `causes` edges. Other relationship types are not treated as causal.
+- Portfolio selection enforces the supplied action-count, budget, dependency and conflict constraints. Exact search is used for up to 20 options; larger sets use a labelled heuristic fallback.
+- A one-action QUBO is generated and benchmarked with classical simulated annealing. This is quantum-inspired classical computation, not quantum hardware.
+- A provider-neutral quantum adapter contract validates provider output. No provider adapter or quantum credentials are configured in the current deployment, so the default state is `not_configured`; no QPU job is submitted.
+
+Verified history, resource costs, causal edges and quantum-provider results require explicit provenance. No quantum advantage or hardware usage may be claimed until provider receipts and repeatable comparisons against classical baselines exist. See `docs/INTELLIGENCE_AND_QUANTUM.md`.
