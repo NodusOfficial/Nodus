@@ -23,7 +23,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build current Cloudflare Worker asset manifest
         run: npm run build
-      - name: Verify React assets are embedded in the Worker
+      - name: Verify the public workbench is embedded in the Worker
         run: node scripts/check-react-worker.mjs
       - name: Syntax and interface checks
         run: npm run check
