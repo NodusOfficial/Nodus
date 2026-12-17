@@ -129,3 +129,11 @@ test("information theory measures uncertainty before and after evidence", async 
   assert.ok(assessment.hypotheses.information_gain_bits > 0);
   assert.ok(assessment.hypotheses.entropy_after_bits < assessment.hypotheses.entropy_before_bits);
 });
+
+test("pipeline refuses to select an action that violates the resource budget", async () => {
+  const result = await runPipeline({ question: "Choose the next action", data: { resource_budget: 0 } }, {
+    proposeOptions: async () => [{ id: "costly", title: "Costly action", confidence: 0.99, resource_cost: 5, action: { type: "task.create" } }]
+  });
+  assert.equal(result.status, "no_action_warranted");
+  assert.deepEqual(result.intelligence.portfolio.selected_ids, []);
+});
