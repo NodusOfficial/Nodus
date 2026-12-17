@@ -64,8 +64,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
       title: proposal.title,
       lead_id: proposal.lead_id,
       action: { type: proposal.type || "sales.follow_up_review" },
-      expected_value: expectedValue,
-      risk_cost: expectedValue * (1 - evidenceConfidence) * 0.1,
+      risk_cost: sourceScore * (1 - evidenceConfidence) * 0.1,
       priority_score: sourceScore,
       evidence_refs: proposal.verification?.evidence || []
     };
@@ -81,7 +80,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     const ranked = rankedById.get(id);
     if (!ranked || !selectedIntelligenceIds.has(id)) return proposal;
     const sourceScore = Math.max(0, Math.min(100, Number(proposal.priority_score) || 0));
-    const decisionScore = Math.max(0, Math.min(100, Math.round(ranked.item.expected_utility * 200)));
+    const decisionScore = Math.max(0, Math.min(100, Math.round(ranked.item.expected_utility * 2)));
     return {
       ...proposal,
       source_priority_score: sourceScore,
@@ -93,9 +92,7 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
         expected_utility: ranked.item.expected_utility,
         success_probability: ranked.item.success_probability,
         probability_basis: ranked.item.probability_basis,
-        evidence_confidence: decisionOptions.find(item => item.id === id)?.risk_cost === undefined
-          ? null
-          : Number(proposal.verification?.confidence_score ?? null),
+        evidence_confidence_score: Number(proposal.verification?.confidence_score ?? 0),
         posterior: ranked.item.posterior
       }
     };
