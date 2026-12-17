@@ -68,6 +68,9 @@ test("scheduled agent reviews only active paid workspaces and creates idempotent
   assert.equal(result.results[0].tasks_created, 1);
   assert.equal(result.results[0].verification_passed, true);
   assert.equal(result.results[0].verified_tasks, 1);
+  assert.equal(result.results[0].verified_outcomes, 0);
+  assert.equal(result.results[0].learned_insights, 0);
+  assert.ok(calls.some(call => call.sql.includes("INSERT INTO customer_sales_learning_snapshots")));
 
   const leadQuery = calls.find(call => call.sql.includes("FROM customer_sales_leads"));
   assert.deepEqual(leadQuery.args, ["workspace-a", now.toISOString(), 150]);

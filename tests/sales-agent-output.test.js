@@ -35,3 +35,26 @@ test('bounds model-generated strings and list sizes',()=>{
  assert.equal(out.priority_actions[0].action.length,300);
  assert.deepEqual(out.draft_follow_ups,[]);
 });
+
+
+test('accepts only source-bound business memory candidates with verbatim evidence',()=>{
+ const excerpt='Acme provides industrial analytics. An annual plan is available for industrial customers.';
+ const out=normaliseSalesAgentAdvice({
+  executive_summary:'A public page was observed.',
+  qualification_gaps:[],priority_actions:[],risks:[],
+  memory_updates:[
+   {source_observation_id:'obs-1',memory_key:'product.annual_plan',claim:'The page states an annual plan is available.',evidence_excerpt:'An annual plan is available for industrial customers.'},
+   {source_observation_id:'obs-1',memory_key:'product.unsupported',claim:'The page guarantees 90% savings.',evidence_excerpt:'The page guarantees 90% savings.'},
+   {source_observation_id:'obs-1',memory_key:'BAD KEY',claim:'Invalid key.',evidence_excerpt:'An annual plan is available for industrial customers.'}
+  ]
+ },metrics,{publicObservations:[{id:'obs-1',source_id:'source-1',source_url:'https://acme.example.org/',excerpt}]});
+ assert.equal(out.memory_updates.length,1);
+ assert.equal(out.memory_updates[0].memory_key,'product.annual_plan');
+ assert.equal(out.memory_updates[0].source_id,'source-1');
+ assert.equal(out.memory_updates[0].source_url,'https://acme.example.org/');
+});
+
+test('legacy advisory responses default to no memory updates',()=>{
+ const out=normaliseSalesAgentAdvice({executive_summary:'x',qualification_gaps:[],priority_actions:[],risks:[]},metrics);
+ assert.deepEqual(out.memory_updates,[]);
+});
