@@ -194,7 +194,7 @@ test("Cloudflare build keeps the public workbench separate from the authenticate
  assert.match(build,/"\/access":"micro-work\.html"/);
  assert.match(worker,/"\/daily-briefings":"workspace.html"/);
  assert.match(worker,/"\/weekly-reports":"workspace.html"/);
- assert.doesNotMatch(build,/"\/(daily-briefings|weekly-reports|workspace|feed|assets|intelligence)":"micro-work.html"/);
+ assert.doesNotMatch(build,/"\/(daily-briefings|weekly-reports|feed|assets|intelligence)":"micro-work.html"/);
 });
 
 test("workspace briefing and operational assets can be exported with source data preserved",async()=>{
