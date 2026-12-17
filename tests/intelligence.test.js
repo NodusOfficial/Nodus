@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { runPipeline } from "../engine/pipeline.js";
 import {
   betaPosterior, updateHypotheses, analyzeCausalImpact, optimizePortfolio,
   buildQubo, quboEnergy, solveQuboAnnealing, runQuantumBackend, buildIntelligenceAssessment
@@ -90,4 +91,12 @@ test("decision assessment learns only from verified history and returns optimiza
   assert.ok(assessment.ranked_options[0].success_probability > 0.5);
   assert.equal(assessment.portfolio.selected_ids[0], "followup");
   assert.equal(assessment.optimization_benchmark.quantum_hardware_used, false);
+});
+
+test("12-stage pipeline returns intelligence diagnostics and preserves approval boundaries", async () => {
+  const result = await runPipeline({ question: "Review current business", data: {} });
+  assert.equal(result.status, "approval_required");
+  assert.ok(result.intelligence);
+  assert.equal(result.intelligence.optimization_benchmark.quantum_hardware_used, false);
+  assert.ok(result.trace.find(item => item.step === "compare").output.portfolio);
 });
