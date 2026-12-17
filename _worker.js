@@ -6,6 +6,7 @@ import { rateLimitDecision } from "./engine/rate-limit.js";
 import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
 import { runNodusOperatingCycle } from "./engine/specialist-agents.js";
+import { buildPublicBrief } from "./engine/public-brief.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
@@ -218,6 +219,23 @@ async function handleApi(request, env) {
           : "Customer identity, workspace and Business Memory tables are detected. NODUS_ADMIN_TOKEN is not configured; founder-controlled sales operations, agent planning, password recovery, data deletion and supervised internal execution remain gated. Configure it as an encrypted Cloudflare Pages Production secret. External integrations and autonomous external execution remain disabled.")
         : "Founder preview. Customer workspace schema, founder authentication, deployment verification and production acceptance are separate launch gates."
     });
+  }
+
+  if(path==="/api/public/brief"&&method==="POST"){
+    if(!env.AI||typeof env.AI.run!=="function")return json({error:"Sovreth intelligence is not configured. No result was generated."},503);
+    if(!db)return json({error:"The public intelligence service is temporarily unavailable."},503);
+    const origin=request.headers.get("Origin");
+    if(origin){try{if(new URL(origin).host!==url.host)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
+    const rate=await enforceRateLimit(request,db,env,"public-first-work",2,60*60*1000);
+    if(rate.unavailable)return json({error:"Public usage protection is unavailable. No run was started."},503);
+    if(!rate.allowed)return json({error:"The public first-work limit has been reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+    let body;try{body=await readJson(request,7000)}catch(error){return json({error:error.message},400)}
+    const situation=typeof body.situation==="string"?body.situation.trim():"";
+    const objective=typeof body.objective==="string"?body.objective.trim():"";
+    if(situation.length<30||situation.length>5000)return json({error:"Describe the situation in 30 to 5,000 characters."},400);
+    if(objective.length>240)return json({error:"The objective must be 240 characters or fewer."},400);
+    try{return json(await buildPublicBrief({AI:env.AI,situation,objective}),200)}
+    catch(error){console.error("Sovreth public brief failed",String(error?.message||error).slice(0,160));return json({error:"The review could not be completed. No successful result is being claimed."},503)}
   }
 
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
