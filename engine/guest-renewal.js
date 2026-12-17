@@ -13,7 +13,8 @@ function safeInterpretation(value){
   objective:boundedText(value?.objective,400),
   scope: list(value?.scope,6),
   missing_information:list(value?.missing_information,10),
-  initial_operations:list(value?.initial_operations,6)
+  initial_operations:list(value?.initial_operations,6),
+  mode:"model_free_deterministic"
  };
 }
 async function interpret(env,objective,context,assetType){
