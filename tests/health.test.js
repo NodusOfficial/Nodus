@@ -17,14 +17,19 @@ test("health describes the open public micro-work service and its actual limits"
   assert.equal(body.capabilities.externalActions, false);
 });
 
-test("public workbench replaces legacy customer login routes", async () => {
-  for (const path of ["/customer.html","/customer-sales.html","/access","/workspace"]) {
+test("public workbench replaces legacy private entry routes", async () => {
+  for (const path of ["/","/work","/customer.html","/customer-sales.html","/access","/workspace","/feed"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
-    assert.match(await response.text(), /NO ACCOUNT · NO CLIENT GATE/, path);
+    const html = await response.text();
+    assert.match(html, /PUBLIC MICRO-WORKBENCH/, path);
+    assert.match(html, /data-micro-form/, path);
+    assert.doesNotMatch(html, /secure sign-in|work email.*send|password recovery/i, path);
   }
-  const founder = await worker.fetch(new Request("https://nodus.example/customers.html"), {});
-  assert.equal(founder.status, 200);
+  const oldPrivatePage = await worker.fetch(new Request("https://nodus.example/access.html"), {});
+  const oldPrivateHtml = await oldPrivatePage.text();
+  assert.doesNotMatch(oldPrivateHtml, /secure sign-in|Send secure sign-in link|password recovery/i);
+  if (oldPrivatePage.status === 200) assert.match(oldPrivateHtml, /data-micro-form/);
 });
 
 test("legacy invitation route is retired and admin workspace endpoints reject unauthenticated access", async () => {
@@ -49,19 +54,20 @@ test("customer password recovery requires a configured database and admin recove
   assert.equal(issue.status,401);
 });
 
-test("commercial access pages are informational and public checkout remains disabled", async () => {
-  const billing = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
-  assert.equal(billing.status, 200);
-  assert.match(await billing.text(), /Access begins with a conversation/);
-  for (const path of ["/billing/return", "/billing/cancel"]) {
+test("public tasks do not expose billing or checkout pages", async () => {
+  const billingFile = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
+  const billingHtml = await billingFile.text();
+  assert.doesNotMatch(billingHtml, /PayPal|checkout|subscription/i);
+  if (billingFile.status === 200) assert.match(billingHtml, /data-micro-form/);
+  for (const path of ["/billing/return", "/billing/cancel", "/billing/complete"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
-    assert.match(await response.text(), /Access is arranged/);
+    assert.match(await response.text(), /data-micro-form/, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
   assert.equal(config.status, 200);
   assert.deepEqual(await config.json(), {
-    access_model: "direct_engagement",
+    access_model: "public_tasks_open",
     public_pricing: false,
     payment_intake: false,
     checkout_enabled: false
