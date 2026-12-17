@@ -17,6 +17,10 @@ test("customer workspace exposes separate persisted daily and weekly briefing fe
   assert.ok(ui.includes('eq("period_type",periodType)'));
   assert.ok(ui.includes("what_changed"));
   assert.ok(ui.includes("outcomes_occurred"));
+  assert.ok(ui.includes("Events in period"));
+  assert.ok(ui.includes("Commitments in workspace"));
+  assert.ok(ui.includes("Tasks in workspace"));
+  assert.ok(ui.includes("Opportunities in workspace"));
   assert.ok(html.includes('data-route="/daily-briefings"'));
   assert.ok(html.includes('data-route="/weekly-reports"'));
   assert.ok(build.includes('"/daily-briefings":"workspace.html"'));
