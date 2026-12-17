@@ -29,8 +29,14 @@ for (const path of publicPages) {
   if (!html.includes("/nodus-premium.css")) {
     assets[path] = html.replace("</head>", '<link rel="stylesheet" href="/nodus-premium.css">\n</head>');
   }
+  if (!assets[path].includes("/nodus-motion.css")) {
+    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/nodus-motion.css">' + String.fromCharCode(10) + '</head>');
+  }
   if (!assets[path].includes("/nodus-premium.js")) {
     assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-premium.js"></script>\n</body>');
+  }
+  if (!assets[path].includes("/nodus-motion.js")) {
+    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-motion.js"></script>' + String.fromCharCode(10) + '</body>');
   }
 }
 
