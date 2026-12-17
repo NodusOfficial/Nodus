@@ -1,42 +1,27 @@
 # NODUS
 
-NODUS is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
+NODUS is a specialised business-reality and execution intelligence system. Its public product entry is NODUS Model UNO, an independent deterministic reasoning core for extracting explicit commitments, deadlines, owners and monetary references from supplied business material.
 
-## Public workbench
+## Model UNO
 
-The homepage is the working interface. It supports:
-- Analysis of supplied business or operational material.
-- Faithful summarisation.
-- Comparison of options against explicit criteria.
-- Small, ordered action plans.
-- Extraction of information explicitly present in supplied material.
-- Classification with stated criteria and uncertainty.
+- Independent core: no external language model is required for the Model UNO analysis path.
+- Evidence-linked findings: every extracted commitment points to its supplied source sentence.
+- Bounded reasoning: explicit commitment detection, date extraction, owner extraction, monetary-value extraction and deterministic deadline-risk scoring.
+- Missing data remains missing. UNO does not invent owners, deadlines, business facts or outcomes.
+- Internal review actions may be proposed; this public release does not execute external actions.
+- Analysis is stateless and limited to supplied input. No persistent business memory or continuous monitoring is claimed.
 
-Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
+## Public interface
 
-## Current boundaries
+- / — Model UNO operating interface.
+- /work — same operating interface.
+- /api/model-uno/analyse — rate-limited independent analysis endpoint.
+- /trust — current evidence and control boundaries.
 
-- This release is a bounded task service, not continuous autonomous business monitoring.
-- It does not retain business memory between tasks.
-- It does not connect to a user's CRM, finance system, email or other business software.
-- It does not autonomously send messages, change third-party records or make financial decisions.
-- Model conclusions must be reviewed before consequential use.
-- Failures and unavailable service states must be shown as failures, not successful work.
+## Current limitations
 
-## Commercial principle
+This is the first Model UNO release. It does not yet provide broad language understanding, durable learning from verified outcomes, live CRM/finance/email connectors, continuous scheduled monitoring or autonomous external execution. A scheduled runtime and persistent authorised business records are required for continuous operation. Deterministic extraction can miss implied commitments and requires explicit owner/date labels for reliable attribution.
 
-Individual bounded tasks are open to use. Payment is relevant only when NODUS can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
+## Principle
 
-## Public pages
-
-- / — live public workbench.
-- /work — the same workbench.
-- /product — explanation of the operating model and current boundaries.
-- /trust — evidence, authority and release boundaries.
-
-## Runtime
-
-- Cloudflare Pages Worker serves the public site and API.
-- /api/public/work performs bounded AI tasks.
-- /api/health reports whether the public task service and its protections are available.
-- The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
+NODUS must not claim an action occurred without verification. Recommendations must retain their source evidence, confidence and uncertainty. Consequential actions require explicit authorisation. Capabilities are described only after they are implemented and tested.
