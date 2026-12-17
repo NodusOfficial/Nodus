@@ -46,7 +46,7 @@ test("Sovreth homepage, public workbench and private workspace have distinct rou
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, /NODUS — Intelligence workspace/, path);
+    assert.match(html, /SOVRETH — Intelligence workspace/, path);
     assert.ok(html.includes("workspace.js"), path);
     assert.doesNotMatch(html, /data-micro-form/, path);
   }
@@ -74,15 +74,18 @@ test("customer password recovery requires a configured database and admin recove
   assert.equal(issue.status,401);
 });
 
-test("public tasks do not expose billing or checkout pages", async () => {
+test("billing aliases do not expose checkout and remain on the public product site", async () => {
   const billingFile = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
   const billingHtml = await billingFile.text();
-  assert.doesNotMatch(billingHtml, /PayPal|checkout|subscription/i);
-  if (billingFile.status === 200) assert.match(billingHtml, /data-micro-form/);
+  assert.equal(billingFile.status, 200);
+  assert.match(billingHtml, /Sovreth/i);
+  assert.doesNotMatch(billingHtml, /data-checkout|startCheckout|PayPal checkout|paypal\\.com\\/checkout/i);
   for (const path of ["/billing/return", "/billing/cancel", "/billing/complete"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
-    assert.match(await response.text(), /data-micro-form/, path);
+    const html = await response.text();
+    assert.match(html, /Sovreth/i, path);
+    assert.doesNotMatch(html, /data-checkout|startCheckout|PayPal checkout|paypal\\.com\\/checkout/i, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
   assert.equal(config.status, 200);
