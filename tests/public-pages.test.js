@@ -29,7 +29,7 @@ test("public editorial pages use the shared dark design system",async()=>{
 
 test("homepage presents NODUS as a real intelligence and execution system",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
- for(const phrase of ["BUSINESS REALITY &amp; EXECUTION SYSTEM","Daily Briefings","Weekly Reports","Generated Assets","Intelligence","Evidence before assertion","Execution with oversight","Outcomes with a record"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
+ for(const phrase of ["BUSINESS REALITY &amp; EXECUTION INTELLIGENCE","Today","Reports","Assets","Intelligence","Evidence before assertion","Unknowns stay unknown","Human approval for consequential actions"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
  for(const id of ["system","feeds","method"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
  assert.match(html,/href="\/nodus-redesign\.css"/);
@@ -138,4 +138,22 @@ test("public agent page leads to the real customer workspace without synthetic d
  assert.match(page,/href="\/contact"/);
  assert.doesNotMatch(page,/live-specialist-demo|run-live-specialists|api\/demo|Aster Wholesale|Synthetic example only|live demonstration/i);
  assert.doesNotMatch(build,/"operating-cycle\.html"|"demo\.html"/);
+});
+
+test("homepage begins with a usable first-use Intelligence composer and an honest ephemeral asset",async()=>{
+ const html=await readFile(resolve(root,"index.html"),"utf8");
+ const js=await readFile(resolve(root,"nodus-redesign.js"),"utf8");
+ const css=await readFile(resolve(root,"nodus-redesign.css"),"utf8");
+ for(const phrase of ["Your business has work that matters.","Give it an intelligence that helps get it done.","What would you like Nodus to work on?","Attach files","Add business context","Use Nodus","Save and continue"])assert.ok(html.includes(phrase),"homepage missing "+phrase);
+ assert.match(html,/id="nodus-guest-form"/);
+ assert.match(html,/id="nodus-files"[^>]*accept="\.csv,\.txt,\.md/);
+ assert.match(js,/verificationStatus:"unverified"/);
+ assert.match(js,/contractId:null/);
+ assert.match(js,/renewalDate:null/);
+ assert.match(js,/No private integration was accessed/);
+ assert.match(js,/This draft exists only in the current browser tab/);
+ assert.match(js,/uploadedRows/);
+ assert.match(css,/\.intelligence-composer/);
+ assert.match(css,/\.guest-result/);
+ assert.doesNotMatch(html,/href="\/access"[^>]*>Enter NODUS/);
 });
