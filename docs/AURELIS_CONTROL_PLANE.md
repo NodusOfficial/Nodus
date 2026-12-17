@@ -23,7 +23,10 @@ Operating loop: `Observe → Understand → Decide → Govern → Execute → Ve
 - L2 proposals require an explicit allowlist and a configured daily automatic-eligibility assessment budget.
 - Every policy change and new assessment creates an organisation-scoped audit event.
 - Idempotency keys prevent duplicate proposals and reject reuse with a different request.
-- All proposals are recorded with `execution_status=not_executed`.
+- Proposals begin with `execution_status=not_executed`; an L1 `task.create` proposal can transition to `executed` only after an explicit owner/admin approval.
+- The task executor rechecks the current kill switch and blocked-action list, creates a task in the organisation's existing `tasks` table, and records the task ID and an `action_executed` audit event.
+- Execution is idempotent: retrying an already executed proposal does not create a second task.
+- L2 and L3 actions remain non-executable in this release.
 - Evidence references are stored but not authenticated by this control plane.
 
 ## RPC contract
@@ -31,17 +34,18 @@ Operating loop: `Observe → Understand → Decide → Govern → Execute → Ve
 - `get_aurelis_control_snapshot(p_organization_id)`
 - `update_aurelis_control_policy(p_organization_id,p_pause_all,p_allowed_l2_actions,p_blocked_action_types,p_max_l2_per_day)`
 - `assess_aurelis_action(p_organization_id,p_action_type,p_title,p_rationale,p_action_payload,p_evidence_refs,p_idempotency_key)`
+- `execute_aurelis_internal_task(p_organization_id,p_proposal_id)` — owner/admin approval for an eligible L1 internal task only.
 
 The browser uses its existing Supabase session. Public RPC wrappers are SECURITY INVOKER. Private SECURITY DEFINER helpers check `auth.uid()` and organisation role before reading or writing. Direct client writes to control tables are not granted; RLS permits organisation members to read only their own records.
 
 ## Migration
 
-`supabase/migrations/20261217161505_aurelis_control_plane.sql` and `supabase/migrations/20261217162000_aurelis_control_foreign_key_indexes.sql`.
+`supabase/migrations/20261217161505_aurelis_control_plane.sql`, `supabase/migrations/20261217162000_aurelis_control_foreign_key_indexes.sql`, and `supabase/migrations/20261217162244_aurelis_internal_task_executor.sql`.
 
 The migration creates three RLS-protected tables, private role-checked functions, and authenticated SECURITY INVOKER RPC wrappers.
 
 ## Release boundary
 
-This is a functioning governance and assessment layer, not complete autonomous control. It does not intercept arbitrary third-party agent calls, send external communications, write to external systems, or verify provider-side execution receipts. Those capabilities require provider integrations, approval flows, runtime enforcement and post-condition checks.
+This is a functioning governance, assessment and narrowly bounded internal execution layer, not complete autonomous control. It can create an internal task only after explicit owner/admin approval. It does not intercept arbitrary third-party agent calls, send external communications, write to external systems, or verify provider-side execution receipts. Those capabilities require provider integrations, approval flows, runtime enforcement and post-condition checks.
 
 Never describe a policy assessment as an executed or verified action.

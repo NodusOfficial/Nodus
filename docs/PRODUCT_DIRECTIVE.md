@@ -11,7 +11,7 @@ NODUS is not sold as a chatbot, CRM, generic agent framework or dashboard. The c
 
 ## Aurelis governance and assurance
 
-Aurelis is an integrated NODUS subsystem, not a second product. It evaluates action proposals through organisation-scoped policies and L1/L2/L3 autonomy tiers, records policy decisions and audit events, and preserves evidence references. Policy assessment is not execution. Unknown actions remain L3; external actions remain approval-required until an authorised connector, approval state machine, provider receipt and post-condition verifier are implemented and tested.
+Aurelis is an integrated NODUS subsystem, not a second product. It evaluates action proposals through organisation-scoped policies and L1/L2/L3 autonomy tiers, records policy decisions and audit events, and preserves evidence references. Policy assessment is separate from execution. An L1 internal task can be created only after explicit owner/admin approval and a fresh policy check. Unknown actions remain L3; external actions remain non-executable until an authorised connector, approval state machine, provider receipt and post-condition verifier are implemented and tested.
 
 See [AURELIS_CONTROL_PLANE.md](./AURELIS_CONTROL_PLANE.md) for the integrated control-plane implementation and its release boundary.
 
