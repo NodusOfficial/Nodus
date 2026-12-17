@@ -24,10 +24,10 @@ test("legacy briefing implementation is retained internally while public routes 
   assert.ok(ui.includes("Opportunities in workspace"));
   assert.ok(html.includes('data-route="/daily-briefings"'));
   assert.ok(html.includes('data-route="/weekly-reports"'));
-  assert.ok(build.includes('"/daily-briefings":"micro-work.html"'));
-  assert.ok(build.includes('"/weekly-reports":"micro-work.html"'));
-  assert.ok(worker.includes('"/daily-briefings":"micro-work.html"'));
-  assert.ok(worker.includes('"/weekly-reports":"micro-work.html"'));
+  assert.ok(build.includes('"/daily-briefings":"workspace.html"'));
+  assert.ok(build.includes('"/weekly-reports":"workspace.html"'));
+  assert.ok(worker.includes('"/daily-briefings":"workspace.html"'));
+  assert.ok(worker.includes('"/weekly-reports":"workspace.html"'));
 });
 
 test("weekly briefing schedule is independently registered for Monday UTC", async () => {
@@ -36,4 +36,13 @@ test("weekly briefing schedule is independently registered for Monday UTC", asyn
   assert.match(migration, /'nodus-weekly-briefing'/);
   assert.match(migration, /'30 2 \* \* 1'/);
   assert.match(migration, /private\.refresh_operational_briefings\(\)/);
+});
+
+test("scheduled intelligence cycles refresh all five persistent operational assets", async () => {
+  const migration = await read("../supabase/migrations/20261217145800_refresh_assets_after_scheduled_cycles.sql");
+  assert.match(migration, /private\.run_nodus_cycle\(r\.id,'scheduled'\)/);
+  assert.match(migration, /v_cycle_id := \(v_cycle_result->>'cycle_id'\)::uuid/);
+  assert.match(migration, /private\.refresh_operational_assets\(r\.id,v_cycle_id,null,null\)/);
+  assert.match(migration, /scheduled_analysis_enabled=true/);
+  assert.match(migration, /o\.access_status<>'suspended'/);
 });

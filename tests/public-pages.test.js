@@ -154,7 +154,7 @@ test("operating-cycle proof continues to use the deterministic sales engine",asy
 
 test("production monitor validates the redesigned NODUS homepage and assets",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
- for(const phrase of ["See the business.","Move it forward.","LIVE MICRO-WORK / NO ACCOUNT","Open the workbench","/experience.css","/experience.js","/api/public/work"])assert.ok(workflow.includes(phrase),"production monitor missing "+phrase);
+ for(const phrase of ["See the business.","Move it forward.","LIVE MICRO-WORK / NO ACCOUNT","Open the workbench","/experience.css","/experience.js","/api/public/work","data-route=\"/daily-briefings\"","NO ACCOUNT · NO CLIENT GATE","/api/public/work?monitor=","Live NODUS task","execution.persisted === false"])assert.ok(workflow.includes(phrase),"production monitor missing "+phrase);
  assert.doesNotMatch(workflow,/Your business has work that matters\.|What would you like Nodus to work on\?|Unknowns stay unknown/);
  const lines=workflow.split("\n");
  const command=lines.findIndex(line=>line.includes("node --input-type=module <<'NODE'"));
@@ -183,5 +183,38 @@ test("NODUS public micro-work is usable without client access or login",async()=
  assert.match(build,/"micro-work\.js"/);
  assert.match(build,/"micro-work\.css"/);
  assert.match(build,/"\/work":"micro-work\.html"/);
+ assert.match(build,/"\/workspace":"micro-work\.html"/);
  assert.match(build,/"\/access":"micro-work\.html"/);
+});
+
+test("Cloudflare build keeps the public workbench separate from the authenticated intelligence workspace",async()=>{
+ const build=await read("scripts/build-worker.mjs");
+ const worker=await read("_worker.js");
+ for(const route of ["/feed","/daily-briefings","/weekly-reports","/assets","/intelligence","/commitments","/opportunities","/risks","/clients","/projects","/tasks","/memory","/insights","/settings","/reports"])assert.ok(build.includes('"'+route+'":"workspace.html"'),"authenticated route must load workspace: "+route);
+ assert.match(build,/"\/work":"micro-work.html"/);
+ assert.match(build,/"\/workspace":"micro-work.html"/);
+ assert.match(build,/"\/access":"micro-work\.html"/);
+ assert.match(worker,/"\/daily-briefings":"workspace.html"/);
+ assert.match(worker,/"\/weekly-reports":"workspace.html"/);
+ assert.doesNotMatch(build,/"\/(daily-briefings|weekly-reports|feed|assets|intelligence)":"micro-work.html"/);
+});
+
+test("workspace commercial settings do not expose public subscription checkout",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/Commercial engagement/);
+ assert.match(ui,/directly/);
+ assert.doesNotMatch(ui,/Starter · \$99|Growth · \$299|startCheckout\(plan\)|data-checkout/);
+});
+
+test("workspace briefing and operational assets can be exported with source data preserved",async()=>{
+ const ui=await read("workspace.js");
+ assert.match(ui,/const briefingDocument=/);
+ assert.match(ui,/const assetDocument=/);
+ assert.match(ui,/data-export-briefing=/);
+ assert.match(ui,/data-export-asset=/);
+ assert.match(ui,/async function wireDocumentDownloads\(\)/);
+ assert.match(ui,/operational_briefing_analyses/);
+ assert.match(ui,/source_refs/);
+ assert.match(ui,/application\/json;charset=utf-8/);
+ assert.match(ui,/text\/markdown;charset=utf-8/);
 });
