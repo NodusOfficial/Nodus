@@ -76,6 +76,10 @@ jobs:
             fetch_page "$path" /tmp/nodus-page
           done
           fetch_page "/" /tmp/nodus-homepage
+          fetch_page "/daily-briefings" /tmp/nodus-daily-route
+          fetch_page "/work" /tmp/nodus-work-route
+          assert_contains /tmp/nodus-daily-route 'data-route="/daily-briefings"'
+          assert_contains /tmp/nodus-work-route "NO ACCOUNT · NO CLIENT GATE"
           guest_guard_code="$(curl --silent --show-error --output /tmp/nodus-guest-guard --write-out '%{http_code}' "$base/api/guest/renewal?monitor=$GITHUB_SHA")"
           if [ "$guest_guard_code" != "405" ] || ! grep -Fq "Method not allowed" /tmp/nodus-guest-guard; then
             echo "::error::Guest Intelligence endpoint is not mounted or its method guard changed (HTTP $guest_guard_code)"
