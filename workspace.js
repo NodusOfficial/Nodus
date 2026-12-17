@@ -186,7 +186,7 @@ async function reportsPage(periodType=null){
    ["What should change",c.what_should_change]
   ].filter(([,v])=>Array.isArray(v)&&v.length);
   const coverage=c.coverage||{};
-  const metrics=[["Events",coverage.events??0],["Commitments",coverage.commitments??0],["Tasks",coverage.tasks??0],["Opportunities",coverage.opportunities??0]];
+  const metrics=[["Events in period",coverage.events??0],["Commitments in workspace",coverage.commitments??0],["Tasks in workspace",coverage.tasks??0],["Opportunities in workspace",coverage.opportunities??0]];
   const sections=collections.map(([label,items])=>'<section class="memory-block"><h3>'+esc(label)+'</h3><pre>'+esc(JSON.stringify(items,null,2))+'</pre></section>').join("")||'<p class="form-hint">No material changes were supported by recorded evidence.</p>';
   const title=r.period_type==="weekly"?"Weekly Business Insights":"Daily Operational Briefing";
   return '<article class="asset-detail-card"><div class="asset-detail-top"><span class="eyebrow">'+esc(String(r.period_type||"").toUpperCase())+' BRIEFING</span><span class="tag">'+fmt(r.generated_at)+'</span></div><h2>'+title+'</h2><p>'+fmt(r.period_start)+' – '+fmt(r.period_end)+'</p><div class="grid-metrics">'+metrics.map(([label,value])=>'<div class="metric-card"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join("")+'</div>'+sections+(c.data_note?'<p class="form-hint">'+esc(c.data_note)+'</p>':"")+'<details><summary>Inspect complete briefing and source references</summary><pre>'+esc(JSON.stringify({content:c,source_refs:r.source_refs},null,2))+'</pre></details></article>';
