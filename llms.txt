@@ -55,7 +55,7 @@ A business runs on promises: proposals to follow up, renewals to review, invoice
 - / — product overview and interactive synthetic demonstration.
 - /product — operating system architecture.
 - /intelligence-system — reasoning, specialist orchestration, verification and controlled adaptation.
-- /product-assets — work product catalogue.
+- /work-products — work product catalogue.
 - /docs — current operating guide.
 - /trust — evidence, authority and release boundaries.
 - /pricing — direct engagement model.
