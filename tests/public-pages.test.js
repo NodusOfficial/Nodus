@@ -11,8 +11,8 @@ test("Model UNO is the NODUS homepage",async()=>{
  const page=await read("model-uno.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("model-uno.js");
- assert.match(build,/assets\["index\\.html"\] = assets\["model-uno\\.html"\]/);
- assert.match(page,/<title>NODUS — Model UNO<\\/title>/);
+ assert.match(build,/assets\["index\.html"\] = assets\["model-uno\.html"\]/);
+ assert.match(page,/<title>NODUS — Model UNO<\/title>/);
  assert.match(page,/COMMITMENT LEDGER/);
  assert.match(page,/id="uno-input"/);
  assert.match(page,/INDEPENDENT CORE/);
