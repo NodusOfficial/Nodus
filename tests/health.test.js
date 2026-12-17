@@ -17,19 +17,28 @@ test("health describes the open public micro-work service and its actual limits"
   assert.equal(body.capabilities.externalActions, false);
 });
 
-test("public workbench replaces legacy private entry routes", async () => {
-  for (const path of ["/","/work","/customer.html","/customer-sales.html","/access","/workspace","/feed"]) {
-    const response = await worker.fetch(new Request("https://nodus.example"+path), {});
-    assert.equal(response.status, 200, path);
-    const html = await response.text();
-    assert.match(html, /PUBLIC MICRO-WORKBENCH/, path);
-    assert.match(html, /data-micro-form/, path);
-    assert.doesNotMatch(html, /secure sign-in|work email.*send|password recovery/i, path);
+test("public micro-work remains open while private operational routes use the authenticated workspace", async () => {
+  for (const path of ["/","/work"]) {
+    const response=await worker.fetch(new Request("https://nodus.example"+path),{});
+    assert.equal(response.status,200,path);
+    const html=await response.text();
+    assert.match(html,/PUBLIC MICRO-WORKBENCH/,path);
+    assert.match(html,/data-micro-form/,path);
+    assert.doesNotMatch(html,/secure sign-in|work email.*send|password recovery/i,path);
   }
-  const oldPrivatePage = await worker.fetch(new Request("https://nodus.example/access.html"), {});
-  const oldPrivateHtml = await oldPrivatePage.text();
-  assert.doesNotMatch(oldPrivateHtml, /secure sign-in|Send secure sign-in link|password recovery/i);
-  if (oldPrivatePage.status === 200) assert.match(oldPrivateHtml, /data-micro-form/);
+  const access=await worker.fetch(new Request("https://nodus.example/access"),{});
+  const accessHtml=await access.text();
+  assert.equal(access.status,200);
+  assert.match(accessHtml,/Send secure sign-in link/);
+  assert.match(accessHtml,/id="access-form"/);
+  for(const path of ["/workspace","/feed","/daily-briefings","/weekly-reports"]) {
+    const response=await worker.fetch(new Request("https://nodus.example"+path),{});
+    assert.equal(response.status,200,path);
+    const html=await response.text();
+    assert.match(html,/NODUS — Intelligence workspace/,path);
+    assert.match(html,/workspace\.js/,path);
+    assert.doesNotMatch(html,/PUBLIC MICRO-WORKBENCH/,path);
+  }
 });
 
 test("legacy invitation route is retired and admin workspace endpoints reject unauthenticated access", async () => {
