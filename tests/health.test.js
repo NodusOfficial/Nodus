@@ -22,7 +22,6 @@ test("public micro-work remains open while private operational routes use the au
   assert.equal(homepage.status, 200);
   const homepageHtml = await homepage.text();
   assert.ok(homepageHtml.includes('href="/work"'));
-  assert.ok(homepageHtml.includes('href="/work"'));
   assert.doesNotMatch(homepageHtml, /data-micro-form/);
 
   const workbench = await worker.fetch(new Request("https://nodus.example/work"), {});
