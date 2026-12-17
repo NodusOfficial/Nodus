@@ -29,6 +29,7 @@ test("public editorial pages use the shared dark design system",async()=>{
 
 test("homepage presents the Sovreth first-work experience without a registration wall",async()=>{
  const html=await readFile(resolve(root,"index.html"),"utf8");
+ const client=await readFile(resolve(root,"sovreth.js"),"utf8");
  for(const phrase of ["OPERATIONAL INTELLIGENCE","evidence-linked operational work","Evidence before assertion","bounded specialist analysis","Pay for continuity"])assert.ok(html.toLowerCase().includes(phrase.toLowerCase()),"homepage missing "+phrase);
  for(const phrase of ["ILLUSTRATIVE PREVIEW","ILLUSTRATIVE DATA","RECOMMENDED NEXT MOVE","sample pipeline","synthetic run"])assert.ok(!html.toLowerCase().includes(phrase.toLowerCase()),"homepage must not contain "+phrase);
  for(const id of ["system","operations","intelligence","assets","trust","pricing","first-work"])assert.ok(html.includes('id="'+id+'"'),"homepage missing section "+id);
@@ -36,7 +37,7 @@ test("homepage presents the Sovreth first-work experience without a registration
  assert.match(html,/src="\/sovreth\.js"/);
  assert.match(html,/SOVRETH/);
  assert.match(html,/name="situation"/);
- assert.match(html,/api\/public\/brief/);
+ assert.match(client,/api\/public\/brief/);
  assert.match(html,/No account required/);
  assert.doesNotMatch(html,/Log in to use|Login required/i);
 });
@@ -52,9 +53,11 @@ test("contact form posts to the real lead intake and does not ask for confidenti
  assert.match(html,/fetch\('\/api\/leads'/);
 });
 
-test("shared NODUS design assets are included in the Cloudflare Worker build",async()=>{
+test("Sovreth and legacy customer assets are embedded in the Cloudflare Worker build",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  const pages=["contact.html","agent.html","architecture.html","trust.html","pipeline-check.html","assessment.html","pilot.html","system.html","privacy.html","terms.html","billing.html","billing-cancel.html","billing-return.html","customer.html","customer-sales.html","customers.html","operating-cycle.html","desktop-download.html","insights/pipeline-hygiene.html","sales.html"];
+ assert.match(build,/"sovreth\.css"/);
+ assert.match(build,/"sovreth\.js"/);
  assert.match(build,/"nodus-system\.css"/);
  assert.match(build,/"nodus-system\.js"/);
  for(const file of pages){
