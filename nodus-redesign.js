@@ -50,5 +50,5 @@ if(guestForm){
   }catch(error){result.replaceChildren(node("p","guest-result-boundary",error.message+" Your input remains in this browser. Try again later."))}
   finally{if(submit){submit.disabled=false;submit.textContent="Use Nodus ↗"}}
  });
-}}
+}
 })();
