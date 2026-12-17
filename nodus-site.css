@@ -22,7 +22,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .brand{display:inline-flex;align-items:center;gap:11px;flex-shrink:0}
 .brand img{width:30px;height:30px;object-fit:contain}
 .brand span{font:700 14px/1 var(--sans);letter-spacing:.22em}
-.brand .brand-title{font:700 13px/1 var(--sans);letter-spacing:.25em}
+.brand .brand-title{font:700 10px/1 'Syncopate',var(--sans);letter-spacing:.13em}
 .main-nav{display:flex;align-items:center;gap:25px;margin-left:auto}
 .main-nav>a,.nav-trigger,.login-link{height:42px;display:inline-flex;align-items:center;gap:7px;color:#aeb8c3;font-size:12px;font-weight:500;transition:color .18s}
 .main-nav>a:hover,.nav-trigger:hover,.nav-trigger[aria-expanded=true],.login-link:hover{color:var(--ink)}
@@ -32,7 +32,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .nav-trigger[aria-expanded=true] span{transform:rotate(180deg)}
 .nav-menu{position:absolute;top:calc(100% + 12px);left:-22px;width:350px;padding:12px;background:#101720f7;border:1px solid var(--line);border-radius:12px;box-shadow:0 25px 70px #0009;backdrop-filter:blur(20px);display:grid;gap:4px}
 .nav-menu a{display:grid;gap:2px;padding:12px;border-radius:7px}
-.nav-menu a:hover{background:#ffffff09}
+.nav-menu a:hover,.nav-menu a[aria-current=page]{background:#ffffff09}
+.main-nav>a[aria-current=page],.nav-menu a[aria-current=page],.mobile-nav a[aria-current=page]{color:var(--ink)}
 .nav-menu b{font-size:12px;font-weight:600}
 .nav-menu small{font-size:11px;color:var(--muted)}
 .nav-actions{display:flex;align-items:center;gap:18px}
