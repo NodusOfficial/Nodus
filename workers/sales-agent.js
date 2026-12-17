@@ -250,7 +250,7 @@ export async function runScheduledSalesAgent(env, now = new Date()) {
   const results = [];
   for (const row of workspaces.results || []) {
     try {
-      results.push(await analyseWorkspace(db, env.AI, row.workspace_id, now));
+      results.push(await analyseWorkspace(db, row.workspace_id, now));
     } catch (error) {
       let message = String(error?.message || error).slice(0, 500);
       try {
