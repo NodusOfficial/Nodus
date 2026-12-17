@@ -1,44 +1,60 @@
-# NODUS
+# Sovreth
 
-NODUS is an Autonomous Revenue Intelligence Platform. It continuously observes authorised business records, connects revenue context, prioritises opportunities, verifies recommendations and helps operators decide what should happen next.
+Sovreth is a business reality and execution intelligence system. It connects business records, events, relationships, commitments, activities and evidence to maintain a traceable view of an operation. It identifies material changes, prioritises risks and opportunities, prepares bounded internal work and verifies persisted outcomes.
 
-## Customer value
-- Revenue visibility across leads, opportunities, activities and recorded outcomes.
-- Prioritisation grounded in deal stage, recorded value, follow-up dates and customer activity.
-- Revenue-risk diagnostics for overdue follow-ups, stalled opportunities, missing next steps and weak data.
-- Recommendations with source records, evidence, deterministic rule checks and a confidence basis.
-- Accountable internal actions with human approval and outcome tracking.
+## Product purpose
+- Establish what is known about the business from authorised workspace records.
+- Make commitments, owners, deadlines, dependencies and business context easier to inspect.
+- Identify operational exceptions and opportunities using deterministic analysis.
+- Explain why a finding matters and which records support it.
+- Prepare reviewable internal work products and tasks within explicit authority boundaries.
+- Distinguish proposed work, persisted changes, completed tasks and verified business outcomes.
+
+## Current controlled-preview scope
+- Workspace-scoped business context, including customers, opportunities, projects, tasks, activity and organisation settings.
+- Deterministic findings for supported sales and operating conditions, including overdue follow-ups, missing next steps and stale or stalled records.
+- Evidence references and verification checks for supported recommendations and work products.
+- Persistent daily and weekly briefing surfaces, generated assets, intelligence history and operational memory.
+- Bounded AI interpretation of saved briefing evidence. Model output is advisory and cannot become verified fact by itself.
+- Internal task preparation and tracking within the current permission boundary.
+
+The wider product direction includes cross-functional business intelligence and execution. It is not a claim that every domain, connector or external action is implemented today.
 
 ## Product boundaries
-- NODUS is not a CRM, chatbot, generic automation tool or agent marketplace.
-- Cloudflare D1 stores workspace-scoped business memory and operating records.
-- A connected business graph links companies, opportunities and activities.
-- Deterministic rules remain authoritative for operational scoring.
-- Optional Workers AI interpretation is advisory and cannot invent records, outcomes or customer activity.
-- Every published operational recommendation must pass independent deterministic verification.
-- Confidence describes support for a stated condition in stored records; it is not a probability of winning a deal.
-- External email, WhatsApp, third-party CRM writes, price changes, discounts and commercial commitments are not autonomously executed.
-- Missing data remains unknown. A historical win-rate weighted pipeline baseline is shown only after at least 20 closed outcomes (including at least 5 wins and 5 losses); otherwise it is withheld. It is not a time-phased or calibrated revenue prediction.
+- Sovreth is not a chatbot, CRM replacement or generic automation wrapper.
+- Missing information remains unknown; the system must not invent customer events, source records, revenue or outcomes.
+- A recommendation is not an executed action. A completed task is not automatically a verified business result.
+- External email, WhatsApp, calendar and third-party CRM writes are not enabled in the current release.
+- Financial decisions, customer commitments and other consequential external actions are not autonomously executed.
+- No customer outcome, revenue uplift, conversion improvement or security certification is claimed without independent evidence.
+- The public website does not present synthetic sample activity as live customer intelligence.
 
 ## Customer access
-- Prospective customers submit a business operating profile through /contact.html.
-- Scope and commercial terms are agreed directly with NODUS. Payment may be made manually through PayPal.Me and is verified by the operator outside the application.
-- After confirmation, the founder grants a time-bounded entitlement through /customers.html.
-- The system creates a unique, single-use, 72-hour invitation tied to the approved business email.
-- The customer activates at /customer.html, creates a password and receives an isolated workspace.
-- Workspace provisioning initializes Business Memory and default review settings.
-- No public prices, checkout, payment form or shared activation code are enabled.
+- Prospective customers begin through /contact.
+- Scope, delivery expectations and commercial terms are agreed directly.
+- Payment is arranged manually through the agreed PayPal.Me channel and confirmed by an authorised operator outside the application.
+- Workspace access is provisioned only after the engagement and payment are confirmed.
+- The customer receives a time-bounded, email-bound invitation and completes activation through the private access flow.
+- No public self-serve subscription tiers or in-workspace checkout are enabled.
 
-## Runtime
-- Cloudflare Pages advanced-mode Worker: _worker.js.
-- D1 binding: LEADS_DB.
-- Optional Workers AI binding: AI.
-- Scheduled customer sales review: workers/sales-agent.js, configured separately with wrangler.sales-agent.toml.
-- The scheduled process creates internal follow-up tasks; it does not send external communications.
-- Customer onboarding and workspace operations are available at /customer-sales.html.
+## Product surfaces
+- /product — operating model and current system scope.
+- /intelligence-system — deterministic analysis, bounded interpretation, worker selection and verification.
+- /product-assets — persistent work products and their provenance.
+- /docs — controlled-preview operating guide.
+- /trust — data boundaries, human authority and current limitations.
+- /feed, /opportunities, /commitments, /risks, /clients, /projects, /tasks, /memory and /insights — authenticated workspace routes.
 
-## Current limitations
-- A real customer delivery, renewal and revenue outcome must be demonstrated before claiming commercial proof.
-- Founder access requires the production NODUS_ADMIN_TOKEN secret.
-- Independent security review, adversarial tenant-isolation testing, support operations and recovery acceptance remain required.
+## Runtime and operations
+- Public site and application routing use the existing Cloudflare Pages advanced-mode Worker.
+- The authenticated workspace retains its current Supabase client configuration and server-side data contracts.
+- Cloudflare D1 and the separate scheduled sales Worker remain distinct runtime components where configured.
+- Workers AI is optional; deterministic analysis remains authoritative for supported calculations and policy.
+- The scheduled Worker is deployed and monitored separately from the Pages application.
+- Source-level tests, deployment success and customer acceptance are separate readiness states.
+
+## Readiness and trust
+- Tenant isolation must be validated against deployed data before sensitive customer data is used.
+- Independent security review, backup restoration, monitoring, incident ownership and support operations remain launch requirements.
+- Privacy and terms pages are working drafts and require legal review before being relied on as binding notices.
 - AI-assisted analysis depends on the configured Workers AI binding; deterministic analysis remains available independently.
