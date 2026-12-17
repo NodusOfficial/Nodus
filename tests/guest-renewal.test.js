@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../_worker.js";
+import { runScheduledSalesAgent } from "../workers/sales-agent.js";
 
 class Statement {
   constructor(db,sql){this.db=db;this.sql=sql;this.values=[]}
@@ -106,5 +107,18 @@ test("guest assets expire and are isolated from authenticated customer workspace
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM guest_intelligence_sessions").get().n,1);
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM guest_operational_assets").get().n,1);
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_accounts").get().n,0);
+  }finally{sqlite.close()}
+});
+
+test("scheduled Worker purges expired guest sessions and assets",async()=>{
+  const {sqlite,env}=await setup();
+  try{
+    const response=await worker.fetch(request("198.51.100.27",{objective:"Review customer contract renewals."}),env);
+    assert.equal(response.status,201);
+    sqlite.prepare("UPDATE guest_intelligence_sessions SET expires_at='2000-01-01T00:00:00.000Z'").run();
+    sqlite.prepare("UPDATE guest_operational_assets SET expires_at='2000-01-01T00:00:00.000Z'").run();
+    await runScheduledSalesAgent(env,new Date("2026-12-17T12:00:00.000Z"));
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM guest_intelligence_sessions").get().n,0);
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM guest_operational_assets").get().n,0);
   }finally{sqlite.close()}
 });
