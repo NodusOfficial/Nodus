@@ -250,39 +250,7 @@ async function handleApi(request, env) {
   if(path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"Customer billing management is not enabled for manual PayPal.Me access."},410);
 
   if (path === "/api/health" && method === "GET") {
-    const hasTables = async (tables) => {
-      if (!db) return false;
-      const checks = await Promise.all(tables.map(async (table) => {
-        try {
-          await db.prepare(`SELECT 1 FROM ${table} LIMIT 0`).all();
-          return true;
-        } catch {
-          return false;
-        }
-      }));
-      return checks.every(Boolean);
-    };
-    const [
-      customerSchemaReady,
-      customerRecoveryReady,
-      customerLifecycleReady,
-      customerSalesReady,
-      customerOutcomeReady,
-      customerBusinessMemoryReady,
-      customerAgentRuntimeReady,
-      billingSchemaReady,
-      manualPaymentSchemaReady
-    ] = await Promise.all([
-      hasTables(["customer_accounts", "customer_workspaces", "customer_invitations", "customer_sessions", "customer_requests", "customer_updates"]),
-      hasTables(["customer_password_resets"]),
-      hasTables(["customer_account_events"]),
-      hasTables(["customer_sales_leads", "customer_sales_activities", "customer_sales_agent_settings", "customer_sales_agent_runs", "customer_sales_tasks"]),
-      hasTables(["customer_sales_outcomes"]),
-      hasTables(["customer_business_profiles"]),
-      hasTables(["customer_agent_jobs","customer_agent_steps","customer_agent_assets"]),
-      hasTables(["billing_orders", "billing_subscriptions", "customer_entitlements", "paypal_webhook_events"]),
-      hasTables(["manual_payment_submissions", "customer_entitlements"])
-    ]);
+    const publicServiceReady = Boolean(db && env.AI && typeof env.AI.run === "function");
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
@@ -293,51 +261,27 @@ async function handleApi(request, env) {
       deployment.branch === "main" &&
       /^[0-9a-f]{40}$/i.test(String(deployment.commit || "")) &&
       /^https:\/\/[a-z0-9-]+\.nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
-    const capabilities = {
-      databaseConfigured: Boolean(db),
-      founderTokenConfigured: Boolean(env.NODUS_ADMIN_TOKEN),
-      activationCodeConfigured: false,
-      leadIntake: Boolean(db),
-      salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
-      agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
-      persistentBusinessMemory: Boolean(db && customerBusinessMemoryReady),
-      customerAuth: Boolean(customerSchemaReady),
-      customerWorkspace: Boolean(customerSchemaReady),
-      customerPasswordRecovery: Boolean(customerSchemaReady && customerRecoveryReady && env.NODUS_ADMIN_TOKEN),
-      customerDataExport: Boolean(customerSchemaReady),
-      customerDataDeletion: Boolean(customerSchemaReady && customerLifecycleReady && env.NODUS_ADMIN_TOKEN),
-      customerSalesAgent: Boolean(customerSchemaReady && customerSalesReady),
-      revenueOutcomeFeedback: Boolean(customerSchemaReady && customerSalesReady && customerOutcomeReady),
-      customerSalesAi: Boolean(customerSchemaReady && customerSalesReady && env.AI),
-      customerSpecialistAgents: Boolean(customerSchemaReady && customerSalesReady && customerAgentRuntimeReady && env.AI),
-      briefingAiAnalysis: Boolean(env.AI),
-      customerAgentAssets: Boolean(customerSchemaReady && customerAgentRuntimeReady),
-      billing: false,
-      manualPaymentIntake: false,
-      paypalMeConfigured: false,
-      directCustomerEngagement: Boolean(customerSchemaReady && env.NODUS_ADMIN_TOKEN),
-      clientActivationConfigured: Boolean(customerSchemaReady),
-      customerInvitationActivation: Boolean(customerSchemaReady),
-      livePaymentVerified: false,
-      productionDeploymentVerified,
-      commerceIntegrations: false,
-      supervisedInternalExecution: Boolean(db && env.NODUS_ADMIN_TOKEN),
-      autonomousExecution: false,
-      externalActions: false,
-      unifiedEngine: Boolean(db && env.NODUS_ADMIN_TOKEN)
-    };
-    const ready = capabilities.leadIntake && capabilities.salesOperations && capabilities.agentPlanning;
     return json({
-      service: "nodus-platform",
-      status: ready ? "controlled-preview" : "not-configured",
-      mode: "founder-controlled-preview",
-      capabilities,
+      service: "nodus-public-intelligence",
+      status: publicServiceReady ? "public-micro-work-available" : "public-service-unavailable",
+      mode: "open-public-micro-work",
+      capabilities: {
+        publicMicroWork: publicServiceReady,
+        accountRequired: false,
+        clientAccessRequired: false,
+        statelessTasks: true,
+        taskTypes: ["analyze","summarize","compare","plan","extract","classify"],
+        maximumInputCharacters: 8000,
+        persistentBusinessMemory: false,
+        continuousBusinessMonitoring: false,
+        businessSystemIntegrations: false,
+        externalActions: false,
+        publicUsageProtection: Boolean(db)
+      },
       deployment,
-      message: customerSchemaReady
-        ? (capabilities.founderTokenConfigured
-          ? "Customer identity, workspace and Business Memory tables are detected. The founder confirms the engagement, grants a time-bounded entitlement and shares a unique one-time activation link tied to the customer business email. External integrations and autonomous external execution remain gated."
-          : "Customer identity, workspace and Business Memory tables are detected. NODUS_ADMIN_TOKEN is not configured; founder-controlled sales operations, agent planning, password recovery, data deletion and supervised internal execution remain gated. Configure it as an encrypted Cloudflare Pages Production secret. External integrations and autonomous external execution remain disabled.")
-        : "Founder preview. Customer workspace schema, founder authentication, deployment verification and production acceptance are separate launch gates."
+      message: publicServiceReady
+        ? "NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release."
+        : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
     });
   }
 
