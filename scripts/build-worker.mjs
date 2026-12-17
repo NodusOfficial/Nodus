@@ -19,8 +19,12 @@ for (const [path, content] of Object.entries(assets)) {
 
 function addBodyClass(html, className) {
   return html.replace(/<body([^>]*)>/i, (_match, attrs) => {
-    const existing = attrs.match(/\\sclass=(["'])(.*?)\\1/i);
-    if (existing) return "<body" + attrs.replace(existing[0], ' class="' + existing[2] + " " + className + '"') + ">";
+    const existing = attrs.match(/\sclass=(["'])(.*?)\1/i);
+    if (existing) {
+      const classes = existing[2].split(/\s+/);
+      if (classes.includes(className)) return "<body" + attrs + ">";
+      return "<body" + attrs.replace(existing[0], ' class="' + existing[2] + " " + className + '"') + ">";
+    }
     return "<body" + attrs + ' class="' + className + '">';
   });
 }
@@ -31,16 +35,17 @@ for (const path of publicPages) {
   html = addBodyClass(html, "sovreth-public");
   if (!html.includes("/sovreth-site.css")) html = html.replace("</head>", '<link rel="stylesheet" href="/sovreth-site.css"><script defer src="/sovreth-site.js"></script></head>');
   html = html.replace(/<link rel="icon" href="[^"]*"/i, '<link rel="icon" href="/sovreth-mark.svg"');
-  html = html.replace(/<title>([^<]*)<\\/title>/i, (_m, title) => "<title>" + title.replaceAll("NODUS", "SOVRETH") + "</title>");
-  html = html.replace(/<span>NODUS<\\/span>/g, "<span>SOVRETH</span>");
-  html = html.replace(/class="brand-word">N<span>O<\\/span>DUS<\\/span>/g, 'class="brand-word">SOVRETH</span>');
+  html = html.replace(/<title>([^<]*)<\/title>/i, (_m, title) => "<title>" + title.replaceAll("NODUS", "SOVRETH") + "</title>");
+  html = html.replace(/<span>NODUS<\/span>/g, "<span>SOVRETH</span>");
+  html = html.replace(/<span class="brand-word">NODUS<\/span>/g, '<span class="brand-word">SOVRETH</span>');
+  html = html.replace(/class="brand-word">N<span>O<\/span>DUS<\/span>/g, 'class="brand-word">SOVRETH</span>');
   html = html.replaceAll("/nodus-mark.svg", "/sovreth-mark.svg");
   assets[path] = html;
 }
 let workspace = assets["workspace.html"];
 workspace = addBodyClass(workspace, "sovreth-app");
-workspace = workspace.replace("</head>", '<link rel="stylesheet" href="/sovreth-app.css"></head>');
-workspace = workspace.replace(/<title>[^<]*<\\/title>/i, "<title>Sovreth — Intelligence workspace</title>");
+if (!workspace.includes("/sovreth-app.css")) workspace = workspace.replace("</head>", '<link rel="stylesheet" href="/sovreth-app.css"></head>');
+workspace = workspace.replace(/<title>[^<]*<\/title>/i, "<title>Sovreth — Intelligence workspace</title>");
 workspace = workspace.replaceAll("NODUS", "SOVRETH");
 assets["workspace.html"] = workspace;
 for (const [path, content] of Object.entries(assets)) {
