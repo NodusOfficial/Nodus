@@ -27,10 +27,10 @@ for (const path of publicPages) {
   const html = assets[path];
   if (!html || !html.includes("</head>")) continue;
   if (!html.includes("/nodus-premium.css")) {
-    assets[path] = html.replace("</head>", '<link rel="stylesheet" href="/nodus-premium.css">\\n</head>');
+    assets[path] = html.replace("</head>", '<link rel="stylesheet" href="/nodus-premium.css">\n</head>');
   }
   if (!assets[path].includes("/nodus-premium.js")) {
-    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-premium.js"></script>\\n</body>');
+    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-premium.js"></script>\n</body>');
   }
 }
 
