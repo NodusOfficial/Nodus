@@ -17,7 +17,7 @@ test("secondary canonical NODUS pages retain their responsive design system",asy
   assert.match(html,/data-mobile-toggle/,file+" mobile toggle");
   assert.match(html,/data-mobile-nav/,file+" mobile nav");
   assert.match(html,/class="site-footer"/,file+" footer");
-  assert.match(html,/href="\/access"/,file+" client access");
+  assert.match(html,/href="\/work"/,file+" account-free public workbench");
  }
  const css=await read("nodus-site.css");
  assert.match(css,/prefers-reduced-motion/);
