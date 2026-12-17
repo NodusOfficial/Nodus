@@ -40,7 +40,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const route of ['"/access":"access.html"','"/work":"index.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
+ for(const route of ['"/access":"access.html"','"/work":"micro-work.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
  const redirects=await read("_redirects");
  assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
