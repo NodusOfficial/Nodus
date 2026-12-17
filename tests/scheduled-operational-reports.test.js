@@ -4,15 +4,21 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("customer workspace reads existing daily and weekly operational briefings", async () => {
+test("customer workspace exposes separate persisted daily and weekly briefing feeds", async () => {
   const ui = await read("../workspace.js");
   const html = await read("../workspace.html");
   const build = await read("../scripts/build-worker.mjs");
-  assert.ok(ui.includes("async function reportsPage()"));
+  assert.ok(ui.includes("async function reportsPage(periodType=null)"));
   assert.ok(ui.includes('from("operational_briefings")'));
-  assert.ok(ui.includes('path==="/reports"'));
+  assert.ok(ui.includes('path==="/daily-briefings"'));
+  assert.ok(ui.includes('path==="/weekly-reports"'));
+  assert.ok(ui.includes('reportsPage("daily")'));
+  assert.ok(ui.includes('reportsPage("weekly")'));
+  assert.ok(ui.includes('eq("period_type",periodType)'));
   assert.ok(ui.includes("what_changed"));
   assert.ok(ui.includes("outcomes_occurred"));
-  assert.ok(html.includes('data-route="/reports"'));
-  assert.ok(build.includes('"/reports":"workspace.html"'));
+  assert.ok(html.includes('data-route="/daily-briefings"'));
+  assert.ok(html.includes('data-route="/weekly-reports"'));
+  assert.ok(build.includes('"/daily-briefings":"workspace.html"'));
+  assert.ok(build.includes('"/weekly-reports":"workspace.html"'));
 });
