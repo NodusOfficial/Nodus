@@ -1,5 +1,6 @@
 import { buildCustomerSalesReview, taskPriority } from "../engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "../engine/sales-agent-output.js";
+import { buildIntelligenceAssessment } from "../engine/intelligence.js";
 
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const WORKSPACE_LIMIT = 50;
@@ -45,6 +46,61 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     workspaceId, leads, activities, outcomes, businessProfile, now,
     staleAfterDays: settings?.stale_after_days || 7
   });
+
+  // The scheduled production Worker uses the same decision-intelligence engine as
+  // the unified pipeline. Only independently verified proposals enter this stage.
+  // Ten candidates bound CPU cost; uncalibrated action-success probability remains
+  // explicitly prior-only until a verified action-outcome ledger is connected.
+  const intelligenceCandidates = review.proposals.slice(0, 10);
+  const decisionOptions = intelligenceCandidates.map(proposal => {
+    const sourceScore = Math.max(0, Math.min(100, Number(proposal.priority_score) || 0));
+    const rawEvidenceConfidence = Number(proposal.verification?.confidence_score);
+    const evidenceConfidence = Number.isFinite(rawEvidenceConfidence)
+      ? Math.max(0, Math.min(1, rawEvidenceConfidence / 100))
+      : 0.5;
+    const expectedValue = sourceScore / 100;
+    return {
+      id: String(proposal.idempotency_key || proposal.id),
+      title: proposal.title,
+      lead_id: proposal.lead_id,
+      action: { type: proposal.type || "sales.follow_up_review" },
+      expected_value: expectedValue,
+      risk_cost: expectedValue * (1 - evidenceConfidence) * 0.1,
+      priority_score: sourceScore,
+      evidence_refs: proposal.verification?.evidence || []
+    };
+  });
+  const intelligence = await buildIntelligenceAssessment(decisionOptions, {
+    causal_graph: review.business_twin?.graph || {},
+    max_actions: decisionOptions.length
+  });
+  const rankedById = new Map(intelligence.ranked_options.map((item, index) => [item.id, { item, rank: index + 1 }]));
+  const selectedIntelligenceIds = new Set(intelligence.portfolio.selected_ids);
+  review.proposals = review.proposals.map(proposal => {
+    const id = String(proposal.idempotency_key || proposal.id);
+    const ranked = rankedById.get(id);
+    if (!ranked || !selectedIntelligenceIds.has(id)) return proposal;
+    const sourceScore = Math.max(0, Math.min(100, Number(proposal.priority_score) || 0));
+    const decisionScore = Math.max(0, Math.min(100, Math.round(ranked.item.expected_utility * 200)));
+    return {
+      ...proposal,
+      source_priority_score: sourceScore,
+      priority_score: decisionScore,
+      decision_intelligence: {
+        rank: ranked.rank,
+        source_priority_score: sourceScore,
+        decision_score: decisionScore,
+        expected_utility: ranked.item.expected_utility,
+        success_probability: ranked.item.success_probability,
+        probability_basis: ranked.item.probability_basis,
+        evidence_confidence: decisionOptions.find(item => item.id === id)?.risk_cost === undefined
+          ? null
+          : Number(proposal.verification?.confidence_score ?? null),
+        posterior: ranked.item.posterior
+      }
+    };
+  }).sort((a, b) => b.priority_score - a.priority_score || String(a.lead_id).localeCompare(String(b.lead_id)));
+
   const createdAt = now.toISOString();
   const currentKeys = new Set(review.proposals.map(item => item.idempotency_key));
   const agentTaskReasons = new Set(["overdue_follow_up", "no_recent_customer_activity", "missing_next_step"]);
@@ -141,7 +197,21 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
   };
 
   let model = "deterministic";
-  let report = { deterministic_review: review, strategic_analysis: null };
+  let report = {
+    deterministic_review: review,
+    strategic_analysis: null,
+    decision_intelligence: {
+      engine: "NODUS decision intelligence",
+      candidate_count: decisionOptions.length,
+      total_verified_proposals: review.proposals.length,
+      coverage: "top 10 verified proposals by deterministic source priority",
+      portfolio: intelligence.portfolio,
+      causal_impact: intelligence.causal_impact,
+      hypotheses: intelligence.hypotheses,
+      optimization_benchmark: intelligence.optimization_benchmark,
+      learning_boundary: "No action-success history was available; probability estimates remain uncalibrated priors."
+    }
+  };
   if (ai && typeof ai.run === "function" && leads.length) {
     try {
       const generated = await ai.run(MODEL, {
@@ -187,7 +257,10 @@ async function analyseWorkspace(db, ai, workspaceId, now) {
     leads_reviewed: leads.length, proposals: review.proposals.length, tasks_created: tasksCreated,
     verified_tasks: verification.persisted_tasks, tasks_auto_resolved: tasksAutoResolved,
     verified_auto_resolutions: verification.verified_auto_resolutions,
-    verification_passed: verification.passed, model, ai_status: report.ai_status
+    verification_passed: verification.passed, model, ai_status: report.ai_status,
+    intelligence_candidates: decisionOptions.length,
+    intelligence_optimizer: intelligence.portfolio.method,
+    quantum_hardware_used: intelligence.optimization_benchmark.quantum_hardware_used
   };
 }
 
