@@ -241,3 +241,12 @@ test("scheduled agent fails closed when persisted task state does not match its 
   assert.equal(runRecord.args[2], "failed");
   assert.match(runRecord.args[5], /verification_error/);
 });
+
+
+test("scheduled sales intelligence does not call an external model", async () => {
+  const { db } = databaseFixture();
+  let aiCalls = 0;
+  const result = await runScheduledSalesAgent({ LEADS_DB: db, AI: { async run() { aiCalls++; throw new Error("external model must not be called"); } } }, new Date("2026-12-06T00:00:00.000Z"));
+  assert.equal(result.completed, 1);
+  assert.equal(aiCalls, 0);
+});
