@@ -55,7 +55,7 @@ test("authenticated briefing analysis persists only source-constrained AI output
     }],
     patterns: [],
     uncertainties: []
-  }) }) };
+  }) }) } };
   const request = new Request("https://nodus-official.pages.dev/api/briefings/analyse", {
     method: "POST",
     headers: { Authorization: "Bearer test-access-token", "Content-Type": "application/json" },
