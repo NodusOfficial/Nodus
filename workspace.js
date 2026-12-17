@@ -390,10 +390,14 @@ async function controlPage(){
  const proposals=Array.isArray(snapshot.proposals)?snapshot.proposals:[];
  const events=Array.isArray(snapshot.audit_events)?snapshot.audit_events:[];
  const proposalMarkup=proposals.length?proposals.map(p=>{
-  const canExecute=admin&&p.action_type==="task.create"&&p.autonomy_tier==="L1"&&p.policy_decision==="permitted"&&p.status==="proposed"&&p.execution_status==="not_executed";
-  const executeButton=canExecute?'<div class="form-actions"><button class="button button-primary" type="button" data-aurelis-execute="'+esc(p.id)+'">Approve &amp; create task</button></div>':"";
+  const preview=p.execution_preview||{};
+  const evidenceRefs=Array.isArray(p.evidence_refs)?p.evidence_refs.filter(ref=>typeof ref==="string"&&ref.trim()):[];
+  const canExecute=admin&&p.action_type==="task.create"&&p.autonomy_tier==="L1"&&p.policy_decision==="permitted"&&p.status==="proposed"&&p.execution_status==="not_executed"&&typeof preview.description==="string";
+  const evidenceMarkup='<p class="form-hint">Evidence status: '+esc(p.evidence_status||"not_provided")+' · References (not independently authenticated): '+(evidenceRefs.length?evidenceRefs.map(esc).join(" · "):"none")+'</p>';
+  const previewMarkup=canExecute?'<div class="memory-block"><strong>Exact task preview</strong><p>'+esc(preview.description)+'</p><p class="form-hint">Priority: '+esc(preview.priority||"medium")+'</p></div>':"";
+  const executeButton=canExecute?'<div class="form-actions"><button class="button button-primary" type="button" data-aurelis-execute="'+esc(p.id)+'" data-task-title="'+esc(p.title)+'" data-task-description="'+esc(preview.description)+'" data-task-priority="'+esc(preview.priority||"medium")+'">Approve &amp; create task</button></div>':"";
   const resultTask=p.result_task_id?'<p class="form-hint">Created task: '+esc(p.result_task_id)+' · <a href="/tasks" data-route="/tasks">Open execution queue</a></p>':"";
-  return '<article class="memory-block"><div class="panel-head"><h3>'+esc(p.title)+'</h3><span class="tag">'+esc(p.status)+'</span></div><p>'+esc(p.action_type)+' · '+esc(p.autonomy_tier)+' · '+esc(p.policy_decision)+'</p><p>'+esc(p.policy_reason)+'</p><p class="form-hint">'+fmt(p.created_at)+' · '+esc(p.execution_status||"not_executed")+'</p>'+resultTask+executeButton+'</article>';
+  return '<article class="memory-block"><div class="panel-head"><h3>'+esc(p.title)+'</h3><span class="tag">'+esc(p.status)+'</span></div><p>'+esc(p.action_type)+' · '+esc(p.autonomy_tier)+' · '+esc(p.policy_decision)+'</p><p>'+esc(p.rationale||"No rationale supplied.")+'</p><p class="form-hint">Policy: '+esc(p.policy_reason||"No policy explanation supplied.")+'</p>'+evidenceMarkup+'<p class="form-hint">'+fmt(p.created_at)+' · '+esc(p.execution_status||"not_executed")+'</p>'+previewMarkup+resultTask+executeButton+'</article>';
  }).join(""):empty("No action assessments yet","Proposals assessed by Aurelis will appear here with their policy decision and status.");
  const eventMarkup=events.length?events.map(e=>'<div class="memory-block"><strong>'+esc(e.event_type)+'</strong><p>'+esc(e.entity_type)+' · '+fmt(e.created_at)+'</p></div>').join(""):empty("No control events yet","Policy changes and action assessments will be recorded here.");
  return header("Control &amp; Assurance","Aurelis governs proposals, records policy decisions and preserves an auditable history.")+
@@ -433,7 +437,19 @@ async function wireAurelisControl(){
  document.querySelectorAll("[data-aurelis-execute]").forEach(button=>{
   button.addEventListener("click",async()=>{
    const proposalId=button.dataset.aurelisExecute;
-   if(!window.confirm("Approve and create this internal task?"))return;
+   const title=button.dataset.taskTitle||"Untitled task";
+   const description=button.dataset.taskDescription||"No description supplied.";
+   const priority=button.dataset.taskPriority||"medium";
+   const confirmation=[
+    "Approve and create this internal task?",
+    "",
+    "Title: "+title,
+    "Description: "+description,
+    "Priority: "+priority,
+    "",
+    "This creates an internal task only. It does not send customer messages or modify external systems."
+   ].join("\n");
+   if(!window.confirm(confirmation))return;
    button.disabled=true;
    const {data,error}=await sb.rpc("execute_aurelis_internal_task",{p_organization_id:state.org.id,p_proposal_id:proposalId});
    if(error){button.disabled=false;toast("Task creation failed: "+error.message);return;}
