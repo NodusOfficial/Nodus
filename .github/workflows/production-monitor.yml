@@ -90,7 +90,7 @@ jobs:
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
           const caps = health.capabilities || {};
-          const required = ["modelUno", "externalModels", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified"];
+          const required = ["modelUno", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified"];
           const missing = required.filter((key) => caps[key] !== true);
           if (health.mode !== "independent-model-uno" || health.status !== "model-uno-available" || missing.length || caps.externalModels !== false) {
             console.error(JSON.stringify({status:health.status,mode:health.mode,missing,capabilities:caps},null,2));
