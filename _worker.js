@@ -245,6 +245,9 @@ async function handleApi(request, env) {
   const path = url.pathname;
   const method = request.method;
   const db = database(env);
+  if(path==="/api/public/work") return json({error:"The public prompt-based workbench has been retired. Sign in to the authenticated workspace for source-linked business operations.",code:"PUBLIC_WORK_RETIRED"},410);
+  if(path==="/api/briefings/analyse") return json({error:"Model-based briefing analysis has been retired. The deterministic operational briefing and its source references remain available.",code:"BRIEFING_MODEL_RETIRED"},410);
+  if(path==="/api/customer/sales/agent/run") return json({error:"The legacy model-based sales analysis route has been retired. Use the model-free operating cycle.",code:"LEGACY_SALES_ANALYSIS_RETIRED"},410);
   if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);
   if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);
   if(path==="/api/customer/invitations"||path==="/api/customer/redeem-code") return json({error:"Customer activation uses a unique, single-use founder-issued invitation link."},410);
@@ -252,7 +255,7 @@ async function handleApi(request, env) {
   if(path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"Customer billing management is not enabled for manual PayPal.Me access."},410);
 
   if (path === "/api/health" && method === "GET") {
-    const publicServiceReady = Boolean(db && env.AI && typeof env.AI.run === "function");
+    const coreServiceReady = Boolean(db);
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
@@ -263,33 +266,35 @@ async function handleApi(request, env) {
       deployment.branch === "main" &&
       /^[0-9a-f]{40}$/i.test(String(deployment.commit || "")) &&
       /^https:\/\/[a-z0-9-]+\.nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
+    const available = coreServiceReady && productionDeploymentVerified;
     return json({
-      service: "nodus-public-intelligence",
-      status: publicServiceReady ? "public-micro-work-available" : "public-service-unavailable",
-      mode: "open-public-micro-work",
+      service: "nodus-operating-intelligence",
+      status: available ? "model-free-core-available" : "core-service-unavailable",
+      mode: "authenticated-model-free-workspace",
       capabilities: {
         productionDeploymentVerified,
-        publicMicroWork: publicServiceReady,
-        accountRequired: false,
-        clientAccessRequired: false,
-        statelessTasks: true,
-        taskTypes: ["analyze","summarize","compare","plan","extract","classify"],
-        maximumInputCharacters: 8000,
-        persistentBusinessMemory: false,
+        authenticatedWorkspace: coreServiceReady,
+        modelFreeDecisionEngine: true,
+        internalTaskExecution: true,
+        publicMicroWork: false,
+        accountRequired: true,
+        clientAccessRequired: true,
+        statelessTasks: false,
+        persistentBusinessMemory: true,
         continuousBusinessMonitoring: false,
         businessSystemIntegrations: false,
         externalActions: false,
         publicUsageProtection: Boolean(db)
       },
       deployment,
-      message: publicServiceReady
-        ? "NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release."
-        : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
+      message: available
+        ? "The authenticated workspace uses deterministic, source-linked domain rules. Eligible internal tasks require explicit administrator approval. Public prompt-based micro-work is retired. Continuous monitoring, CRM/email/accounting integrations and external actions are not enabled."
+        : "The model-free core is not yet verified on the production deployment. No public prompt-based work is available."
     });
   }
 
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
-    if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
+    
     const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
     if(rate.unavailable)return json({error:"Demo protection is unavailable",...(env.NODUS_TEST_MODE?{diagnostic:rate.diagnostic}: {})},503);
     if(!rate.allowed)return json({error:"This network has used its live demo run. Try again in an hour."},429,{"retry-after":String(rate.retryAfter)});
@@ -309,7 +314,7 @@ async function handleApi(request, env) {
     const businessProfile={company:"Aster Wholesale",industry:"Wholesale distribution",revenue_model:"B2B distribution",products_services:"Packaging supplies and regional distribution",target_customers:"Retail purchasing and operations teams",sales_process:"Qualification, proposal, quantity confirmation"};
     try{
       const review=buildCustomerSalesReview({workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,now,staleAfterDays:7,objective:demoObjective});
-      const team=await runNodusOperatingCycle({AI:env.AI,objective:demoObjective,workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
+      const team=await runNodusOperatingCycle({objective:demoObjective,workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
       const responseBody={ok:team.job_status!=="failed",demo:true,objective:demoObjective,notice:"Synthetic example data only. Outputs are internal work products selected from the deterministic review and checked against supplied source fields. They are not customer results and no external action is executed.",status:team.job_status,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],completed_agents:team.completed_agents,failed_agents:team.failed_agents,assets:team.assets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,model:x.model,summary:x.output?.summary||"",error:x.error||null})),supervisor:team.supervisor};
       if(team.job_status==="failed")responseBody.error="All specialist calls failed. No deliverables were produced.";
       return json(responseBody,team.job_status==="failed"?502:200);
@@ -1601,7 +1606,7 @@ async function handleApi(request, env) {
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
     if((path==="/api/customer/sales/agent/operate"||path==="/api/customer/sales/agent/orchestrate")&&method==="POST"){
-      if(!env.AI||typeof env.AI.run!=="function")return json({error:"Workers AI is unavailable. The deterministic review remains available; no AI workstream was started."},503);
+      
       let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const objective=typeof body.objective==="string"?body.objective.trim():"Review revenue operations and create the most useful evidence-backed operator work products.";
       if(!objective||objective.length>1200)return json({error:"A valid objective of up to 1,200 characters is required"},400);
@@ -1948,7 +1953,7 @@ export default {
       try { return await handleApi(request, env); }
       catch (error) { console.error("NODUS API request failed", url.pathname, String(error?.message||error).slice(0,160)); return json({ error: "Unexpected server error" }, 500); }
     }
-    const routeAssets = { "/billing":"index.html", "/billing.html":"index.html", "/billing/return":"index.html", "/billing/cancel":"index.html", "/billing/complete":"index.html", "/billing-return.html":"index.html", "/billing-cancel.html":"index.html", "/billing-complete.html":"index.html", "/access":"access.html", "/access.html":"access.html", "/work":"micro-work.html", "/workbench":"micro-work.html", "/workspace":"workspace.html", "/workspace.html":"workspace.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/commitments":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/reports":"workspace.html", "/daily-briefings":"workspace.html", "/weekly-reports":"workspace.html", "/settings":"workspace.html", "/assets":"workspace.html", "/intelligence":"workspace.html", "/control":"workspace.html", "/customer.html":"workspace.html", "/customer-sales.html":"workspace.html", "/customers.html":"workspace.html", "/founder.html":"workspace.html", "/sales.html":"workspace.html", "/product":"index.html", "/intelligence-system":"index.html", "/product-assets":"index.html", "/work-products":"index.html", "/docs":"index.html", "/trust":"index.html", "/signup":"access.html", "/signup.html":"access.html", "/how-it-works":"index.html", "/architecture":"index.html", "/system":"index.html", "/platform":"index.html", "/agent":"index.html", "/engagement":"index.html", "/pricing":"index.html", "/pricing.html":"index.html", "/demo":"index.html", "/demo.html":"index.html", "/contact":"contact.html", "/contact.html":"contact.html" };
+    const routeAssets = { "/billing":"index.html", "/billing.html":"index.html", "/billing/return":"index.html", "/billing/cancel":"index.html", "/billing/complete":"index.html", "/billing-return.html":"index.html", "/billing-cancel.html":"index.html", "/billing-complete.html":"index.html", "/access":"access.html", "/access.html":"access.html", "/work":"access.html", "/workbench":"access.html", "/workspace":"workspace.html", "/workspace.html":"workspace.html", "/feed":"workspace.html", "/opportunities":"workspace.html", "/commitments":"workspace.html", "/risks":"workspace.html", "/clients":"workspace.html", "/projects":"workspace.html", "/tasks":"workspace.html", "/memory":"workspace.html", "/insights":"workspace.html", "/reports":"workspace.html", "/daily-briefings":"workspace.html", "/weekly-reports":"workspace.html", "/settings":"workspace.html", "/assets":"workspace.html", "/intelligence":"workspace.html", "/control":"workspace.html", "/customer.html":"workspace.html", "/customer-sales.html":"workspace.html", "/customers.html":"workspace.html", "/founder.html":"workspace.html", "/sales.html":"workspace.html", "/product":"index.html", "/intelligence-system":"index.html", "/product-assets":"index.html", "/work-products":"index.html", "/docs":"index.html", "/trust":"index.html", "/signup":"access.html", "/signup.html":"access.html", "/how-it-works":"index.html", "/architecture":"index.html", "/system":"index.html", "/platform":"index.html", "/agent":"index.html", "/engagement":"index.html", "/pricing":"index.html", "/pricing.html":"index.html", "/demo":"index.html", "/demo.html":"index.html", "/contact":"contact.html", "/contact.html":"contact.html" };
     const assetPath = routeAssets[url.pathname] || (url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.replace(/^\/+/, "")));
     const key = assetPath.endsWith("/") ? assetPath + "index.html" : assetPath;
     const content = STATIC_ASSETS[key];
