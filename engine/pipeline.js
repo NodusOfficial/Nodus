@@ -93,13 +93,18 @@ export async function runPipeline(request, a = {}) {
    selected_action: selected.action,
    policy_result: permission,
    confidence: selected.confidence ?? null,
+   predicted_success_probability: selected.success_probability ?? selected.confidence ?? null,
+   probability_basis: selected.probability_basis || "uncalibrated_option_confidence",
+   expected_utility: selected.expected_utility ?? null,
+   posterior: selected.posterior || null,
+   optimizer_method: intelligence.portfolio.method,
    outcome_status: verification?.verified === true ? "verified" : verification?.verified === false ? "failed" : "pending"
   };
   records = a.record ? await a.record({ record, run: request.run_id }) : { recorded: false, reason: "No recorder configured" };
   t.push(trace(step, { recorded: !!records.recorded, decision_record_id: records.id || null }));
 
   step = "update_memory";
-  memoryResult = a.updateMemory ? await a.updateMemory({ record, verification, evidence }) : { updated: false, reason: "No memory adapter configured" };
+  memoryResult = a.updateMemory ? await a.updateMemory({ record, verification, evidence, intelligence }) : { updated: false, reason: "No memory adapter configured" };
   t.push(trace(step, memoryResult));
 
   return {
