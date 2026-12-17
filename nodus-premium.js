@@ -11,9 +11,9 @@ const candidates=[...document.querySelectorAll("main > section, main > .page-her
 if(!reduce&&"IntersectionObserver"in window){
  root.classList.add("premium-motion-ready");
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-  if(entry.isIntersecting){entry.target.classList.add("premium-reveal");entry.target.classList.add("is-visible");observer.unobserve(entry.target)}
+  if(entry.isIntersecting){entry.target.classList.add("premium-reveal","is-visible");observer.unobserve(entry.target)}
  }),{threshold:.07,rootMargin:"0px 0px -36px 0px"});
- candidates.forEach((el,i)=>{el.classList.add("premium-reveal");el.style.setProperty("--reveal-index",String(Math.min(i,5)));observer.observe(el)});
+ candidates.forEach((el,i)=>{el.style.setProperty("--reveal-index",String(Math.min(i,5)));observer.observe(el)});
 }else candidates.forEach(el=>el.classList.add("premium-reveal","is-visible"));
 if(!reduce&&"startViewTransition"in document){
  document.addEventListener("click",event=>{
