@@ -19,6 +19,7 @@ for (const [path, content] of Object.entries(assets)) {
   if (path.endsWith(".html")) assets[path] = content.replaceAll("/assets/nodus-logo.png", logoDataUri);
 }
 
+// The public live synthetic demonstration is handled by the Worker API route /api/demo/operating-cycle.
 const workerPath = "_worker.js";
 let worker = await readFile(workerPath, "utf8");
 const guestImport = 'import { handleGuestRenewal } from "./engine/guest-renewal.js";';
