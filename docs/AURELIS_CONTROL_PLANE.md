@@ -26,7 +26,7 @@ Operating loop: `Observe → Understand → Decide → Govern → Execute → Ve
 - Proposals begin with `execution_status=not_executed`; an L1 `task.create` proposal can transition to `executed` only after an explicit owner/admin approval.
 - The task executor rechecks the current kill switch and blocked-action list, creates a task in the organisation's existing `tasks` table, and records the task ID and an `action_executed` audit event.
 - Execution is idempotent: retrying an already executed proposal does not create a second task.
-- L2 and L3 actions remain non-executable in this release.
+- L2 and L3 actions remain non-executable in this release. The L1 executor locks the current policy row during the kill-switch check, and the approval screen displays the exact task description, priority, rationale and evidence-reference status before the administrator confirms.
 - Evidence references are stored but not authenticated by this control plane.
 
 ## RPC contract
@@ -40,7 +40,7 @@ The browser uses its existing Supabase session. Public RPC wrappers are SECURITY
 
 ## Migration
 
-`supabase/migrations/20261217161505_aurelis_control_plane.sql`, `supabase/migrations/20261217161612_aurelis_control_foreign_key_indexes.sql`, and `supabase/migrations/20261217162244_aurelis_internal_task_executor.sql`.
+`supabase/migrations/20261217161505_aurelis_control_plane.sql`, `supabase/migrations/20261217161612_aurelis_control_foreign_key_indexes.sql`, `supabase/migrations/20261217161810_revoke_public_table_maintenance_privileges.sql`, `supabase/migrations/20261217161924_serialize_aurelis_l2_assessment_budget.sql`, `supabase/migrations/20261217162244_aurelis_internal_task_executor.sql`, and `supabase/migrations/20261217162646_aurelis_task_execution_policy_lock_and_preview.sql`.
 
 The migration creates three RLS-protected tables, private role-checked functions, and authenticated SECURITY INVOKER RPC wrappers.
 
