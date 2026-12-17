@@ -72,7 +72,7 @@ jobs:
             fi
             echo "PASS content: $expected"
           }
-          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/daily-briefings" "/weekly-reports" "/tasks" "/feed" "/access" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/experience.css" "/experience.js" "/nodus-redesign.css" "/nodus-redesign.js" "/nodus-system.css" "/nodus-system.js"; do
+          for path in "/" "/product" "/intelligence-system" "/product-assets" "/pricing" "/docs" "/signup" "/workspace" "/assets" "/intelligence" "/daily-briefings" "/weekly-reports" "/tasks" "/feed" "/access" "/work" "/system.html" "/pilot.html" "/assessment.html" "/contact.html" "/trust.html" "/architecture.html" "/agent.html" "/customer.html" "/customers.html" "/customer-sales.html" "/customer-sales-template.csv" "/privacy.html" "/terms.html" "/billing.html" "/pipeline-check.html" "/pipeline-check.js" "/experience.css" "/experience.js" "/nodus-redesign.css" "/nodus-redesign.js" "/nodus-system.css" "/nodus-system.js"; do
             fetch_page "$path" /tmp/nodus-page
           done
           fetch_page "/" /tmp/nodus-homepage
@@ -120,6 +120,9 @@ jobs:
           fi
           fetch_page "/nodus-redesign.js" /tmp/nodus-redesign
           fetch_page "/experience.js" /tmp/nodus-experience
+          fetch_page "/micro-work.html" /tmp/nodus-micro-work
+          fetch_page "/micro-work.js" /tmp/nodus-micro-js
+          fetch_page "/micro-work.css" /tmp/nodus-micro-css
           fetch_page "/pipeline-check.html" /tmp/nodus-pipeline-check
           fetch_page "/customer-sales.html" /tmp/nodus-customer-sales
           fetch_page "/agent.html" /tmp/nodus-agent
@@ -140,6 +143,10 @@ jobs:
           assert_contains /tmp/nodus-homepage "HUMAN REVIEW RETAINED"
           assert_contains /tmp/nodus-redesign "/api/guest/renewal"
           assert_contains /tmp/nodus-experience "/api/demo/operating-cycle"
+          assert_contains /tmp/nodus-micro-work "NO ACCOUNT · NO CLIENT GATE"
+          assert_contains /tmp/nodus-micro-work "Give NODUS"
+          assert_contains /tmp/nodus-micro-js "/api/public/work"
+          assert_contains /tmp/nodus-micro-css ".micro-work-area"
           assert_absent() {
             local file="$1"
             local pattern="$2"
