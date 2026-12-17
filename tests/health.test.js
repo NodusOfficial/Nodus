@@ -56,7 +56,9 @@ test("customer password recovery requires a configured database and admin recove
 
 test("public tasks do not expose billing or checkout pages", async () => {
   const billingFile = await worker.fetch(new Request("https://nodus.example/billing.html"), {});
-  assert.notEqual(billingFile.status, 200);
+  const billingHtml = await billingFile.text();
+  assert.doesNotMatch(billingHtml, /PayPal|checkout|subscription/i);
+  if (billingFile.status === 200) assert.match(billingHtml, /http-equiv="refresh"/i);
   for (const path of ["/billing/return", "/billing/cancel", "/billing/complete"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
