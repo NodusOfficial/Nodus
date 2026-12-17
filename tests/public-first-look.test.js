@@ -25,7 +25,7 @@ async function setup() {
       title:"Renewal continuity brief",
       situation_summary:"Renewal ownership and tracking need review.",
       confirmed_inputs:[
-        {quote:"we missed two renewals",meaning:"Two renewals were missed."},
+        {quote:"We missed two renewals",meaning:"Two renewals were missed."},
         {quote:"the company is growing fast",meaning:"Unsupported statement."}
       ],
       assumptions:["Renewal tracking may be fragmented."],
