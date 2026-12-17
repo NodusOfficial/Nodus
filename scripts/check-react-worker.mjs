@@ -10,22 +10,18 @@ if (!firstLine.startsWith("const STATIC_ASSETS = ") || !firstLine.endsWith(";"))
 const assets = JSON.parse(firstLine.slice("const STATIC_ASSETS = ".length, -1));
 const html = assets["index.html"];
 
-if (typeof html !== "string" || !html.includes('id="root"')) {
-  throw new Error("Generated Worker homepage is not the React entry document");
+if (typeof html !== "string" || !html.includes('data-micro-form') || !html.includes('name="task"') || !html.includes('name="input"')) {
+  throw new Error("The generated Worker homepage is not the live public task interface");
 }
 
-const scripts = [...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map((match) => match[1]);
-const styles = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map((match) => match[1]);
-
-if (scripts.length === 0 || styles.length === 0) {
-  throw new Error("React homepage is missing its built JavaScript or CSS bundle");
-}
-
-for (const path of [...scripts, ...styles]) {
-  const key = path.replace(/^\//, "");
-  if (typeof assets[key] !== "string" || assets[key].length === 0) {
-    throw new Error(`React bundle is missing from Worker manifest: ${key}`);
+for (const path of ["micro-work.js", "micro-work.css", "experience.css", "product.html", "trust.html"]) {
+  if (typeof assets[path] !== "string" || assets[path].length === 0) {
+    throw new Error(`Public workbench asset is missing from Worker manifest: ${path}`);
   }
 }
 
-console.log(`Verified React homepage and ${scripts.length} JS / ${styles.length} CSS bundle(s) in Worker manifest.`);
+if (html.includes("secure sign-in") || html.includes("client access") || html.includes("NO ACCOUNT · NO CLIENT GATE")) {
+  throw new Error("The public homepage contains a private access or login message");
+}
+
+console.log("Verified the live public workbench homepage and its JS, CSS and supporting pages in the Worker manifest.");
