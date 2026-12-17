@@ -107,7 +107,7 @@ jobs:
               process.exit(1);
             }
             console.log("PASS live NODUS task: real model inference returned a bounded, stateless result; no persistence or external action was claimed.");
-            NODE
+          NODE
           fi
           guest_guard_code="$(curl --silent --show-error --output /tmp/nodus-guest-guard --write-out '%{http_code}' "$base/api/guest/renewal?monitor=$GITHUB_SHA")"
           if [ "$guest_guard_code" != "405" ] || ! grep -Fq "Method not allowed" /tmp/nodus-guest-guard; then
