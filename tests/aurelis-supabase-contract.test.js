@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const sql = await readFile(new URL("../supabase/migrations/20261217155000_aurelis_control_plane.sql", import.meta.url), "utf8");
+
+test("all Aurelis data tables enable RLS and expose member-read policies", () => {
+  for (const table of ["aurelis_control_policies","aurelis_action_proposals","aurelis_control_events"]) {
+    assert.match(sql, new RegExp("alter table public\\."+table+" enable row level security", "i"));
+    assert.match(sql, new RegExp("on public\\."+table+" for select to authenticated", "i"));
+  }
+});
+
+test("control RPCs use invoker wrappers and explicit authenticated grants", () => {
+  for (const name of ["get_aurelis_control_snapshot","update_aurelis_control_policy","assess_aurelis_action"]) {
+    assert.match(sql, new RegExp("function public\\."+name+"\\(", "i"));
+    assert.match(sql, new RegExp("returns jsonb language sql security invoker", "i"));
+    assert.match(sql, new RegExp("grant execute on function public\\."+name, "i"));
+  }
+});
+
+test("default policy is fail-closed and unknown actions remain L3", () => {
+  assert.match(sql, /pause_all boolean not null default true/i);
+  assert.match(sql, /else 'L3'/i);
+  assert.match(sql, /private\.is_org_admin\(p_organization_id\)/i);
+  assert.match(sql, /private\.is_org_editor\(p_organization_id\)/i);
+});
+
+test("assessments are idempotent and never claim execution", () => {
+  assert.match(sql, /unique \(organization_id, idempotency_key\)/i);
+  assert.match(sql, /on conflict \(organization_id, idempotency_key\) do nothing/i);
+  assert.match(sql, /execution_status text not null default 'not_executed'/i);
+  assert.match(sql, /'execution_status', 'not_executed'/i);
+});
