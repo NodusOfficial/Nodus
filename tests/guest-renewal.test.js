@@ -22,7 +22,7 @@ async function setup(){
   const files=(await readdir(new URL("../schema/",import.meta.url))).filter(x=>/^\d+_.+\.sql$/.test(x)).sort();
   for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
   let aiCalls=0;
-  const env={LEADS_DB:new D1(sqlite),NODUS_TEST_MODE:true,AI:{async run(model,input){
+  const env={LEADS_DB:new D1(sqlite),NODUS_TEST_MODE:true,get aiCalls(){return aiCalls;},AI:{async run(model,input){
     aiCalls++;
     assert.match(input.messages[0].content,/Never invent customer names, contracts, dates, values/);
     return {response:JSON.stringify({problem_summary:"The user reports missed renewals.",objective:"Establish a renewal register.",scope:["Create a source-backed renewal register"],missing_information:["Customer identities","Authoritative contract end dates"],initial_operations:["Collect contract records","Validate renewal dates"]})};
