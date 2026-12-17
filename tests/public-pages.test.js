@@ -165,3 +165,13 @@ test("public workbench stays open while persistent business routes use the authe
  assert.match(auth,/shouldCreateUser:true/);
  assert.match(auth,/location\.replace\("\/workspace"\)/);
 });
+
+test("production monitor verifies public workbench separately from authenticated business routes",async()=>{
+ const monitor=await read(".github/workflows/production-monitor.yml");
+ assert.match(monitor,/Send secure sign-in link/);
+ assert.match(monitor,/NODUS — Intelligence workspace/);
+ assert.match(monitor,/\/daily-briefings/);
+ assert.match(monitor,/\/weekly-reports/);
+ assert.match(monitor,/\/workspace\.js/);
+ assert.doesNotMatch(monitor,/Legacy route .* still exposes a private login screen/);
+});
