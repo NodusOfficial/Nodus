@@ -30,10 +30,16 @@ test("React homepage preserves existing NODUS destinations and key product bound
   }
 });
 
-test("Cloudflare build serves the working public task interface instead of the concept homepage", async () => {
+test("Cloudflare build serves the Sovreth product site and a separate live workbench", async () => {
   const build = await read("scripts/build-worker.mjs");
-  assert.match(build, /assets\["index\.html"\] = assets\["micro-work\.html"\]/);
+  const home = await read("index.html");
+  assert.doesNotMatch(build, /assets\["index\.html"\] = assets\["micro-work\.html"\]/);
   assert.doesNotMatch(build, /react-dist/);
   assert.match(build, /micro-work\.js/);
   assert.match(build, /micro-work\.css/);
+  assert.match(build, /sovreth\.css/);
+  assert.match(build, /sovreth\.js/);
+  assert.match(build, /"\/work":"micro-work.html"/);
+  assert.match(home, /COMMITMENT INTELLIGENCE SYSTEM/);
+  assert.match(home, /ILLUSTRATIVE VIEW/);
 });
