@@ -15,7 +15,10 @@ export function createOpenAICompatibleAdapter({
   if (typeof apiKey !== "string" || !apiKey.trim()) throw new Error("Model API credential is not configured");
   if (typeof model !== "string" || !model.trim()) throw new Error("Model name is not configured");
   if (typeof fetchImpl !== "function") throw new Error("Fetch implementation is unavailable");
-  const endpoint = new URL(baseUrl);\n  endpoint.pathname = endpoint.pathname.replace(/\\/+$/, "") + "/chat/completions";\n  endpoint.search = "";\n  endpoint.hash = "";
+  const endpoint = new URL(baseUrl);
+  endpoint.pathname = endpoint.pathname.replace(/\/+$/, "") + "/chat/completions";
+  endpoint.search = "";
+  endpoint.hash = "";
   if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost") throw new Error("Model endpoint must use HTTPS");
   return {
     provider, model,
