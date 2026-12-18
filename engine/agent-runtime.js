@@ -104,7 +104,7 @@ export async function executeAgentPlan({
           const reason = verification?.reason || "No independent verifier accepted this output";
           throw Object.assign(new Error(reason), {retryable:false});
         }
-        state.output = output;
+        state.output = serializable(verification.normalized_output ?? output);
         state.verification = serializable(verification);
         state.status = "succeeded";
         state.completed_at = clock().toISOString();
