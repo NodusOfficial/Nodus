@@ -8,6 +8,12 @@ if (!firstLine.startsWith("const STATIC_ASSETS = ") || !firstLine.endsWith(";"))
 }
 
 const assets = JSON.parse(firstLine.slice("const STATIC_ASSETS = ".length, -1));
+const routeMatch = worker.match(/const routeAssets = (\\{[^}]*\\});/);
+if (!routeMatch) throw new Error("Worker route map is missing");
+const routes = JSON.parse(routeMatch[1]);
+for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"pilot.html","/customer.html":"customer.html","/customer-sales":"customer-sales.html","/customer-sales.html":"customer-sales.html","/customers.html":"customers.html","/sales.html":"sales.html","/billing.html":"billing.html"})) {
+  if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
+}
 const html = assets["index.html"];
 if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
   throw new Error("Protected founder console is not published at /founder");
