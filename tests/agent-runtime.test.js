@@ -69,7 +69,7 @@ test("OpenAI-compatible adapter is configurable and does not hard-code a model v
  });
  const result=await adapter.complete({system:"Return JSON",input:{task:"test"}});
  assert.equal(result.ok,true);
- assert.equal(request.url,"https://inference.example/chat/completions");
+ assert.equal(request.url,"https://inference.example/v1/chat/completions");
  assert.equal(JSON.parse(request.options.body).model,"custom-model");
  assert.equal(request.options.headers.authorization,"Bearer test-secret");
 });
