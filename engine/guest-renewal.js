@@ -45,12 +45,80 @@ async function rateLimit(request,db,env){
  const row=await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
  return {allowed:Number(row?.request_count||0)<=5,retryAfter:Math.max(1,Math.ceil((Number(row?.window_started_at||now)+windowMs-now)/1000))};
 }
+
+function guestAsset(saved){
+ const parse=(value,fallback)=>{try{return JSON.parse(value||"")}catch{return fallback}};
+ return {
+  id:saved.id,type:saved.asset_type,purpose:saved.purpose,
+  reportedObjective:saved.reported_objective,reportedContext:saved.reported_context,
+  state:{customerId:saved.customer_id,contractId:saved.contract_id,renewalDate:saved.renewal_date,contractValue:saved.contract_value,commitments:parse(saved.commitments_json,[]),verificationStatus:saved.verification_status},
+  evidenceIds:parse(saved.evidence_ids_json,[]),evidence:parse(saved.evidence_json,[]),
+  riskIds:parse(saved.risk_ids_json,[]),actionIds:parse(saved.action_ids_json,[]),approvalIds:parse(saved.approval_ids_json,[]),outcomeIds:parse(saved.outcome_ids_json,[]),
+  relationships:parse(saved.relationships_json,{}),operations:parse(saved.operations_json,[]),history:parse(saved.history_json,[]),outcomes:parse(saved.outcomes_json,[]),
+  interpretation:parse(saved.interpretation_json,{}),maintenancePolicyId:saved.maintenance_policy_id,
+  verificationStatus:saved.verification_status,version:saved.version,createdAt:saved.created_at,updatedAt:saved.updated_at,expiresAt:saved.expires_at
+ };
+}
+async function guestSession(request,db){
+ const header=request.headers.get("Authorization")||"";
+ const raw=header.match(/^Bearer ([A-Za-z0-9_-]{40,64})$/)?.[1];
+ if(!raw)return null;
+ const digest=await sha(raw),now=new Date().toISOString();
+ const session=await db.prepare("SELECT id FROM guest_intelligence_sessions WHERE token_hash=? AND status='active' AND expires_at>?").bind(digest,now).first();
+ if(!session)return null;
+ await db.prepare("UPDATE guest_intelligence_sessions SET last_seen_at=? WHERE id=? AND status='active'").bind(now,session.id).run();
+ return session;
+}
+async function readGuestAsset(request,db){
+ const session=await guestSession(request,db);if(!session)return json({error:"Guest session is invalid or expired"},401);
+ const assetId=new URL(request.url).searchParams.get("asset_id")||"";
+ if(!assetId||assetId.length>80)return json({error:"Asset id is required"},400);
+ const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=? AND expires_at>?").bind(assetId,session.id,new Date().toISOString()).first();
+ if(!saved)return json({error:"Asset not found in this guest session"},404);
+ return json({ok:true,asset:guestAsset(saved)});
+}
+async function updateGuestAsset(request,db){
+ const session=await guestSession(request,db);if(!session)return json({error:"Guest session is invalid or expired"},401);
+ if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
+ let body;try{const raw=await request.text();if(raw.length>12000)return json({error:"Request too large"},413);body=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}
+ const assetId=boundedText(body.asset_id,80);if(!assetId)return json({error:"Asset id is required"},400);
+ const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=? AND expires_at>?").bind(assetId,session.id,new Date().toISOString()).first();
+ if(!saved)return json({error:"Asset not found in this guest session"},404);
+ const correction=body.correction&&typeof body.correction==="object"&&!Array.isArray(body.correction)?body.correction:{};
+ const nextObjective=correction.objective===undefined?saved.reported_objective:boundedText(correction.objective,MAX_OBJECTIVE);
+ const nextContext=correction.context===undefined?saved.reported_context:boundedText(correction.context,MAX_CONTEXT);
+ if(correction.objective!==undefined&&nextObjective.length<12)return json({error:"Corrected objective must contain at least 12 characters"},400);
+ if(correction.context!==undefined&&typeof correction.context!=="string")return json({error:"Corrected context must be text"},400);
+ const evidenceInput=body.evidence&&typeof body.evidence==="object"&&!Array.isArray(body.evidence)?body.evidence:null;
+ if(!evidenceInput&&correction.objective===undefined&&correction.context===undefined)return json({error:"Provide a correction or evidence record"},400);
+ let evidence=[];let evidenceIds=[];
+ try{evidence=JSON.parse(saved.evidence_json||"[]");evidenceIds=JSON.parse(saved.evidence_ids_json||"[]")}catch{return json({error:"Stored evidence is unreadable"},503)}
+ let added=null;
+ if(evidenceInput){
+  const title=boundedText(evidenceInput.title,160),content=boundedText(evidenceInput.content,8000);
+  if(!title||content.length<20)return json({error:"Evidence needs a title and at least 20 characters of source text"},400);
+  if(evidence.length>=20)return json({error:"This guest asset has reached its 20-evidence limit"},413);
+  added={id:id(),title,content,sourceType:"user_supplied_text",status:"reported",receivedAt:new Date().toISOString(),contentHash:await sha(content)};
+  evidence=[...evidence,added];evidenceIds=[...evidenceIds,added.id];
+ }
+ const now=new Date().toISOString(),version=Number(saved.version)+1;
+ const history=JSON.parse(saved.history_json||"[]");
+ history.push({version,changed_at:now,reason:added?"User supplied evidence": "User corrected reported context",previous:{reported_objective:saved.reported_objective,reported_context:saved.reported_context},changes:{objective:nextObjective!==saved.reported_objective,context:nextContext!==saved.reported_context,evidence_id:added?.id||null}});
+ const result=await db.prepare("UPDATE guest_operational_assets SET reported_objective=?,reported_context=?,evidence_json=?,evidence_ids_json=?,history_json=?,version=?,updated_at=? WHERE id=? AND guest_session_id=? AND version=? AND expires_at>?")
+  .bind(nextObjective,nextContext,JSON.stringify(evidence),JSON.stringify(evidenceIds),JSON.stringify(history),version,now,assetId,session.id,saved.version,now).run();
+ if(!result.meta?.changes)return json({error:"Asset changed concurrently. Reload before retrying."},409);
+ const refreshed=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id).first();
+ return json({ok:true,asset:guestAsset(refreshed),addedEvidenceId:added?.id||null});
+}
+
 export async function handleGuestRenewal(request,env){
- if(request.method!=="POST")return json({error:"Method not allowed"},405);
+ if(!["GET","POST","PATCH"].includes(request.method))return json({error:"Method not allowed"},405);
  const origin=request.headers.get("Origin");
  if(origin){try{if(new URL(origin).host!==new URL(request.url).host)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
- if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const db=env.LEADS_DB||env.NODUS_DB;if(!db)return json({error:"Guest intelligence is temporarily unavailable"},503);
+ if(request.method==="GET"){try{return await readGuestAsset(request,db)}catch{return json({error:"Guest asset could not be loaded"},503)}}
+ if(request.method==="PATCH"){try{return await updateGuestAsset(request,db)}catch(error){console.error("NODUS guest asset update failed",String(error?.message||error).slice(0,180));return json({error:"Guest asset update failed"},503)}}
+ if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return json({error:"Request too large"},413);
  let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}
  if(raw.length>9000)return json({error:"Request too large"},413);
@@ -77,10 +145,10 @@ export async function handleGuestRenewal(request,env){
    db.prepare("INSERT INTO guest_intelligence_sessions (id,token_hash,ip_hash,status,created_at,last_seen_at,expires_at) VALUES (?,?,?,'active',?,?,?)").bind(sessionId,await sha(sessionToken),ipHash,createdAt,createdAt,expiresAt),
    db.prepare("INSERT INTO guest_operational_assets (id,guest_session_id,asset_type,purpose,reported_objective,reported_context,relationships_json,operations_json,history_json,interpretation_json,verification_status,version,created_at,updated_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,'unverified',1,?,?,?)").bind(assetId,sessionId,assetType,purpose,objective,context,JSON.stringify(relationships),JSON.stringify(operations),JSON.stringify(history),JSON.stringify(interpretation),createdAt,createdAt,expiresAt)
   ]);
-  const saved=await db.prepare("SELECT id,asset_type,purpose,reported_objective,reported_context,customer_id,contract_id,renewal_date,contract_value,commitments_json,evidence_ids_json,risk_ids_json,action_ids_json,approval_ids_json,outcome_ids_json,relationships_json,operations_json,history_json,outcomes_json,interpretation_json,verification_status,maintenance_policy_id,version,created_at,updated_at,expires_at FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,sessionId).first();
+  const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,sessionId).first();
   if(!saved)return json({error:"The guest asset could not be verified after creation."},503);
   return json({ok:true,session_token:sessionToken,session_expires_at:expiresAt,asset:{
-   id:saved.id,type:saved.asset_type,purpose:saved.purpose,reportedObjective:saved.reported_objective,reportedContext:saved.reported_context,
+   ...guestAsset(saved),
    state:{customerId:saved.customer_id,contractId:saved.contract_id,renewalDate:saved.renewal_date,contractValue:saved.contract_value,commitments:JSON.parse(saved.commitments_json),verificationStatus:saved.verification_status},
    evidenceIds:JSON.parse(saved.evidence_ids_json),riskIds:JSON.parse(saved.risk_ids_json),actionIds:JSON.parse(saved.action_ids_json),approvalIds:JSON.parse(saved.approval_ids_json),outcomeIds:JSON.parse(saved.outcome_ids_json),
    relationships:JSON.parse(saved.relationships_json),operations:JSON.parse(saved.operations_json),history:JSON.parse(saved.history_json),outcomes:JSON.parse(saved.outcomes_json),
