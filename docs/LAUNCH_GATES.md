@@ -4,6 +4,8 @@
 **Production target:** Cloudflare Pages, Workers and D1; no external model-inference binding is required  
 **Public origin:** https://nodus-official.pages.dev
 
+> **Architecture update — 18 December 2026:** The former Workers AI / Meta Llama runtime path has been removed from the active Worker. Current core analysis uses `engine/native-intelligence.js`; historical AI-assisted checklist entries below describe the previous implementation and are not current runtime requirements. The native engine remains bounded and deterministic, not a trained foundation model.
+
 ## Current release definition
 
 NODUS is a Revenue Operations Intelligence System for pipeline integrity, evidence-backed operational review and internal task tracking for one authorised workspace operator.
