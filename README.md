@@ -1,6 +1,6 @@
 # NODUS
 
-**NODUS is Business Intelligence, Execution and Assurance Infrastructure.** It maintains a verified picture of business reality—commitments, customers, opportunities, projects, risks, evidence and outcomes—then prioritises and coordinates authorised work. Its intelligence combines deterministic analysis, bounded specialist interpretation and persistent business memory. **Aurelis is the integrated governance and assurance control plane:** organisation-scoped policies, autonomy tiers, action assessment, evidence references and audit events. Together they form one operating loop: observe, understand, decide, govern, execute, verify and learn. In this release, Aurelis can create an internal task only after explicit owner/admin approval; L2/L3 and external actions remain non-executable. Evidence references are not independently authenticated. See [the Aurelis control-plane specification](./docs/AURELIS_CONTROL_PLANE.md) and [the system overview](https://nodus-official.pages.dev/system.html).
+**NODUS is Business Intelligence, Execution and Assurance Infrastructure.** It maintains a verified picture of business reality—commitments, customers, opportunities, projects, risks, evidence and outcomes—then prioritises and coordinates authorised work. Its intelligence combines native deterministic analysis, evidence-linked memory and permission-controlled execution. **Aurelis is the integrated governance and assurance control plane:** organisation-scoped policies, autonomy tiers, action assessment, evidence references and audit events. Together they form one operating loop: observe, understand, decide, govern, execute, verify and learn. In this release, Aurelis can create an internal task only after explicit owner/admin approval; L2/L3 and external actions remain non-executable. Evidence references are not independently authenticated. See [the Aurelis control-plane specification](./docs/AURELIS_CONTROL_PLANE.md) and [the system overview](https://nodus-official.pages.dev/system.html).
 
 
 ## Current public product model — December 2026
@@ -15,7 +15,11 @@ NODUS is open to use before it is sold as a continuous operating service.
 - Commercial engagement is reserved for continuity: persistent authorised business context, recurring observation, integrations, operating cadence, accountable execution and verified outcomes. These capabilities must be implemented and accepted before they are offered as a paid service.
 - The public micro-work endpoint is not a claim of continuous autonomous business monitoring, persistent memory, external system access or autonomous external action.
 
-This release is intentionally useful but bounded. The public workbench is a real inference path, not a synthetic-data demonstration. The separate synthetic operating-cycle page remains labelled as a synthetic demonstration and must never be presented as a live customer result.
+This release is intentionally useful but bounded. The public workbench is a real native analysis path, not a synthetic-data demonstration. The separate synthetic operating-cycle page remains labelled as a synthetic demonstration and must never be presented as a live customer result.
+
+## Native intelligence boundary
+
+The deployed operating runtime has no mandatory external model provider or model-inference binding. `engine/native-intelligence.js` supplies bounded extractive analysis, signal detection, classification, planning scaffolds and pipeline exception ranking. It is deterministic and source-limited; it is not a trained foundation model, does not learn its weights online, and does not independently verify source events. External model inference is not required for the core product path.
 
 ## Runtime architecture
 
