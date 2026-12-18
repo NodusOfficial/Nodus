@@ -426,8 +426,11 @@ export async function runNodusOperatingCycle({
           agent_registry:selection.selected.map(item=>({key:item.key,purpose:item.purpose,asset_types:item.assetTypes}))
         });
         if (!Array.isArray(proposal.tasks) || !proposal.tasks.length) throw new Error("Planner returned an empty task graph");
+        const plannedKeys = new Set();
         const tasks = proposal.tasks.map(task=>{
           if (!selectedByKey.has(task.agent_key)) throw new Error("Planner selected an unavailable workstream");
+          if (plannedKeys.has(task.agent_key)) throw new Error("Planner duplicated a specialist workstream");
+          plannedKeys.add(task.agent_key);
           return {...task,input:{workstream_key:task.agent_key}};
         });
         return {tasks};
