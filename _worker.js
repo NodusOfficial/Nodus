@@ -264,6 +264,9 @@ async function handleApi(request, env) {
         accountRequired: false,
         clientAccessRequired: false,
         statelessTasks: true,
+        centralIntelligence: true,
+        specialistAgentCount: 3,
+        verifiedDeliverables: true,
         taskTypes: ["analyze","summarize","compare","plan","extract","classify"],
         maximumInputCharacters: 8000,
         persistentBusinessMemory: false,
@@ -274,7 +277,7 @@ async function handleApi(request, env) {
       },
       deployment,
       message: publicServiceReady
-        ? "NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release."
+        ? "NODUS Central Intelligence coordinates three specialist agents for each bounded task. Deliverables pass exact-source-excerpt checks; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public release."
         : "The public micro-work service is not ready. Both the database-backed usage protection and configured NODUS inference provider must be available."
     });
   }
