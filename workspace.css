@@ -201,3 +201,41 @@ input,select,textarea{background:#11120f;border-color:rgba(221,211,188,.2);color
 
 .briefing-empty{margin:18px 0}
 @media(max-width:760px){.briefing-grid{grid-template-columns:1fr}.briefing-sections{grid-template-columns:1fr}.briefing-head{flex-direction:column}}
+
+
+/* Workspace visual system: translucent, evidence-first operational surfaces. */
+:root{--glass:rgba(17,21,29,.72);--glass-line:rgba(255,255,255,.095);--glass-highlight:rgba(255,255,255,.045)}
+body{background:radial-gradient(1000px 700px at 75% 0,rgba(232,178,109,.055),transparent 60%),#070a0f}
+.topbar,.sidebar,.panel,.metric-card,.record-card,.asset-detail-card,.console-dock,.signal-message,.recommendation-card,.settings-card,.form-card{
+ background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.008)),var(--glass);
+ border-color:var(--glass-line);
+ backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+}
+.topbar{background:rgba(7,10,15,.72)}
+.sidebar{background:rgba(8,12,18,.76)}
+.panel,.asset-detail-card,.console-dock{border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.04)}
+.metric-card,.record-card{border-radius:13px;transition:transform .22s ease,border-color .22s ease,background .22s ease}
+.metric-card:hover,.record-card:hover{transform:translateY(-2px);border-color:rgba(232,178,109,.25)}
+.intelligence-workspace{gap:14px}
+.signal-message{border-radius:12px}
+.console-dock{border:1px solid rgba(232,178,109,.15)}
+.console-input-row textarea{background:rgba(4,7,11,.72);border-color:rgba(255,255,255,.12);border-radius:10px}
+.button{border-radius:999px;transition:transform .2s ease,background .2s ease,border-color .2s ease}
+.button:hover{transform:translateY(-1px)}
+.candidate-review{margin-top:18px}
+.candidate-review .panel-head{align-items:flex-start}
+.candidate-review .panel-head h2{margin:4px 0 6px}
+.candidate-review .panel-head p{color:var(--muted);font-size:12px}
+.candidate-list{display:grid;gap:10px}
+.candidate-card{padding:18px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(8,12,18,.62)}
+.candidate-top,.candidate-meta,.candidate-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.candidate-top{margin-bottom:12px}
+.candidate-state{margin-left:auto;color:#9ba8b5;font-size:10px}
+.candidate-card h3{margin:6px 0 8px;color:#f0f3f6;font-size:16px}
+.candidate-card>p{color:#b1bdc8;font-size:12px;line-height:1.7}
+.candidate-meta{margin:12px 0;color:#9eabb8;font-size:10px}
+.candidate-meta span{padding:5px 8px;border:1px solid rgba(255,255,255,.08);border-radius:999px;background:rgba(255,255,255,.025)}
+.candidate-actions{justify-content:flex-end;margin-top:12px}
+.candidate-card .form-hint{color:#d0b78f}
+@media(max-width:720px){.candidate-card{padding:14px}.candidate-state{margin-left:0}.candidate-meta{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.metric-card,.record-card,.button{transition:none}.metric-card:hover,.record-card:hover,.button:hover{transform:none}}
