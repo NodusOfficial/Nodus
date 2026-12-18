@@ -158,3 +158,17 @@ test("agent runtime does not restore checkpoints without a passing verification 
  assert.equal(calls,1);
  assert.equal(result.receipts[0].output.artifact,"fresh");
 });
+
+test("downstream agents receive verified normalized output rather than raw model output",async()=>{
+ let received;
+ const agents={
+  first:{async run(){return {raw:"model text",unsafe:"discard me"};},verify:async()=>({ok:true,normalized_output:{approved:"source-grounded"}})},
+  second:{async run({dependencies}){received=dependencies.first;return {done:true};},verify:ok}
+ };
+ const result=await executeAgentPlan({tenantId:"tenant-a",objective:"Pass verified data",agents,tasks:[
+  {id:"first",agent_key:"first"},
+  {id:"second",agent_key:"second",depends_on:["first"]}
+ ]});
+ assert.deepEqual(received,{approved:"source-grounded"});
+ assert.equal(result.status,"completed");
+});
