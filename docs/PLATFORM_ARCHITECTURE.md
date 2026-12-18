@@ -13,7 +13,7 @@ The architecture is platform-independent at the product level. The current produ
 ## 2. Architecture principles
 
 1. **Identity before data:** establish the authenticated actor and workspace before loading tenant-owned records.
-2. **Evidence before synthesis:** deterministic calculations and source records remain authoritative; AI may interpret but cannot invent verified facts.
+2. **Evidence before synthesis:** deterministic calculations and source records remain authoritative; the native engine extracts and classifies signals but cannot invent verified facts.
 3. **Policy before action:** every mutation passes server-side authorization, entitlement and action-policy checks.
 4. **Proposal is not execution:** distinguish proposed, approved, executed, persisted and verified states.
 5. **Fail closed:** unknown action types, missing policy context and incomplete authority default to denial or the highest restriction.
@@ -101,7 +101,7 @@ The current schema is defined by migrations 0001, 0003–0013 and 0015–0018. M
 
 ## 8. Intelligence and model boundary
 
-Deterministic application logic owns numeric calculations, priority rules, entitlement checks, permissions and state transitions. Workers AI is optional and advisory. Model output must be schema-validated, constrained to supplied evidence and treated as untrusted input. It cannot grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
+Deterministic application logic owns numeric calculations, priority rules, entitlement checks, permissions and state transitions. The core runtime does not invoke an external model provider. Native deterministic output is bounded, source-limited and subject to domain evaluation. It cannot grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
 
 ## 9. Current execution boundary
 
