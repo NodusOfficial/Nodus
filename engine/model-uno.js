@@ -58,7 +58,7 @@ function parseDeadline(text, now, timeZone) {
     const match=dmy||mdy;
     const day=Number(dmy?match[1]:match[2]);
     const month=MONTHS[(dmy?match[2]:match[1]).slice(0,3).toLowerCase()];
-    let year=Number((dmy?match[3]:match[3])||now.getUTCFullYear());
+    let year=Number(match[3]||new Date(dayStart(now,timeZone)).getUTCFullYear());
     let date=validDate(year,month,day);
     if(!date) return null;
     if(!match[3] && Date.parse(date+"T00:00:00Z")<dayStart(now,timeZone)) {
@@ -80,7 +80,7 @@ function parseDeadline(text, now, timeZone) {
   return null;
 }
 function extractOwner(text) {
-  const match=text.match(/\b(?:owner|assigned\s+to|responsible(?:\s+owner)?|accountable\s+to)\s*[:=\-]?\s*([A-Z][\p{L}'-]+(?:\s+[A-Z][\p{L}'-]+){0,2})\b/u);
+  const match=text.match(/\b(?:owner|assigned\s+to|responsible(?:\s+owner)?|accountable\s+to)\s*[:=\-]?\s*([A-Z][\p{L}'-]+(?:\s+[A-Z][\p{L}'-]+){0,2})\b/ui);
   return match?clean(match[1]):null;
 }
 function extractValue(text) {
