@@ -314,7 +314,7 @@ function buildDeterministicWorkstream(workstream, context) {
 
 export async function runNodusOperatingCycle({
   objective, workspaceId, leads=[], activities=[], outcomes=[], deterministicReview,
-  businessProfile=null, modelAdapter=null, onTask, now=new Date(), maxConcurrency=3
+  businessProfile=null, modelAdapter=null, onTask, onPlan, planOverride, initialReceipts=[], now=new Date(), maxConcurrency=3
 }={}) {
   if (!workspaceId) throw new Error("Authenticated workspace is required");
   if (!Array.isArray(leads) || !Array.isArray(activities) || !Array.isArray(outcomes)) throw new Error("Invalid operating-cycle input");
@@ -441,9 +441,25 @@ export async function runNodusOperatingCycle({
     };
   }
 
+  let proposal;
+  if (Array.isArray(planOverride)) proposal = {tasks:planOverride};
+  else proposal = await planner({
+    tenant_id:workspaceId,objective:safeObjective,
+    context:{business_profile:businessProfile || {},record_counts:{leads:scopedLeads.length,activities:activityRows.length,outcomes:outcomeRows.length},verified_action_count:Array.isArray(deterministicReview?.proposals)?deterministicReview.proposals.length:0},
+    agent_registry:selection.selected.map(item=>({key:item.key,purpose:item.purpose,asset_types:item.assetTypes}))
+  });
+  if (!Array.isArray(proposal?.tasks) || !proposal.tasks.length) throw new Error("NODUS planner returned an empty task graph");
+  const plannedKeys = new Set();
+  const plannedTasks = proposal.tasks.map(task=>{
+    if (!selectedByKey.has(task.agent_key)) throw new Error("Planner selected an unavailable workstream");
+    if (plannedKeys.has(task.agent_key)) throw new Error("Planner duplicated a specialist workstream");
+    plannedKeys.add(task.agent_key);
+    return {...task,input:{workstream_key:task.agent_key}};
+  });
+  if (typeof onPlan === "function") await onPlan(plannedTasks);
   const run = await orchestrateObjective({
     tenantId:workspaceId,objective:safeObjective,context:modelContext,
-    planner,agents,maxConcurrency,maxAttempts:2,onTask
+    planOverride:plannedTasks,initialReceipts,agents,maxConcurrency,maxAttempts:2,onTask
   });
   const workstreamByKey = new Map(selection.selected.map(item=>[item.key,item]));
   const steps = run.receipts.map(receipt=>{
