@@ -164,3 +164,15 @@ test("health does not mark a preview branch as a production deployment", async (
   const body = await response.json();
   assert.equal(body.capabilities.productionDeploymentVerified, false);
 });
+
+test("health accepts the canonical production Pages hostname", async () => {
+  const commit = "c".repeat(40);
+  const response = await worker.fetch(new Request("https://nodus.example/api/health"), {
+    CF_PAGES: "1",
+    CF_PAGES_BRANCH: "main",
+    CF_PAGES_COMMIT_SHA: commit,
+    CF_PAGES_URL: "https://nodus-official.pages.dev"
+  });
+  const body = await response.json();
+  assert.equal(body.capabilities.productionDeploymentVerified, true);
+});

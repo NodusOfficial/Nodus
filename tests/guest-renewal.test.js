@@ -123,3 +123,37 @@ test("scheduled Worker purges expired guest sessions and assets",async()=>{
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM guest_operational_assets").get().n,0);
   }finally{sqlite.close()}
 });
+
+test("guest asset can be reloaded with its bearer token and remains isolated",async()=>{
+ const {sqlite,env}=await setup();
+ try{
+  const created=await worker.fetch(request("198.51.100.31",{objective:"Track renewal obligations for our consulting customers."}),env);
+  const data=await created.json();assert.equal(created.status,201);
+  const loaded=await worker.fetch(new Request("https://nodus.test/api/guest/renewal?asset_id="+encodeURIComponent(data.asset.id),{headers:{Authorization:"Bearer "+data.session_token}}),env);
+  const result=await loaded.json();assert.equal(loaded.status,200);assert.equal(result.asset.id,data.asset.id);assert.equal(result.asset.version,1);
+  const denied=await worker.fetch(new Request("https://nodus.test/api/guest/renewal?asset_id="+encodeURIComponent(data.asset.id)),env);
+  assert.equal(denied.status,401);
+  const other=await worker.fetch(request("198.51.100.32",{objective:"Track renewal obligations for our consulting customers."}),env);
+  const otherData=await other.json();
+  const cross=await worker.fetch(new Request("https://nodus.test/api/guest/renewal?asset_id="+encodeURIComponent(data.asset.id),{headers:{Authorization:"Bearer "+otherData.session_token}}),env);
+  assert.equal(cross.status,404);
+ }finally{sqlite.close()}
+});
+
+test("guest corrections and attached evidence create immutable version history",async()=>{
+ const {sqlite,env}=await setup();
+ try{
+  const created=await worker.fetch(request("198.51.100.33",{objective:"Track renewal obligations for our consulting customers."}),env);
+  const data=await created.json();assert.equal(created.status,201);
+  const updated=await worker.fetch(new Request("https://nodus.test/api/guest/renewal",{method:"PATCH",headers:{"CF-Connecting-IP":"198.51.100.33","Content-Type":"application/json","Origin":"https://nodus.test",Authorization:"Bearer "+data.session_token},body:JSON.stringify({asset_id:data.asset.id,correction:{context:"Correction: the team uses a 90-day renewal review process."},evidence:{title:"Renewal policy excerpt",content:"The organisation reviews every customer renewal ninety days before the contract end date."}})}),env);
+  const result=await updated.json();assert.equal(updated.status,200,JSON.stringify(result));
+  assert.equal(result.asset.version,2);assert.match(result.asset.reportedContext,/Correction:/);
+  assert.equal(result.asset.evidence.length,1);assert.equal(result.asset.evidence[0].status,"reported");
+  assert.equal(result.asset.evidenceIds.length,1);assert.equal(result.asset.history.length,2);
+  assert.equal(result.asset.verificationStatus,"unverified");
+  const row=sqlite.prepare("SELECT evidence_json,version,history_json FROM guest_operational_assets WHERE id=?").get(data.asset.id);
+  assert.equal(JSON.parse(row.evidence_json).length,1);assert.equal(row.version,2);assert.equal(JSON.parse(row.history_json)[1].previous.reported_context,"");
+  const invalid=await worker.fetch(new Request("https://nodus.test/api/guest/renewal",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+data.session_token},body:JSON.stringify({asset_id:data.asset.id,correction:{objective:"short"}})}),env);
+  assert.equal(invalid.status,400);
+ }finally{sqlite.close()}
+});
