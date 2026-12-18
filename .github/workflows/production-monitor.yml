@@ -56,6 +56,7 @@ jobs:
           fetch_page "/" /tmp/nodus-monitor/home.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
+          fetch_page "/founder" /tmp/nodus-monitor/founder.html
           fetch_page "/nodus-site.js" /tmp/nodus-monitor/nodus-site.js
           fetch_page "/nodus-premium.css" /tmp/nodus-monitor/nodus-premium.css
           fetch_page "/nodus-theme.css" /tmp/nodus-monitor/nodus-theme.css
@@ -81,6 +82,7 @@ jobs:
           grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
           grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
           grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
+          grep -Fq 'Founder access token' /tmp/nodus-monitor/founder.html
           grep -Fq 'id="form-status"' /tmp/nodus-monitor/contact.html
           grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
@@ -93,7 +95,7 @@ jobs:
           grep -Fq 'NODUS' /tmp/nodus-monitor/access.html
           grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
           grep -Fq '/api/guest/renewal' /tmp/nodus-monitor/uno-public.js
-          echo "PASS NODUS homepage, real public task composer, separate live workbench and client access route."
+          echo "PASS NODUS homepage, guest asset creation, live workbench, founder console and client access route."
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
