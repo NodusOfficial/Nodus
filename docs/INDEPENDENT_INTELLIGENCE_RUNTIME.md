@@ -58,19 +58,9 @@ Recovery endpoint: `POST /api/customer/sales/agent/jobs/recover` with the worksp
 
 ## Provider configuration
 
-Inference is an explicit, replaceable dependency. The runtime uses an OpenAI-compatible chat-completions adapter and does not bind to Cloudflare Workers AI or silently fall back to a platform-hosted model.
+Inference is an explicit, replaceable dependency. The runtime supports an explicitly selected non-Meta Qwen model through the Cloudflare AI binding, or an external OpenAI-compatible provider. There is no silent provider fallback.
 
-Required deployment secrets:
-
-- `NODUS_MODEL_API_KEY`
-- `NODUS_MODEL_NAME`
-
-Optional deployment variables:
-
-- `NODUS_MODEL_BASE_URL` (defaults to the OpenAI-compatible `https://api.openai.com/v1` endpoint)
-- `NODUS_MODEL_PROVIDER` (provider label used in execution provenance)
-
-The adapter rejects model/provider identifiers containing `meta` or `llama`. If the required credentials are absent or invalid, provider-backed public and general workspace intelligence fail closed with a configuration error. Supported deterministic sales workstreams may still run and are explicitly labelled deterministic.
+The repository explicitly selects `NODUS_MODEL_PROVIDER=cloudflare-workers-ai` and `NODUS_MODEL_NAME=@cf/qwen/qwen3.8-27b` with the `AI` binding. This is a non-Meta inference dependency, not the NODUS orchestrator. An external OpenAI-compatible provider can instead be selected with `NODUS_MODEL_API_KEY`, `NODUS_MODEL_NAME`, optional `NODUS_MODEL_BASE_URL` (default `https://api.openai.com/v1`) and `NODUS_MODEL_PROVIDER`. External credentials take precedence when both provider paths are explicitly configured. The adapter rejects model/provider identifiers containing `meta` or `llama`. If the explicitly selected provider is unavailable or invalid, provider-backed public and general workspace intelligence fail closed. Supported deterministic sales workstreams may still run and are explicitly labelled deterministic.
 
 NODUS owns planning, agent roles, permissions, task state, dependency scheduling, lease-fenced checkpoints, recovery, verification and deliverable persistence. The provider supplies inference only; it does not own the agent system.
 
