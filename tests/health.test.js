@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../_worker.js";
 
-test("health describes the open public micro-work service and its actual limits", async () => {
+test("health describes native commitment intelligence and its actual limits", async () => {
   const response = await worker.fetch(new Request("https://nodus.example/api/health"), {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.service, "nodus-public-intelligence");
-  assert.equal(body.mode, "open-public-micro-work");
-  assert.equal(body.status, "public-service-unavailable");
+  assert.equal(body.mode, "native_commitment_intelligence");
+  assert.equal(body.status, "usage-protection-unavailable");
   assert.equal(body.capabilities.accountRequired, false);
   assert.equal(body.capabilities.clientAccessRequired, false);
   assert.equal(body.capabilities.statelessTasks, true);
@@ -28,7 +28,7 @@ test("the Sovreth homepage is public while the live workbench and private worksp
   const work = await worker.fetch(new Request("https://nodus.example/work"), {});
   assert.equal(work.status, 200);
   const workHtml = await work.text();
-  assert.match(workHtml, /PUBLIC MICRO-WORKBENCH/);
+  assert.match(workHtml, /NATIVE COMMITMENT INTELLIGENCE/);
   assert.match(workHtml, /data-micro-form/);
   assert.doesNotMatch(workHtml, /secure sign-in|work email.*send|password recovery/i);
 
@@ -112,7 +112,7 @@ test("health reports public task protection independently of legacy customer sch
   const response = await worker.fetch(new Request("https://nodus.example/api/health"), { LEADS_DB: db });
   const body = await response.json();
   assert.equal(body.capabilities.publicUsageProtection, true);
-  assert.equal(body.capabilities.publicMicroWork, false);
+  assert.equal(body.capabilities.publicMicroWork, true);
   assert.equal(body.capabilities.persistentBusinessMemory, false);
 });
 
