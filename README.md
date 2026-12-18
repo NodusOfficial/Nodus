@@ -21,7 +21,7 @@ The public workbench is a real inference and persistence path, not a synthetic-d
 
 - Cloudflare Pages project: `nodus-official`, connected to this repository with `main` as the production branch.
 - Production Pages Functions bind `LEADS_DB` to the `nodus-official` D1 database.
-- Preview Pages Functions bind `LEADS_DB` to the separate `nodus-preview` D1 database.
+- Preview Pages Functions bind `LEADS_DB` to the separate `nodus-preview` D1 database. The binding is pinned in both the Pages preview configuration and Wrangler's `env.preview` override; never allow preview to inherit production data.
 - The preview branch allowlist is explicit; `codex/nodus-uno-implementation-20261218` is enabled for this implementation's isolated preview validation.
 - The guest evidence migration is present in production and has been applied to preview. No production schema mutation was required for this implementation slice.
 
