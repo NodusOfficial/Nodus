@@ -144,7 +144,11 @@ export async function runPublicMicroWork({task,input,modelAdapter}={}) {
       !byKey.get("deliverable").depends_on.includes(byKey.get("critic").id)) {
       throw new Error("Central Intelligence omitted the evidence and review dependencies");
     }
-    return {tasks:proposal.tasks.map(item=>({...item,effect:"internal_artifact"}))};
+    return {tasks:[
+      {...byKey.get("analyst"),id:"analysis",agent_key:"analyst",depends_on:[],effect:"internal_artifact"},
+      {...byKey.get("critic"),id:"critique",agent_key:"critic",depends_on:["analysis"],effect:"internal_artifact"},
+      {...byKey.get("deliverable"),id:"deliverable",agent_key:"deliverable",depends_on:["analysis","critique"],effect:"internal_artifact"}
+    ]};
   };
   const run=await orchestrateObjective({
     tenantId:"public-stateless",objective:TASK_INSTRUCTIONS[taskKey],
