@@ -52,3 +52,10 @@ The advanced-mode worker serves static assets from `_worker.js`. `npm run build`
 ## Public demonstration workspace
 
 The `get_nodus_demo_payload()` Postgres RPC is read-only and exposes only the fixed synthetic organization with slug `nodus-public-demo`. It accepts no organization ID and returns no customer workspace data. The public `/demo` page fetches its current PostgreSQL records, evidence and verified recommendations. The optional `nodus-demo` Edge Function is a thin public-key-only wrapper around the same RPC.
+
+
+## 2026-12-18 operational asset refresh correction
+
+Migration `20261218140941_fix_operational_asset_refresh_ordering` corrects the operational-asset refresh function. The client and opportunity subqueries now include the timestamp used by their ordering clauses. The migration was applied to the connected Supabase project, then the existing synthetic demonstration cycle was refreshed to generate the five operational asset types.
+
+This does not create customer memberships, commitments, or verified business outcomes. The demonstration workspace remains synthetic.
