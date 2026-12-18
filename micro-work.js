@@ -52,19 +52,19 @@ async function updateAsset(data){
 }
 form?.addEventListener("submit",async event=>{
  event.preventDefault();const objective=input.value.trim();if(objective.length<12){input.focus();return}
+ const evidenceTitle=form.elements.evidence_title.value.trim(),evidenceContent=form.elements.evidence_content.value.trim();
+ if((evidenceTitle||evidenceContent)&&(!evidenceTitle||evidenceContent.length<20)){showFailure(new Error("Source material needs a title and at least 20 characters of text."));return}
  submit.disabled=true;submit.textContent="NODUS is analysing…";state.textContent="WORKING";resultState.textContent="PROCESSING";
  try{
   const data=await request("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({objective,context:context.value.trim(),asset_type:form.elements.asset_type.value})});
   sessionToken=data.session_token;assetId=data.asset.id;
   try{sessionStorage.setItem(TOKEN_KEY,sessionToken);sessionStorage.setItem(ASSET_KEY,assetId)}catch{}
   let asset=data.asset;
-  const evidenceTitle=form.elements.evidence_title.value.trim(),evidenceContent=form.elements.evidence_content.value.trim();
   if(evidenceTitle||evidenceContent){
-   if(!evidenceTitle||evidenceContent.length<20)throw new Error("The asset was created, but the optional source was not attached. Provide a title and at least 20 characters of source text in the refinement panel.");
    const patch=await request("/api/guest/renewal",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionToken},body:JSON.stringify({asset_id:assetId,evidence:{title:evidenceTitle,content:evidenceContent}})});
    asset=patch.asset;
   }
-  renderAsset(asset);state.textContent="ASSET PERSISTED";submit.textContent="Build another asset ↗";
+  renderAsset(asset);state.textContent="ASSET PERSISTED";submit.disabled=false;submit.textContent="Build another asset ↗";
  }catch(error){showFailure(error)}
 });
 refine?.addEventListener("submit",async event=>{
