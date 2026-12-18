@@ -210,7 +210,7 @@ async function wireIntelligenceConsole(){
   if(message.length<3){status.textContent="Enter a business signal of at least three characters.";return;}
   button.disabled=true;status.textContent="NODUS is extracting explicit commitments and checking the source text…";
   try{
-   const response=await fetch("/api/model-uno/analyse",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({input:message})});
+   const response=await fetch("/api/model-uno/analyse",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({input:message,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone})});
    const data=await response.json();
    if(!response.ok||!data.ok)throw new Error(data.error||"Native analysis failed");
    const result=await db(sb.rpc("process_intelligence_signal",{p_organization_id:state.org.id,p_message:message,p_conversation_id:state.conversationId}));
