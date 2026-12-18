@@ -5,15 +5,15 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("the Sovreth homepage introduces the product and the workbench remains independently usable",async()=>{
+test("the NODUS homepage introduces the product and the workbench remains independently usable",async()=>{
  const home=await readFile(resolve(root,"index.html"),"utf8");
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
- const js=await readFile(resolve(root,"micro-work.js"),"utf8");
+ const js=await readFile(resolve(root,"micro-work.js"),"utf8");\n const homeJs=await readFile(resolve(root,"uno-public.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(home,/COMMITMENT INTELLIGENCE SYSTEM/);
- assert.match(home,/ILLUSTRATIVE VIEW/);
- assert.match(home,/NOT A LIVE WORKSPACE/);
+ assert.match(home,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
+ assert.match(home,/LIVE TASK SERVICE/);
+ assert.match(home,/does not create a persistent company workspace/);\n assert.match(home,/id="work-form"/);\n assert.match(homeJs,/fetch\("\/api\/public\/work"/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
  assert.match(build,/"\/work":"micro-work.html"/);
