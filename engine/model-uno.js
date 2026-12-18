@@ -138,7 +138,7 @@ function parseSegment(segment,index,sourceId,now) {
   if(deadline) basis.push("explicit_deadline");
   if(owner) basis.push("explicit_owner");
   if(money.amount!==null) basis.push("explicit_value");
-  const confidence=owner&&deadline&&(basis.includes("explicit_promise_or_commitment")||basis.includes("explicit_action"))?"high":basis.length>=2
+  const confidence=owner&&deadline&&(basis.includes("explicit_promise_or_commitment")||basis.includes("explicit_action"))?"high":basis.length>=2?"moderate":"low";
   const risk=urgency(deadline?.date||null,status,now);
   const priority=risk==="overdue"?"critical":risk==="blocked"||risk==="due_today"||risk==="imminent"?"high":risk==="upcoming"?"normal":risk==="scheduled"?"low":"review";
   const title=text.length>180?text.slice(0,177)+"…":text;
