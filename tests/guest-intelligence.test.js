@@ -48,6 +48,9 @@ test("guest intelligence uses the configured model to create a structured, unver
   assert.equal(data.asset.interpretation.review_status,"unverified_advisory");
   assert.equal(data.asset.interpretation.decision_notes.length,1);
   assert.equal(data.asset.verificationStatus,"unverified");
+  assert.equal(data.asset.interpretation.operational_state.verification_status,"unverified");
+  assert.equal(data.asset.interpretation.worker_trace.length,6);
+  assert.equal(data.asset.interpretation.operational_state.commitments.verified_commitments.length,0);
   assert.equal(data.asset.state.customerId,null);
   assert.equal(data.asset.state.renewalDate,null);
   assert.equal(data.asset.state.contractValue,null);
@@ -65,6 +68,8 @@ test("guest intelligence uses the configured model to create a structured, unver
   assert.equal(revised.asset.evidence.length,1);
   assert.match(revised.asset.history[1].reason,/interpretation refreshed/);
   assert.equal(revised.asset.verificationStatus,"unverified");
+  assert.equal(revised.asset.interpretation.operational_state.evidence.source_count,1);
+  assert.equal(revised.asset.interpretation.operational_state.evidence.verified_source_count,0);
  }finally{sqlite.close()}
 });
 
