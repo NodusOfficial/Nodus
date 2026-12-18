@@ -1585,13 +1585,19 @@ async function handleApi(request, env) {
         const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective});
         const orchestrationModel=modelAdapter?.model||"deterministic";
         await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running',?,?,'{}',?,'')").bind(jobId,customer.workspace_id,objective,orchestrationModel,leads.length,createdAt).run();
-        const team=await runNodusOperatingCycle({modelAdapter,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
-        const steps=team.steps.map(step=>db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,step.status==="completed"?"completed":"failed",step.model,JSON.stringify(step.output||{}),step.error||"",step.started_at,step.completed_at));
+        const persistStep=async step=>{
+          const status=step.status==="succeeded"?"completed":"failed";
+          const output=step.verification?.normalized_output||{};
+          const stepModel=step.agent_key==="revenue_review"?"deterministic":modelAdapter?.model||"deterministic";
+          await db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+            .bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,status,stepModel,JSON.stringify(output),step.error||"",step.started_at||createdAt,step.completed_at||new Date().toISOString()).run();
+        };
+        const team=await runNodusOperatingCycle({modelAdapter,onTask:persistStep,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
         const assets=team.assets.map(asset=>db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,asset.agent_key,asset.asset_type,asset.title,asset.lead_id||"",asset.content_markdown,JSON.stringify(asset.provenance),createdAt));
         const finalStatus=team.job_status;
         await db.batch([
           db.prepare("UPDATE customer_agent_jobs SET status=?,output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(finalStatus,JSON.stringify({readiness:team.readiness||"ready",supervisor:team.supervisor,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],asset_count:team.assets.length}),new Date().toISOString(),jobId,customer.workspace_id),
-          ...steps,...assets
+          ...assets
         ]);
         const saved=await db.prepare("SELECT id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? AND job_id=? ORDER BY created_at,agent_key").bind(customer.workspace_id,jobId).all();
         const savedAssets=(saved.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
