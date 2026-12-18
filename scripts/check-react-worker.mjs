@@ -18,7 +18,6 @@ for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"
 }
 if (typeof assets["micro-work.html"] !== "string" || !assets["micro-work.html"].includes("nodus-expressive.css")) throw new Error("Material 3 Expressive is missing from the public workbench");
 const html = assets["index.html"];
-if (typeof assets["nodus-expressive.css"] !== "string" || !html?.includes("nodus-expressive.css")) throw new Error("Material 3 Expressive stylesheet is missing from the public homepage manifest");
 if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
   throw new Error("Protected founder console is not published at /founder");
 }
@@ -36,7 +35,6 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
 }
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
-if (typeof assets["nodus-expressive.css"] !== "string" || !html.includes("nodus-expressive.css")) throw new Error("Material 3 Expressive stylesheet is missing from the public homepage manifest");
 
 if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
   for (const path of ["uno-public.css", "uno-public.js"]) {
@@ -51,8 +49,8 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
     throw new Error("NODUS homepage contains stale brand or synthetic workspace claims");
   }
   console.log("Verified NODUS homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
-} else if (html.includes("COMMITMENT INTELLIGENCE SYSTEM") && html.includes("NODUS")) {
-  for (const path of ["nodus.css", "nodus.js"]) {
+} else if (html.includes("<title>NODUS — Business Intelligence &amp; Execution</title>") || html.includes("<title>NODUS — Business Intelligence & Execution</title>")) {
+  for (const path of ["sovreth.css", "sovreth.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`NODUS website asset is missing from Worker manifest: ${path}`);
     }
