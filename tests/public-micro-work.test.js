@@ -43,18 +43,15 @@ function providerMock(material){
       output={unsupported_claims:[],missing_caveats:["The source does not identify milestone owners."],quality_notes:["Do not claim that milestones are complete."]};
     }else if(system.includes("NODUS Deliverable Specialist")){
       output={
-        result_markdown:[
-          "## Summary","The supplied plan contains milestones, but does not name their owners.",
-          "## Evidence","The source states: \""+material+"\".",
-          "## Interpretation","Ownership may be unclear.",
-          "## Unknowns","Who owns each milestone?",
-          "## Next steps","Assign an accountable owner to each milestone and define a completion test.",
-          "## Limitations","This report uses only the submitted text. No external records or live systems were checked."
-        ].join("\n\n"),
         claims:[
-          {statement:"The plan contains milestones.",kind:"fact",evidence_quotes:[material]},
-          {statement:"Ownership may be unclear.",kind:"inference",evidence_quotes:[]}
-        ]
+          {id:"summary",statement:"The plan records milestones but does not name their owners.",kind:"inference",evidence_quotes:[]},
+          {id:"source",statement:"The source explicitly states that the plan has milestones but no named owners.",kind:"fact",evidence_quotes:[material]},
+          {id:"interpretation",statement:"Ownership may be unclear.",kind:"inference",evidence_quotes:[]},
+          {id:"unknown",statement:"Who owns each milestone?",kind:"unknown",evidence_quotes:[]},
+          {id:"next",statement:"Assign an accountable owner to each milestone and define a completion test.",kind:"recommendation",evidence_quotes:[]},
+          {id:"limit",statement:"This report uses only the submitted text; no external records or live systems were checked.",kind:"limitation",evidence_quotes:[]}
+        ],
+        sections:{summary:["summary"],evidence:["source"],interpretation:["interpretation"],unknowns:["unknown"],next_steps:["next"],limitations:["limit"]}
       };
     }else throw new Error("Unexpected specialist prompt");
     return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(output)}}]}),{status:200,headers:{"content-type":"application/json"}});
