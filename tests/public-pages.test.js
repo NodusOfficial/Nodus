@@ -13,28 +13,28 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Business intelligence/);
- assert.match(page,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
+ assert.match(page,/<title>NODUS — Revenue pipeline integrity/);
+ assert.match(page,/REVENUE PIPELINE INTEGRITY SYSTEM/);
  assert.match(page,/LIVE TASK SERVICE/);
- assert.match(page,/bounded, one-off tasks/);
- assert.match(page,/Commitment ledger/);
+ assert.match(page,/temporary operational asset/);
+ assert.match(page,/Follow-up task queue/);
  assert.match(page,/What should NODUS examine\?/);
- assert.match(page,/does not create a persistent company workspace/);
+ assert.match(page,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
  assert.match(page,/assets\/nodus-logo\.png/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>SOVRETH — Public Intelligence Workbench<\/title>/);
+ assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
  assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(work,/Give SOVRETH/);
+ assert.match(work,/Give NODUS/);
  assert.match(work,/something real to work on/);
  assert.match(work,/name="task"/);
  assert.match(work,/name="input"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(work,/LIVE INFERENCE/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/Meta Llama 3\.3 70B Instruct/);
+ assert.match(page,/temporary operational asset/);
  assert.match(work,/has not yet deployed an independently trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
@@ -98,7 +98,7 @@ test("the public product site explains its system and trust boundaries",async()=
  assert.match(page,/source references and verification rules/i);
  assert.match(page,/NOT CLAIMED AS LIVE/);
  assert.match(page,/autonomous external communication/);
- assert.match(page,/does not claim an independently trained foundation model/);
+ assert.match(page,/unverified/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
@@ -121,7 +121,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
+ assert.match(workflow,/REVENUE PIPELINE INTEGRITY SYSTEM/);
  assert.match(workflow,/LIVE TASK SERVICE/);
 });
 
