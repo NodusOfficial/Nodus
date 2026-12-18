@@ -17,7 +17,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
  assert.match(page,/<title>NODUS — Revenue pipeline integrity/);
  assert.match(page,/REVENUE PIPELINE INTEGRITY SYSTEM/);
- assert.match(page,/LIVE TASK SERVICE/);
+ assert.match(page,/GUEST ASSET CREATION/);
  assert.match(page,/temporary operational asset/);
  assert.match(page,/Follow-up task queue/);
  assert.match(page,/Create an operational assessment/);
@@ -132,7 +132,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
  assert.match(workflow,/REVENUE PIPELINE INTEGRITY SYSTEM/);
- assert.match(workflow,/LIVE TASK SERVICE/);
+ assert.match(workflow,/GUEST ASSET CREATION/);
 });
 
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
