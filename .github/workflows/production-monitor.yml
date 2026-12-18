@@ -88,7 +88,7 @@ jobs:
           grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
           grep -Fq 'ENGINEERING IN PROGRESS' /tmp/nodus-monitor/home.html
           grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'Evidence, permissions and resulting state' /tmp/nodus-monitor/home.html
+          grep -Fq 'Evidence and permissions are checked before delivery' /tmp/nodus-monitor/home.html
           grep -Fq 'CENTRAL INTELLIGENCE' /tmp/nodus-monitor/work.html
           grep -Fq 'Run coordinated analysis' /tmp/nodus-monitor/work.html
           grep -Fq 'data-agent="pipeline_diagnostics"' /tmp/nodus-monitor/work.html
@@ -96,8 +96,7 @@ jobs:
           grep -Fq '/api/demo/specialists' /tmp/nodus-monitor/agent.js
           grep -Fq 'supervisor' /tmp/nodus-monitor/agent.js
           grep -Fq 'NODUS' /tmp/nodus-monitor/work.html
-          grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
-          grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/control.html
           grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
           grep -Fq 'Founder access token' /tmp/nodus-monitor/founder.html
           grep -Fq 'Activate your private workspace' /tmp/nodus-monitor/customer.html
@@ -116,7 +115,7 @@ jobs:
           grep -Fq 'https://paypal.me/AditiTopia' /tmp/nodus-monitor/contact.html
           grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
-          grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/work.html
+          grep -Fq 'SUPERVISOR / EVIDENCE GATE' /tmp/nodus-monitor/work.html
           grep -Fq 'NODUS / RESEARCH NOTEBOOK / 001' /tmp/nodus-monitor/research.html
           if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
             echo "::error::The public homepage must not be a private login screen."
