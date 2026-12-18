@@ -113,7 +113,7 @@ jobs:
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
           grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/work.html
           grep -Fq 'Qwen 3.8 27B' /tmp/nodus-monitor/work.html
-          grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/research.html
+          grep -Fq 'SOVRETH / RESEARCH NOTEBOOK / 001' /tmp/nodus-monitor/research.html
           if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
             echo "::error::The public homepage must not be a private login screen."
             exit 1
