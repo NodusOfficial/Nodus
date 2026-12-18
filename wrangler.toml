@@ -2,6 +2,12 @@ name = "nodus-official"
 compatibility_date = "2026-12-05"
 pages_build_output_dir = "."
 
+[ai]
+binding = "AI"
+
+[vars]
+NODUS_WORKERS_AI_MODEL = "@cf/qwen/qwen3.8-27b"
+
 [[d1_databases]]
 binding = "LEADS_DB"
 database_name = "nodus-official"
