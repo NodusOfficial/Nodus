@@ -56,8 +56,8 @@ jobs:
           fetch_page "/" /tmp/nodus-monitor/home.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
           fetch_page "/research.html" /tmp/nodus-monitor/research.html
-          fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
-          fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
+          fetch_page "/nodus.css" /tmp/nodus-monitor/nodus.css
+          fetch_page "/nodus.js" /tmp/nodus-monitor/nodus.js
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
           fetch_page "/founder" /tmp/nodus-monitor/founder.html
           fetch_page "/customer.html" /tmp/nodus-monitor/customer.html
@@ -81,18 +81,18 @@ jobs:
           fetch_page "/control" /tmp/nodus-monitor/control.html
           fetch_page "/demo" /tmp/nodus-monitor/demo.html
           fetch_page "/pilot" /tmp/nodus-monitor/pilot.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/home.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
           grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
           grep -Fq 'One coordinator' /tmp/nodus-monitor/home.html
           grep -Fq 'NOT CLAIMED AS LIVE' /tmp/nodus-monitor/home.html
           grep -Fq 'Work with the intelligence' /tmp/nodus-monitor/home.html
           grep -Fq 'General public multi-agent orchestration over customer data' /tmp/nodus-monitor/home.html
           grep -Fq 'Qwen 3.8 27B' /tmp/nodus-monitor/work.html
-          grep -Fq 'not a Sovreth-trained foundation model' /tmp/nodus-monitor/work.html
+          grep -Fq 'not a NODUS-trained foundation model' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/work.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/work.html
           grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
           grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
           grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
@@ -103,7 +103,7 @@ jobs:
           grep -Fq 'window.parseSalesLeadCsv' /tmp/nodus-monitor/customer-sales-import-loader.js
           grep -Fq 'NODUS — Sales desk' /tmp/nodus-monitor/sales.html
           grep -Fq 'NODUS · Customer operations' /tmp/nodus-monitor/customers.html
-          grep -Fq 'SOVRETH — Commitment Intelligence System' /tmp/nodus-monitor/billing.html
+          grep -Fq 'NODUS — Commitment Intelligence System' /tmp/nodus-monitor/billing.html
           ! grep -Eqi 'paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"' /tmp/nodus-monitor/billing.html
           grep -Fq 'Run the operating cycle' /tmp/nodus-monitor/demo.html
           grep -Fq 'SYNTHETIC SAMPLE' /tmp/nodus-monitor/demo.html
@@ -113,7 +113,7 @@ jobs:
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
           grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/work.html
           grep -Fq 'Qwen 3.8 27B' /tmp/nodus-monitor/work.html
-          grep -Fq 'SOVRETH / RESEARCH NOTEBOOK / 001' /tmp/nodus-monitor/research.html
+          grep -Fq 'NODUS / RESEARCH NOTEBOOK / 001' /tmp/nodus-monitor/research.html
           if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
             echo "::error::The public homepage must not be a private login screen."
             exit 1
@@ -122,7 +122,7 @@ jobs:
           grep -Fq 'NODUS' /tmp/nodus-monitor/access.html
           grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
           grep -Fq '/api/guest/renewal' /tmp/nodus-monitor/uno-public.js
-          echo "PASS Sovreth product site, live workbench, research page, founder route and enquiry form."
+          echo "PASS NODUS product site, live workbench, research page, founder route and enquiry form."
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
