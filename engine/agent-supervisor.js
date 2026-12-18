@@ -1,6 +1,6 @@
 import { runNodusOperatingCycle, nodusWorkstreamRegistry } from "./specialist-agents.js";
 
-const DEFAULT_MODEL = "@cf/qwen/qwen3.8-27b";
+const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const FIELDS = new Set([
   "name","company","role","need","stage","deal_value","currency","sales_notes",
   "next_follow_up_at","last_contacted_at","next_action","created_at",
