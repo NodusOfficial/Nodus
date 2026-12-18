@@ -72,7 +72,7 @@ jobs:
           grep -Fq 'temporary operational asset' /tmp/nodus-monitor/home.html
           grep -Fq 'Create an operational assessment' /tmp/nodus-monitor/home.html
           grep -Fq 'Persistent pipeline reviews and task tracking require an authenticated customer workspace' /tmp/nodus-monitor/home.html
-          grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/home.html
+          grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/work.html
           grep -Fq 'has not yet deployed an independently trained foundation model' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
