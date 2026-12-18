@@ -37,7 +37,7 @@ jobs:
           done
           echo "::error::Production did not serve expected commit $expected."
           exit 1
-      - name: Verify the Sovreth website and public workbench
+      - name: Verify the NODUS website and public workbench
         shell: bash
         run: |
           set -euo pipefail
@@ -59,17 +59,19 @@ jobs:
           fetch_page "/nodus-site.js" /tmp/nodus-monitor/nodus-site.js
           fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
           fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
+          fetch_page "/uno-public.css" /tmp/nodus-monitor/uno-public.css
+          fetch_page "/uno-public.js" /tmp/nodus-monitor/uno-public.js
           fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
           fetch_page "/micro-work.css" /tmp/nodus-monitor/micro-work.css
           fetch_page "/product" /tmp/nodus-monitor/product.html
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
           fetch_page "/control" /tmp/nodus-monitor/control.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/home.html
-          grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
-          grep -Fq 'SYSTEM IN DEVELOPMENT' /tmp/nodus-monitor/home.html
-          grep -Fq 'connected operating system is still in development' /tmp/nodus-monitor/home.html
-          grep -Fq 'ILLUSTRATIVE VIEW' /tmp/nodus-monitor/home.html
-          grep -Fq 'NOT A LIVE WORKSPACE' /tmp/nodus-monitor/home.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
+          grep -Fq 'BUSINESS REALITY &amp; EXECUTION SYSTEM' /tmp/nodus-monitor/home.html
+          grep -Fq 'LIVE TASK SERVICE' /tmp/nodus-monitor/home.html
+          grep -Fq 'bounded, one-off tasks' /tmp/nodus-monitor/home.html
+          grep -Fq 'What should NODUS examine?' /tmp/nodus-monitor/home.html
+          grep -Fq 'does not create a persistent company workspace' /tmp/nodus-monitor/home.html
           grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/home.html
           grep -Fq 'has not yet deployed an independently trained foundation model' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
@@ -90,7 +92,8 @@ jobs:
           fetch_page "/access" /tmp/nodus-monitor/access.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/access.html
           grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
-          echo "PASS Sovreth product homepage, separate live workbench and client access route."
+          grep -Fq '/api/public/work' /tmp/nodus-monitor/uno-public.js
+          echo "PASS NODUS homepage, real public task composer, separate live workbench and client access route."
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
