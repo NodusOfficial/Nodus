@@ -149,10 +149,11 @@ async function handleModelUnoRequest(request, env) {
     return json({ error: "This independent release supports commitment_review only." }, 400);
   }
   const input = typeof body?.input === "string" ? body.input.trim() : "";
+  const timeZone = typeof body?.time_zone === "string" ? body.time_zone : "UTC";
   if (!input || input.length > 12000) return json({ error: "Provide business material between 1 and 12,000 characters." }, 400);
   const started = Date.now();
   try {
-    const analysis = analyzeBusinessReality(input, { now: new Date(), sourceId: globalThis.crypto.randomUUID() });
+    const analysis = analyzeBusinessReality(input, { now: new Date(), sourceId: globalThis.crypto.randomUUID(), timeZone });
     const counts = analysis.metrics || {};
     const result = "Detected " + (counts.commitments || 0) + " candidate commitment(s); " +
       (counts.overdue || 0) + " overdue, " + (counts.blocked || 0) + " blocked, " +
