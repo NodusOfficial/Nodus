@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
   "desktop-download.html",
@@ -25,7 +25,7 @@ for (const [path, content] of Object.entries(assets)) {
 // Shared finishing layer is intentionally limited to public pages; workspace and auth
 // surfaces keep their own interaction and styling contracts.
 const publicPages = [
-  "product.html","intelligence.html","product-assets.html","docs.html",
+  "index.html","product.html","intelligence.html","product-assets.html","docs.html",
   "trust.html","agent.html","architecture.html",
   "assessment.html","system.html","pipeline-check.html","pilot.html","how-it-works.html",
   "operating-cycle.html","insights/pipeline-hygiene.html","privacy.html","terms.html"
@@ -47,6 +47,9 @@ for (const path of publicPages) {
   }
   if (!assets[path].includes("/nodus-theme.css")) {
     assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/nodus-theme.css">' + String.fromCharCode(10) + '</head>');
+  }
+  if (!assets[path].includes("/nodus-expressive.css")) {
+    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/nodus-expressive.css">' + String.fromCharCode(10) + '</head>');
   }
   if (!assets[path].includes("/nodus-theme.js")) {
     assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-theme.js"></script>' + String.fromCharCode(10) + '</body>');

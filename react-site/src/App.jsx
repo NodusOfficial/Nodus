@@ -4,6 +4,7 @@ import BlurText from "./components/BlurText/BlurText";
 import AnimatedContent from "./components/AnimatedContent/AnimatedContent";
 import SpotlightCard from "./components/SpotlightCard";
 import "./style.css";
+import "./material-expressive.css";
 
 const capabilities = {
   reality: {

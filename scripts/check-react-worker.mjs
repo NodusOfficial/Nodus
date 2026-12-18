@@ -17,6 +17,7 @@ for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"
   if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
 }
 const html = assets["index.html"];
+if (typeof assets["nodus-expressive.css"] !== "string" || !html?.includes("nodus-expressive.css")) throw new Error("Material 3 Expressive stylesheet is missing from the public homepage manifest");
 if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
   throw new Error("Protected founder console is not published at /founder");
 }
@@ -34,6 +35,7 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
 }
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
+if (typeof assets["nodus-expressive.css"] !== "string" || !html.includes("nodus-expressive.css")) throw new Error("Material 3 Expressive stylesheet is missing from the public homepage manifest");
 
 if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
   for (const path of ["uno-public.css", "uno-public.js"]) {
