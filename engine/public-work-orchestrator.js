@@ -94,7 +94,7 @@ function validateDeliverable(output, material) {
   }
   if (used.size!==claims.size) return {ok:false,reason:"Every deliverable claim must appear in exactly one verified section"};
   const render=(items,empty)=>items.length?items.map(item=>"- "+item.statement).join("\n"): "- "+empty;
-  const evidence=sections.evidence.flatMap(item=>item.evidence_quotes.map(quote=>"- \\""+quote+"\\""));
+  const evidence=sections.evidence.flatMap(item=>item.evidence_quotes.map(quote=>"- \""+quote+"\""));
   const markdown=[
     "## Summary",render(sections.summary,"No supported summary claim was supplied."),
     "## Evidence",evidence.length?evidence.join("\n"):"- No directly quoted factual evidence was supplied.",
