@@ -20,7 +20,7 @@ async function environment(){
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
- const db=new LocalD1(sqlite);const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,AI:{async run(model,request){
+ const db=new LocalD1(sqlite);const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,NODUS_MODEL_API_KEY:"test-secret",NODUS_MODEL_NAME:"unit-test-model",AI:{async run(model,request){
   const workstream=request.messages[0].content.match(/Your workstream: ([^\n]+)/)?.[1]||"";
   const input=JSON.parse(request.messages[1].content);
   const type=workstream.includes("Diagnose operational")?"pipeline_exception_report":workstream.includes("Turn independently verified")?"opportunity_action_brief":workstream.includes("Prepare an internal contact-readiness")?"contact_readiness_brief":"revenue_operations_memo";
@@ -39,6 +39,29 @@ async function call(env,ip){
 }
 
 test("public live demo selects evidence-relevant NODUS workstreams on synthetic data and enforces shared rate limits",async()=>{
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async(_url,options)=>{
+  const payload=JSON.parse(options.body),system=payload.messages[0].content;
+  let output;
+  if(system.includes("supervisory planner")){
+   output={tasks:[
+    {id:"diagnostics",agent_key:"pipeline_diagnostics",depends_on:[],effect:"internal_artifact"},
+    {id:"strategy",agent_key:"opportunity_strategy",depends_on:["diagnostics"],effect:"internal_artifact"},
+    {id:"continuity",agent_key:"customer_continuity",depends_on:["diagnostics"],effect:"internal_artifact"},
+    {id:"revenue",agent_key:"revenue_review",depends_on:["diagnostics"],effect:"internal_artifact"}
+   ]};
+  }else{
+   const key=system.match(/You are ([a-z_]+) specialist inside NODUS/)?.[1];
+   const map={
+    pipeline_diagnostics:["pipeline_exception_report",null,"stage"],
+    opportunity_strategy:["opportunity_action_brief","demo-opportunity-northstar","stage"],
+    customer_continuity:["contact_readiness_brief","demo-opportunity-northstar","activity_type"]
+   };
+   const [type,leadId,field]=map[key]||[];
+   output={summary:"Synthetic evidence reviewed.",findings:[],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the supplied source evidence and confirm the next internal step.",lead_id:leadId,source_refs:[{lead_id:"demo-opportunity-northstar",field}]}]};
+  }
+  return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(output)}}]}),{status:200,headers:{"content-type":"application/json"}});
+ };
  const {sqlite,env}=await environment();
  try{
   const first=await call(env,"198.51.100.11");
@@ -60,5 +83,5 @@ test("public live demo selects evidence-relevant NODUS workstreams on synthetic 
   const buckets=sqlite.prepare("SELECT COUNT(*) AS n, SUM(request_count) AS total FROM request_rate_limits").get();
   assert.equal(buckets.n,2);
   assert.equal(buckets.total,3);
- }finally{sqlite.close()}
+ }finally{globalThis.fetch=originalFetch;sqlite.close()}
 });
