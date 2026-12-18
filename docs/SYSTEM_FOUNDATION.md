@@ -17,7 +17,7 @@ The current product slice is sales and business operations. The wider product di
 - Cloudflare Pages hosts the application.
 - _worker.js is the advanced-mode Worker entry and API router.
 - D1 (LEADS_DB) is the relational persistence layer.
-- Workers AI (AI) is optional and must remain replaceable behind bounded application services.
+- The provider-neutral model adapter is optional; NODUS owns orchestration, deterministic decisions and verification. The Pages Worker does not require Workers AI.
 - The scheduled sales agent is a separate Worker and deployment unit.
 
 ### Code boundaries
@@ -73,7 +73,7 @@ These controls do not constitute an independent security certification or a comp
 
 ## AI foundation
 
-AI is an optional bounded reasoning component, not the system of record or a customer communication channel. Customer-facing message generation is disabled in the current release.
+A configured external model provider is an optional bounded reasoning component, not the system of record or a customer communication channel. NODUS owns its orchestration and policy; it does not claim to have trained its own foundation model. Customer-facing message generation is disabled in the current release.
 
 - Deterministic code owns calculations, thresholds, policy and state transitions.
 - Models may interpret a bounded set of supplied facts.
