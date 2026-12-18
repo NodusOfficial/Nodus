@@ -1,6 +1,6 @@
 # NODUS launch and operations runbook
 
-**Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
+**Production target:** Cloudflare Pages, Workers, D1 and Supabase (no model-inference binding)  
 **Public origin:** https://nodus-official.pages.dev  
 **Commercial model:** Directly agreed, founder-operated engagement; no public checkout or automated subscription collection.
 
@@ -14,7 +14,7 @@ The live database has no customer accounts, workspaces, entitlements, payment su
 
 ## Founder configuration — verified 15 December 2026
 
-The production `NODUS_ADMIN_TOKEN` is configured. The latest live `/api/health` response confirms `founderTokenConfigured: true`, `salesOperations: true`, `agentPlanning: true`, `supervisedInternalExecution: true` and `unifiedEngine: true`. Do not rotate or expose the token during launch testing.
+The historical live `/api/health` response on 15 December reported founder configuration and legacy sales flags. The current branch retires the model-backed founder planner; do not treat historical agentPlanning status as a current supported capability.
 
 The latest production Pages deployment is `5abded9d-b616-41ac-8c72-66951351eb0e`, built from commit `ccdff419c4a5f89db2a0721312b1475bbe94f29e`. GitHub check run 2176 and production monitor run 541 completed successfully. These checks establish build, route and health status; they do not replace deployed customer-lifecycle or tenant-isolation acceptance.
 
@@ -38,7 +38,7 @@ A health response is a configuration signal, not proof of a security audit or cu
 - Output directory: `.`
 - Advanced-mode Worker: `_worker.js`
 - D1 binding: `LEADS_DB`
-- Workers AI binding: `AI`
+- No Workers AI binding or external model API key is required by the current native runtime.
 
 The build embeds the public and customer assets into the advanced-mode Worker. Deploy through the connected Pages project after CI passes. Do not use Vercel for commercial deployment.
 
@@ -55,7 +55,7 @@ Generate a high-entropy founder token and store it in a password manager. Do not
 
 The current customer activation flow does not require a shared activation code. The founder grants an entitlement and creates a unique, single-use invitation tied to the approved business email. Keep the legacy access-code secret unset unless that older route is deliberately restored after review.
 
-The founder token is already active in production. Confirm `/api/health` continues to report `founderTokenConfigured: true`, `salesOperations: true`, `agentPlanning: true` and `directCustomerEngagement: true`. If any flag changes, stop and inspect the Pages production environment.
+The founder token was configured in the historical production snapshot. Recheck the current `/api/health` response after deployment. This branch has not been deployed, and health flags do not prove customer lifecycle or tenant-isolation acceptance.
 
 ## 4. D1 database and migrations
 
