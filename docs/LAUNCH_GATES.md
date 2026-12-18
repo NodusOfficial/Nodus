@@ -1,7 +1,7 @@
 # NODUS launch gates
 
 **Status date:** 15 December 2026  
-**Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
+**Production target:** Cloudflare Pages, Workers and D1; no external model-inference binding is required  
 **Public origin:** https://nodus-official.pages.dev
 
 ## Current release definition
@@ -12,7 +12,7 @@ The current release:
 - Reads workspace-scoped sales records and customer-entered activity.
 - Detects overdue follow-ups, missing next steps, incomplete fields and gaps in recorded customer activity.
 - Uses deterministic rules for operational priorities; those scores are not close probabilities.
-- Provides optional AI interpretation through evidence-selected internal workstreams; Central Intelligence remains the authority for the canonical state and priorities.
+- Uses the native deterministic intelligence engine for evidence extraction, operational signals and pipeline prioritisation; Central Intelligence remains the authority for canonical state and priorities.
 - Selects pipeline diagnostics, opportunity strategy, customer continuity and revenue review only when the corresponding workspace evidence exists.
 - Validates work-product citations against actual fields in the authenticated workspace before saving.
 - Creates and tracks internal tasks for the authorised operator.
