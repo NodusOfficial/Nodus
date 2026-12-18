@@ -57,7 +57,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(work,/NATIVE ENGINE/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/temporary operational asset/);
+ assert.match(page,/temporary starting record/);
  assert.match(work,/does not call Meta, Llama or another external model provider/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
