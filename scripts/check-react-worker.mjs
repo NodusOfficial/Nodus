@@ -47,20 +47,20 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
   if (!assets["uno-public.js"].includes('fetch("/api/guest/renewal"') || !html.includes('name="task"') || !html.includes('name="input"') || !html.includes('name="context"')) {
     throw new Error("NODUS homepage composer is not connected to the guest operational asset endpoint");
   }
-  if (/ILLUSTRATIVE VIEW|NOT A LIVE WORKSPACE|SOVRETH/i.test(html)) {
+  if (/ILLUSTRATIVE VIEW|NOT A LIVE WORKSPACE|NODUS/i.test(html)) {
     throw new Error("NODUS homepage contains stale brand or synthetic workspace claims");
   }
   console.log("Verified NODUS homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
-} else if (html.includes("COMMITMENT INTELLIGENCE SYSTEM") && html.includes("SOVRETH")) {
-  for (const path of ["sovreth.css", "sovreth.js"]) {
+} else if (html.includes("COMMITMENT INTELLIGENCE SYSTEM") && html.includes("NODUS")) {
+  for (const path of ["nodus.css", "nodus.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
-      throw new Error(`Sovreth website asset is missing from Worker manifest: ${path}`);
+      throw new Error(`NODUS website asset is missing from Worker manifest: ${path}`);
     }
   }
   if (/data-micro-form|name="task"/i.test(html)) {
     throw new Error("The product homepage must not masquerade as the live workbench.");
   }
-  console.log("Verified the Sovreth product homepage and its CSS / JS assets in the Worker manifest.");
+  console.log("Verified the NODUS product homepage and its CSS / JS assets in the Worker manifest.");
 } else if (html.includes('data-micro-form')) {
   if (!html.includes('name="task"') || !html.includes('name="input"')) {
     throw new Error("Public workbench is missing its task controls");
