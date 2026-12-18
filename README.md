@@ -178,7 +178,7 @@ NODUS remains platform-independent. Shopify and other business systems are optio
 
 ## Production deployment target
 
-Cloudflare Pages, Workers, D1 and Workers AI are the only supported production infrastructure for NODUS. The repository contains no Vercel deployment configuration.
+Cloudflare Pages, Workers and D1 are the supported production infrastructure for NODUS. Core analysis does not require an external model-inference provider. The repository contains no Vercel deployment configuration.
 
 
 ## NODUS core interface
