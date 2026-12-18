@@ -102,3 +102,13 @@ body:before{
  body:before{display:none}
  .reveal{transform:none}
 }
+
+.scroll-progress{position:fixed;z-index:60;top:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#e8b26d,#f5d7aa);box-shadow:0 0 14px rgba(232,178,109,.45);pointer-events:none}
+.briefing,.truth-card,.commitment-card,.workflow article{position:relative;isolation:isolate}
+.briefing:before,.truth-card:before,.commitment-card:before,.workflow article:before{
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(360px circle at var(--card-x,50%) var(--card-y,50%),rgba(232,178,109,.10),transparent 65%);
+ opacity:0;transition:opacity .28s ease
+}
+.briefing:hover:before,.truth-card:hover:before,.commitment-card:hover:before,.workflow article:hover:before{opacity:1}
+@media(prefers-reduced-motion:reduce){.scroll-progress{display:none}}
