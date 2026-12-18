@@ -21,9 +21,9 @@ test("the NODUS homepage is public while the live workbench and private workspac
   const home = await worker.fetch(new Request("https://nodus.example/"), {});
   assert.equal(home.status, 200);
   const homeHtml = await home.text();
-  assert.match(homeHtml, /REVENUE PIPELINE INTEGRITY SYSTEM/);
-  assert.match(homeHtml, /GUEST ASSET CREATION/);
-  assert.match(homeHtml, /id="work-form"/);
+  assert.match(homeHtml, /COMMITMENT INTELLIGENCE SYSTEM/);
+  assert.match(homeHtml, /One coordinator/);
+  assert.match(homeHtml, /href="\\/work"/);
   assert.doesNotMatch(homeHtml, /secure sign-in|password recovery/i);
 
   const work = await worker.fetch(new Request("https://nodus.example/work"), {});
@@ -92,7 +92,7 @@ test("legacy billing URLs never expose a checkout or payment form", async () => 
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, /NODUS — Revenue pipeline integrity|PUBLIC MICRO-WORKBENCH/, path);
+    assert.match(html, /SOVRETH — Commitment Intelligence System|PUBLIC MICRO-WORKBENCH/, path);
     assert.doesNotMatch(html, /paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"/i, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
