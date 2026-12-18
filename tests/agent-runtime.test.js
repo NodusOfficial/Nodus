@@ -84,3 +84,10 @@ test("model-backed planner receives the registered agent set and returns a valid
  assert.match(received.system,/dependency-aware task graph/);
  assert.deepEqual(received.input.agent_registry,["worker"]);
 });
+
+test("NODUS model adapter fails closed when explicit provider configuration is absent", async () => {
+ const { createNodusModelAdapter } = await import("../engine/model-adapter.js");
+ assert.equal(createNodusModelAdapter({}),null);
+ assert.equal(createNodusModelAdapter({NODUS_MODEL_API_KEY:"secret"}),null);
+ assert.equal(createNodusModelAdapter({NODUS_MODEL_NAME:"custom-model"}),null);
+});
