@@ -179,7 +179,7 @@ async function handleBriefingAnalysis(request, env) {
     const sourceIds = collectBriefingSourceIds(briefing.content || {});
     if (!sourceIds.length) return json({ error: "This briefing contains no attributable source records. NODUS interpretation was withheld." }, 422);
     const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1400 });
-    if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable briefing analysis." }, 503);
+    if (!modelAdapter) return json({ error: "Configure a NODUS inference provider to enable briefing analysis." }, 503);
 
     let parsed;
     try {
@@ -435,7 +435,7 @@ async function handleApi(request, env) {
     if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
     if (!db) return json({ error: "Sales database is not configured" }, 503);
     const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1400 });
-    if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable reasoning." }, 503);
+    if (!modelAdapter) return json({ error: "Configure a NODUS inference provider to enable reasoning." }, 503);
     let body;
     try { body = await readJson(request, 5000); } catch (error) { return json({ error: error.message }, 400); }
     const question = typeof body.question === "string" ? body.question.trim() : "";
@@ -491,7 +491,7 @@ async function handleApi(request, env) {
       } catch { return json({ error: "Agent run schema is not ready. Apply schema/0001_initial.sql." }, 503); }
     }
     const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1800 });
-    if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable planning." }, 503);
+    if (!modelAdapter) return json({ error: "Configure a NODUS inference provider to enable planning." }, 503);
     let body;
     try { body = await readJson(request, 9000); } catch (error) { return json({ error: error.message }, 400); }
     const objective = typeof body.objective === "string" ? body.objective.trim() : "";
@@ -556,7 +556,7 @@ async function handleApi(request, env) {
     if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
     if (!db) return json({ error: "Sales database is not configured" }, 503);
     const modelAdapter = createNodusModelAdapter(env, { maxTokens: 3000 });
-    if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable sales reasoning." }, 503);
+    if (!modelAdapter) return json({ error: "Configure a NODUS inference provider to enable sales reasoning." }, 503);
     let body;
     try { body = await readJson(request, 8000); } catch (error) { return json({ error: error.message }, 400); }
     const instruction = typeof body.instruction === "string" ? body.instruction.trim() : "Review the pipeline and recommend the next best sales actions.";
@@ -1633,7 +1633,7 @@ async function handleApi(request, env) {
         }catch(error){
           try{await db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?")
             .bind(JSON.stringify({error:String(error?.message||"job initialization failed").slice(0,300)}),new Date().toISOString(),jobId,customer.workspace_id).run()}catch{}
-          return json({error:"NODUS could not initialize a durable operating job. Apply migrations 0020 and 0022."},503);
+          return json({error:"NODUS could not initialize a durable operating job. Apply migrations 0020 and 0023."},503);
         }
       }
       const persistPlan=async tasks=>{
