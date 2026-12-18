@@ -58,14 +58,18 @@ Recovery endpoint: `POST /api/customer/sales/agent/jobs/recover` with the worksp
 
 ## Provider configuration
 
-The Pages Worker model adapter requires:
+The primary inference path uses the existing Cloudflare AI binding with the non-Meta Qwen model `@cf/qwen/qwen3.8-27b`. The adapter accepts only the approved `@cf/qwen/*` model family for this binding and rejects external model/provider identifiers containing `meta` or `llama`.
+
+An optional OpenAI-compatible provider can be configured with:
 
 - `NODUS_MODEL_API_KEY`
 - `NODUS_MODEL_NAME`
 - Optional `NODUS_MODEL_BASE_URL`
 - Optional `NODUS_MODEL_PROVIDER`
 
-No Meta model identifier is used by the new Pages runtime. If provider configuration is absent, model-backed routes fail closed; deterministic customer work may still run where explicitly supported. Do not represent the product as having a self-trained foundation model.
+The external provider takes precedence when configured. Otherwise, the existing `AI` binding uses the configured Qwen model. NODUS owns planning, agent roles, permissions, task state, verification and deliverable persistence; the inference model is replaceable.
+
+Automated tests mock inference. No live model request was made during this verification run. Live inference is metered and should be exercised only with the account owner's authorization.
 
 ## Deployment separation
 
