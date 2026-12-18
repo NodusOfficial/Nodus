@@ -1,42 +1,56 @@
 # NODUS
 
-NODUS is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
+NODUS is an evidence-led Business Reality & Execution System. It connects business signals, commitments, customers, projects, risks, source evidence and accountable internal work.
+
+## Native intelligence
+
+The current native intelligence is a specialised deterministic commitment engine, not a general-purpose foundation model. It does not require Meta, Llama, Workers AI, OpenAI, Anthropic or another hosted model API.
+
+The engine:
+- Extracts explicit obligations and action statements from supplied business text.
+- Preserves exact source spans and excerpts.
+- Identifies explicitly labelled owners.
+- Interprets relative deadlines in the supplied IANA timezone.
+- Leaves ambiguous numeric dates, missing owners and missing deadlines unresolved.
+- Classifies reported open, blocked, completed and cancelled states without treating user reports as independently verified facts.
+- Produces candidate commitments and internal review actions. It does not persist public submissions or perform external actions.
+
+The authenticated Intelligence Console can present extracted candidates for operator review. A candidate is inserted into the Supabase Commitment Ledger only after an authorised operator confirms it, with the supplied source excerpt attached as evidence.
 
 ## Public workbench
 
-The homepage is the working interface. It supports:
-- Analysis of supplied business or operational material.
-- Faithful summarisation.
-- Comparison of options against explicit criteria.
-- Small, ordered action plans.
-- Extraction of information explicitly present in supplied material.
-- Classification with stated criteria and uncertainty.
+- / explains the product and its current boundaries.
+- /work accepts business text for stateless commitment analysis.
+- /api/public/work and /api/model-uno/analyse run the same native engine.
+- The public input limit is 12,000 characters.
+- Usage is rate-limited using D1-backed controls.
+- Public inputs and results are not persisted.
+- No third-party model call or external business-system write is performed.
 
-Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
+## Authenticated workspace
+
+- /access is the sign-in and invitation entry.
+- /workspace and related routes provide the authenticated operational workspace.
+- The current workspace uses Supabase organisation membership and row-level security.
+- The Commitment Ledger stores operator-approved records and attached evidence.
+- Operational assets and briefings are generated from structured workspace data.
+- Cross-tenant isolation, full customer lifecycle, recovery and production security acceptance remain separate launch gates. Do not treat repository implementation as certification.
 
 ## Current boundaries
 
-- This release is a bounded task service, not continuous autonomous business monitoring.
-- It does not retain business memory between tasks.
-- It does not connect to a user's CRM, finance system, email or other business software.
-- It does not autonomously send messages, change third-party records or make financial decisions.
-- Model conclusions must be reviewed before consequential use.
-- Failures and unavailable service states must be shown as failures, not successful work.
+- This is a specialised operational intelligence system, not a general-purpose autonomous AI.
+- It does not infer facts that are absent from source material.
+- It does not independently verify user-reported completion or cancellation.
+- It does not connect to external CRMs, inboxes, calendars or payment systems in this release.
+- It does not send customer messages, negotiate, change prices, process payments or make legal commitments.
+- It does not claim revenue recovered, revenue protected or customer outcomes without attributable evidence.
 
-## Commercial principle
+## Architecture and verification
 
-Individual bounded tasks are open to use. Payment is relevant only when NODUS can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
+- Cloudflare Pages advanced-mode Worker: _worker.js.
+- D1: rate limiting and legacy operational routes.
+- Supabase: authenticated organisation workspace, commitments, evidence and operational assets.
+- Native engines: engine/model-uno.js, engine/briefing-analysis.js, engine/specialist-agents.js, engine/customer-sales.js, engine/pipeline.js.
+- Automated checks: npm run check, npm test, npm run build.
 
-## Public pages
-
-- / — live public workbench.
-- /work — the same workbench.
-- /product — explanation of the operating model and current boundaries.
-- /trust — evidence, authority and release boundaries.
-
-## Runtime
-
-- Cloudflare Pages Worker serves the public site and API.
-- /api/public/work performs bounded AI tasks.
-- /api/health reports whether the public task service and its protections are available.
-- The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
+The repository still contains older D1 sales/founder surfaces. They are legacy code and must not be represented as the authoritative commitment workspace. Production readiness requires passing deployed customer-lifecycle, tenant-isolation, recovery and operational acceptance tests.
