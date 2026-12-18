@@ -21,7 +21,7 @@ The product must prove value through useful work performed against the user's au
 
 ## Current capability boundary
 
-The workspace currently provides organisation-scoped business context and records, a deterministic intelligence cycle, five persistent operational assets, source-linked recommendations, internal task workflows, outcome/feedback records, verification history and supported exports.
+The workspace currently provides organisation-scoped business context and records, a deterministic intelligence cycle, five persistent operational assets, source-linked recommendations, internal task workflows, outcome/feedback records, verification history and supported exports. It also includes an independent deterministic work planner that turns supported business objectives into reviewable plans, evidence checklists and exportable Markdown; users may explicitly create internal tasks from those plans.
 
 The optional `/work` single-task workbench is a separate bounded utility. It is not the full product and does not persist business memory.
 
