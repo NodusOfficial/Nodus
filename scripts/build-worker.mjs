@@ -25,7 +25,7 @@ for (const [path, content] of Object.entries(assets)) {
 // Shared finishing layer is intentionally limited to public pages; workspace and auth
 // surfaces keep their own interaction and styling contracts.
 const publicPages = [
-  "product.html","intelligence.html","product-assets.html","docs.html",
+  "index.html","product.html","intelligence.html","product-assets.html","docs.html",
   "trust.html","agent.html","architecture.html",
   "assessment.html","system.html","pipeline-check.html","pilot.html","how-it-works.html",
   "operating-cycle.html","insights/pipeline-hygiene.html","privacy.html","terms.html"
