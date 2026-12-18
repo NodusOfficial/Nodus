@@ -29,7 +29,7 @@ The architecture is platform-independent at the product level. The current produ
 | Identity and tenancy | Accounts, sessions, invitations, entitlements and workspace authority | Customer account/session tables and server-side session checks |
 | Business context | Leads, activities, tasks, customer requests, updates and operating records | D1 relational tables |
 | Data plane | Import, validation, profiling and persisted records | CSV-derived profiling and D1; bounded request size |
-| Intelligence | Deterministic signals, decision pipeline and bounded AI interpretation | engine/sales-agent.js, engine/pipeline.js, optional Workers AI |
+| Intelligence | Deterministic signals, decision pipeline and bounded AI interpretation | engine/sales-agent.js, engine/pipeline.js, provider-neutral model adapter |
 | Workflow runtime | Agent runs, proposals, approvals and internal task mutations | Internal task operations and separate scheduled sales Worker |
 | Governance | Permissions, rate limits, audit, export and lifecycle controls | L1/L2/L3 policy primitives, request limits, audit records and customer lifecycle APIs |
 
@@ -40,7 +40,7 @@ The architecture is platform-independent at the product level. The current produ
 - Cloudflare Pages serves the static application. The production build command is npm run build, which embeds the current public assets into _worker.js before deployment.
 - _worker.js is the advanced-mode Worker entry and API router.
 - LEADS_DB is the D1 binding for operational, customer and billing data.
-- AI is an optional Workers AI binding.
+- Model inference is optional and configured through `NODUS_MODEL_API_KEY`, `NODUS_MODEL_NAME`, and optional `NODUS_MODEL_BASE_URL`/`NODUS_MODEL_PROVIDER`; the Pages Worker has no Workers AI binding.
 - NODUS_ADMIN_TOKEN is a server-side secret for founder-controlled operations and related request protection.
 - NODUS_APP_URL identifies the canonical application origin.
 - `NODUS_PAYPAL_ME_URL` is a public HTTPS PayPal.Me destination configured as a Cloudflare Pages variable. The billing page and reference-submission API remain disabled until it is valid. PayPal API checkout is not enabled.
@@ -50,6 +50,8 @@ The architecture is platform-independent at the product level. The current produ
 workers/sales-agent.js is a separate Cloudflare Worker configured by wrangler.sales-agent.toml. It is intended to run every 15 minutes, select active and entitled workspaces, analyse workspace-scoped sales records, create idempotent internal follow-up tasks and persist run reports.
 
 Deploying the Pages application does not deploy this Worker. Its deployment, Cron Trigger, bindings and successful invocations must be verified independently.
+
+The scheduled sales Worker is deterministic and has no model binding. Its Cron schedule is separate from the Pages application.
 
 ### 4.3 Infrastructure not currently implied
 
@@ -97,11 +99,11 @@ The pipeline is a decision and governance structure, not permission for arbitrar
 - Public enquiry and selected billing creation routes use D1-backed rate limits.
 - Secrets must not appear in browser assets, URLs, repository files or logs.
 
-The current schema is defined by migrations 0001, 0003–0013 and 0015–0018. Migration 0018 defines the tenant-scoped revenue outcome ledger; outcomes remain operator-recorded unless a separate source-verification process establishes otherwise. Migration docs/future/0014_workspace_sales_operations.sql is a reserved alternative workspace_* model and must not be applied to the current production data path until its API layer is implemented and migrated.
+The current schema is defined by migrations 0001, 0003–0013, 0015–0018 and 0020–0023 (with 0019 retained for scheduled task automation). Migration 0018 defines the tenant-scoped revenue outcome ledger; outcomes remain operator-recorded unless a separate source-verification process establishes otherwise. Migration docs/future/0014_workspace_sales_operations.sql is a reserved alternative workspace_* model and must not be applied to the current production data path until its API layer is implemented and migrated.
 
 ## 8. Intelligence and model boundary
 
-Deterministic application logic owns numeric calculations, priority rules, entitlement checks, permissions and state transitions. Workers AI is optional and advisory. Model output must be schema-validated, constrained to supplied evidence and treated as untrusted input. It cannot grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
+Deterministic application logic owns numeric calculations, priority rules, entitlement checks, permissions and state transitions. The configured model provider is optional and advisory; NODUS owns planning, deterministic analysis, permissions, task state and verification. Model output must be schema-validated, constrained to supplied evidence and treated as untrusted input. It cannot grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
 
 ## 9. Current execution boundary
 
