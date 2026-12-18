@@ -12,6 +12,8 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
+ const homeJs=await read("uno-public.js");
+ const founder=await read("founder.html");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
  assert.match(page,/<title>NODUS — Revenue pipeline integrity/);
  assert.match(page,/REVENUE PIPELINE INTEGRITY SYSTEM/);
@@ -21,6 +23,10 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/Create an operational assessment/);
  assert.match(page,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
  assert.match(page,/assets\/nodus-logo\.png/);
+ assert.match(homeJs,/fetch\("\/api\/guest\/renewal"/);
+ assert.match(homeJs,/ASSET CREATED/);
+ assert.match(founder,/Founder access token/);
+ assert.match(founder,/api\/sales\/leads/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
@@ -51,6 +57,8 @@ test("the contact page submits to the real lead endpoint",async()=>{
  assert.match(page,/id="form-status"/);
  assert.match(script,/fetch\("\/api\/leads"/);
  assert.match(build,/"\/contact":"contact.html"/);
+ assert.match(build,/"founder.html"/);
+ assert.match(build,/"\/founder":"founder.html"/);
  assert.match(build,/"contact.html"/);
 });
 
@@ -69,7 +77,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const route of ['"/access":"access.html"','"/work":"micro-work.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
+ for(const route of ['"/access":"access.html"','"/work":"micro-work.html"','"/founder":"founder.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
  const redirects=await read("_redirects");
  assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
@@ -88,7 +96,7 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
+ for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
  for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
