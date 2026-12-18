@@ -20,7 +20,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  assert.match(home,/central coordinator/);
  assert.ok(home.includes('href="/micro-work.css"'));
  assert.match(homeJs,/sessionStorage/);
- assert.match(css,/\.feature-grid/);
+ assert.match(css,/--ivory:#f6f1e8/);
  assert.match(home,/data-micro-form/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
