@@ -18,7 +18,7 @@ function rateLimitDatabase(){
     }
   };
 }
-function providerMock(material){
+function providerMock(material,{invalidFact=false}={}){
   const invocations=[];
   globalThis.fetch=async(url,options)=>{
     const payload=JSON.parse(options.body),system=payload.messages[0].content;
@@ -45,7 +45,7 @@ function providerMock(material){
       output={
         claims:[
           {id:"summary",statement:"The plan records milestones but does not name their owners.",kind:"inference",evidence_quotes:[]},
-          {id:"source",statement:"The source explicitly states that the plan has milestones but no named owners.",kind:"fact",evidence_quotes:[material]},
+          {id:"source",statement:"The source explicitly states that the plan has milestones but no named owners.",kind:"fact",evidence_quotes:[invalidFact?"This quotation is fabricated.":material]},
           {id:"interpretation",statement:"Ownership may be unclear.",kind:"inference",evidence_quotes:[]},
           {id:"unknown",statement:"Who owns each milestone?",kind:"unknown",evidence_quotes:[]},
           {id:"next",statement:"Assign an accountable owner to each milestone and define a completion test.",kind:"recommendation",evidence_quotes:[]},
@@ -121,5 +121,26 @@ test("public micro-work fails closed when usage protection is unavailable",async
     }),{});
     assert.equal(response.status,503);
     assert.equal(calls,0);
+  }finally{globalThis.fetch=originalFetch}
+});
+
+test("public micro-work withholds a deliverable whose factual claim cannot be tied to the supplied material",async()=>{
+  const originalFetch=globalThis.fetch;
+  const material="The launch plan has milestones but no named owners.";
+  providerMock(material,{invalidFact:true});
+  try{
+    const response=await worker.fetch(new Request("https://nodus.example/api/public/work",{
+      method:"POST",
+      headers:{"content-type":"application/json","origin":"https://nodus.example","cf-connecting-ip":"203.0.113.12"},
+      body:JSON.stringify({task:"analyze",input:material})
+    }),{
+      LEADS_DB:rateLimitDatabase(),
+      NODUS_MODEL_API_KEY:"test-secret",
+      NODUS_MODEL_NAME:"unit-test-model"
+    });
+    assert.equal(response.status,502);
+    const body=await response.json();
+    assert.equal(body.ok,undefined);
+    assert.match(body.error,/could not complete and verify/);
   }finally{globalThis.fetch=originalFetch}
 });
