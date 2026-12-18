@@ -219,7 +219,7 @@ async function handleApi(request, env) {
       deployment,
       message: publicServiceReady
         ? "NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release."
-        : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
+        : "The native commitment service is not ready. Database-backed usage protection must be configured."
     });
   }
 
