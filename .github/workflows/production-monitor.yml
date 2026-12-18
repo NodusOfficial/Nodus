@@ -57,6 +57,11 @@ jobs:
           fetch_page "/work" /tmp/nodus-monitor/work.html
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
           fetch_page "/founder" /tmp/nodus-monitor/founder.html
+          fetch_page "/customer.html" /tmp/nodus-monitor/customer.html
+          fetch_page "/customer-sales.html" /tmp/nodus-monitor/customer-sales.html
+          fetch_page "/sales.html" /tmp/nodus-monitor/sales.html
+          fetch_page "/customers.html" /tmp/nodus-monitor/customers.html
+          fetch_page "/billing.html" /tmp/nodus-monitor/billing.html
           fetch_page "/nodus-site.js" /tmp/nodus-monitor/nodus-site.js
           fetch_page "/nodus-premium.css" /tmp/nodus-monitor/nodus-premium.css
           fetch_page "/nodus-theme.css" /tmp/nodus-monitor/nodus-theme.css
@@ -85,6 +90,11 @@ jobs:
           grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
           grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
           grep -Fq 'Founder access token' /tmp/nodus-monitor/founder.html
+          grep -Fq 'Activate your private workspace' /tmp/nodus-monitor/customer.html
+          grep -Fq 'Your sales operation' /tmp/nodus-monitor/customer-sales.html
+          grep -Fq 'NODUS — Sales desk' /tmp/nodus-monitor/sales.html
+          grep -Fq 'NODUS · Customer operations' /tmp/nodus-monitor/customers.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/billing.html
           grep -Fq 'Run the operating cycle' /tmp/nodus-monitor/demo.html
           grep -Fq 'SYNTHETIC SAMPLE' /tmp/nodus-monitor/demo.html
           grep -Fq '10-BUSINESS-DAY ENGAGEMENT' /tmp/nodus-monitor/pilot.html
