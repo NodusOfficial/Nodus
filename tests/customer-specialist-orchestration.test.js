@@ -50,7 +50,7 @@ test("authenticated NODUS operating cycle persists evidence-selected work and en
  try{
   const alpha=seedTenant(sqlite,"alpha"),beta=seedTenant(sqlite,"beta");
   const alphaRun=await call(env,"/api/customer/sales/agent/orchestrate",{method:"POST",token:alpha.token,body:{objective:"Prepare evidence-backed opportunity work products."},ip:"198.51.100.11"});
-  assert.equal(alphaRun.response.status,201,JSON.stringify(alphaRun.data));
+  assert.equal(alphaRun.response.status,201,JSON.stringify({response:alphaRun.data,jobState:sqlite.prepare("SELECT last_error FROM customer_agent_job_state WHERE workspace_id=?").get(alpha.workspaceId)}));
   assert.equal(alphaRun.data.status,"completed");
   assert.equal(alphaRun.data.completed_workstreams,3);
   assert.equal(alphaRun.data.workstream_count,3);
