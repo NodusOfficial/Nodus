@@ -225,3 +225,32 @@ test("workspace intelligence recovery restores verified specialist checkpoints a
   assert.equal(saved.recovery_count,1);
  }finally{globalThis.fetch=originalFetch;sqlite.close()}
 });
+
+
+test("a worker that loses its lease cannot overwrite a newer owner's task checkpoint",async()=>{
+ const originalFetch=globalThis.fetch;
+ const {sqlite,env}=await environment();
+ const material="The launch plan has milestones but no named owners.";
+ try{
+  const tenant=seedTenant(sqlite,"lease-fence");
+  env.NODUS_MODEL_API_KEY="test-secret";env.NODUS_MODEL_NAME="unit-test-model";
+  installWorkspaceIntelligenceProvider(material);
+  const providerFetch=globalThis.fetch;
+  let leaseReplaced=false;
+  globalThis.fetch=async(url,options)=>{
+   const payload=JSON.parse(options.body);
+   const system=payload.messages[0].content;
+   if(!leaseReplaced&&system.includes("NODUS Evidence Analyst")){
+    leaseReplaced=true;
+    sqlite.prepare("UPDATE customer_agent_job_state SET lease_token='replacement-owner' WHERE workspace_id=?").run(tenant.workspaceId);
+   }
+   return providerFetch(url,options);
+  };
+  const result=await call(env,"/api/customer/intelligence/work",{method:"POST",token:tenant.token,body:{task:"analyze",input:material},ip:"198.51.100.93"});
+  assert.equal(leaseReplaced,true);
+  assert.equal(result.response.status,502);
+  const checkpoint=sqlite.prepare("SELECT status,output_json FROM customer_agent_task_checkpoints WHERE workspace_id=? AND task_id='analysis'").get(tenant.workspaceId);
+  assert.equal(checkpoint.status,"running");
+  assert.equal(checkpoint.output_json,"{}");
+ }finally{globalThis.fetch=originalFetch;sqlite.close()}
+});
