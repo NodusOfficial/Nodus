@@ -18,7 +18,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/LIVE TASK SERVICE/);
  assert.match(page,/temporary operational asset/);
  assert.match(page,/Follow-up task queue/);
- assert.match(page,/What should NODUS examine\?/);
+ assert.match(page,/Create an operational assessment/);
  assert.match(page,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
  assert.match(page,/assets\/nodus-logo\.png/);
  assert.match(build,/toString\("base64"\)/);
