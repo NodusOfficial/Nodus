@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { executeAgentPlan, orchestrateObjective } from "../engine/agent-runtime.js";
-import { createOpenAICompatibleAdapter } from "../engine/model-adapter.js";
+import { createOpenAICompatibleAdapter, createWorkersAIAdapter, createNodusModelAdapter } from "../engine/model-adapter.js";
 
 const ok = async () => ({ok:true, evidence:["deterministic-check"]});
 
@@ -101,11 +101,15 @@ test("Workers AI binding supplies structured inference without a separate provid
  assert.equal(received.input.messages[0].content,"Return JSON");
 });
 
-test("NODUS model adapter fails closed when explicit provider configuration is absent", async () => {
- const { createNodusModelAdapter } = await import("../engine/model-adapter.js");
+test("NODUS model adapter requires an explicit Workers AI model and binding", async () => {
+ const binding={async run(){return {choices:[{message:{content:'{"ok":true}'}}]};}};
  assert.equal(createNodusModelAdapter({}),null);
+ assert.equal(createNodusModelAdapter({AI:binding}),null);
  assert.equal(createNodusModelAdapter({NODUS_MODEL_API_KEY:"secret"}),null);
  assert.equal(createNodusModelAdapter({NODUS_MODEL_NAME:"custom-model"}),null);
+ const adapter=createNodusModelAdapter({NODUS_WORKERS_AI_MODEL:"deepseek-ai/deepseek-v4.1-flash-1017",AI:binding});
+ assert.equal(adapter.provider,"cloudflare-workers-ai");
+ assert.equal(adapter.model,"deepseek-ai/deepseek-v4.1-flash-1017");
 });
 
 test("agent completion events are persisted incrementally with terminal state and timestamps", async () => {
