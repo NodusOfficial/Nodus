@@ -17,7 +17,6 @@ for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"
   if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
 }
 const html = assets["index.html"];
-if (typeof assets["nodus-expressive.css"] !== "string" || !html?.includes("nodus-expressive.css")) throw new Error("Material 3 Expressive stylesheet is missing from the public homepage manifest");
 if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
   throw new Error("Protected founder console is not published at /founder");
 }
@@ -35,9 +34,17 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
 }
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
-if (typeof assets["nodus-expressive.css"] !== "string" || !html.includes("nodus-expressive.css")) throw new Error("Material 3 Expressive stylesheet is missing from the public homepage manifest");
 
-if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
+if (html.includes("<title>NODUS — Business intelligence that moves work forward") && html.includes('href="/access"') && html.includes('id="capabilities"')) {
+  for (const path of ["nodus-experience.css", "workspace.html", "workspace.css", "workspace.js", "nodus-intel.js", "access.html", "trust.html"]) {
+    if (typeof assets[path] !== "string" || assets[path].length === 0) throw new Error("NODUS product experience asset is missing from Worker manifest: " + path);
+  }
+  if (routes["/trust"] !== "trust.html") throw new Error("Trust route does not resolve to the trust page");
+  if (/Client access|Pilot|Free assessment/i.test(html)) throw new Error("NODUS homepage contains removed legacy navigation");
+  if (!assets["workspace.html"].includes("NODUS Intelligence") || !assets["workspace.html"].includes("Work queue")) throw new Error("NODUS workspace navigation is incomplete");
+  if (!assets["workspace.html"].includes('src="/nodus-intel.js"')) throw new Error("NODUS independent planner is not loaded in the workspace");
+  console.log("Verified the rebuilt NODUS homepage, workspace shell and independent planner in the Worker manifest.");
+} else if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
   for (const path of ["uno-public.css", "uno-public.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`NODUS Uno homepage asset is missing from Worker manifest: ${path}`);
