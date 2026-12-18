@@ -17,7 +17,7 @@ The current product slice is sales and business operations. The wider product di
 - Cloudflare Pages hosts the application.
 - _worker.js is the advanced-mode Worker entry and API router.
 - D1 (LEADS_DB) is the relational persistence layer.
-- Workers AI (AI) is optional and must remain replaceable behind bounded application services.
+- No third-party model binding or inference API is required by the current runtime.
 - The scheduled sales agent is a separate Worker and deployment unit.
 
 ### Code boundaries
@@ -43,7 +43,7 @@ The current product slice is sales and business operations. The wider product di
 4. Resolve current account, workspace and entitlement state.
 5. Load only authorised records.
 6. Apply deterministic business rules.
-7. Optionally request bounded model interpretation.
+7. Apply native deterministic domain reasoning and preserve evidence and unknowns.
 8. Validate output and evidence.
 9. Authorise the requested operation.
 10. Persist the result idempotently.
@@ -65,26 +65,26 @@ The current product slice is sales and business operations. The wider product di
 - Customer access is checked against account and entitlement state, including entitlement start and end dates.
 - Tenant identity is derived on the server.
 - Unknown action types fail closed to the highest restriction.
-- Model output is never an authority source.
+- Extracted candidates are not authority sources; operator approval and server-side policy remain required.
 - Secrets remain server-side and are not committed to the repository.
 - External side effects remain disabled unless a separately reviewed connector, policy, approval and verification path is implemented.
 
 These controls do not constitute an independent security certification or a completed production security review.
 
-## AI foundation
+## Native intelligence foundation
 
-AI is an optional bounded reasoning component, not the system of record or a customer communication channel. Customer-facing message generation is disabled in the current release.
+The current operational core is model-independent. It uses deterministic, domain-specific reasoning rather than a hosted general-purpose model. This is not a claim that NODUS is already a trained general-purpose foundation model.
 
-- Deterministic code owns calculations, thresholds, policy and state transitions.
-- Models may interpret a bounded set of supplied facts.
-- Model output is untrusted and must be schema-validated.
-- Unsupported facts, fabricated evidence and cross-tenant references must be rejected.
+- Native code owns extraction rules, calculations, deadlines, priorities, policy and state transitions.
+- Source spans and provenance are retained for every extracted commitment candidate.
+- Missing facts and ambiguous dates remain unresolved.
+- Reported outcomes are not treated as independently verified.
 - A generated recommendation does not count as an approved or completed action.
 - Human approval is required at the relevant permission boundary.
 
 ## Reliability foundation
 
-Mutating operations should be idempotent. Scheduled jobs must be bounded, tenant-fair and recoverable. Provider operations require authoritative post-condition checks. A local database write, model response or HTTP success alone does not prove an external business outcome.
+Mutating operations should be idempotent. Scheduled jobs must be bounded, tenant-fair and recoverable. Provider operations require authoritative post-condition checks. A local database write or HTTP success alone does not prove an external business outcome.
 
 The current scheduled Worker creates internal follow-up tasks. Durable leases, queue orchestration, connector retries and external action receipts remain future acceptance work unless explicitly implemented and verified.
 
