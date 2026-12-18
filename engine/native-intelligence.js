@@ -188,12 +188,13 @@ function renderClassify(sentences) {
 
 export function runNativeTask({ task, input, context = "", objective = "" } = {}) {
   const kind = text(task, 40).toLowerCase();
-  const material = text(input, 8000);
+  const rawInput = typeof input === "string" ? input : "";
+  const material = text(rawInput, 8000);
   const extra = text(context, 2000);
   const goal = text(objective, 1200) || extra;
   if (!TASKS.has(kind)) throw new Error("Unsupported native task type.");
   if (material.length < 12) throw new Error("Provide at least 12 characters of source material.");
-  if (input.length > 8000) throw new Error("Source material exceeds 8,000 characters.");
+  if (rawInput.length > 8000) throw new Error("Source material exceeds 8,000 characters.");
   const sentences = sentencesOf(material);
   if (!sentences.length) throw new Error("No usable sentences were detected in the supplied material.");
   const signals = extractSignals(material, sentences);
