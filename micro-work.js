@@ -29,6 +29,9 @@ function renderAsset(asset){
  section(result,"INFORMATION STILL REQUIRED",interpretation.missing_information);
  section(result,"PROPOSED NEXT OPERATIONS",interpretation.initial_operations);
  section(result,"DECISION NOTES",interpretation.decision_notes);
+ section(result,"SPECIALIST WORKERS",(interpretation.worker_trace||[]).map(step=>step.worker+" · "+step.status+" · "+step.detail));
+ section(result,"QUALITATIVE RISK SIGNALS",(interpretation.operational_state?.risks?.risks||[]).map(risk=>risk.type+" · "+risk.severity+" · "+risk.basis));
+ section(result,"COMMITMENT STATE",interpretation.operational_state?.commitments?.verified_commitments?.length?interpretation.operational_state.commitments.verified_commitments.map(item=>item.title||"Verified commitment"):[interpretation.operational_state?.commitments?.reason||"No commitment has been verified or created from this evidence."]);
  const operations=node("section","asset-block"),opTitle=node("h4",null,"OPERATION CONTROL");
  operations.append(opTitle);
  for(const op of asset.operations||[]){const row=node("div","operation-row");row.append(node("strong",null,op.description),node("span",null,String(op.status).replaceAll("_"," ").toUpperCase()),node("small",null,op.approval_required?"APPROVAL REQUIRED":"NO APPROVAL FLAG"));operations.append(row)}
