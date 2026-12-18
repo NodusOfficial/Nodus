@@ -9,6 +9,10 @@ NODUS maintains a verified picture of business reality and drives business-criti
 
 NODUS is not sold as a chatbot, CRM, generic agent framework or dashboard. The customer buys operational continuity: fewer consequential commitments forgotten, earlier visibility into risk, clearer ownership, evidence-backed priorities and verified outcomes.
 
+## Initial commercial focus
+
+The first target is a B2B agency or managed-service provider managing recurring client relationships and multiple concurrent deliverables. Its buyer is the founder, operations lead or delivery lead who owns client retention and execution quality. The paid problem is fragmented accountability across proposals, renewals, client promises, project milestones and follow-through. NODUS should expose revenue- and trust-critical commitments before they are missed, show the evidence and owner, and move approved internal work toward a verified outcome. This is the initial wedge, not a claim that every agency or enterprise workflow is already supported.
+
 ## Aurelis governance and assurance
 
 Aurelis is an integrated NODUS subsystem, not a second product. It evaluates action proposals through organisation-scoped policies and L1/L2/L3 autonomy tiers, records policy decisions and audit events, and preserves evidence references. Policy assessment is separate from execution. An L1 internal task can be created only after explicit owner/admin approval and a fresh policy check. Unknown actions remain L3; external actions remain non-executable until an authorised connector, approval state machine, provider receipt and post-condition verifier are implemented and tested.
