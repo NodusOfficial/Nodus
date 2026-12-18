@@ -17,7 +17,7 @@ The current product slice is sales and business operations. The wider product di
 - Cloudflare Pages hosts the application.
 - _worker.js is the advanced-mode Worker entry and API router.
 - D1 (LEADS_DB) is the relational persistence layer.
-- Workers AI (AI) is optional and must remain replaceable behind bounded application services.
+- `engine/native-intelligence.js` provides bounded, deterministic evidence analysis without a model-provider dependency.
 - The scheduled sales agent is a separate Worker and deployment unit.
 
 ### Code boundaries
@@ -43,8 +43,8 @@ The current product slice is sales and business operations. The wider product di
 4. Resolve current account, workspace and entitlement state.
 5. Load only authorised records.
 6. Apply deterministic business rules.
-7. Optionally request bounded model interpretation.
-8. Validate output and evidence.
+7. Run native deterministic analysis over bounded source material.
+8. Validate output and evidence references.
 9. Authorise the requested operation.
 10. Persist the result idempotently.
 11. Verify the resulting state.
