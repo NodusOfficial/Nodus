@@ -45,6 +45,32 @@ export function createOpenAICompatibleAdapter({
   };
 }
 
+export function createWorkersAIAdapter({binding, model, maxTokens = 2400} = {}) {
+  if (!binding || typeof binding.run !== "function") throw new Error("Workers AI binding is unavailable");
+  if (typeof model !== "string" || !/^@cf\\/qwen\\//.test(model) || /meta|llama/i.test(model)) {
+    throw new Error("NODUS Workers AI is restricted to an explicitly selected non-Meta Qwen model");
+  }
+  const tokenLimit = Math.max(128, Math.min(6000, Number(maxTokens) || 2400));
+  return {
+    provider:"cloudflare-workers-ai",
+    model,
+    async complete({system, input, temperature = 0.1, jsonMode = true} = {}) {
+      const response = await binding.run(model, {
+        messages:[
+          {role:"system",content:String(system || "Return a JSON object only.")},
+          {role:"user",content:JSON.stringify(input ?? {})}
+        ],
+        temperature,
+        max_tokens:tokenLimit
+      });
+      const content = typeof response?.response === "string"
+        ? response.response
+        : response?.choices?.[0]?.message?.content;
+      return jsonMode ? parseJsonContent(content) : (typeof content === "string" ? content : "");
+    }
+  };
+}
+
 export function createReasoningAgent({key, system, adapter, verify} = {}) {
   if (typeof key !== "string" || !key.trim()) throw new Error("Agent key is required");
   if (!adapter || typeof adapter.complete !== "function") throw new Error("A model adapter is required");
@@ -99,6 +125,12 @@ export function createNodusModelAdapter(env = {}, options = {}) {
         maxTokens
       });
     } catch { return null; }
+  }
+  if (env.NODUS_MODEL_PROVIDER === "cloudflare-workers-ai" &&
+      typeof model === "string" && model.trim() &&
+      env.AI && typeof env.AI.run === "function") {
+    try { return createWorkersAIAdapter({binding:env.AI,model,maxTokens}); }
+    catch { return null; }
   }
   return null;
 }
