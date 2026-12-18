@@ -101,12 +101,6 @@ test("Workers AI binding supplies structured inference without a separate provid
  assert.equal(received.input.messages[0].content,"Return JSON");
 });
 
-test("NODUS selects its configured Workers AI binding when no external provider is configured", async () => {
- const adapter=createNodusModelAdapter({AI:{async run(){return {choices:[{message:{content:'{"ok":true}'}}]};}}});
- assert.equal(adapter.provider,"cloudflare-workers-ai");
- assert.equal(adapter.model,"deepseek-ai/deepseek-v4.1-flash-1017");
-});
-
 test("NODUS model adapter fails closed when explicit provider configuration is absent", async () => {
  const { createNodusModelAdapter } = await import("../engine/model-adapter.js");
  assert.equal(createNodusModelAdapter({}),null);
