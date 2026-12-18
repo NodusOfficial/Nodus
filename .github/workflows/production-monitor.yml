@@ -68,6 +68,7 @@ jobs:
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
           fetch_page "/control" /tmp/nodus-monitor/control.html
           fetch_page "/demo" /tmp/nodus-monitor/demo.html
+          fetch_page "/pilot" /tmp/nodus-monitor/pilot.html
           grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
           grep -Fq 'REVENUE PIPELINE INTEGRITY SYSTEM' /tmp/nodus-monitor/home.html
           grep -Fq 'GUEST ASSET CREATION' /tmp/nodus-monitor/home.html
@@ -86,6 +87,7 @@ jobs:
           grep -Fq 'Founder access token' /tmp/nodus-monitor/founder.html
           grep -Fq 'Run the operating cycle' /tmp/nodus-monitor/demo.html
           grep -Fq 'SYNTHETIC SAMPLE' /tmp/nodus-monitor/demo.html
+          grep -Fq '10-BUSINESS-DAY ENGAGEMENT' /tmp/nodus-monitor/pilot.html
           grep -Fq 'id="form-status"' /tmp/nodus-monitor/contact.html
           grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
