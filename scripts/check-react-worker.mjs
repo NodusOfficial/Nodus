@@ -8,9 +8,11 @@ if (!firstLine.startsWith("const STATIC_ASSETS = ") || !firstLine.endsWith(";"))
 }
 
 const assets = JSON.parse(firstLine.slice("const STATIC_ASSETS = ".length, -1));
-const routeMatch = worker.match(/const routeAssets = (\{[^}]*\});/);
-if (!routeMatch) throw new Error("Worker route map is missing");
-const routes = JSON.parse(routeMatch[1]);
+const routeStart = worker.indexOf("const routeAssets = ");
+const routeEnd = routeStart < 0 ? -1 : worker.indexOf("};", routeStart);
+if (routeStart < 0 || routeEnd < 0) throw new Error("Worker route map is missing");
+const routeSource = worker.slice(routeStart + "const routeAssets = ".length, routeEnd + 1);
+const routes = JSON.parse(routeSource);
 for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"pilot.html","/customer.html":"customer.html","/customer-sales":"customer-sales.html","/customer-sales.html":"customer-sales.html","/customers.html":"customers.html","/sales.html":"sales.html","/billing.html":"billing.html"})) {
   if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
 }
