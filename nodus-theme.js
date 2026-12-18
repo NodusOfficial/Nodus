@@ -5,7 +5,7 @@ const read=()=>{try{return localStorage.getItem(key)}catch{return null}};
 const apply=value=>{const theme=value==="light"?"light":"dark";root.dataset.theme=theme;try{localStorage.setItem(key,theme)}catch{};document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#090d15":"#f7f9fd");return theme};
 apply(read()||root.dataset.theme||"dark");
 if(document.querySelector("#root"))return;
-const header=document.querySelector(".nav-actions")||document.querySelector(".nav-inner")||document.querySelector(".nav");
+const header=document.querySelector(".nav-actions")||document.querySelector(".nav-inner")||document.querySelector(".nav")||document.querySelector(".site-header");
 if(!header||header.querySelector("[data-theme-toggle]"))return;
 const button=document.createElement("button");
 button.type="button";button.dataset.themeToggle="";button.className="nodus-theme-toggle";
