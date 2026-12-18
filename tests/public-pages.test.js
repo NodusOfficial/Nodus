@@ -150,7 +150,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/COMMITMENT INTELLIGENCE SYSTEM/);
+ assert.match(workflow,/SOVRETH \/ RESEARCH NOTEBOOK/);
  assert.match(workflow,/One coordinator/);
 });
 
