@@ -5,17 +5,18 @@
 
 ## Current public product model — December 2026
 
-NODUS is open to use before it is sold as a continuous operating service.
+NODUS exposes the full currently implemented business workspace to self-serve users. Core workspace capabilities are not divided into paid feature tiers or restricted to a report-only preview.
 
-- The public entry point is `/work`. It requires no account, sign-in, client invitation or payment.
-- Public micro-work supports bounded analysis, summarisation, comparison, action planning, extraction and classification.
-- Each public task invokes the configured Workers AI model, is processed independently, and is not persisted as a user workspace or business memory. Inputs are limited to 8,000 characters.
-- Public task usage is rate-limited using hashed network identifiers and a global service budget. Raw prompt text is not stored by the public micro-work handler.
-- `/access`, `/workspace`, legacy workspace destinations and legacy customer portal entry routes resolve to the public workbench. The old authenticated workspace and customer-management source files remain in the repository as internal/legacy implementation; they are not the public product entry.
-- Commercial engagement is reserved for continuity: persistent authorised business context, recurring observation, integrations, operating cadence, accountable execution and verified outcomes. These capabilities must be implemented and accepted before they are offered as a paid service.
-- The public micro-work endpoint is not a claim of continuous autonomous business monitoring, persistent memory, external system access or autonomous external action.
+- The public homepage leads to `/access`; users request a secure email sign-in link. Supabase Auth is configured for user creation, and a new authenticated user can create an isolated organisation workspace through onboarding.
+- `/workspace` opens the persistent workspace. The default destination is the Business Reality overview, not a daily briefing.
+- Available workspace areas include Business Reality, the Intelligence Console, persistent operational assets, commitments, opportunities, risk findings, clients, projects, execution tasks, operational memory, outcome insights, and Control & Assurance.
+- Users can submit business signals and instructions. The current deterministic orchestration cycle evaluates them against organisation-scoped records, records worker receipts, and regenerates five persistent operational assets. Unsupported claims remain unverified.
+- Users can create and manage supported business records, review recommendations and their evidence, record feedback, approve bounded internal task creation, inspect verification history, and export supported assets and workspace data.
+- The separate `/work` route remains an optional single-task workbench for bounded analysis, summarisation, comparison, planning, extraction and classification. It is not the full product and does not persist a workspace.
+- Daily briefings and weekly reports remain deferred from the primary workspace navigation. Their existing implementation is not the product's main entry point.
+- Additional integrations, custom operating workflows, deployment and services beyond the currently exposed capabilities are discussed directly with NODUS. No unimplemented capability is represented as available.
 
-This release is intentionally useful but bounded. The public workbench is a real inference path, not a synthetic-data demonstration. The separate synthetic operating-cycle page remains labelled as a synthetic demonstration and must never be presented as a live customer result.
+The current workspace does not claim independently trained foundation-model intelligence, autonomous external communications, external CRM writes, financial execution, employee notifications or guaranteed business outcomes. The intelligence cycle is deterministic and evidence-led; optional model interpretation is advisory. Users must review and authorise consequential actions. Recorded value, predicted exposure and verified realised benefit remain distinct.
 
 ## Runtime architecture
 
