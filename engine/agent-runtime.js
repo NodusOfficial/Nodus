@@ -51,7 +51,7 @@ export function validateAgentPlan({tenantId, objective, tasks, registry}) {
 
 export async function executeAgentPlan({
   tenantId, objective, context = {}, tasks, agents, maxConcurrency = 3,
-  maxAttempts = 2, verifyOutput, clock = () => new Date()
+  maxAttempts = 2, verifyOutput, onTask, clock = () => new Date()
 } = {}) {
   const safeObjective = boundedText(objective, 4000);
   const registry = agents instanceof Map ? agents : new Map(Object.entries(agents || {}));
@@ -61,12 +61,23 @@ export async function executeAgentPlan({
   const states = new Map(plan.map(task => [task.id, {task, status:"queued", attempts:0, output:null, verification:null, error:null}]));
   const start = clock().toISOString();
 
+  async function notify(state) {
+    if (typeof onTask !== "function") return;
+    await onTask(serializable({
+      task_id:state.task.id,agent_key:state.task.agent_key,status:state.status,
+      attempts:state.attempts,output:state.output,verification:state.verification,
+      error:state.error,started_at:state.started_at || null,completed_at:state.completed_at || null
+    }));
+  }
+
   async function runOne(state) {
     const {task} = state;
     const agent = registry.get(task.agent_key);
     state.status = "running";
+    state.started_at = clock().toISOString();
     while (state.attempts < attemptsLimit) {
       state.attempts += 1;
+      let succeeded = false;
       try {
         const dependencyOutputs = Object.fromEntries(task.depends_on.map(id => [id, serializable(states.get(id).output)]));
         const result = await agent.run({
@@ -88,14 +99,19 @@ export async function executeAgentPlan({
         state.verification = serializable(verification);
         state.status = "succeeded";
         state.completed_at = clock().toISOString();
-        return;
+        succeeded = true;
       } catch (error) {
         state.error = String(error?.message || error).slice(0,500);
         if (error?.retryable === false || state.attempts >= attemptsLimit) break;
       }
+      if (succeeded) {
+        await notify(state);
+        return;
+      }
     }
     state.status = "failed";
     state.completed_at = clock().toISOString();
+    await notify(state);
   }
 
   while ([...states.values()].some(state => !TERMINAL.has(state.status))) {
@@ -106,6 +122,7 @@ export async function executeAgentPlan({
         state.status = "blocked";
         state.error = "A required dependency did not succeed";
         state.completed_at = clock().toISOString();
+        await notify(state);
       }
     }
     const ready = [...states.values()].filter(state => state.status === "queued" &&
@@ -114,13 +131,15 @@ export async function executeAgentPlan({
       if ([...states.values()].some(state => state.status === "queued")) throw new Error("Agent plan cannot make progress");
       break;
     }
-    await Promise.all(ready.slice(0, concurrency).map(runOne));
+    const results = await Promise.allSettled(ready.slice(0, concurrency).map(runOne));
+    const rejected = results.find(result => result.status === "rejected");
+    if (rejected) throw rejected.reason;
   }
 
   const receipts = [...states.values()].map(state => ({
     task_id:state.task.id, agent_key:state.task.agent_key, status:state.status,
     attempts:state.attempts, output:state.output, verification:state.verification,
-    error:state.error, completed_at:state.completed_at || null
+    error:state.error, started_at:state.started_at || null, completed_at:state.completed_at || null
   }));
   const succeeded = receipts.filter(item => item.status === "succeeded").length;
   const failed = receipts.filter(item => item.status === "failed").length;
