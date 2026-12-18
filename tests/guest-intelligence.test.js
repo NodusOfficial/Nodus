@@ -55,6 +55,16 @@ test("guest intelligence uses the configured model to create a structured, unver
   const stored=sqlite.prepare("SELECT interpretation_json,verification_status FROM guest_operational_assets WHERE id=?").get(data.asset.id);
   assert.equal(JSON.parse(stored.interpretation_json).mode,"workers_ai_assisted");
   assert.equal(stored.verification_status,"unverified");
+  const patch=await worker.fetch(new Request("https://nodus.test/api/guest/renewal",{method:"PATCH",headers:{"CF-Connecting-IP":"198.51.100.81","Content-Type":"application/json","Origin":"https://nodus.test","Authorization":"Bearer "+data.session_token},body:JSON.stringify({asset_id:data.asset.id,evidence:{title:"Renewal policy",content:"The team reviews customer renewals ninety days before the contract end date."}})}),env);
+  const revised=await patch.json();
+  assert.equal(patch.status,200,JSON.stringify(revised));
+  assert.equal(calls.length,2);
+  assert.match(calls[1].payload.messages[1].content,/Renewal policy/);
+  assert.match(calls[1].payload.messages[1].content,/ninety days before the contract end date/);
+  assert.equal(revised.asset.version,2);
+  assert.equal(revised.asset.evidence.length,1);
+  assert.match(revised.asset.history[1].reason,/interpretation refreshed/);
+  assert.equal(revised.asset.verificationStatus,"unverified");
  }finally{sqlite.close()}
 });
 
