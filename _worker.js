@@ -241,7 +241,7 @@ async function handleBriefingAnalysis(request, env) {
   }
 }
 
-async function handleApi(request, env) {
+async async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
@@ -253,7 +253,13 @@ async function handleApi(request, env) {
   if(path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"Customer billing management is not enabled for manual PayPal.Me access."},410);
 
   if (path === "/api/health" && method === "GET") {
-    const publicServiceReady = Boolean(db);
+    let publicServiceReady = false;
+    if (db) {
+      try {
+        await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits LIMIT 1").all();
+        publicServiceReady = true;
+      } catch { publicServiceReady = false; }
+    }
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
