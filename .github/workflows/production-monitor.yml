@@ -63,6 +63,7 @@ jobs:
           fetch_page "/micro-work.css" /tmp/nodus-monitor/micro-work.css
           fetch_page "/product" /tmp/nodus-monitor/product.html
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
+          fetch_page "/control" /tmp/nodus-monitor/control.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/home.html
           grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
           grep -Fq 'SYSTEM IN DEVELOPMENT' /tmp/nodus-monitor/home.html
@@ -75,6 +76,8 @@ jobs:
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/work.html
+          grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
+          grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
           grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
           grep -Fq 'id="form-status"' /tmp/nodus-monitor/contact.html
           grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
