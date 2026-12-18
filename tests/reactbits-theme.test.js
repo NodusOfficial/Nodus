@@ -40,8 +40,11 @@ test("Cloudflare build serves the NODUS product site and a separate live workben
   assert.match(build, /nodus-premium\.css/);
   assert.match(build, /nodus-premium\.js/);
   assert.match(build, /"\/work":"micro-work.html"/);
-  assert.match(home, /REVENUE PIPELINE INTEGRITY SYSTEM/);
-  assert.match(home, /GUEST ASSET CREATION/);
+  assert.match(home, /<title>NODUS — Business intelligence that moves work forward/);
+  assert.match(home, /BUSINESS INTELLIGENCE · EXECUTION · ASSURANCE/);
+  assert.doesNotMatch(home, /Client access|Pilot|GUEST ASSET CREATION/);
   assert.match(build, /uno-public\.css/);
   assert.match(build, /uno-public\.js/);
+  assert.match(build, /nodus-intel\.js/);
+  assert.match(build, /nodus-experience\.css/);
 });
