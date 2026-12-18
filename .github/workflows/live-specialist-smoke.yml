@@ -54,7 +54,7 @@ jobs:
           if (typeof data.result !== "string" || data.result.trim().length < 40) throw new Error("NODUS returned no substantive analysis.");
           if (data.execution?.persisted !== false) throw new Error("Public micro-work must not persist task input or output.");
           if (data.execution?.external_actions !== false) throw new Error("Public micro-work must not execute external actions.");
-          if (data.execution?.model !== "@cf/meta/llama-3.3-70b-instruct-fp8-fast") throw new Error("Unexpected model execution metadata.");
+          if (data.execution?.model !== "deepseek-ai/deepseek-v4.1-flash-1017") throw new Error("Unexpected model execution metadata.");
           if (!data.notice || !/not saved/i.test(data.notice)) throw new Error("Stateless execution boundary is not disclosed.");
           console.log(JSON.stringify({
             task: data.task,
