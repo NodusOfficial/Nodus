@@ -40,7 +40,7 @@ The architecture is platform-independent at the product level. The current produ
 - Cloudflare Pages serves the static application. The production build command is npm run build, which embeds the current public assets into _worker.js before deployment.
 - _worker.js is the advanced-mode Worker entry and API router.
 - LEADS_DB is the D1 binding for operational, customer and billing data.
-- Model inference is optional and configured through `NODUS_MODEL_API_KEY`, `NODUS_MODEL_NAME`, and optional `NODUS_MODEL_BASE_URL`/`NODUS_MODEL_PROVIDER`; the Pages Worker has no Workers AI binding.
+- Model inference is optional and configured through `NODUS_MODEL_API_KEY`, `NODUS_MODEL_NAME`, and optional `NODUS_MODEL_BASE_URL`/`NODUS_MODEL_PROVIDER`; the Pages Worker uses a non-Meta Qwen Workers AI binding only when `NODUS_MODEL_PROVIDER` explicitly selects it; an external provider can be configured instead.
 - NODUS_ADMIN_TOKEN is a server-side secret for founder-controlled operations and related request protection.
 - NODUS_APP_URL identifies the canonical application origin.
 - `NODUS_PAYPAL_ME_URL` is a public HTTPS PayPal.Me destination configured as a Cloudflare Pages variable. The billing page and reference-submission API remain disabled until it is valid. PayPal API checkout is not enabled.
