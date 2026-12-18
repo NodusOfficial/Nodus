@@ -122,10 +122,13 @@ test("agent completion events are persisted incrementally with terminal state an
   tasks:[{id:"deliver",agent_key:"worker"}],
   onTask:async event=>events.push(event)
  });
- assert.equal(events.length,1);
- assert.equal(events[0].status,"succeeded");
+ assert.equal(events.length,2);
+ assert.deepEqual(events.map(event=>event.status),["running","succeeded"]);
  assert.equal(events[0].task_id,"deliver");
+ assert.equal(events[1].task_id,"deliver");
  assert.ok(events[0].started_at);
- assert.ok(events[0].completed_at);
+ assert.equal(events[0].completed_at,null);
+ assert.ok(events[1].completed_at);
  assert.equal(result.receipts[0].started_at,events[0].started_at);
+ assert.equal(result.receipts[0].completed_at,events[1].completed_at);
 });
