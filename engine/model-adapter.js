@@ -86,9 +86,11 @@ export function createNodusModelAdapter(env = {}, options = {}) {
   const apiKey = env.NODUS_MODEL_API_KEY;
   const model = env.NODUS_MODEL_NAME;
   if (typeof apiKey !== "string" || !apiKey.trim() || typeof model !== "string" || !model.trim()) return null;
-  return createOpenAICompatibleAdapter({
-    baseUrl:env.NODUS_MODEL_BASE_URL || "https://api.openai.com/v1",
-    apiKey, model, provider:env.NODUS_MODEL_PROVIDER || "openai-compatible",
-    maxTokens:options.maxTokens || 2400
-  });
+  try {
+    return createOpenAICompatibleAdapter({
+      baseUrl:env.NODUS_MODEL_BASE_URL || "https://api.openai.com/v1",
+      apiKey, model, provider:env.NODUS_MODEL_PROVIDER || "openai-compatible",
+      maxTokens:options.maxTokens || 2400
+    });
+  } catch { return null; }
 }
