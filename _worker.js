@@ -1562,6 +1562,13 @@ async function handleApi(request, env) {
         return json({ok:true,run_id:id,status:"completed",model,evidence_count:leads.length,task_count:taskCount,report,created_at:now});
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
+    if(path==="/api/customer/intelligence/jobs"&&method==="GET"){
+      try{
+        const result=await db.prepare("SELECT j.id,j.objective,j.status,j.model,j.input_count,j.output_json,j.created_at,j.completed_at,s.heartbeat_at,s.recovery_count,s.last_error,(SELECT COUNT(*) FROM customer_agent_task_checkpoints c WHERE c.job_id=j.id) AS checkpoint_count,(SELECT COUNT(*) FROM customer_agent_assets a WHERE a.job_id=j.id) AS asset_count FROM customer_agent_jobs j LEFT JOIN customer_agent_job_state s ON s.job_id=j.id WHERE j.workspace_id=? ORDER BY j.created_at DESC LIMIT 50")
+          .bind(customer.workspace_id).all();
+        return json({ok:true,jobs:(result.results||[]).map(job=>({...job,output:(()=>{try{return JSON.parse(job.output_json||"{}")}catch{return {}}})()}))});
+      }catch{return json({error:"Workspace intelligence job history is unavailable. Apply migrations 0020 and 0023."},503)}
+    }
     if((path==="/api/customer/intelligence/work"||path==="/api/customer/intelligence/jobs/recover")&&method==="POST"){
       const recovering=path==="/api/customer/intelligence/jobs/recover";
       let body;try{body=await readJson(request,12000)}catch(error){return json({error:error.message},400)}
@@ -1808,7 +1815,7 @@ async function handleApi(request, env) {
         return json({error:"NODUS operating cycle failed. Its verified checkpoints remain stored; the job can be recovered after its lease expires."},503);
       }
     }
-    if(path==="/api/customer/sales/agent/assets"&&(method==="GET"||method==="PATCH")){
+    if((path==="/api/customer/sales/agent/assets"||path==="/api/customer/intelligence/assets")&&(method==="GET"||method==="PATCH")){
       if(method==="GET"){
         try{
           const rows=await db.prepare("SELECT id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.workspace_id).all();
