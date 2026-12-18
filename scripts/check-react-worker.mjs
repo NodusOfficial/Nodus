@@ -26,6 +26,9 @@ if (typeof assets["customer-sales-import-loader.js"] !== "string" || !assets["cu
 if (typeof assets["pilot.html"] !== "string" || !worker.includes('"/pilot":"pilot.html"')) {
   throw new Error("NODUS pilot offer is not published at /pilot");
 }
+for (const asset of ["customer-workspace.css","customer-workspace-ui.js","customer-sales-import.js"]) {
+  if (typeof assets[asset] !== "string") throw new Error("Missing customer sales dependency: " + asset);
+}
 for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html"'], ["customer-sales.html", '"/customer-sales.html":"customer-sales.html"'], ["customers.html", '"/customers.html":"customers.html"'], ["sales.html", '"/sales.html":"sales.html"']]) {
   if (typeof assets[asset] !== "string" || !worker.includes(route)) throw new Error("Missing customer/founder asset route: " + asset);
 }
