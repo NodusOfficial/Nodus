@@ -43,7 +43,7 @@ test("the contact page submits to the real lead endpoint",async()=>{
  const page=await read("contact.html");
  const script=await read("nodus-site.js");
  const build=await read("scripts/build-worker.mjs");
- assert.match(page,/<title>Sovreth — Discuss an engagement<\/title>/);
+ assert.match(page,/<title>NODUS — Request a revenue pipeline review<\/title>/);
  assert.match(page,/id="lead-form"/);
  assert.match(page,/name="email"/);
  assert.match(page,/name="company"/);
