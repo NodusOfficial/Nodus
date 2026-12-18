@@ -47,7 +47,7 @@ if(form)form.addEventListener("submit",async event=>{
  event.preventDefault();const material=input.value.trim();if(!material)return;
  submit.disabled=true;submit.textContent="Analysing…";state.textContent="RUNNING";empty.hidden=true;result.hidden=false;result.replaceChildren(el("p","micro-running","The native commitment engine is analysing the supplied signal. No candidate will be presented as a verified business fact."));
  try{
-  const response=await fetch("/api/public/work",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"commitment_review",input:material})});
+  const response=await fetch("/api/public/work",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"commitment_review",input:material,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone})});
   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Commitment analysis failed.");
   render(data);state.textContent="ANALYSIS COMPLETE";
  }catch(error){result.replaceChildren(el("div","micro-error","ANALYSIS NOT COMPLETED"),el("p","",error.message),el("p","micro-result-notice","No successful result is being claimed. Your input was not saved."));state.textContent="FAILED";}
