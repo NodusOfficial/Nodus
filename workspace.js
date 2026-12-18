@@ -159,7 +159,7 @@ async function wireAssetVerifications(){
   }catch(error){status.textContent=error.message;button.disabled=false;}
  });
 }
-async async function intelligencePage(){
+async function intelligencePage(){
  const messages=await db(sb.from("intelligence_messages").select("id,conversation_id,role,content,metadata,created_at").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(24));
  const history=messages.reverse().map(m=>'<article class="signal-message '+(m.role==="user"?"signal-user":"signal-system")+'"><div class="signal-message-meta">'+(m.role==="user"?"BUSINESS INPUT":"NODUS CYCLE RECEIPT")+' · '+fmt(m.created_at)+'</div><p>'+esc(m.content)+'</p></article>').join("");
  let plans=[],planStoreReady=true;
