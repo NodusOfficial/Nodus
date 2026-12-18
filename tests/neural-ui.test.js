@@ -18,8 +18,8 @@ test("the Sovreth homepage introduces the product and the workbench remains inde
  assert.match(html,/data-micro-result/);
  assert.match(build,/"\/work":"micro-work.html"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(js,/TASK NOT COMPLETED/);
- assert.match(js,/No successful result is being claimed/);
+ assert.match(js,/ANALYSIS NOT COMPLETED/);
+ assert.match(js,/Your input was not saved/);
  assert.doesNotMatch(home,/secure sign-in|password recovery/i);
 });
 
@@ -30,7 +30,7 @@ test("public task interaction exposes execution status and mobile navigation",as
  assert.match(html,/aria-live="polite"/);
  assert.match(html,/data-mobile-toggle/);
  assert.match(js,/aria-expanded/);
- assert.match(js,/SOVRETH is working/);
+ assert.match(js,/The native commitment engine is analysing/);
  assert.match(js,/COMPLETED/);
  assert.match(js,/FAILED/);
 });
