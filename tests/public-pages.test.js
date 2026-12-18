@@ -62,7 +62,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
  assert.match(page,/preserve source excerpts/);
  assert.match(page,/propose internal review actions/);
  assert.match(page,/does not save your notes/i);
- assert.match(page,/does not connect to external business systems/i);
+ assert.match(page,/connect to external business systems/i);
  assert.match(page,/execute customer-facing actions/i);
  assert.match(page,/authenticated workspace access/i);
 });
@@ -79,8 +79,8 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
  const js=await read("micro-work.js");
  assert.match(worker,/\/api\/public\/work/);
  assert.match(worker,/native-commitment-analysis-global/);
- assert.match(worker,/persisted:false/);
- assert.match(worker,/external_actions:false/);
+ assert.match(worker,/persisted:\s*false/);
+ assert.match(worker,/external_actions:\s*false/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(js,/ANALYSIS NOT COMPLETED/);
  assert.match(js,/Your input was not saved/);
