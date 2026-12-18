@@ -1600,8 +1600,9 @@ async function handleApi(request, env) {
           leads=snapshot.leads||[];activities=snapshot.activities||[];outcomes=snapshot.outcomes||[];
           businessProfile=snapshot.businessProfile||null;review=snapshot.review||null;
           runObjective=String(job.objective||"");
-          planOverride=JSON.parse(state.plan_json||"[]");
-          if(!Array.isArray(planOverride)||!planOverride.length)return json({error:"No saved supervisory plan exists; this job cannot be resumed safely"},409);
+          const savedPlan=JSON.parse(state.plan_json||"[]");
+          if(!Array.isArray(savedPlan))throw new Error("Saved supervisory plan is invalid");
+          planOverride=savedPlan.length?savedPlan:null;
           const checkpoints=await db.prepare("SELECT task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at FROM customer_agent_task_checkpoints WHERE job_id=? AND workspace_id=?")
             .bind(requestedJobId,customer.workspace_id).all();
           initialReceipts=(checkpoints.results||[]).filter(item=>item.status==="succeeded").map(item=>{
