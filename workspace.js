@@ -249,6 +249,7 @@ async function wireIntelligenceConsole(){
      const existingTitles=new Set(existing.map(x=>x.title));
      const inserts=plan.steps.filter((step,index)=>!existingTitles.has(titles[index])).map((step,index)=>({organization_id:state.org.id,title:titles[plan.steps.indexOf(step)],description:"Approved internal work from NODUS plan: "+message+"\n\n"+step.description,status:"open",priority:"normal"}));
      if(inserts.length)await db(sb.from("tasks").insert(inserts));
+     if(inserts.length)await db(sb.rpc("regenerate_operational_assets",{p_organization_id:state.org.id}));
      createButton.textContent=inserts.length?"Internal tasks created":"Matching tasks already exist";
      status.textContent=inserts.length+" internal tasks created from the approved plan. No external action was taken.";
      toast(inserts.length+" internal tasks added to the execution queue.");
