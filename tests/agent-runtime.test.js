@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { executeAgentPlan, orchestrateObjective } from "../engine/agent-runtime.js";
-import { createOpenAICompatibleAdapter } from "../engine/model-adapter.js";
+import { createOpenAICompatibleAdapter, createWorkersAIAdapter, createNodusModelAdapter } from "../engine/model-adapter.js";
 
 const ok = async () => ({ok:true, evidence:["deterministic-check"]});
 
@@ -83,6 +83,28 @@ test("model-backed planner receives the registered agent set and returns a valid
  assert.equal(plan.tasks[0].agent_key,"worker");
  assert.match(received.system,/dependency-aware task graph/);
  assert.deepEqual(received.input.agent_registry,["worker"]);
+});
+
+test("Workers AI binding supplies structured inference without a separate provider credential", async () => {
+ let received;
+ const adapter=createWorkersAIAdapter({
+  binding:{async run(model,input){received={model,input};return {choices:[{message:{content:'{"ok":true}'}}]};}},
+  model:"deepseek-ai/deepseek-v4.1-flash-1017",
+  maxTokens:512
+ });
+ const result=await adapter.complete({system:"Return JSON",input:{task:"test"}});
+ assert.equal(result.ok,true);
+ assert.equal(adapter.provider,"cloudflare-workers-ai");
+ assert.equal(received.model,"deepseek-ai/deepseek-v4.1-flash-1017");
+ assert.equal(received.input.response_format.type,"json_object");
+ assert.equal(received.input.max_completion_tokens,512);
+ assert.equal(received.input.messages[0].content,"Return JSON");
+});
+
+test("NODUS selects its configured Workers AI binding when no external provider is configured", async () => {
+ const adapter=createNodusModelAdapter({AI:{async run(){return {choices:[{message:{content:'{"ok":true}'}}]};}}});
+ assert.equal(adapter.provider,"cloudflare-workers-ai");
+ assert.equal(adapter.model,"deepseek-ai/deepseek-v4.1-flash-1017");
 });
 
 test("NODUS model adapter fails closed when explicit provider configuration is absent", async () => {
