@@ -6,14 +6,14 @@
 
 ## 1. System purpose
 
-NODUS is a business operating intelligence and supervised execution system. It connects structured business context, deterministic operational analysis, bounded AI-assisted interpretation, human-controlled authority and auditable internal work.
+NODUS is a business operating intelligence and supervised execution system. It connects structured business context, deterministic operational analysis, native evidence interpretation, human-controlled authority and auditable internal work.
 
 The architecture is platform-independent at the product level. The current product slice focuses on business context, sales operations, customer workspaces, internal tasks and evidence-backed recommendations. A universal business operating system is the product direction, not a claim that every business domain or connector is implemented today.
 
 ## 2. Architecture principles
 
 1. **Identity before data:** establish the authenticated actor and workspace before loading tenant-owned records.
-2. **Evidence before synthesis:** deterministic calculations and source records remain authoritative; AI may interpret but cannot invent verified facts.
+2. **Evidence before synthesis:** deterministic calculations and source records remain authoritative; the native engine extracts and classifies signals but cannot invent verified facts.
 3. **Policy before action:** every mutation passes server-side authorization, entitlement and action-policy checks.
 4. **Proposal is not execution:** distinguish proposed, approved, executed, persisted and verified states.
 5. **Fail closed:** unknown action types, missing policy context and incomplete authority default to denial or the highest restriction.
@@ -29,7 +29,7 @@ The architecture is platform-independent at the product level. The current produ
 | Identity and tenancy | Accounts, sessions, invitations, entitlements and workspace authority | Customer account/session tables and server-side session checks |
 | Business context | Leads, activities, tasks, customer requests, updates and operating records | D1 relational tables |
 | Data plane | Import, validation, profiling and persisted records | CSV-derived profiling and D1; bounded request size |
-| Intelligence | Deterministic signals, decision pipeline and bounded AI interpretation | engine/sales-agent.js, engine/pipeline.js, optional Workers AI |
+| Intelligence | Deterministic signals, decision pipeline and native deterministic interpretation | engine/sales-agent.js, engine/pipeline.js, native deterministic engine |
 | Workflow runtime | Agent runs, proposals, approvals and internal task mutations | Internal task operations and separate scheduled sales Worker |
 | Governance | Permissions, rate limits, audit, export and lifecycle controls | L1/L2/L3 policy primitives, request limits, audit records and customer lifecycle APIs |
 
@@ -40,7 +40,7 @@ The architecture is platform-independent at the product level. The current produ
 - Cloudflare Pages serves the static application. The production build command is npm run build, which embeds the current public assets into _worker.js before deployment.
 - _worker.js is the advanced-mode Worker entry and API router.
 - LEADS_DB is the D1 binding for operational, customer and billing data.
-- AI is an optional Workers AI binding.
+- No external model-inference binding is required by the core runtime.
 - NODUS_ADMIN_TOKEN is a server-side secret for founder-controlled operations and related request protection.
 - NODUS_APP_URL identifies the canonical application origin.
 - `NODUS_PAYPAL_ME_URL` is a public HTTPS PayPal.Me destination configured as a Cloudflare Pages variable. The billing page and reference-submission API remain disabled until it is valid. PayPal API checkout is not enabled.
@@ -101,7 +101,7 @@ The current schema is defined by migrations 0001, 0003–0013 and 0015–0018. M
 
 ## 8. Intelligence and model boundary
 
-Deterministic application logic owns numeric calculations, priority rules, entitlement checks, permissions and state transitions. Workers AI is optional and advisory. Model output must be schema-validated, constrained to supplied evidence and treated as untrusted input. It cannot grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
+Deterministic application logic owns numeric calculations, priority rules, entitlement checks, permissions and state transitions. The core runtime does not invoke an external model provider. Native deterministic output is bounded, source-limited and subject to domain evaluation. It cannot grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
 
 ## 9. Current execution boundary
 

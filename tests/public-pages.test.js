@@ -20,17 +20,17 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Revenue pipeline integrity/);
- assert.match(page,/REVENUE PIPELINE INTEGRITY SYSTEM/);
+ assert.match(page,/<title>NODUS — Business reality. Accountable execution./);
+ assert.match(page,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
  assert.match(page,/GUEST ASSET CREATION/);
- assert.match(page,/temporary operational asset/);
- assert.match(page,/Follow-up task queue/);
+ assert.match(page,/temporary, structured starting asset/);
+ assert.match(page,/COMMITMENT LEDGER/);
  assert.match(page,/Create an operational assessment/);
  assert.match(page,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
  assert.match(page,/assets\/nodus-logo\.png/);
  assert.match(homeJs,/fetch\("\/api\/guest\/renewal"/);
- assert.match(page,/Run the sample pipeline/);
- assert.match(page,/Check your CSV locally/);
+ assert.match(page,/Run a sample operating cycle/);
+ assert.match(page,/Check a pipeline CSV locally/);
  assert.match(homeJs,/ASSET CREATED/);
  assert.match(founder,/Founder access token/);
  assert.match(founder,/api\/sales\/leads/);
@@ -48,17 +48,17 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
+ assert.match(work,/<title>NODUS — Native Intelligence Workbench<\/title>/);
  assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
  assert.match(work,/Give NODUS/);
  assert.match(work,/something real to work on/);
  assert.match(work,/name="task"/);
  assert.match(work,/name="input"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(work,/LIVE INFERENCE/);
+ assert.match(work,/NATIVE ENGINE/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/temporary operational asset/);
- assert.match(work,/has not yet deployed an independently trained foundation model/);
+ assert.match(page,/temporary starting record/);
+ assert.match(work,/does not call Meta, Llama or another external model provider/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
 
@@ -146,7 +146,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/REVENUE PIPELINE INTEGRITY SYSTEM/);
+ assert.match(workflow,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
  assert.match(workflow,/GUEST ASSET CREATION/);
 });
 

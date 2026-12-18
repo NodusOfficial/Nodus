@@ -35,7 +35,7 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
-if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
+if ((html.includes("<title>NODUS — Revenue pipeline integrity") || html.includes("<title>NODUS — Business reality. Accountable execution.</title>")) && html.includes('id="work-form"')) {
   for (const path of ["uno-public.css", "uno-public.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`NODUS Uno homepage asset is missing from Worker manifest: ${path}`);
@@ -44,8 +44,8 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
   if (!assets["uno-public.js"].includes('fetch("/api/guest/renewal"') || !html.includes('name="task"') || !html.includes('name="input"') || !html.includes('name="context"')) {
     throw new Error("NODUS homepage composer is not connected to the guest operational asset endpoint");
   }
-  if (/ILLUSTRATIVE VIEW|NOT A LIVE WORKSPACE|SOVRETH/i.test(html)) {
-    throw new Error("NODUS homepage contains stale brand or synthetic workspace claims");
+  if (/SOVRETH/i.test(html) || !html.includes("NO LIVE CUSTOMER DATA")) {
+    throw new Error("NODUS homepage must retain the current brand and explicitly label illustrative records");
   }
   console.log("Verified NODUS homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
 } else if (html.includes("COMMITMENT INTELLIGENCE SYSTEM") && html.includes("SOVRETH")) {

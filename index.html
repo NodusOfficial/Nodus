@@ -1,44 +1,204 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101113">
-<title>NODUS — Revenue pipeline integrity and follow-through</title>
-<meta name="description" content="NODUS helps B2B sales teams find neglected opportunities, overdue follow-ups and missing next steps—then turn verified findings into accountable internal work.">
-<link rel="icon" type="image/png" href="/assets/nodus-logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/uno-public.css"><script defer src="/uno-public.js"></script></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06070A">
+  <title>NODUS — Business reality. Accountable execution.</title>
+  <meta name="description" content="NODUS turns business records, commitments and evidence into clear operational priorities, accountable internal work and verified outcomes.">
+  <link rel="icon" type="image/png" href="/assets/nodus-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/uno-public.css">
+  <script defer src="/uno-public.js"></script>
+</head>
 <body>
-<header class="site-header"><a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt="">NODUS</a>
-<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-<nav id="site-nav" aria-label="Main navigation"><a href="#system">Product</a><a href="#intelligence">Intelligence</a><a href="#assets">Assets</a><a href="#operations">Operations</a><a href="/trust">Trust</a><a href="/pilot">Pilot</a><a href="/customer.html">Client access</a><a class="nav-action" href="#work">Use NODUS ↗</a></nav></header>
-<main>
-<section class="hero"><div><div class="eyebrow">REVENUE PIPELINE INTEGRITY SYSTEM</div>
-<h1>Revenue leaks between the follow-ups.<br><em>NODUS makes that visible.</em></h1>
-<p class="lede">Import your sales pipeline. NODUS checks overdue follow-ups, stale opportunities, missing next steps and data gaps. It ranks evidence-backed priorities, creates internal tasks and keeps a record of outcomes—so important opportunities do not disappear into spreadsheets.</p>
-<div class="hero-actions"><a class="button primary" href="/demo">Run the sample pipeline ↗</a><a class="button quiet" href="/pipeline-check.html">Check your CSV locally ↗</a></div>
-<p class="disclosure">Inspect a synthetic pipeline or assess your own CSV locally. No account required. Do not submit confidential or personal information.</p></div>
-<section class="composer" id="work"><div class="composer-head"><span>GUEST ASSET CREATION</span><span>TEMPORARY · 2 HOURS</span></div>
-<h2>Create an operational assessment</h2><p>Describe a real business process. NODUS will create a temporary, source-honest asset with the information still needed and the first internal review steps.</p>
-<form id="work-form"><label for="task-type">Operating area</label><select id="task-type" name="task"><option value="business_work_assessment">General business operation</option><option value="proposal_follow_through">Proposal follow-through</option><option value="customer_renewal_management">Customer renewals</option><option value="delivery_commitment_management">Delivery commitments</option><option value="operational_process">Operational process</option></select>
-<label for="task-input">What needs to be controlled?</label><textarea id="task-input" name="input" maxlength="2400" minlength="12" required placeholder="Example: proposals are sent, but ownership and follow-up dates are not consistently recorded…"></textarea><label for="task-context">Additional context (optional)</label><textarea id="task-context" name="context" maxlength="1200" placeholder="Describe the current process, systems involved and known constraints. Do not include customer names or confidential data."></textarea>
-<div class="form-meta"><span>2,400-character objective · 1,200-character context</span><span id="char-count">0 / 2,400</span></div>
-<button class="button primary submit" id="submit-task" type="submit">Create operational assessment ↗</button></form>
-<section class="result" id="task-result" aria-live="polite" aria-atomic="true" hidden><div class="result-head"><span id="result-state">RESULT</span><button type="button" id="clear-result">Clear</button></div><div id="result-body"></div></section>
-<p class="service-limit">This public endpoint creates a temporary operational asset that expires after two hours. Its starting facts are user-reported and unverified; it does not monitor external systems, connect a CRM, send communications or perform business actions. Persistent pipeline reviews and task tracking require an authenticated customer workspace.</p></section>
-<div class="hero-index"><span>01 / BUSINESS CONTEXT</span><span>02 / EVIDENCE</span><span>03 / ACCOUNTABLE WORK</span></div></section>
-<section class="section light" id="system"><div class="section-label">THE PROBLEM</div><div class="split"><h2>Sales opportunities are everywhere.<br><em>Follow-through is where revenue leaks.</em></h2><p>B2B teams lose momentum when follow-ups slip, next steps go unowned, and pipeline records stop reflecting reality. NODUS starts with the sales data you already have; it does not require a CRM migration.</p></div>
-<div class="three"><article><span>01 / CONTEXT</span><h3>Stale pipeline</h3><p>Opportunities sit untouched because no one can see which follow-up is overdue or missing.</p></article><article><span>02 / EVIDENCE</span><h3>Weak prioritisation</h3><p>Teams treat every deal as equally urgent instead of reviewing the records with the strongest operational signals.</p></article><article><span>03 / FOLLOW-THROUGH</span><h3>No outcome loop</h3><p>Tasks get closed without a reliable record of what happened to the opportunity.</p></article></div></section>
-<section class="section dark" id="intelligence"><div class="section-label">HOW NODUS OPERATES</div><div class="split"><h2>One operating cycle.<br><em>Evidence at every step.</em></h2><p>NODUS combines deterministic business rules, source-linked analysis and bounded specialist work. It records what is known, what is uncertain and what still needs approval.</p></div>
-<div class="cycle"><article><span>01 / OBSERVE</span><h3>Receive signals</h3><p>Authorized records, user requests and operational events.</p></article><article><span>02 / UNDERSTAND</span><h3>Retrieve context</h3><p>Classify the objective and identify relevant business information.</p></article><article><span>03 / VERIFY</span><h3>Check evidence</h3><p>Trace findings to sources and expose gaps or contradictions.</p></article><article><span>04 / PLAN</span><h3>Construct work</h3><p>Build bounded plans with explicit permissions and dependencies.</p></article><article><span>05 / EXECUTE</span><h3>Act within limits</h3><p>Perform permitted internal work; hold consequential actions for approval.</p></article><article><span>06 / CORRECT</span><h3>Record outcomes</h3><p>Preserve corrections without pretending that a model retrains itself.</p></article></div></section>
-<section class="section light" id="assets"><div class="section-label">OPERATIONAL ASSETS</div><div class="split"><h2>Not another folder.<br><em>A structured view of the work.</em></h2><p>A customer workspace keeps imported opportunities, recorded interactions, review results, internal tasks and operator-reported outcomes together. It is designed for one accountable operator in the current release.</p></div>
-<div class="asset-list"><article><span>01 / CUSTOMER</span><div><h3>Pipeline health</h3><p>Opportunity records, stage history, activity recency and missing information.</p></div><b>Source-linked</b></article><article><span>02 / OBLIGATIONS</span><div><h3>Follow-up task queue</h3><p>Prioritised internal tasks with idempotent creation and a recorded resolution history.</p></div><b>Persistent records</b></article><article><span>03 / REVENUE</span><div><h3>Outcome ledger</h3><p>Won/lost outcomes and operator-recorded values, clearly separated from independently verified revenue.</p></div><b>Evidence-led</b></article><article><span>04 / DELIVERY</span><div><h3>Reviewable work products</h3><p>Source-linked pipeline diagnostics, opportunity briefs and revenue reviews for human acceptance.</p></div><b>Auditable</b></article></div></section>
-<section class="section dark" id="operations"><div class="section-label">EXECUTION &amp; CONTROL</div><div class="split"><h2>Intelligence should act<br><em>within its authority.</em></h2><p>Specialist work is coordinated through explicit roles, source references and verification rules. Unknown or consequential actions fail closed and require a human decision.</p></div>
-<div class="control"><article><h3>Read before write</h3><p>Retrieval and analysis are separated from actions that alter records or contact people.</p></article><article><h3>Approval before consequence</h3><p>External communication, financial changes and irreversible actions are not silently executed.</p></article><article><h3>Verify before completion</h3><p>A model response is not proof. NODUS checks resulting state where the integration permits it.</p></article></div></section>
-<section class="section light" id="truth"><div class="section-label">CURRENT RELEASE BOUNDARIES</div><div class="split"><h2>Trust starts with<br><em>what the system cannot claim.</em></h2><p>The public task service is live inference, not a complete autonomous operating service. Commercial scope must match capabilities that have passed verification.</p></div>
-<div class="truth"><article><span>AVAILABLE PUBLIC RELEASE</span><h3>Bounded intelligence</h3><p>One-off analysis, summarisation, comparison, planning, extraction and classification through the live task endpoint. Inputs are not saved to a personal workspace.</p></article><article><span>NOT CLAIMED AS LIVE</span><h3>General autonomous execution</h3><p>Broad integrations, autonomous external communication, verified customer retention, universal business monitoring and self-retraining foundation models are not claimed.</p></article></div>
-<a class="button quiet" href="/trust">Read trust and operating limits ↗</a></section>
-<section class="closing"><div class="section-label">START WITH REAL WORK</div><h2>Bring your current pipeline.<br><em>See what is being missed.</em></h2><a class="button primary" href="/contact">Request a scoped pilot ↗</a></section></main>
-<footer class="footer"><div class="footer-top"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt="">NODUS</a><p>Business reality. Clear decisions. Accountable execution.</p></div>
-<div class="footer-links"><div><b>PRODUCT</b><a href="/product">System overview</a><a href="/intelligence">Intelligence</a><a href="#assets">Operational assets</a></div><div><b>OPERATIONS</b><a href="/operating-cycle">Operating cycle</a><a href="/trust">Trust &amp; limits</a><a href="/docs">Documentation</a></div><div><b>ACCESS</b><a href="#work">Public workbench</a><a href="/customer.html">Commercial access</a><a href="/privacy.html">Privacy</a></div></div>
-<div class="wordmark" aria-hidden="true">NODUS</div><div class="footer-bottom"><span>© 2026 NODUS</span><span>Evidence before assertion.</span></div></footer></body></html>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="NODUS home">
+      <img src="/assets/nodus-logo.png" alt="">
+      <span>NODUS</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Main navigation">
+      <a href="#system">System</a>
+      <a href="#intelligence">Intelligence</a>
+      <a href="#operations">Execution</a>
+      <a href="#trust">Trust</a>
+      <a href="/pilot">Pilot</a>
+      <a class="nav-action" href="#work">Build an assessment <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy" data-reveal>
+        <div class="eyebrow"><i></i> BUSINESS REALITY &amp; EXECUTION SYSTEM</div>
+        <h1>Business moves on commitments.<br><em>NODUS keeps them in view.</em></h1>
+        <p class="hero-lede">The operating layer between what a business promises and what actually gets done. NODUS connects commitments, customers, evidence and work—then makes the next important action clear.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#work">Create an operational assessment <span>↗</span></a>
+          <a class="text-link" href="#intelligence">Explore the system <span>↗</span></a> <a class="text-link" href="/demo">Run a sample operating cycle <span>↗</span></a>
+        </div>
+        <div class="hero-proof">
+          <span><i class="proof-dot"></i> Evidence-linked</span>
+          <span><i class="proof-dot"></i> Permission-controlled</span>
+          <span><i class="proof-dot"></i> Outcome-aware</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal data-tilt>
+        <div class="visual-glow" aria-hidden="true"></div>
+        <div class="system-window">
+          <div class="window-top">
+            <div class="window-brand"><span class="window-mark">N</span><span>OPERATING PICTURE</span></div>
+            <span class="window-state"><i></i> ILLUSTRATIVE VIEW</span>
+          </div>
+          <div class="window-heading">
+            <div><span class="micro-label">COMMITMENT LEDGER</span><h2>What needs attention?</h2></div>
+            <span class="window-date">EXAMPLE DATA · NOT CLAIMED AS LIVE</span>
+          </div>
+          <div class="system-tabs" role="tablist" aria-label="Illustrative operating views">
+            <button class="system-tab active" type="button" role="tab" aria-selected="true" data-system-tab="commitments">Commitments</button>
+            <button class="system-tab" type="button" role="tab" aria-selected="false" data-system-tab="risks">Risks</button>
+            <button class="system-tab" type="button" role="tab" aria-selected="false" data-system-tab="evidence">Evidence</button>
+          </div>
+          <div class="system-panel active" role="tabpanel" data-system-panel="commitments">
+            <article class="ledger-row">
+              <span class="ledger-icon amber">↗</span><div class="ledger-copy"><b>Revised proposal</b><small>Northstar Retail · Owner not recorded</small></div><span class="ledger-status warning">Needs review</span>
+            </article>
+            <article class="ledger-row">
+              <span class="ledger-icon blue">◎</span><div class="ledger-copy"><b>Renewal decision</b><small>Meridian Group · Next step missing</small></div><span class="ledger-status">Open</span>
+            </article>
+            <article class="ledger-row">
+              <span class="ledger-icon green">✓</span><div class="ledger-copy"><b>Delivery milestone</b><small>Harbor Supply · Outcome recorded</small></div><span class="ledger-status success">Recorded</span>
+            </article>
+          </div>
+          <div class="system-panel" role="tabpanel" data-system-panel="risks" hidden>
+            <article class="ledger-row"><span class="ledger-icon red">!</span><div class="ledger-copy"><b>Follow-up overdue</b><small>Proposal record · Due date passed</small></div><span class="ledger-status danger">High signal</span></article>
+            <article class="ledger-row"><span class="ledger-icon amber">?</span><div class="ledger-copy"><b>Ownership gap</b><small>Renewal record · No owner field</small></div><span class="ledger-status warning">Unassigned</span></article>
+            <p class="panel-footnote">Signals are derived from recorded fields. They are not proof of customer intent or future revenue.</p>
+          </div>
+          <div class="system-panel" role="tabpanel" data-system-panel="evidence" hidden>
+            <div class="evidence-line"><span class="evidence-type">SOURCE RECORD</span><b>Proposal · updated 18 Dec</b><small>Field: next_follow_up_at</small></div>
+            <div class="evidence-line"><span class="evidence-type">DETECTED GAP</span><b>Owner not recorded</b><small>Field: owner_id · Missing</small></div>
+            <div class="evidence-line"><span class="evidence-type">PROPOSED RESPONSE</span><b>Assign internal review</b><small>Approval required · Not executed</small></div>
+          </div>
+          <div class="window-bottom"><span><i class="pulse-dot"></i> SOURCE-LED VIEW</span><span>NO LIVE CUSTOMER DATA</span></div>
+        </div>
+        <div class="floating-note note-top"><span class="note-symbol">01</span><span><b>Evidence first</b><small>Every finding has a source.</small></span></div>
+        <div class="floating-note note-bottom"><span class="note-symbol">02</span><span><b>Action with authority</b><small>Proposals are not execution.</small></span></div>
+      </div>
+
+      <div class="hero-bottom">
+        <span>01 / BUSINESS CONTEXT</span><span>02 / OPERATIONAL INTELLIGENCE</span><span>03 / VERIFIED EXECUTION</span>
+        <a href="#system" aria-label="Scroll to system overview">↓</a>
+      </div>
+    </section>
+
+    <section class="section section-intro" id="system">
+      <div class="section-kicker" data-reveal><span>01</span> THE OPERATING GAP</div>
+      <div class="intro-grid">
+        <h2 data-reveal>Most systems record activity.<br><em>Few reconcile the promise.</em></h2>
+        <div class="intro-copy" data-reveal>
+          <p>Businesses run on obligations: proposals to send, invoices to collect, renewals to protect, projects to deliver and decisions to make. Those obligations scatter across inboxes, spreadsheets and software.</p><a class="text-link" href="/pipeline-check.html">Check a pipeline CSV locally <span>↗</span></a>
+          <p>NODUS builds a connected operational picture, identifies what is slipping and coordinates accountable internal work around the evidence available.</p>
+        </div>
+      </div>
+      <div class="gap-grid">
+        <article class="gap-card" data-reveal><span class="card-index">01 / VISIBILITY</span><div class="gap-symbol">◌</div><h3>What changed?</h3><p>Bring business events and records into one coherent view. Keep the source attached to the claim.</p></article>
+        <article class="gap-card" data-reveal><span class="card-index">02 / JUDGEMENT</span><div class="gap-symbol">⌁</div><h3>What matters?</h3><p>Surface overdue commitments, missing owners, stalled records and conflicting information.</p></article>
+        <article class="gap-card" data-reveal><span class="card-index">03 / FOLLOW-THROUGH</span><div class="gap-symbol">↗</div><h3>What happens next?</h3><p>Turn approved priorities into internal work, then check whether the expected result was recorded.</p></article>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="intelligence">
+      <div class="section-kicker" data-reveal><span>02</span> THE INTELLIGENCE SYSTEM</div>
+      <div class="section-heading">
+        <h2 data-reveal>From fragmented signals<br><em>to accountable action.</em></h2>
+        <p data-reveal>One operating cycle: observe, understand, decide, coordinate and verify. NODUS uses a native, deterministic evidence engine for its core operating path. Every material finding retains source references and verification rules; recorded facts remain unverified until reconciled with an authoritative source. No external model API is required to inspect records, detect configured signals or rank operational exceptions.</p>
+      </div>
+      <div class="flow-track" data-reveal>
+        <div class="flow-line" aria-hidden="true"><i></i></div>
+        <article class="flow-step"><span class="flow-number">01</span><div class="flow-node">⌘</div><h3>Observe</h3><p>Collect authorised records, events and user-provided context.</p><small>INPUTS</small></article>
+        <article class="flow-step"><span class="flow-number">02</span><div class="flow-node">⌕</div><h3>Understand</h3><p>Structure commitments, ownership, dates and dependencies.</p><small>CONTEXT</small></article>
+        <article class="flow-step"><span class="flow-number">03</span><div class="flow-node">◇</div><h3>Decide</h3><p>Rank exceptions using explicit rules and linked evidence.</p><small>PRIORITIES</small></article>
+        <article class="flow-step"><span class="flow-number">04</span><div class="flow-node">↗</div><h3>Coordinate</h3><p>Propose internal work under the workspace permission policy.</p><small>AUTHORITY</small></article>
+        <article class="flow-step"><span class="flow-number">05</span><div class="flow-node">✓</div><h3>Verify</h3><p>Check persisted state and record the outcome honestly.</p><small>RESULTS</small></article>
+      </div>
+      <div class="native-note" data-reveal><span class="native-mark">N</span><p><b>Independence is an architectural property.</b> Core analysis runs in NODUS-owned code. Deterministic rules are explicit and testable; they are not presented as a self-training foundation model.</p><a href="/trust">Read the trust boundary ↗</a></div>
+    </section>
+
+    <section class="section section-assets" id="operations">
+      <div class="section-kicker" data-reveal><span>03</span> THE OPERATING LAYER</div>
+      <div class="section-heading">
+        <h2 data-reveal>One connected record<br><em>for work that matters.</em></h2>
+        <p data-reveal>Each operational object carries its evidence, owner, status, due date, authority and outcome. The system can distinguish a recommendation from a completed action.</p>
+      </div>
+      <div class="asset-grid">
+        <article class="asset-card asset-large" data-reveal><div class="asset-top"><span>01 / COMMITMENT LEDGER</span><span class="asset-glyph">▤</span></div><h3>Promises become<br>trackable objects.</h3><p>Keep customer requests, obligations, milestones and next steps connected to the records that support them.</p><div class="mini-ledger"><div><span>COMMITMENT</span><b>Proposal follow-through</b><i class="status-pending">REVIEW</i></div><div><span>OWNER</span><b>Not yet assigned</b><i class="status-muted">UNKNOWN</i></div><div><span>EVIDENCE</span><b>Source record attached</b><i class="status-good">LINKED</i></div></div></article>
+        <article class="asset-card" data-reveal><div class="asset-top"><span>02 / RISK REGISTER</span><span class="asset-glyph">⌁</span></div><h3>Exceptions,<br>not noise.</h3><p>Identify stale records, overdue work and missing information without inventing buyer intent or forecasts.</p><div class="risk-bars"><i></i><i></i><i></i><i></i><i></i></div></article>
+        <article class="asset-card" data-reveal><div class="asset-top"><span>03 / WORK QUEUE</span><span class="asset-glyph">↗</span></div><h3>Proposals with<br>clear authority.</h3><p>Turn findings into internal tasks. Require approval where the action or policy demands it.</p><div class="queue-item"><span class="queue-check">✓</span><span>Review proposal owner</span><small>INTERNAL</small></div><div class="queue-item"><span class="queue-check hollow">○</span><span>Confirm next action</span><small>PROPOSED</small></div></article>
+        <article class="asset-card asset-wide" data-reveal><div class="asset-top"><span>04 / VERIFICATION &amp; MEMORY</span><span class="asset-glyph">⌘</span></div><div class="wide-copy"><h3>Remember what happened.<br>Verify what changed.</h3><p>Preserve typed facts, assumptions, recommendations and outcomes with provenance. New evidence can correct old beliefs; unsupported claims do not become facts by repetition.</p></div><div class="memory-stack"><div class="memory-card"><span>FACT</span><b>Source record exists</b><small>Evidence-linked</small></div><div class="memory-card"><span>ASSUMPTION</span><b>Owner may be unavailable</b><small>Requires confirmation</small></div><div class="memory-card"><span>OUTCOME</span><b>Awaiting verification</b><small>Not yet complete</small></div></div></article>
+      </div>
+    </section>
+
+    <section class="section section-boundary" id="trust">
+      <div class="boundary-card" data-reveal>
+        <div><span class="section-kicker"><span>04</span> TRUST BY DESIGN</span><h2>Clear about what it knows.<br><em>Strict about what it can do.</em></h2></div>
+        <div class="boundary-list">
+          <div><i class="boundary-check">✓</i><span><b>Source-linked findings</b><small>Evidence is visible alongside the conclusion.</small></span></div>
+          <div><i class="boundary-check">✓</i><span><b>Human-controlled authority</b><small>External actions are not silently performed.</small></span></div>
+          <div><i class="boundary-check">✓</i><span><b>Explicit uncertainty</b><small>Missing data remains missing—not guessed.</small></span></div>
+          <div><i class="boundary-check">✓</i><span><b>Native core analysis</b><small>No mandatory third-party model inference.</small></span></div>
+          <p class="boundary-footnote">No autonomous external communication is enabled in this public assessment. Persistent pipeline reviews and task tracking require an authenticated customer workspace.</p><a href="#trust" class="text-link">Security and operating limits <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-work" id="work">
+      <div class="work-grid">
+        <div class="work-copy" data-reveal>
+          <div class="section-kicker"><span>05</span> START WITH A REAL COMMITMENT</div>
+          <h2>Make the next step<br><em>unmissable.</em></h2>
+          <p>Describe one operational problem. NODUS will create a temporary, structured starting asset with the information still needed and the first internal review steps.</p>
+          <div class="work-disclosures"><span><i></i> No account required</span><span><i></i> Temporary by design</span><span><i></i> No external actions</span></div>
+        </div>
+        <div class="composer" data-reveal>
+          <div class="composer-top"><span>GUEST ASSET CREATION</span><span>SESSION · 2 HOURS</span></div>
+          <h3>Create an operational assessment</h3>
+          <p>Use a real process, but do not enter confidential or personal customer data.</p>
+          <form id="work-form">
+            <label for="task-type">Operating area</label>
+            <select id="task-type" name="task">
+              <option value="business_work_assessment">General business operation</option>
+              <option value="proposal_follow_through">Proposal follow-through</option>
+              <option value="customer_renewal_management">Customer renewals</option>
+              <option value="delivery_commitment_management">Delivery commitments</option>
+              <option value="operational_process">Operational process</option>
+            </select>
+            <label for="task-input">What needs to be controlled?</label>
+            <textarea id="task-input" name="input" maxlength="2400" minlength="12" required placeholder="Example: proposals are sent, but ownership and follow-up dates are not consistently recorded…"></textarea>
+            <label for="task-context">Additional context <span>(optional)</span></label>
+            <textarea id="task-context" name="context" maxlength="1200" placeholder="Describe the current process, systems involved and known constraints."></textarea>
+            <div class="form-meta"><span>2,400-character objective · 1,200-character context</span><span id="char-count">0 / 2,400</span></div>
+            <button class="button button-primary submit" id="submit-task" type="submit">Create operational assessment <span>↗</span></button>
+          </form>
+          <section class="result" id="task-result" aria-live="polite" aria-atomic="true" hidden>
+            <div class="result-head"><span id="result-state">RESULT</span><button type="button" id="clear-result">Clear</button></div>
+            <div id="result-body"></div>
+          </section>
+          <p class="service-limit">This is a temporary starting record, not a verified business outcome. It expires after two hours. NODUS does not monitor external systems, send communications or perform business actions through this public assessment.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a><p>Business reality.<br>Accountable execution.</p><div class="footer-links"><a href="#system">System</a><a href="#trust">Trust</a><a href="/pilot">Pilot</a><a href="/contact">Contact</a></div></div>
+    <div class="footer-bottom"><span>© 2026 NODUS</span><span>BUILT AROUND EVIDENCE, AUTHORITY &amp; OUTCOMES</span><a href="#top">BACK TO TOP ↑</a></div>
+  </footer>
+</body>
+</html>

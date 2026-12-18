@@ -12,9 +12,11 @@ test("the NODUS homepage introduces the product and the workbench remains indepe
  const homeJs=await readFile(resolve(root,"uno-public.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(home,/REVENUE PIPELINE INTEGRITY SYSTEM/);
+ assert.match(home,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
  assert.match(home,/GUEST ASSET CREATION/);
- assert.match(home,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
+ assert.match(home,/NO LIVE CUSTOMER DATA/);
+ assert.match(home,/One operating cycle/);
+ assert.match(home,/source references and verification rules/);
  assert.match(home,/id="work-form"/);
  assert.match(homeJs,/fetch\("\/api\/guest\/renewal"/);
  assert.match(html,/data-micro-form/);

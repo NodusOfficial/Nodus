@@ -54,12 +54,13 @@ jobs:
           if (typeof data.result !== "string" || data.result.trim().length < 40) throw new Error("NODUS returned no substantive analysis.");
           if (data.execution?.persisted !== false) throw new Error("Public micro-work must not persist task input or output.");
           if (data.execution?.external_actions !== false) throw new Error("Public micro-work must not execute external actions.");
-          if (data.execution?.model !== "@cf/meta/llama-3.3-70b-instruct-fp8-fast") throw new Error("Unexpected model execution metadata.");
+          if (data.execution?.engine !== "NODUS Native Deterministic Intelligence") throw new Error("Native engine metadata is missing.");
+          if (data.execution?.external_model_used !== false) throw new Error("Core task must not use an external model.");
           if (!data.notice || !/not saved/i.test(data.notice)) throw new Error("Stateless execution boundary is not disclosed.");
           console.log(JSON.stringify({
             task: data.task,
             result_characters: data.result.length,
-            model: data.execution.model,
+            engine: data.execution.engine,
             duration_ms: data.execution.duration_ms,
             persisted: data.execution.persisted,
             external_actions: data.execution.external_actions

@@ -1,6 +1,6 @@
 # NODUS launch and operations runbook
 
-**Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
+**Production target:** Cloudflare Pages, Workers and D1  
 **Public origin:** https://nodus-official.pages.dev  
 **Commercial model:** Directly agreed, founder-operated engagement; no public checkout or automated subscription collection.
 
@@ -38,7 +38,7 @@ A health response is a configuration signal, not proof of a security audit or cu
 - Output directory: `.`
 - Advanced-mode Worker: `_worker.js`
 - D1 binding: `LEADS_DB`
-- Workers AI binding: `AI`
+- External model inference: not required; native deterministic engine runs in the Worker
 
 The build embeds the public and customer assets into the advanced-mode Worker. Deploy through the connected Pages project after CI passes. Do not use Vercel for commercial deployment.
 

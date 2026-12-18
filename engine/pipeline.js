@@ -1,9 +1,8 @@
 // NODUS unified engine — 12-step reasoning and execution pipeline.
 // Steps: understand, retrieve, gather_evidence, constraints, options, compare, select,
 // decompose, execute, verify, record, update_memory. Every step is traced.
-// Model-agnostic: `llm` is an optional injected adapter used for advisory narrative only.
-// Deterministic code decides constraints, comparisons, permissions and verification.
-// AI text is never treated as proof that an action succeeded.
+// Native deterministic pipeline. No model adapter is invoked.
+// Deterministic code owns constraints, comparisons, permissions and verification.
 import { classifyAction, evaluatePermission, evaluateSpendLimit } from "./permissions.js";
 import { buildIntelligenceAssessment } from "./intelligence.js";
 
@@ -147,7 +146,7 @@ function deriveConstraints(context) {
   approval_policy: context.policy ? "operator policy row attached" : "no policy row; restrictive default applies",
   pause_all: Number(context.policy?.pause_all) === 1,
   external_writes: "prohibited without L3 grant plus per-execution approval",
-  ai_role: "advisory only; deterministic results authoritative"
+  ai_role: "disabled; native deterministic reasoning is authoritative"
  };
 }
 
