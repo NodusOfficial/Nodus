@@ -16,7 +16,7 @@ function fullEvidence() {
   };
 }
 
-test("NODUS operating cycle is model-free and returns source-linked specialist work products",async()=>{
+test("NODUS deterministic fallback returns source-linked specialist work products",async()=>{
  let aiCalls=0;
  const input=fullEvidence();
  const result=await runNodusOperatingCycle({AI:{async run(){aiCalls++;throw new Error("must not call a model");}},workspaceId:"workspace-a",objective:"Improve revenue operations",...input,businessProfile:{company:"Northstar",industry:"Wholesale"},now:"2026-12-14T00:00:00.000Z"});
@@ -24,13 +24,13 @@ test("NODUS operating cycle is model-free and returns source-linked specialist w
  assert.equal(nodusWorkstreamRegistry.length,4);
  assert.equal(result.job_status,"completed");
  assert.equal(result.model,"deterministic");
- assert.equal(result.engine_mode,"model_free");
+ assert.equal(result.engine_mode,"deterministic_fallback");
  assert.equal(result.completed_workstreams,4);
  assert.ok(result.assets.length>=4);
  assert.ok(result.assets.every(asset=>asset.provenance.source_refs.length>0));
  assert.ok(result.assets.every(asset=>asset.provenance.source_refs.every(ref=>ref.lead_id==="lead-a")));
  assert.ok(result.steps.every(step=>step.model==="deterministic"));
- assert.ok(result.supervisor.checks.some(item=>item.includes("No external model calls")));
+ assert.ok(result.supervisor.checks.some(item=>item.includes("source-reference verification")));
  assert.equal(result.assets.find(asset=>asset.asset_type==="revenue_operations_memo").lead_id,null);
 });
 
@@ -67,6 +67,7 @@ test("no pipeline records returns an explicit insufficient-data result without m
  assert.equal(result.job_status,"completed");
  assert.equal(result.readiness,"insufficient_data");
  assert.equal(result.model,"deterministic");
+ assert.equal(result.engine_mode,"deterministic_fallback");
  assert.equal(result.workstream_count,0);
  assert.equal(result.assets.length,0);
 });
@@ -100,4 +101,59 @@ test("revenue review compiles a deterministic memo from recorded outcomes",async
  assert.ok(memo.provenance.source_refs.some(ref=>ref.lead_id==="lead-a"&&ref.field==="outcome_type"));
  assert.ok(memo.provenance.source_refs.some(ref=>ref.lead_id==="lead-b"&&ref.field==="outcome_type"));
  assert.ok(memo.content_markdown.includes("verified"));
+});
+
+test("model-backed Central Intelligence plans dependencies and dispatches verified specialist agents",async()=>{
+ const input=fullEvidence();
+ const calls=[];
+ const adapter={
+  model:"custom-reasoning-model",provider:"test-provider",
+  async complete({system,input:payload}){
+   calls.push({system,payload});
+   if(system.includes("supervisory planner")){
+    return {tasks:[
+     {id:"diagnostics",agent_key:"pipeline_diagnostics",depends_on:[],effect:"internal_artifact"},
+     {id:"strategy",agent_key:"opportunity_strategy",depends_on:["diagnostics"],effect:"internal_artifact"},
+     {id:"continuity",agent_key:"customer_continuity",depends_on:["diagnostics"],effect:"internal_artifact"},
+     {id:"revenue",agent_key:"revenue_review",depends_on:["diagnostics"],effect:"internal_artifact"}
+    ]};
+   }
+   const key=payload.task.agent_key;
+   if(key==="pipeline_diagnostics")return {summary:"Reviewed the source pipeline.",findings:[],assets:[{asset_type:"pipeline_exception_report",title:"Verified pipeline review",content_markdown:"Source-backed diagnostics.",lead_id:null,source_refs:[{lead_id:"lead-a",field:"stage"}]}]};
+   if(key==="opportunity_strategy")return {summary:"Prepared opportunity strategy.",findings:[],assets:[{asset_type:"opportunity_action_brief",title:"Opportunity action brief",content_markdown:"Internal next step based on verified proposal.",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"stage"}]}]};
+   if(key==="customer_continuity")return {summary:"Prepared continuity review.",findings:[],assets:[{asset_type:"contact_readiness_brief",title:"Contact readiness",content_markdown:"Review recorded activity before contact.",lead_id:"lead-a",source_refs:[{lead_id:"lead-a",field:"activity_type"}]}]};
+   throw new Error("Unexpected agent key "+key);
+  }
+ };
+ const result=await runNodusOperatingCycle({
+  workspaceId:"workspace-a",objective:"Improve revenue operations",...input,
+  businessProfile:{company:"Northstar",industry:"Wholesale"},modelAdapter:adapter,
+  now:"2026-12-14T00:00:00.000Z"
+ });
+ assert.equal(result.job_status,"completed");
+ assert.equal(result.engine_mode,"provider_backed");
+ assert.equal(result.planner.mode,"model_planned");
+ assert.equal(result.completed_workstreams,4);
+ assert.equal(calls.length,4);
+ assert.ok(calls.some(call=>call.payload.dependencies?.diagnostics));
+ assert.ok(result.assets.some(asset=>asset.asset_type==="revenue_operations_memo"));
+ assert.ok(result.assets.every(asset=>asset.provenance.verification==="independent_source_reference_validation"));
+});
+
+test("model-backed specialist output with fabricated source references is rejected",async()=>{
+ const adapter={
+  model:"custom-model",provider:"test",
+  async complete({system}){
+   if(system.includes("supervisory planner"))return {tasks:[{id:"diagnostics",agent_key:"pipeline_diagnostics",depends_on:[],effect:"internal_artifact"}]};
+   return {summary:"Unsupported",findings:[],assets:[{asset_type:"pipeline_exception_report",title:"Fabricated",content_markdown:"Unsupported claim.",lead_id:null,source_refs:[{lead_id:"foreign-lead",field:"stage"}]}]};
+  }
+ };
+ const result=await runNodusOperatingCycle({
+  workspaceId:"workspace-a",objective:"Review pipeline",
+  leads:[{id:"lead-a",stage:"proposal"}],activities:[],outcomes:[],
+  deterministicReview:{proposals:[]},modelAdapter:adapter
+ });
+ assert.equal(result.failed_workstreams,1);
+ assert.equal(result.assets.length,0);
+ assert.equal(result.steps[0].status,"failed");
 });
