@@ -58,18 +58,23 @@ Recovery endpoint: `POST /api/customer/sales/agent/jobs/recover` with the worksp
 
 ## Provider configuration
 
-The primary inference path uses the existing Cloudflare AI binding with the non-Meta Qwen model `@cf/qwen/qwen3.8-27b`. The adapter accepts only the approved `@cf/qwen/*` model family for this binding and rejects external model/provider identifiers containing `meta` or `llama`.
+Inference is an explicit, replaceable dependency. The runtime uses an OpenAI-compatible chat-completions adapter and does not bind to Cloudflare Workers AI or silently fall back to a platform-hosted model.
 
-An optional OpenAI-compatible provider can be configured with:
+Required deployment secrets:
 
 - `NODUS_MODEL_API_KEY`
 - `NODUS_MODEL_NAME`
-- Optional `NODUS_MODEL_BASE_URL`
-- Optional `NODUS_MODEL_PROVIDER`
 
-The external provider takes precedence when configured. Otherwise, the existing `AI` binding uses the configured Qwen model. NODUS owns planning, agent roles, permissions, task state, verification and deliverable persistence; the inference model is replaceable.
+Optional deployment variables:
 
-Automated tests mock inference. No live model request was made during this verification run. Live inference is metered and should be exercised only with the account owner's authorization.
+- `NODUS_MODEL_BASE_URL` (defaults to the OpenAI-compatible `https://api.openai.com/v1` endpoint)
+- `NODUS_MODEL_PROVIDER` (provider label used in execution provenance)
+
+The adapter rejects model/provider identifiers containing `meta` or `llama`. If the required credentials are absent or invalid, provider-backed public and general workspace intelligence fail closed with a configuration error. Supported deterministic sales workstreams may still run and are explicitly labelled deterministic.
+
+NODUS owns planning, agent roles, permissions, task state, dependency scheduling, lease-fenced checkpoints, recovery, verification and deliverable persistence. The provider supplies inference only; it does not own the agent system.
+
+Automated tests mock inference. No live model request was made during this verification run. Live inference is metered and must be tested only with the account owner's authorization. Never put provider credentials in source control or chat messages.
 
 ## Deployment separation
 
