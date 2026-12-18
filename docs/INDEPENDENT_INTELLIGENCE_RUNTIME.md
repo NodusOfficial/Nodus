@@ -72,7 +72,7 @@ No Meta model identifier is used by the new Pages runtime. If provider configura
 - Production Pages D1: `nodus-official`.
 - Preview Pages D1: `nodus-preview` (isolated from production).
 - The preview database has the current D1 schema through migration 0023.
-- Production migration 0021 and 0023 still require application before production recovery/commitment functionality is enabled.
+- Production D1 migrations 0021 and 0023 have been applied. The production database still has no provisioned customer accounts, workspaces, operating jobs or deliverable assets.
 
 The preview binding must remain isolated. Do not test preview jobs against the production D1 database.
 
