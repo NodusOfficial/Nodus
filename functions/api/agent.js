@@ -1,6 +1,6 @@
 import { isAdmin, json } from "../_lib/admin.js";
 
-const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const MODEL = "@cf/qwen/qwen3.8-27b";
 
 export async function onRequestPost({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
