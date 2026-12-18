@@ -131,8 +131,6 @@ const BRIEFING_ANALYSIS_VERSION = "1.0.0";
 
 async function handleBriefingAnalysis(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, { allow: "POST" });
-  const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1400 });
-  if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable briefing analysis." }, 503);
   const authorization = request.headers.get("Authorization") || "";
   if (!authorization.startsWith("Bearer ") || authorization.length < 20) {
     return json({ error: "A valid signed-in workspace session is required." }, 401);
@@ -179,7 +177,9 @@ async function handleBriefingAnalysis(request, env) {
     const contentText = JSON.stringify(briefing.content || {});
     if (contentText.length > 24000) return json({ error: "This briefing exceeds the safe analysis context limit." }, 413);
     const sourceIds = collectBriefingSourceIds(briefing.content || {});
-    if (!sourceIds.length) return json({ error: "This briefing contains no attributable source records. AI interpretation was withheld." }, 422);
+    if (!sourceIds.length) return json({ error: "This briefing contains no attributable source records. NODUS interpretation was withheld." }, 422);
+    const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1400 });
+    if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable briefing analysis." }, 503);
 
     let parsed;
     try {
@@ -226,7 +226,7 @@ async function handleBriefingAnalysis(request, env) {
     return json({ ok: true, cached: false, analysis_record: analysisRecord }, 201);
   } catch (error) {
     console.error("NODUS briefing analysis failed", String(error?.message || error).slice(0, 160));
-    return json({ error: "AI analysis failed. The original evidence-backed briefing remains available and unchanged." }, 503);
+    return json({ error: "NODUS analysis failed. The original evidence-backed briefing remains available and unchanged." }, 503);
   }
 }
 
