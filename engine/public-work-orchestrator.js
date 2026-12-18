@@ -93,16 +93,16 @@ function validateDeliverable(output, material) {
     }
   }
   if (used.size!==claims.size) return {ok:false,reason:"Every deliverable claim must appear in exactly one verified section"};
-  const render=(items,empty)=>items.length?items.map(item=>"- "+item.statement).join("\\n"): "- "+empty;
+  const render=(items,empty)=>items.length?items.map(item=>"- "+item.statement).join("\n"): "- "+empty;
   const evidence=sections.evidence.flatMap(item=>item.evidence_quotes.map(quote=>"- \\""+quote+"\\""));
   const markdown=[
     "## Summary",render(sections.summary,"No supported summary claim was supplied."),
-    "## Evidence",evidence.length?evidence.join("\\n"):"- No directly quoted factual evidence was supplied.",
+    "## Evidence",evidence.length?evidence.join("\n"):"- No directly quoted factual evidence was supplied.",
     "## Interpretation",render(sections.interpretation,"No additional inference or assumption is stated."),
     "## Unknowns",render(sections.unknowns,"No explicit unknowns were identified."),
     "## Next steps",render(sections.next_steps,"No next step is recommended from the supplied material."),
     "## Limitations",render(sections.limitations,"This report uses only the submitted material. No external records or live systems were checked.")
-  ].join("\\n\\n");
+  ].join("\n\n");
   return {ok:true,normalized_output:{result_markdown:markdown,claims:[...claims.values()]},evidence:[
     "Required report sections generated deterministically from validated claims",
     "Every factual claim contains an exact excerpt found in the supplied material",
