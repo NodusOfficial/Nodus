@@ -110,7 +110,7 @@ function validateDeliverable(output, material) {
   ]};
 }
 
-export async function runPublicMicroWork({task,input,modelAdapter}={}) {
+export async function runPublicMicroWork({task,input,modelAdapter,tenantId="public-stateless",onTask,onPlan,planOverride,initialReceipts=[]}={}) {
   const taskKey=String(task||"").trim();
   const material=text(input,8000);
   if (!Object.hasOwn(TASK_INSTRUCTIONS,taskKey)) throw new Error("Unsupported public work type");
@@ -181,8 +181,9 @@ export async function runPublicMicroWork({task,input,modelAdapter}={}) {
     ]};
   };
   const run=await orchestrateObjective({
-    tenantId:"public-stateless",objective:TASK_INSTRUCTIONS[taskKey],
-    context:{task:taskKey,material,retention:"stateless"},planner,agents,
+    tenantId,objective:TASK_INSTRUCTIONS[taskKey],
+    context:{task:taskKey,material,retention:tenantId==="public-stateless"?"stateless":"workspace"},
+    planner,agents,onTask,onPlan,planOverride,initialReceipts,
     maxConcurrency:2,maxAttempts:2
   });
   if(run.status!=="completed")throw new Error("NODUS specialist execution did not complete: "+run.status);
@@ -197,7 +198,7 @@ export async function runPublicMicroWork({task,input,modelAdapter}={}) {
       "The analyst separated supplied facts from interpretation.",
       "The critic reviewed the analysis for unsupported claims and missing caveats.",
       "The deliverable passed deterministic section, claim-type and exact-source-excerpt checks.",
-      "No external action was executed and no public task material was persisted."
+      tenantId==="public-stateless"?"No external action was executed and no public task material was persisted.":"No external action was executed; workspace persistence is managed by the authenticated route."
     ]},
     receipts:run.receipts.map(item=>({agent_key:item.agent_key,status:item.status,attempts:item.attempts,verification:item.verification?.evidence||[]}))
   };
