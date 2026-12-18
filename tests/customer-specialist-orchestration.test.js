@@ -217,7 +217,8 @@ test("workspace intelligence recovery restores verified specialist checkpoints a
   assert.equal(recovered.data.recovered,true);
   assert.equal(recovered.data.status,"completed");
   assert.equal(recovered.data.execution.persisted,true);
-  assert.equal(recovered.data.assets?.length,undefined);
+  assert.ok(recovered.data.asset);
+  assert.equal(recovered.data.asset.asset_type,"intelligence_analyze");
   assert.equal(inferenceCalls,0);
   const saved=sqlite.prepare("SELECT j.status,s.recovery_count FROM customer_agent_jobs j JOIN customer_agent_job_state s ON s.job_id=j.id WHERE j.id=?").get(jobId);
   assert.equal(saved.status,"completed");
