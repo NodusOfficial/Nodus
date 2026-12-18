@@ -18,6 +18,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customer=await read("customer.html");
  const customerSales=await read("customer-sales.html");
  const customerImport=await read("customer-sales-import.js");
+ const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
  assert.match(page,/<title>NODUS — Revenue pipeline integrity/);
  assert.match(page,/REVENUE PIPELINE INTEGRITY SYSTEM/);
@@ -38,7 +39,9 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(customer,/api\/customer\/accept-invite/);
  assert.match(customer,/api\/customer\/login/);
  assert.match(customerSales,/type="module"/);
- assert.match(customerSales,/customer-sales-import\.js/);
+ assert.match(customerSales,/customer-sales-import-loader\.js/);
+ assert.match(customerImportLoader,/import \{ parseSalesLeadCsv \} from "\/customer-sales-import\.js"/);
+ assert.match(customerImportLoader,/window\.parseSalesLeadCsv/);
  assert.match(customerSales,/api\/customer\/sales\/agent\/operate/);
  assert.match(customerImport,/export function parseSalesLeadCsv/);
  assert.match(build,/toString\("base64"\)/);
@@ -110,7 +113,7 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"customer.html"','"customer-sales.html"','"customer-sales-import.js"','"customer-workspace.css"','"customer-workspace-ui.js"','"customers.html"','"sales.html"','"billing.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
+ for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"customer.html"','"customer-sales.html"','"customer-sales-import.js"','"customer-sales-import-loader.js"','"customer-workspace.css"','"customer-workspace-ui.js"','"customers.html"','"sales.html"','"billing.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
  for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"billing.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
