@@ -17,6 +17,14 @@ NODUS is open to use before it is sold as a continuous operating service.
 
 The public workbench is a real inference and persistence path, not a synthetic-data demonstration. Its temporary guest asset is not persistent organisational memory. The separate synthetic operating-cycle page remains labelled as a synthetic demonstration and must never be presented as a live customer result.
 
+## Deployment environment separation
+
+- Cloudflare Pages project: `nodus-official`, connected to this repository with `main` as the production branch.
+- Production Pages Functions bind `LEADS_DB` to the `nodus-official` D1 database.
+- Preview Pages Functions bind `LEADS_DB` to the separate `nodus-preview` D1 database.
+- The preview branch allowlist is explicit; `codex/nodus-uno-implementation-20261218` is enabled for this implementation's isolated preview validation.
+- The guest evidence migration is present in production and has been applied to preview. No production schema mutation was required for this implementation slice.
+
 ## Runtime architecture
 
 - **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
