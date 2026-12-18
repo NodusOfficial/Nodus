@@ -125,7 +125,7 @@ test("the public product site explains its system and trust boundaries",async()=
  const page=await read("index.html");
  assert.match(page,/central coordinator/);
  assert.match(page,/evidence-backed priorities/);
- assert.match(page,/NOT CLAIMED AS LIVE/);
+ assert.match(page,/ENGINEERING IN PROGRESS/);
  assert.match(page,/business integrations/);
  assert.match(page,/Evidence and permissions are checked/);
 });
@@ -151,7 +151,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
  assert.match(workflow,/NODUS \/ RESEARCH NOTEBOOK/);
- assert.match(workflow,/One coordinator/);
+ assert.match(workflow,/central coordinator/);
 });
 
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
