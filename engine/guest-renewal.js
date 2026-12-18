@@ -115,10 +115,10 @@ export async function handleGuestRenewal(request,env){
  if(!["GET","POST","PATCH"].includes(request.method))return json({error:"Method not allowed"},405);
  const origin=request.headers.get("Origin");
  if(origin){try{if(new URL(origin).host!==new URL(request.url).host)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
- if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const db=env.LEADS_DB||env.NODUS_DB;if(!db)return json({error:"Guest intelligence is temporarily unavailable"},503);
  if(request.method==="GET"){try{return await readGuestAsset(request,db)}catch{return json({error:"Guest asset could not be loaded"},503)}}
  if(request.method==="PATCH"){try{return await updateGuestAsset(request,db)}catch(error){console.error("NODUS guest asset update failed",String(error?.message||error).slice(0,180));return json({error:"Guest asset update failed"},503)}}
+ if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return json({error:"Request too large"},413);
  let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}
  if(raw.length>9000)return json({error:"Request too large"},413);
@@ -145,7 +145,7 @@ export async function handleGuestRenewal(request,env){
    db.prepare("INSERT INTO guest_intelligence_sessions (id,token_hash,ip_hash,status,created_at,last_seen_at,expires_at) VALUES (?,?,?,'active',?,?,?)").bind(sessionId,await sha(sessionToken),ipHash,createdAt,createdAt,expiresAt),
    db.prepare("INSERT INTO guest_operational_assets (id,guest_session_id,asset_type,purpose,reported_objective,reported_context,relationships_json,operations_json,history_json,interpretation_json,verification_status,version,created_at,updated_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,'unverified',1,?,?,?)").bind(assetId,sessionId,assetType,purpose,objective,context,JSON.stringify(relationships),JSON.stringify(operations),JSON.stringify(history),JSON.stringify(interpretation),createdAt,createdAt,expiresAt)
   ]);
-  const saved=await db.prepare("SELECT id,asset_type,purpose,reported_objective,reported_context,customer_id,contract_id,renewal_date,contract_value,commitments_json,evidence_ids_json,risk_ids_json,action_ids_json,approval_ids_json,outcome_ids_json,relationships_json,operations_json,history_json,outcomes_json,interpretation_json,verification_status,maintenance_policy_id,version,created_at,updated_at,expires_at FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,sessionId).first();
+  const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,sessionId).first();
   if(!saved)return json({error:"The guest asset could not be verified after creation."},503);
   return json({ok:true,session_token:sessionToken,session_expires_at:expiresAt,asset:{
    ...guestAsset(saved),
