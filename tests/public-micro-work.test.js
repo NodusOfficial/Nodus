@@ -37,7 +37,7 @@ test("anonymous public micro-work runs a bounded task without a session",async()
   assert.equal(body.execution.persisted,false);
   assert.equal(body.execution.external_actions,false);
   assert.ok(invocation);
-  assert.equal(invocation.model,"@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+  assert.equal(invocation.model,"@cf/qwen/qwen3.8-27b");
   assert.match(invocation.payload.messages[1].content,/TASK: analyze/);
 });
 
