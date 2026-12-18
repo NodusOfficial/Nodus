@@ -22,7 +22,7 @@ test("the NODUS homepage is public while the live workbench and private workspac
   assert.equal(home.status, 200);
   const homeHtml = await home.text();
   assert.match(homeHtml, /REVENUE PIPELINE INTEGRITY SYSTEM/);
-  assert.match(homeHtml, /LIVE TASK SERVICE/);
+  assert.match(homeHtml, /GUEST ASSET CREATION/);
   assert.match(homeHtml, /id="work-form"/);
   assert.doesNotMatch(homeHtml, /secure sign-in|password recovery/i);
 
