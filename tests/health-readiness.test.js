@@ -13,5 +13,5 @@ test("public lead intake remains available without founder credentials when D1 i
 test("health keeps privileged and customer capabilities gated without secrets",async()=>{
  const tables=["customer_accounts","customer_workspaces","customer_invitations","customer_sessions","customer_requests","customer_updates","customer_password_resets","customer_account_events","customer_sales_leads","customer_sales_activities","customer_sales_agent_settings","customer_sales_agent_runs","customer_sales_tasks","billing_orders","billing_subscriptions","customer_entitlements","paypal_webhook_events"];
  const response=await worker.fetch(new Request("https://nodus.example/api/health"),{LEADS_DB:database(tables),AI:{}});
- const body=await response.json();assert.equal(body.capabilities.publicMicroWork,false);assert.equal(body.capabilities.publicUsageProtection,true);assert.equal(body.capabilities.accountRequired,false);assert.equal(body.capabilities.clientAccessRequired,false);
+ const body=await response.json();assert.equal(body.capabilities.publicMicroWork,true);assert.equal(body.capabilities.nativeCommitmentIntelligence,true);assert.equal(body.capabilities.externalModelDependency,false);assert.equal(body.capabilities.publicUsageProtection,true);assert.equal(body.capabilities.accountRequired,false);assert.equal(body.capabilities.clientAccessRequired,false);
 });
