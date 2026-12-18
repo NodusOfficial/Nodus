@@ -1,4 +1,4 @@
-name: NODUS public workbench monitor
+name: Sovreth native commitment production monitor
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nodus-public-workbench-monitor
+  group: sovreth-native-commitment-monitor
   cancel-in-progress: true
 
 jobs:
@@ -66,14 +66,14 @@ jobs:
           fetch_page "/control" /tmp/nodus-monitor/control.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/home.html
           grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
-          grep -Fq 'SYSTEM IN DEVELOPMENT' /tmp/nodus-monitor/home.html
-          grep -Fq 'connected operating system is still in development' /tmp/nodus-monitor/home.html
+          grep -Fq 'CONTROLLED PREVIEW' /tmp/nodus-monitor/home.html
+          grep -Fq 'current controlled preview identifies explicit obligations' /tmp/nodus-monitor/home.html
           grep -Fq 'ILLUSTRATIVE VIEW' /tmp/nodus-monitor/home.html
           grep -Fq 'NOT A LIVE WORKSPACE' /tmp/nodus-monitor/home.html
-          grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/home.html
-          grep -Fq 'has not yet deployed an independently trained foundation model' /tmp/nodus-monitor/work.html
+          grep -Fq 'deterministic commitment engine' /tmp/nodus-monitor/home.html
+          grep -Fq 'NO EXTERNAL MODEL CALLS' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
-          grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
+          ! grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
           grep -Fq 'SOVRETH' /tmp/nodus-monitor/work.html
           grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
@@ -82,7 +82,7 @@ jobs:
           grep -Fq 'id="form-status"' /tmp/nodus-monitor/contact.html
           grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
-          grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/work.html
+          grep -Fq 'SOURCE-TRACED' /tmp/nodus-monitor/work.html
           if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
             echo "::error::The public homepage must not be a private login screen."
             exit 1
@@ -98,7 +98,7 @@ jobs:
           const caps = health.capabilities || {};
           const required = ["publicMicroWork", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified"];
           const missing = required.filter((key) => caps[key] !== true);
-          if (health.mode !== "open-public-micro-work" || health.status !== "public-micro-work-available" || missing.length) {
+          if (health.mode !== "native_commitment_intelligence" || health.status !== "native-commitment-intelligence-available" || missing.length || caps.externalModelDependency !== false) {
             console.error(JSON.stringify({status:health.status,mode:health.mode,missing,capabilities:caps},null,2));
             process.exit(1);
           }
@@ -106,7 +106,7 @@ jobs:
             console.error("The public task release must not claim continuity, integrations or external execution.");
             process.exit(1);
           }
-          console.log("PASS health: live AI binding and public usage protection are available; continuity remains outside this release.");
+          console.log("PASS health: native commitment engine and usage protection are available; no external model is required.");
           NODE
       - name: Run one real public micro-task
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -114,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
-          code="$(curl --silent --show-error --output /tmp/nodus-task.json --write-out '%{http_code}' --request POST "$base/api/public/work" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"task":"summarize","input":"A wholesale supplier receives orders from retailers. Some orders have incomplete delivery dates. The operations team reviews exceptions each morning and contacts the relevant account owner before changing the schedule."}')"
+          code="$(curl --silent --show-error --output /tmp/nodus-task.json --write-out '%{http_code}' --request POST "$base/api/public/work" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"task":"commitment_review","input":"We promised the revised quotation by tomorrow, owner Maya Chen.","time_zone":"Asia/Kolkata"}')"
           if [ "$code" != "200" ]; then
             echo "::error::A real NODUS public task failed with HTTP $code."
             cat /tmp/nodus-task.json
@@ -123,10 +123,10 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const result = JSON.parse(readFileSync("/tmp/nodus-task.json", "utf8"));
-          if (result.ok !== true || typeof result.result !== "string" || !result.result.trim() || result.execution?.persisted !== false || result.execution?.external_actions !== false) {
+          if (result.ok !== true || result.task !== "commitment_review" || result.analysis?.commitments?.length !== 1 || result.analysis.commitments[0].owner !== "Maya Chen" || result.execution?.external_model_calls !== 0 || result.execution?.persisted !== false || result.execution?.external_actions !== false) {
             console.error("Public micro-task response failed its result and statelessness contract.");
             process.exit(1);
           }
-          console.log("PASS live public task: " + result.execution.service + " / " + result.execution.model);
+          console.log("PASS live public task: " + result.execution.service + " / " + result.execution.mode);
           console.log("PASS non-persistence and no external actions confirmed.");
           NODE
