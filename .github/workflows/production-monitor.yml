@@ -142,7 +142,7 @@ jobs:
           set -euo pipefail
           base="https://nodus-official.pages.dev"
           code="$(curl --silent --show-error --output /tmp/nodus-guest-asset.json --write-out '%{http_code}' --request POST "$base/api/guest/renewal" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"asset_type":"business_work_assessment","objective":"Production smoke test: confirm a synthetic operational assessment can be saved without customer data.","context":"Automated deployment verification only."}')"
-          if [ "$code" != "200" ]; then
+          if [ "$code" != "201" ]; then
             echo "::error::Guest operational asset creation failed with HTTP $code."
             cat /tmp/nodus-guest-asset.json
             exit 1
