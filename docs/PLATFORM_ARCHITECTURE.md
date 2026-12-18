@@ -6,7 +6,7 @@
 
 ## 1. System purpose
 
-NODUS is a business operating intelligence and supervised execution system. It connects structured business context, deterministic operational analysis, bounded AI-assisted interpretation, human-controlled authority and auditable internal work.
+NODUS is a business reality and supervised execution system. It connects structured business context, native deterministic domain reasoning, human-controlled authority and auditable internal work.
 
 The architecture is platform-independent at the product level. The current product slice focuses on business context, sales operations, customer workspaces, internal tasks and evidence-backed recommendations. A universal business operating system is the product direction, not a claim that every business domain or connector is implemented today.
 
@@ -29,7 +29,7 @@ The architecture is platform-independent at the product level. The current produ
 | Identity and tenancy | Accounts, sessions, invitations, entitlements and workspace authority | Customer account/session tables and server-side session checks |
 | Business context | Leads, activities, tasks, customer requests, updates and operating records | D1 relational tables |
 | Data plane | Import, validation, profiling and persisted records | CSV-derived profiling and D1; bounded request size |
-| Intelligence | Deterministic signals, decision pipeline and bounded AI interpretation | engine/sales-agent.js, engine/pipeline.js, optional Workers AI |
+| Intelligence | Native deterministic commitment reasoning, specialist rules and evidence-linked assets | engine/model-uno.js, engine/briefing-analysis.js, engine/specialist-agents.js, engine/pipeline.js |
 | Workflow runtime | Agent runs, proposals, approvals and internal task mutations | Internal task operations and separate scheduled sales Worker |
 | Governance | Permissions, rate limits, audit, export and lifecycle controls | L1/L2/L3 policy primitives, request limits, audit records and customer lifecycle APIs |
 
@@ -40,7 +40,7 @@ The architecture is platform-independent at the product level. The current produ
 - Cloudflare Pages serves the static application. The production build command is npm run build, which embeds the current public assets into _worker.js before deployment.
 - _worker.js is the advanced-mode Worker entry and API router.
 - LEADS_DB is the D1 binding for operational, customer and billing data.
-- AI is an optional Workers AI binding.
+- No external model-inference binding or API key is required by the current native runtime.
 - NODUS_ADMIN_TOKEN is a server-side secret for founder-controlled operations and related request protection.
 - NODUS_APP_URL identifies the canonical application origin.
 - `NODUS_PAYPAL_ME_URL` is a public HTTPS PayPal.Me destination configured as a Cloudflare Pages variable. The billing page and reference-submission API remain disabled until it is valid. PayPal API checkout is not enabled.
@@ -62,7 +62,7 @@ R2, Queues, Workflows, external CRM connectors, outbound communication providers
 3. Founder routes validate the founder credential. Customer routes resolve the session token and re-check account, workspace and entitlement state.
 4. Tenant-owned reads and writes use the server-derived workspace ID.
 5. Deterministic services load relevant records and compute operational signals.
-6. Optional AI receives bounded context for interpretation only; customer-facing message generation is disabled in the current release. Model output is untrusted.
+6. Native deterministic engines analyse explicit business signals and structured records. No external model API is called. Missing or ambiguous facts remain unresolved.
 7. The application validates proposed output, evidence references and action policy.
 8. An allowed internal action is executed only within the current permission boundary.
 9. The persisted result is checked and the run/audit record is updated.
@@ -84,7 +84,7 @@ engine/pipeline.js implements a traced 12-stage pipeline:
 11. Record the outcome.
 12. Update typed memory.
 
-The pipeline is a decision and governance structure, not permission for arbitrary tools. engine/permissions.js defines L1/L2/L3 boundaries; unknown actions default to L3. L3 requires an explicit unexpired grant and per-execution approval. Current execution remains limited to internal task operations.
+The pipeline is a decision and governance structure, not permission for arbitrary tools. No third-party model inference participates in the current execution path. engine/permissions.js defines L1/L2/L3 boundaries; unknown actions default to L3. L3 requires an explicit unexpired grant and per-execution approval. Current execution remains limited to internal task operations.
 
 ## 7. Identity, tenant and data boundaries
 
@@ -99,9 +99,11 @@ The pipeline is a decision and governance structure, not permission for arbitrar
 
 The current schema is defined by migrations 0001, 0003–0013 and 0015–0018. Migration 0018 defines the tenant-scoped revenue outcome ledger; outcomes remain operator-recorded unless a separate source-verification process establishes otherwise. Migration docs/future/0014_workspace_sales_operations.sql is a reserved alternative workspace_* model and must not be applied to the current production data path until its API layer is implemented and migrated.
 
-## 8. Intelligence and model boundary
+## 8. Native intelligence and model boundary
 
-Deterministic application logic owns numeric calculations, priority rules, entitlement checks, permissions and state transitions. Workers AI is optional and advisory. Model output must be schema-validated, constrained to supplied evidence and treated as untrusted input. It cannot grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
+The current operational core does not call Meta, Llama, Workers AI, OpenAI, Anthropic or another hosted inference service. The native engine in engine/model-uno.js performs specialised deterministic commitment extraction, source-span preservation, explicit owner extraction, timezone-aware deadline interpretation, status classification and risk triage. engine/briefing-analysis.js and engine/specialist-agents.js provide deterministic source-linked analysis. This is a specialised operational reasoning system, not a trained general-purpose foundation model.
+
+Deterministic application logic owns calculations, priority rules, entitlement checks, permissions and state transitions. Unknown owners, ambiguous dates, unsupported values and unverified outcomes remain unknown. A candidate is not a persisted commitment until an authorised operator approves it. No engine can grant permissions, choose another tenant, mark an unverified result as complete or bypass human approval.
 
 ## 9. Current execution boundary
 
