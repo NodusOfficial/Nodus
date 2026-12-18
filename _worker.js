@@ -1562,6 +1562,124 @@ async function handleApi(request, env) {
         return json({ok:true,run_id:id,status:"completed",model,evidence_count:leads.length,task_count:taskCount,report,created_at:now});
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
+    if((path==="/api/customer/intelligence/work"||path==="/api/customer/intelligence/jobs/recover")&&method==="POST"){
+      const recovering=path==="/api/customer/intelligence/jobs/recover";
+      let body;try{body=await readJson(request,12000)}catch(error){return json({error:error.message},400)}
+      const rate=await enforceRateLimit(request,db,"customer-intelligence-work",5,60*60*1000);
+      if(rate.unavailable)return json({error:"Workspace intelligence rate protection is unavailable"},503);
+      if(!rate.allowed)return json({error:"Workspace intelligence allowance reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+      const modelAdapter=createNodusModelAdapter(env,{maxTokens:1800});
+      if(!modelAdapter)return json({error:"NODUS model provider is not configured. No intelligence job was started."},503);
+      const createdAt=new Date().toISOString();
+      let jobId=globalThis.crypto.randomUUID(),leaseToken=globalThis.crypto.randomUUID();
+      let task="",input="",planOverride=null,initialReceipts=[];
+      if(recovering){
+        const requestedJobId=typeof body.job_id==="string"?body.job_id.trim():"";
+        if(!requestedJobId||requestedJobId.length>80)return json({error:"A valid job_id is required"},400);
+        let job,state;
+        try{
+          [job,state]=await Promise.all([
+            db.prepare("SELECT id,workspace_id,objective,status,model FROM customer_agent_jobs WHERE id=? AND workspace_id=?").bind(requestedJobId,customer.workspace_id).first(),
+            db.prepare("SELECT snapshot_json,plan_json,lease_token,heartbeat_at FROM customer_agent_job_state WHERE job_id=? AND workspace_id=?").bind(requestedJobId,customer.workspace_id).first()
+          ]);
+        }catch{return json({error:"Workspace recovery storage is unavailable. Apply migration 0023."},503)}
+        if(!job||!state)return json({error:"Recoverable intelligence job was not found in this workspace"},404);
+        if(!["running","failed","partial_failure"].includes(job.status))return json({error:"Only interrupted or incomplete jobs can be recovered"},409);
+        const heartbeat=Date.parse(state.heartbeat_at||"");
+        if(Number.isFinite(heartbeat)&&heartbeat>Date.now()-20*60*1000)return json({error:"This job has a recent heartbeat and is not eligible for recovery yet"},409);
+        if(job.model!==modelAdapter.model)return json({error:"The original model must be configured before this job can resume"},503);
+        try{
+          const claim=await db.prepare("UPDATE customer_agent_job_state SET lease_token=?,heartbeat_at=?,recovery_count=recovery_count+1,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=? AND heartbeat_at=?")
+            .bind(leaseToken,createdAt,createdAt,requestedJobId,customer.workspace_id,state.lease_token,state.heartbeat_at).run();
+          if(!claim.meta?.changes)return json({error:"Another recovery worker claimed this job. Refresh its status."},409);
+          const snapshot=JSON.parse(state.snapshot_json);
+          task=String(snapshot.task||"");
+          input=String(snapshot.input||"");
+          if(!["analyze","summarize","compare","plan","extract","classify"].includes(task)||!input||input.length>8000)throw new Error("Saved intelligence input is invalid");
+          const savedPlan=JSON.parse(state.plan_json||"[]");
+          if(!Array.isArray(savedPlan))throw new Error("Saved intelligence plan is invalid");
+          planOverride=savedPlan.length?savedPlan:null;
+          const checkpoints=await db.prepare("SELECT task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at FROM customer_agent_task_checkpoints WHERE job_id=? AND workspace_id=?")
+            .bind(requestedJobId,customer.workspace_id).all();
+          initialReceipts=(checkpoints.results||[]).filter(item=>item.status==="succeeded").map(item=>{
+            let output={},verification={};
+            try{output=JSON.parse(item.output_json||"{}")}catch{}
+            try{verification=JSON.parse(item.verification_json||"{}")}catch{}
+            return {task_id:item.task_id,agent_key:item.agent_key,status:item.status,attempts:item.attempts,output,verification,started_at:item.started_at,completed_at:item.completed_at};
+          });
+          jobId=requestedJobId;
+          await db.prepare("UPDATE customer_agent_jobs SET status='running',completed_at='' WHERE id=? AND workspace_id=?").bind(jobId,customer.workspace_id).run();
+        }catch(error){return json({error:"Could not restore the saved intelligence checkpoint: "+String(error?.message||error).slice(0,180)},503)}
+      }else{
+        task=String(body.task||"").trim();
+        input=typeof body.input==="string"?body.input.trim():"";
+        if(!["analyze","summarize","compare","plan","extract","classify"].includes(task))return json({error:"Choose a supported intelligence task."},400);
+        if(!input||input.length>8000)return json({error:"Provide 1–8,000 characters of business material."},400);
+        try{
+          await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running',?,?, '{}',?,'')")
+            .bind(jobId,customer.workspace_id,"Workspace "+task+" request",modelAdapter.model,input.length,createdAt).run();
+          await db.prepare("INSERT INTO customer_agent_job_state (job_id,workspace_id,snapshot_json,plan_json,lease_token,heartbeat_at,recovery_count,last_error,updated_at) VALUES (?,?,?,'[]',?,?,0,'',?)")
+            .bind(jobId,customer.workspace_id,JSON.stringify({task,input}),leaseToken,createdAt,createdAt).run();
+        }catch{return json({error:"NODUS could not initialize a durable workspace intelligence job. Apply migrations 0020 and 0023."},503)}
+      }
+      const persistPlan=async tasks=>{
+        const now=new Date().toISOString();
+        const result=await db.prepare("UPDATE customer_agent_job_state SET plan_json=?,heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
+          .bind(JSON.stringify(tasks),now,now,jobId,customer.workspace_id,leaseToken).run();
+        if(!result.meta?.changes)throw new Error("NODUS intelligence job lease was lost before plan persistence");
+      };
+      const persistStep=async step=>{
+        const now=new Date().toISOString();
+        const verifiedOutput=step.verification?.normalized_output||{};
+        const checkpoint=await db.prepare("INSERT INTO customer_agent_task_checkpoints (job_id,workspace_id,task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(job_id,task_id) DO UPDATE SET status=excluded.status,attempts=excluded.attempts,output_json=excluded.output_json,verification_json=excluded.verification_json,error_text=excluded.error_text,started_at=excluded.started_at,completed_at=excluded.completed_at,updated_at=excluded.updated_at")
+          .bind(jobId,customer.workspace_id,step.task_id,step.agent_key,step.status,step.attempts,JSON.stringify(verifiedOutput),JSON.stringify(step.verification||{}),step.error||"",step.started_at||"",step.completed_at||"",now);
+        const heartbeat=await db.prepare("UPDATE customer_agent_job_state SET heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
+          .bind(now,now,jobId,customer.workspace_id,leaseToken);
+        await checkpoint.run();
+        const heartbeatResult=await heartbeat.run();
+        if(!heartbeatResult.meta?.changes)throw new Error("NODUS intelligence job lease was lost while persisting task progress");
+        if(step.status==="succeeded"||step.status==="failed"||step.status==="blocked"){
+          await db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+            .bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,step.status==="succeeded"?"completed":"failed",modelAdapter.model,JSON.stringify(verifiedOutput),step.error||"",step.started_at||createdAt,step.completed_at||now).run();
+        }
+      };
+      try{
+        const work=await runPublicMicroWork({
+          task,input,modelAdapter,tenantId:customer.workspace_id,onTask:persistStep,onPlan:persistPlan,
+          ...(planOverride?{planOverride,initialReceipts}:{})
+        });
+        const assetId=globalThis.crypto.randomUUID();
+        const assetType="intelligence_"+task;
+        const title=task.charAt(0).toUpperCase()+task.slice(1)+" report";
+        const provenance={
+          source_kind:"workspace_user_input",source_length:input.length,task,
+          model:modelAdapter.model,provider:modelAdapter.provider,
+          agents:work.receipts,verification:work.supervisor.checks,generated_at:createdAt
+        };
+        const output={task,summary:"Completed a three-specialist NODUS intelligence workflow.",agents_completed:work.execution.agents_completed,asset_id:assetId};
+        await db.batch([
+          db.prepare("UPDATE customer_agent_jobs SET status='completed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?")
+            .bind(JSON.stringify(output),new Date().toISOString(),jobId,customer.workspace_id),
+          db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)")
+            .bind(assetId,customer.workspace_id,jobId,"deliverable",assetType,title,"",work.result,JSON.stringify(provenance),createdAt)
+        ]);
+        const asset=await db.prepare("SELECT id,asset_type,title,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE id=? AND workspace_id=?")
+          .bind(assetId,customer.workspace_id).first();
+        let savedProvenance={};try{savedProvenance=JSON.parse(asset.provenance_json||"{}")}catch{}
+        return json({ok:true,job_id:jobId,status:"completed",recovered:recovering,asset:{...asset,provenance:savedProvenance},result:work.result,execution:{...work.execution,persisted:true},supervisor:work.supervisor,agents:work.receipts},201);
+      }catch(error){
+        const message=String(error?.message||"workspace intelligence execution failed").slice(0,300);
+        try{
+          await db.batch([
+            db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?")
+              .bind(JSON.stringify({error:message}),new Date().toISOString(),jobId,customer.workspace_id),
+            db.prepare("UPDATE customer_agent_job_state SET last_error=?,heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
+              .bind(message,new Date().toISOString(),new Date().toISOString(),jobId,customer.workspace_id,leaseToken)
+          ]);
+        }catch{}
+        return json({error:"NODUS could not complete and verify the workspace deliverable. The saved checkpoints can be recovered after the lease expires."},502);
+      }
+    }
     if((path==="/api/customer/sales/agent/operate"||path==="/api/customer/sales/agent/orchestrate"||path==="/api/customer/sales/agent/jobs/recover")&&method==="POST"){
       const recovering=path==="/api/customer/sales/agent/jobs/recover";
       const modelAdapter=createNodusModelAdapter(env,{maxTokens:2400});
