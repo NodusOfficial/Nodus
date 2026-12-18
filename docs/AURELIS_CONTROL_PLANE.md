@@ -6,7 +6,7 @@
 
 NODUS combines:
 - **Business reality:** commitments, customers, opportunities, projects, risks, evidence and outcomes.
-- **NODUS intelligence:** deterministic analysis, specialist interpretation, business memory and prioritisation.
+- **NODUS intelligence:** deterministic analysis, native deterministic interpretation, business memory and prioritisation.
 - **Execution:** proposed work, task orchestration, approvals and verified post-conditions.
 - **Aurelis:** organisation-scoped policy, autonomy tiers, action assessment and audit history.
 
