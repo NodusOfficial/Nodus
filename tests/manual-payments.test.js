@@ -44,9 +44,13 @@ test("invalid invitation cannot create a customer workspace",async()=>{
  const r=await worker.fetch(new Request("https://nodus.example/api/customer/accept-invite",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({invite_token:"b".repeat(48),name:"Client Owner",company:"Client Co",password:"long-secure-password"})}),{LEADS_DB:db});
  assert.equal(r.status,410);assert.equal(db.writes.some(x=>x.sql.includes("INSERT INTO customer_accounts")),false);
 });
-test("legacy customer activation is retained internally but no longer exposed as the public entry",async()=>{
+test("customer invitation and authenticated sales workspace are published",async()=>{
  const source=await readFile(new URL("../customer.html",import.meta.url),"utf8");
- assert.match(source,/Activate your private workspace/);assert.match(source,/accept-invite/);assert.doesNotMatch(source,/redeem-code|access code/i);
- const r=await worker.fetch(new Request("https://nodus.example/customer.html?invite=example"),{});const html=await r.text();
- assert.match(html,/NODUS — Intelligence workspace/);assert.match(html,/workspace\.js/);assert.doesNotMatch(html,/Activate your private workspace|accept-invite/);
+ assert.match(source,/Activate your private workspace/);assert.match(source,/accept-invite/);assert.match(source,/api\/customer\/login/);
+ const login=await worker.fetch(new Request("https://nodus.example/customer.html?invite=example"),{});
+ assert.equal(login.status,200);const loginHtml=await login.text();assert.match(loginHtml,/Activate your private workspace/);assert.match(loginHtml,/api\/customer\/accept-invite/);
+ const sales=await worker.fetch(new Request("https://nodus.example/customer-sales.html"),{});
+ assert.equal(sales.status,200);const salesHtml=await sales.text();assert.match(salesHtml,/Your sales operation/);assert.match(salesHtml,/customer-sales-import\.js/);assert.match(salesHtml,/api\/customer\/sales\/agent\/operate/);
+ const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
+ assert.equal(founder.status,200);assert.match(await founder.text(),/PRIVATE OPERATING COMMAND/);
 });
