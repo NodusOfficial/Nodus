@@ -1,50 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createNodusModelAdapter,createWorkersAIAdapter} from "../engine/model-adapter.js";
+import {createNodusModelAdapter,createOpenAICompatibleAdapter} from "../engine/model-adapter.js";
 
-test("Workers AI adapter uses the approved non-Meta Qwen model and parses its response field",async()=>{
+test("NODUS uses the explicitly configured replaceable inference provider",async()=>{
  let invocation;
- const adapter=createWorkersAIAdapter({
-  model:"@cf/qwen/qwen3.8-27b",maxTokens:400,
-  binding:{async run(model,options){invocation={model,options};return{response:'```json\n{"approved":true,"count":3}\n```'};}}
- });
- const output=await adapter.complete({system:"Return JSON.",input:{task:"analyze"},maxTokens:400});
- assert.equal(adapter.provider,"cloudflare-workers-ai");
- assert.equal(adapter.model,"@cf/qwen/qwen3.8-27b");
- assert.deepEqual(output,{approved:true,count:3});
- assert.equal(invocation.model,"@cf/qwen/qwen3.8-27b");
- assert.equal(invocation.options.max_tokens,400);
- assert.equal(invocation.options.messages[1].content,'{"task":"analyze"}');
-});
-
-test("Workers AI adapter rejects Meta or non-Qwen model identifiers",()=>{
- const binding={run:async()=>({response:"{}"})};
- assert.throws(()=>createWorkersAIAdapter({binding,model:"@cf/meta/llama-3.3-70b"}),/non-Meta Qwen/);
- assert.throws(()=>createWorkersAIAdapter({binding,model:"@cf/deepseek/deepseek-r1"}),/non-Meta Qwen/);
-});
-
-test("NODUS selects the Qwen Workers AI adapter when no external model key is configured",()=>{
- const adapter=createNodusModelAdapter({AI:{run:async()=>({response:'{"ok":true}'})}});
- assert.equal(adapter.provider,"cloudflare-workers-ai");
- assert.equal(adapter.model,"@cf/qwen/qwen3.8-27b");
-});
-
-test("NODUS refuses an explicitly configured Meta or Llama external model",()=>{
  const adapter=createNodusModelAdapter({
   NODUS_MODEL_API_KEY:"test-secret",
-  NODUS_MODEL_NAME:"meta-llama-3.3",
-  NODUS_MODEL_PROVIDER:"openai-compatible",
-  AI:{run:async()=>({response:'{"ok":true}'})}
- });
- assert.equal(adapter,null);
-});
-
-test("external non-Meta model configuration takes precedence over Workers AI",()=>{
- const adapter=createNodusModelAdapter({
-  NODUS_MODEL_API_KEY:"test-secret",
-  NODUS_MODEL_NAME:"test-model",
+  NODUS_MODEL_NAME:"unit-test-model",
   NODUS_MODEL_BASE_URL:"https://provider.example/v1",
-  AI:{run:async()=>({response:'{"ok":true}'})}
+  NODUS_MODEL_PROVIDER:"independent-provider"
+ });
+ assert.equal(adapter.provider,"independent-provider");
+ assert.equal(adapter.model,"unit-test-model");
+ const configured=createOpenAICompatibleAdapter({
+  baseUrl:"https://provider.example/v1",apiKey:"test-secret",model:"unit-test-model",
+  fetchImpl:async(url,options)=>{
+   invocation={url,options,payload:JSON.parse(options.body)};
+   return Response.json({choices:[{message:{content:'{"approved":true,"count":3}'}}]});
+  }
+ });
+ const output=await configured.complete({system:"Return JSON.",input:{task:"analyze"}});
+ assert.deepEqual(output,{approved:true,count:3});
+ assert.equal(invocation.url,"https://provider.example/v1/chat/completions");
+ assert.equal(invocation.payload.model,"unit-test-model");
+ assert.equal(JSON.parse(invocation.payload.messages[1].content).task,"analyze");
+});
+
+test("NODUS does not silently fall back to a platform-hosted model when provider credentials are absent",()=>{
+ assert.equal(createNodusModelAdapter({AI:{run:async()=>({response:'{"ok":true}'})}}),null);
+ assert.equal(createNodusModelAdapter({}),null);
+});
+
+test("NODUS refuses explicitly configured Meta or Llama providers",()=>{
+ assert.equal(createNodusModelAdapter({
+  NODUS_MODEL_API_KEY:"test-secret",NODUS_MODEL_NAME:"meta-llama-3.3"
+ }),null);
+});
+
+test("external provider configuration takes precedence without any platform model binding",()=>{
+ const adapter=createNodusModelAdapter({
+  NODUS_MODEL_API_KEY:"test-secret",NODUS_MODEL_NAME:"test-model",
+  NODUS_MODEL_BASE_URL:"https://provider.example/v1"
  });
  assert.equal(adapter.provider,"openai-compatible");
  assert.equal(adapter.model,"test-model");
