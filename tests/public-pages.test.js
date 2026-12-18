@@ -7,20 +7,20 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("the Sovreth product homepage is distinct from the live public workbench",async()=>{
+test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const page=await read("index.html");
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>Sovreth — Commitment intelligence/);
- assert.match(page,/COMMITMENT INTELLIGENCE SYSTEM/);
- assert.match(page,/SYSTEM IN DEVELOPMENT/);
- assert.match(page,/connected operating system is still in development/);
+ assert.match(page,/<title>NODUS — Business intelligence/);
+ assert.match(page,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
+ assert.match(page,/LIVE TASK SERVICE/);
+ assert.match(page,/bounded, one-off tasks/);
  assert.match(page,/Commitment ledger/);
- assert.match(page,/ILLUSTRATIVE VIEW/);
- assert.match(page,/NOT A LIVE WORKSPACE/);
- assert.match(page,/data:image\/png;base64,/);
+ assert.match(page,/What should NODUS examine\?/);
+ assert.match(page,/does not create a persistent company workspace/);
+ assert.match(page,/assets\/nodus-logo\.png/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
@@ -94,10 +94,10 @@ test("the public asset manifest keeps only the pages needed to explain and use N
 
 test("the public product site explains its system and trust boundaries",async()=>{
  const page=await read("index.html");
- assert.match(page,/Four connected layers/);
- assert.match(page,/supporting evidence and confidence/i);
+ assert.match(page,/One operating cycle/);
+ assert.match(page,/source references and verification rules/i);
  assert.match(page,/NOT CLAIMED AS LIVE/);
- assert.match(page,/No autonomous customer messages or financial actions/);
+ assert.match(page,/autonomous external communication/);
  assert.match(page,/No guaranteed revenue or outcome claims/);
 });
 
@@ -111,7 +111,7 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
  assert.match(js,/analyzeSalesPipeline/);
 });
 
-test("production monitor checks the Sovreth site and separate live workbench",async()=>{
+test("production monitor checks the NODUS site and separate live workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
  assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
