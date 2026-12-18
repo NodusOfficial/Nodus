@@ -482,7 +482,7 @@ async function boot(){
   state.session=data.session;state.user=data.session.user;
   const org=await membership();
   if(!org){await onboarding();return;}
-  shell();await renderRoute(location.pathname||"/daily-briefings");
+  shell();await renderRoute(location.pathname==="/workspace"||location.pathname==="/workspace.html"?"/feed":location.pathname||"/feed");
  }catch(e){
   const raw=String(e?.message||"Authentication could not be completed.");
   const message=/code verifier|pkce|flow state|verifier/i.test(raw)
