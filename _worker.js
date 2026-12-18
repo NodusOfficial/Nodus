@@ -1590,7 +1590,7 @@ async function handleApi(request, env) {
         if(!job||!state)return json({error:"Recoverable job was not found in this workspace"},404);
         if(!["running","failed","partial_failure"].includes(job.status))return json({error:"Only interrupted or incomplete jobs can be recovered"},409);
         const heartbeat=Date.parse(state.heartbeat_at||"");
-        if(Number.isFinite(heartbeat)&&heartbeat>Date.now()-120000)return json({error:"This job has a recent heartbeat and is not eligible for recovery yet"},409);
+        if(Number.isFinite(heartbeat)&&heartbeat>Date.now()-20*60*1000)return json({error:"This job has a recent heartbeat and is not eligible for recovery yet"},409);
         if(job.model!=="deterministic"&&(!modelAdapter||modelAdapter.model!==job.model))return json({error:"The original model provider and model must be configured before this job can resume"},503);
         try{
           const claim=await db.prepare("UPDATE customer_agent_job_state SET lease_token=?,heartbeat_at=?,recovery_count=recovery_count+1,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=? AND heartbeat_at=?")
@@ -1649,8 +1649,9 @@ async function handleApi(request, env) {
           .bind(jobId,customer.workspace_id,step.task_id,step.agent_key,step.status,step.attempts,JSON.stringify(verifiedOutput),JSON.stringify(step.verification||{}),step.error||"",step.started_at||"",step.completed_at||"",now);
         const heartbeat=await db.prepare("UPDATE customer_agent_job_state SET heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
           .bind(now,now,jobId,customer.workspace_id,leaseToken);
-        const writes=await db.batch([checkpoint,heartbeat]);
-        if(!writes[1]?.meta?.changes)throw new Error("NODUS job lease was lost while persisting task progress");
+        await checkpoint.run();
+        const heartbeatResult=await heartbeat.run();
+        if(!heartbeatResult.meta?.changes)throw new Error("NODUS job lease was lost while persisting task progress");
         if(step.status==="succeeded"||step.status==="failed"||step.status==="blocked"){
           const status=step.status==="succeeded"?"completed":"failed";
           const stepModel=step.agent_key==="revenue_review"?"deterministic":modelAdapter?.model||"deterministic";
