@@ -3,7 +3,8 @@ function parseJsonContent(content) {
   if (typeof content !== "string" || !content.trim() || content.length > 30000) {
     throw new Error("Model returned empty or oversized content");
   }
-  const value = JSON.parse(content);
+  const cleaned = content.trim().replace(/^\s*\x60\x60\x60(?:json)?/i, "").replace(/\x60\x60\x60\s*$/, "").trim();
+  const value = JSON.parse(cleaned);
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Model response must be a JSON object");
   return value;
 }
@@ -46,26 +47,26 @@ export function createOpenAICompatibleAdapter({
 
 export function createWorkersAIAdapter({binding, model, maxTokens = 2400} = {}) {
   if (!binding || typeof binding.run !== "function") throw new Error("Workers AI binding is unavailable");
-  if (typeof model !== "string" || !model.trim()) throw new Error("Workers AI model name is required");
+  if (typeof model !== "string" || !/^@cf\/qwen\//.test(model)) throw new Error("NODUS Workers AI is restricted to the approved non-Meta Qwen model family");
   const tokenLimit = Math.max(128, Math.min(6000, Number(maxTokens) || 2400));
   return {
     provider: "cloudflare-workers-ai",
     model,
     async complete({system, input, temperature = 0.1, jsonMode = true} = {}) {
       const response = await binding.run(model, {
-        model,
         messages: [
           {role: "system", content: String(system || "Return a JSON object only.")},
           {role: "user", content: JSON.stringify(input ?? {})}
         ],
         temperature,
-        max_completion_tokens: tokenLimit,
-        ...(jsonMode ? {response_format: {type: "json_object"}} : {})
+        max_tokens: tokenLimit
       });
-      const result = response?.choices?.[0]?.message?.content;
-      if (jsonMode) return parseJsonContent(result);
-      if (typeof result !== "string") throw new Error("Workers AI returned no text content");
-      return result;
+      const content = typeof response?.response === "string"
+        ? response.response
+        : response?.choices?.[0]?.message?.content;
+      if (jsonMode) return parseJsonContent(content);
+      if (typeof content !== "string") throw new Error("Workers AI returned no text content");
+      return content;
     }
   };
 }
@@ -116,6 +117,7 @@ export function createNodusModelAdapter(env = {}, options = {}) {
   const model = env.NODUS_MODEL_NAME;
   const maxTokens = options.maxTokens || 2400;
   if (typeof apiKey === "string" && apiKey.trim() && typeof model === "string" && model.trim()) {
+    if (/meta|llama/i.test(String(model) + " " + String(env.NODUS_MODEL_PROVIDER || ""))) return null;
     try {
       return createOpenAICompatibleAdapter({
         baseUrl:env.NODUS_MODEL_BASE_URL || "https://api.openai.com/v1",
@@ -124,8 +126,10 @@ export function createNodusModelAdapter(env = {}, options = {}) {
       });
     } catch { return null; }
   }
-  const workersAiModel = typeof env.NODUS_WORKERS_AI_MODEL === "string" ? env.NODUS_WORKERS_AI_MODEL.trim() : "";
-  if (workersAiModel && env.AI && typeof env.AI.run === "function") {
+  const workersAiModel = typeof env.NODUS_WORKERS_AI_MODEL === "string" && env.NODUS_WORKERS_AI_MODEL.trim()
+    ? env.NODUS_WORKERS_AI_MODEL.trim()
+    : "@cf/qwen/qwen3.8-27b";
+  if (env.AI && typeof env.AI.run === "function") {
     try {
       return createWorkersAIAdapter({binding:env.AI, model:workersAiModel, maxTokens});
     } catch { return null; }
