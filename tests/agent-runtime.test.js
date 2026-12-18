@@ -126,3 +126,31 @@ test("agent completion events are persisted incrementally with terminal state an
  assert.equal(result.receipts[0].started_at,events[0].started_at);
  assert.equal(result.receipts[0].completed_at,events[1].completed_at);
 });
+
+test("agent runtime restores only independently verified successful checkpoints",async()=>{
+ let calls=0;
+ const output={artifact:"previously verified"};
+ const verification={ok:true,evidence:["persisted-check"],normalized_output:output};
+ const agents={worker:{async run(){calls++;return {artifact:"new run"};},verify:ok}};
+ const result=await executeAgentPlan({
+  tenantId:"tenant-a",objective:"Resume durable work",agents,
+  tasks:[{id:"saved",agent_key:"worker"},{id:"new",agent_key:"worker"}],
+  initialReceipts:[{task_id:"saved",agent_key:"worker",status:"succeeded",attempts:1,output,verification,started_at:"2026-12-18T10:00:00.000Z",completed_at:"2026-12-18T10:00:01.000Z"}]
+ });
+ assert.equal(calls,1);
+ assert.equal(result.status,"completed");
+ assert.equal(result.receipts.find(x=>x.task_id==="saved").output.artifact,"previously verified");
+ assert.equal(result.receipts.find(x=>x.task_id==="new").output.artifact,"new run");
+});
+
+test("agent runtime does not restore checkpoints without a passing verification receipt",async()=>{
+ let calls=0;
+ const agents={worker:{async run(){calls++;return {artifact:"fresh"};},verify:ok}};
+ const result=await executeAgentPlan({
+  tenantId:"tenant-a",objective:"Reject unverified checkpoint",agents,
+  tasks:[{id:"saved",agent_key:"worker"}],
+  initialReceipts:[{task_id:"saved",agent_key:"worker",status:"succeeded",attempts:1,output:{artifact:"untrusted"},verification:{ok:false}}]
+ });
+ assert.equal(calls,1);
+ assert.equal(result.receipts[0].output.artifact,"fresh");
+});
