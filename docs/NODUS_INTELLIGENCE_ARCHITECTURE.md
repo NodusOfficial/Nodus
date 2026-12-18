@@ -71,6 +71,14 @@ The product UI uses authenticated Supabase RPC and table access rather than a se
 
 The requested /api/* URL facade is not claimed as implemented. It can be added without changing the domain contract.
 
+## Independent work-planning capability
+
+The workspace now includes `nodus-intel.js`, a deterministic domain planner that runs in the browser without a hosted model or external inference API. It classifies common business objectives across revenue follow-through, customer retention, delivery control, receivables follow-through, proposal creation, document production and general business analysis. It produces a structured draft containing deliverables, a proposed work sequence, evidence requirements, matched workspace record references and explicit action controls.
+
+Plans can be exported as Markdown and, after an explicit operator click, their proposed steps can be added to the internal task queue. Creating those tasks is an internal database write; it does not send messages, alter customer systems, move money or prove completion. The plan and its classification are transparent and rule-based, not a trained foundation model or general natural-language reasoner.
+
+Migration `20261218190000_business_work_plans.sql` adds organisation-scoped, RLS-protected plan persistence. Until that migration is applied to the connected Supabase project, the UI must disclose that plans are session-only and plan history cannot be saved.
+
 ## Current implementation boundary
 
 - The five assets are durable generated snapshots, not five autonomous AI agents.
