@@ -91,3 +91,19 @@ test("NODUS model adapter fails closed when explicit provider configuration is a
  assert.equal(createNodusModelAdapter({NODUS_MODEL_API_KEY:"secret"}),null);
  assert.equal(createNodusModelAdapter({NODUS_MODEL_NAME:"custom-model"}),null);
 });
+
+test("agent completion events are persisted incrementally with terminal state and timestamps", async () => {
+ const events=[];
+ const agents={worker:{async run(){return {artifact:"verified"};},verify:ok}};
+ const result=await executeAgentPlan({
+  tenantId:"tenant-a",objective:"Persist progress",agents,
+  tasks:[{id:"deliver",agent_key:"worker"}],
+  onTask:async event=>events.push(event)
+ });
+ assert.equal(events.length,1);
+ assert.equal(events[0].status,"succeeded");
+ assert.equal(events[0].task_id,"deliver");
+ assert.ok(events[0].started_at);
+ assert.ok(events[0].completed_at);
+ assert.equal(result.receipts[0].started_at,events[0].started_at);
+});
