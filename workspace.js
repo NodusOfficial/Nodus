@@ -3,7 +3,7 @@ const cfg=window.NODUS_SUPABASE_CONFIG;
 const root=document.getElementById("app"),page=document.getElementById("page"),loading=document.getElementById("app-loading");
 if(!cfg||!window.supabase){if(loading)loading.textContent="NODUS authentication could not initialize.";return;}
 const sb=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"pkce"}});
-const state={session:null,user:null,org:null,role:null,settings:null,feedback:[],route:"/feed",conversationId:null};
+const state={session:null,user:null,org:null,role:null,settings:null,feedback:[],route:"/feed",conversationId:null,pendingCommitmentCandidates:[],pendingSignalText:""};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=d=>d?new Date(d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"Not recorded";
@@ -15,7 +15,7 @@ const briefingDocument=(report,analysis=null)=>{
  const c=report.content||{},coverage=c.coverage||{},sections=[["What changed",c.what_changed],["What improved",c.what_improved],["What worsened",c.what_worsened],["Needs attention",c.needs_attention],["Opportunities emerged",c.opportunities_emerged],["Outcomes occurred",c.outcomes_occurred],["Missed deadlines",c.missed_deadlines],["Risks increased",c.risks_increased],["What should change",c.what_should_change]];
  const lines=["# "+(report.period_type==="weekly"?"Weekly Business Report":"Daily Operational Briefing"),"", "- Period: "+report.period_start+" to "+report.period_end,"- Generated: "+report.generated_at,"","## Coverage","","| Measure | Records |","|---|---:|",...Object.entries(coverage).map(([k,v])=>"| "+k.replaceAll("_"," ")+" | "+markdownScalar(v)+" |"),""];
  for(const [label,items] of sections){if(!Array.isArray(items)||!items.length)continue;lines.push("## "+label,"");for(const item of items){if(item&&typeof item==="object"){const heading=item.title||item.name||item.outcome||item.finding||item.kind||"Recorded item";lines.push("- **"+markdownScalar(heading)+"**");for(const [key,value] of Object.entries(item)){if(["title","name","outcome","finding","kind"].includes(key))continue;lines.push("  - "+key.replaceAll("_"," ")+": "+markdownScalar(value));}}else lines.push("- "+markdownScalar(item));}lines.push("");}
- if(analysis){const a=analysis.analysis||{};lines.push("## AI interpretation — human review required","",markdownScalar(a.executive_summary||"No executive summary supplied."),"");for(const p of a.priorities||[])lines.push("- **"+markdownScalar(p.finding)+"** — "+markdownScalar(p.why_it_matters)+" Next: "+markdownScalar(p.recommended_next_step)+" Sources: "+(p.source_ids||[]).join(", "));for(const p of a.patterns||[])lines.push("- Pattern: "+markdownScalar(p.observation)+" — "+markdownScalar(p.implication)+" Sources: "+(p.source_ids||[]).join(", "));for(const u of a.uncertainties||[])lines.push("- Unresolved: "+markdownScalar(u.unknown)+". Evidence needed: "+markdownScalar(u.evidence_needed));lines.push("","AI interpretation is not independent verification. Check each cited source record before acting.","");}
+ if(analysis){const a=analysis.analysis||{};lines.push("## Historical external interpretation — not used by current intelligence","",markdownScalar(a.executive_summary||"No executive summary supplied."),"");for(const p of a.priorities||[])lines.push("- **"+markdownScalar(p.finding)+"** — "+markdownScalar(p.why_it_matters)+" Next: "+markdownScalar(p.recommended_next_step)+" Sources: "+(p.source_ids||[]).join(", "));for(const p of a.patterns||[])lines.push("- Pattern: "+markdownScalar(p.observation)+" — "+markdownScalar(p.implication)+" Sources: "+(p.source_ids||[]).join(", "));for(const u of a.uncertainties||[])lines.push("- Unresolved: "+markdownScalar(u.unknown)+". Evidence needed: "+markdownScalar(u.evidence_needed));lines.push("","This is a retained historical third-party model output. It is not used by the current deterministic engine and is not independent verification.","");}
  lines.push("## Data limitations","","This report reflects only records present in the workspace and reporting window. Missing records do not prove that business activity did not occur. Only explicitly verified outcomes are included in verified outcome totals.","","## Source references","",JSON.stringify(report.source_refs||{},null,2),"");
  const comparison=c.period_comparison;
  if(comparison?.metrics){lines.push("## Week-over-week comparison","","Current period: "+markdownScalar(comparison.current_period?.start)+" to "+markdownScalar(comparison.current_period?.end_exclusive),"Previous period: "+markdownScalar(comparison.previous_period?.start)+" to "+markdownScalar(comparison.previous_period?.end_exclusive),"");for(const [key,metric] of Object.entries(comparison.metrics))lines.push("- **"+key.replaceAll("_"," ")+"**: "+markdownScalar(metric.current)+" current vs "+markdownScalar(metric.previous)+" previous (change "+(Number(metric.delta)>0?"+":"")+markdownScalar(metric.delta)+")");for(const limit of comparison.interpretation_limits||[])lines.push("- Limitation: "+markdownScalar(limit));lines.push("");}
@@ -162,8 +162,15 @@ async function wireAssetVerifications(){
 async function intelligencePage(){
  const messages=await db(sb.from("intelligence_messages").select("id,conversation_id,role,content,metadata,created_at").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(40));
  const history=messages.reverse().map(m=>'<article class="signal-message '+(m.role==="user"?"signal-user":"signal-system")+'"><div class="signal-message-meta">'+(m.role==="user"?"BUSINESS SIGNAL":"NODUS RECEIPT")+' · '+fmt(m.created_at)+'</div><p>'+esc(m.content)+'</p>'+(m.metadata?.assets?'<small>Assets: '+esc(m.metadata.assets.join(", "))+'</small>':"")+'</article>').join("");
- return header("Intelligence Console","Signals enter here. NODUS evaluates them against the organization's persistent business state.",'<a class="button button-quiet" href="/assets">Operational assets ↗</a>')+
- '<section class="intelligence-workspace"><div class="intelligence-history">'+(history||empty("No signals recorded","Introduce the first business signal below. This conversation is persisted as part of operational memory."))+'</div><div class="console-dock"><div class="console-dock-heading"><span class="eyebrow">SIGNAL INTAKE</span><span class="console-mode">EVENT → ORCHESTRATION → ASSETS</span></div><form id="intelligence-form"><label for="intelligence-message">What has changed in the business?</label><div class="console-input-row"><textarea id="intelligence-message" name="message" rows="3" maxlength="5000" placeholder="Describe a customer event, opportunity change, delivery issue or new instruction."></textarea><button class="button button-primary" type="submit">Process signal ↗</button></div><p class="form-hint" id="intelligence-status">NODUS records the signal, executes its deterministic worker cycle and updates all five persistent assets. External actions remain approval-gated.</p></form></div></section>';
+ const candidates=state.pendingCommitmentCandidates||[];
+ const candidateMarkup=candidates.length?'<section class="panel candidate-review"><div class="panel-head"><div><span class="eyebrow">NATIVE EXTRACTION / HUMAN REVIEW</span><h2>Commitment candidates</h2><p>Extracted from the signal below. Nothing is saved until you approve an item.</p></div><button class="button button-quiet" type="button" data-clear-candidates>Clear</button></div><div class="candidate-list">'+candidates.map((candidate,index)=>{
+  const value=candidate.value_amount!==null&&candidate.value_amount!==undefined?(candidate.currency?Number(candidate.value_amount).toLocaleString()+" "+candidate.currency:"Amount stated; currency unclear"):"Value not stated";
+  const stateLabel=candidate.reported_status==="reported_complete"?"Reported complete · unverified":candidate.reported_status==="reported_cancelled"?"Reported cancelled":candidate.reported_status==="reported_blocked"?"Reported blocked":"Open candidate";
+  const action=candidate.reported_status==="reported_cancelled"?"":'<button class="button button-primary" type="button" data-record-candidate="'+index+'">'+(candidate.reported_status==="reported_complete"?"Record for verification":"Add to Commitment Ledger")+'</button>';
+  return '<article class="candidate-card"><div class="candidate-top"><span class="tag">'+esc(candidate.kind.replaceAll("_"," "))+'</span><span class="tag gold">'+esc(candidate.priority)+" · "+esc(candidate.risk_level.replaceAll("_"," "))+'</span><span class="candidate-state">'+esc(stateLabel)+'</span></div><h3>'+esc(candidate.title)+'</h3><p>'+esc(candidate.source.snippet)+'</p><div class="candidate-meta"><span>Owner: '+esc(candidate.owner||"Not identified")+'</span><span>Deadline: '+esc(candidate.deadline||"Not identified")+'</span><span>Value: '+esc(value)+'</span><span>Confidence: '+esc(candidate.confidence)+'</span></div><p class="form-hint">'+esc(candidate.required_action)+'</p><div class="candidate-actions">'+action+'</div></article>';
+ }).join("")+'</div><p class="form-hint">Source text is operator-supplied, not independently verified. Reported completion and cancellation remain unverified claims.</p></section>':'';
+ return header("Intelligence Console","Submit a business signal. NODUS extracts explicit obligations, checks them against business context and proposes records for operator approval.",'<a class="button button-quiet" href="/assets">Operational assets ↗</a>')+
+ '<section class="intelligence-workspace"><div class="intelligence-history">'+(history||empty("No signals recorded","Introduce the first business signal below. Signals and resulting worker receipts are stored in this workspace."))+'</div><div class="console-dock"><div class="console-dock-heading"><span class="eyebrow">SIGNAL INTAKE</span><span class="console-mode">NATIVE REASONING · NO EXTERNAL MODEL</span></div><form id="intelligence-form"><label for="intelligence-message">What has changed in the business?</label><div class="console-input-row"><textarea id="intelligence-message" name="message" rows="3" maxlength="5000" placeholder="Example: We promised the revised quotation by 22 December. Owner: Maya Chen. The invoice payment is due tomorrow."></textarea><button class="button button-primary" type="submit">Analyse and process ↗</button></div><p class="form-hint" id="intelligence-status">NODUS runs its own deterministic commitment engine, then records the signal and refreshes persistent operational assets. Candidate commitments require your approval.</p></form></div></section>'+candidateMarkup;
 }
 
 async function wireDocumentDownloads(){
@@ -195,44 +202,59 @@ async function wireDocumentDownloads(){
   finally{button.disabled=false;}
  });
 }
-async function wireBriefingAnalysis(){
- page.querySelectorAll("[data-analyse-briefing]").forEach(button=>button.onclick=async()=>{
-  const id=button.dataset.analyseBriefing;
-  const status=page.querySelector('[data-analysis-status="'+id+'"]');
-  button.disabled=true;
-  if(status)status.textContent="Checking sources and generating constrained analysis…";
-  try{
-   const response=await fetch("/api/briefings/analyse",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+state.session.access_token},body:JSON.stringify({briefing_id:id})});
-   const data=await response.json();
-   if(!response.ok||!data.ok)throw new Error(data.error||"AI analysis failed");
-   await renderRoute(state.route);
-  }catch(error){
-   if(status)status.textContent=error.message;
-   button.disabled=false;
-  }
- });
-}
-
 async function wireIntelligenceConsole(){
  const form=$("#intelligence-form");
  if(form)form.onsubmit=async e=>{
   e.preventDefault();const message=String(new FormData(form).get("message")||"").trim();
   const status=$("#intelligence-status"),button=form.querySelector("button[type=submit]");
   if(message.length<3){status.textContent="Enter a business signal of at least three characters.";return;}
-  button.disabled=true;status.textContent="Capturing signal · coordinating specialist workers · generating assets…";
+  button.disabled=true;status.textContent="NODUS is extracting explicit commitments and checking the source text…";
   try{
+   const response=await fetch("/api/model-uno/analyse",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({input:message})});
+   const data=await response.json();
+   if(!response.ok||!data.ok)throw new Error(data.error||"Native analysis failed");
    const result=await db(sb.rpc("process_intelligence_signal",{p_organization_id:state.org.id,p_message:message,p_conversation_id:state.conversationId}));
    state.conversationId=result.conversation_id;
-   const workers=(result.workers_triggered||[]).map(x=>x.worker+" ("+x.status+")").join(", ");
-   status.textContent="Completed. Workers: "+workers+". Assets: "+(result.assets_generated||[]).map(assetLabel).join(", ")+".";
+   state.pendingSignalText=message;
+   state.pendingCommitmentCandidates=data.analysis.commitments||[];
+   status.textContent="Signal recorded. "+state.pendingCommitmentCandidates.length+" candidate commitment(s) found. Review each candidate before adding it to the ledger.";
    await renderRoute(location.pathname);
   }catch(err){status.textContent="Processing failed: "+err.message;}
   finally{button.disabled=false;}
  };
+ page.querySelectorAll("[data-record-candidate]").forEach(button=>button.onclick=async()=>{
+  const index=Number(button.dataset.recordCandidate),candidate=state.pendingCommitmentCandidates[index];
+  if(!candidate)return;
+  button.disabled=true;
+  const record={
+   organization_id:state.org.id,created_by:state.user.id,title:candidate.title,
+   owner:candidate.owner||"",deadline:candidate.deadline?new Date(candidate.deadline+"T00:00:00.000Z").toISOString():null,
+   business_impact:candidate.priority==="critical"?"critical":candidate.priority==="high"?"high":candidate.priority==="low"?"low":"medium",
+   description:"Source excerpt: "+candidate.source.snippet,
+   why_it_exists:"Extracted by NODUS Native Commitment Intelligence from operator-supplied text. Confirm before relying on it.",
+   impact_description:"Candidate risk: "+candidate.risk_level+". Confidence basis: "+candidate.confidence_basis.join(", ")+". Operator review required.",
+   required_action:candidate.required_action
+  };
+  if(candidate.currency&&candidate.value_amount!==null&&candidate.value_amount!==undefined){record.value_amount=candidate.value_amount;record.currency=candidate.currency;}
+  const saved=await sb.from("commitments").insert(record).select("id").single();
+  if(saved.error){toast("Commitment was not saved: "+saved.error.message);button.disabled=false;return;}
+  const evidence=await sb.from("commitment_evidence").insert({
+   organization_id:state.org.id,commitment_id:saved.data.id,evidence_type:"supporting",
+   description:candidate.source.snippet,
+   source_label:"Operator-supplied signal · not independently verified",
+   created_by:state.user.id
+  });
+  state.pendingCommitmentCandidates=state.pendingCommitmentCandidates.filter((_,i)=>i!==index);
+  if(evidence.error)toast("Commitment saved. Source evidence still needs to be attached: "+evidence.error.message);
+  else toast(candidate.reported_status==="reported_complete"?"Commitment recorded for verification.":"Commitment and source evidence saved.");
+  await renderRoute(location.pathname);
+ });
+ const clear=$("#page [data-clear-candidates]");
+ if(clear)clear.onclick=()=>{state.pendingCommitmentCandidates=[];state.pendingSignalText="";renderRoute(location.pathname);};
  const regen=$("#regenerate-assets");
  if(regen)regen.onclick=async()=>{
   regen.disabled=true;
-  try{const result=await db(sb.rpc("regenerate_operational_assets",{p_organization_id:state.org.id}));toast("Five operational assets regenerated.");await renderRoute("/assets");}
+  try{await db(sb.rpc("regenerate_operational_assets",{p_organization_id:state.org.id}));toast("Five operational assets regenerated.");await renderRoute("/assets");}
   catch(e){toast("Asset regeneration failed: "+e.message);}
   finally{regen.disabled=false;}
  };
@@ -459,7 +481,7 @@ async function wireAurelisControl(){
  });
 }
 
-async function renderRoute(path){state.route=path;const names={"/feed":["Reality Overview","Business records, commitments and operating state"],"/daily-briefings":["Daily Briefings","What changed, what matters and what needs attention"],"/weekly-reports":["Weekly Reports","Patterns, movement and verified outcomes"],"/assets":["Asset Delivery","Persistent outputs generated from business state"],"/intelligence":["Intelligence","Conversation, signal intake and worker orchestration"],"/commitments":["Commitments","Obligations, evidence and outcomes"],"/opportunities":["Opportunities","Commercial signals"],"/risks":["Risks","Operational exposure"],"/clients":["Clients","Account context"],"/projects":["Projects","Delivery work"],"/tasks":["Execution Queue","Internal work and follow-through"],"/memory":["Operational Memory","Persistent operating context"],"/insights":["Insights","Outcomes and intelligence performance"],"/reports":["Briefings & Reports","Daily and weekly generated intelligence"],"/settings":["Settings","Workspace controls"],"/control":["Control & Assurance","Governance, policy and action verification"]};const [title,context]=names[path]||names["/feed"];$("#page-context").textContent=context;document.querySelectorAll("[data-route]").forEach(a=>a.classList.toggle("active",a.dataset.route===path));page.innerHTML='<div class="empty-state">Loading operational records…</div>';try{let markup;if(path==="/feed")markup=await missionControlPage();else if(path==="/daily-briefings")markup=await reportsPage("daily");else if(path==="/weekly-reports")markup=await reportsPage("weekly");else if(path==="/assets")markup=await assetsPage();else if(path==="/intelligence")markup=await intelligencePage();else if(path==="/commitments")markup=await commitmentsPage();else if(path==="/risks")markup=await feedPage(true);else if(path==="/clients")markup=await clientsPage();else if(path==="/projects")markup=await projectsPage();else if(path==="/tasks")markup=await tasksPage();else if(path==="/opportunities")markup=await opportunitiesPage();else if(path==="/memory")markup=await memoryPage();else if(path==="/insights")markup=await insightsPage();else if(path==="/reports")markup=await reportsPage();else if(path==="/settings")markup=await settingsPage();else if(path==="/control")markup=await controlPage();else markup=await missionControlPage();page.innerHTML=markup;const refresh=$("#refresh-cycle");if(refresh)refresh.onclick=runCycle;const refreshReports=$("#refresh-reports");if(refreshReports)refreshReports.onclick=()=>renderRoute(state.route);await wireForms();await wireCommitmentForms();await wireRecActions();await wireBriefingAnalysis();await wireDocumentDownloads();await wireIntelligenceConsole();if(path==="/assets")await wireAssetVerifications();if(path==="/control")await wireAurelisControl();}catch(e){page.innerHTML=header(title,context)+'<div class="empty-state error-text"><strong>Unable to load this workspace view.</strong><p>'+esc(e.message)+'</p></div>';}}
+async function renderRoute(path){state.route=path;const names={"/feed":["Reality Overview","Business records, commitments and operating state"],"/daily-briefings":["Daily Briefings","What changed, what matters and what needs attention"],"/weekly-reports":["Weekly Reports","Patterns, movement and verified outcomes"],"/assets":["Asset Delivery","Persistent outputs generated from business state"],"/intelligence":["Intelligence","Conversation, signal intake and worker orchestration"],"/commitments":["Commitments","Obligations, evidence and outcomes"],"/opportunities":["Opportunities","Commercial signals"],"/risks":["Risks","Operational exposure"],"/clients":["Clients","Account context"],"/projects":["Projects","Delivery work"],"/tasks":["Execution Queue","Internal work and follow-through"],"/memory":["Operational Memory","Persistent operating context"],"/insights":["Insights","Outcomes and intelligence performance"],"/reports":["Briefings & Reports","Daily and weekly generated intelligence"],"/settings":["Settings","Workspace controls"],"/control":["Control & Assurance","Governance, policy and action verification"]};const [title,context]=names[path]||names["/feed"];$("#page-context").textContent=context;document.querySelectorAll("[data-route]").forEach(a=>a.classList.toggle("active",a.dataset.route===path));page.innerHTML='<div class="empty-state">Loading operational records…</div>';try{let markup;if(path==="/feed")markup=await missionControlPage();else if(path==="/daily-briefings")markup=await reportsPage("daily");else if(path==="/weekly-reports")markup=await reportsPage("weekly");else if(path==="/assets")markup=await assetsPage();else if(path==="/intelligence")markup=await intelligencePage();else if(path==="/commitments")markup=await commitmentsPage();else if(path==="/risks")markup=await feedPage(true);else if(path==="/clients")markup=await clientsPage();else if(path==="/projects")markup=await projectsPage();else if(path==="/tasks")markup=await tasksPage();else if(path==="/opportunities")markup=await opportunitiesPage();else if(path==="/memory")markup=await memoryPage();else if(path==="/insights")markup=await insightsPage();else if(path==="/reports")markup=await reportsPage();else if(path==="/settings")markup=await settingsPage();else if(path==="/control")markup=await controlPage();else markup=await missionControlPage();page.innerHTML=markup;const refresh=$("#refresh-cycle");if(refresh)refresh.onclick=runCycle;const refreshReports=$("#refresh-reports");if(refreshReports)refreshReports.onclick=()=>renderRoute(state.route);await wireForms();await wireCommitmentForms();await wireRecActions();await wireDocumentDownloads();await wireIntelligenceConsole();if(path==="/assets")await wireAssetVerifications();if(path==="/control")await wireAurelisControl();}catch(e){page.innerHTML=header(title,context)+'<div class="empty-state error-text"><strong>Unable to load this workspace view.</strong><p>'+esc(e.message)+'</p></div>';}}
 async function completeAuthCallback(){
  const url=new URL(location.href);
  const errorMessage=url.searchParams.get("error_description")||url.searchParams.get("error");
