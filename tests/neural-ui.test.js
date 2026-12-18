@@ -12,15 +12,15 @@ test("the NODUS homepage introduces the product and the workbench remains indepe
  const homeJs=await readFile(resolve(root,"uno-public.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(home,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
+ assert.match(home,/REVENUE PIPELINE INTEGRITY SYSTEM/);
  assert.match(home,/LIVE TASK SERVICE/);
- assert.match(home,/does not create a persistent company workspace/);
+ assert.match(home,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
  assert.match(home,/id="work-form"/);
- assert.match(homeJs,/fetch\("\/api\/public\/work"/);
+ assert.match(homeJs,/fetch\("\/api\/guest\/renewal"/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
+ assert.match(js,/fetch\("\/api\/guest\/renewal"/);
  assert.match(js,/TASK NOT COMPLETED/);
  assert.match(js,/No successful result is being claimed/);
  assert.doesNotMatch(home,/secure sign-in|password recovery/i);
@@ -33,7 +33,7 @@ test("public task interaction exposes execution status and mobile navigation",as
  assert.match(html,/aria-live="polite"/);
  assert.match(html,/data-mobile-toggle/);
  assert.match(js,/aria-expanded/);
- assert.match(js,/SOVRETH is working/);
+ assert.match(js,/NODUS is working/);
  assert.match(js,/COMPLETED/);
  assert.match(js,/FAILED/);
 });
