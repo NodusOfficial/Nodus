@@ -20,7 +20,7 @@ async function environment(){
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
- const db=new LocalD1(sqlite);const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,AI:{async run(model,request){
+ const db=new LocalD1(sqlite);let aiCalls=0;const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,AI:{async run(model,request){aiCalls++;
   const workstream=request.messages[0].content.match(/Your workstream: ([^\n]+)/)?.[1]||"";
   const input=JSON.parse(request.messages[1].content);
   const type=workstream.includes("Diagnose operational")?"pipeline_exception_report":workstream.includes("Turn independently verified")?"opportunity_action_brief":workstream.includes("Prepare an internal contact-readiness")?"contact_readiness_brief":"revenue_operations_memo";
@@ -44,6 +44,9 @@ test("public live demo selects evidence-relevant NODUS workstreams on synthetic 
   const first=await call(env,"198.51.100.11");
   assert.equal(first.response.status,200,JSON.stringify(first.data));
   assert.equal(first.data.demo,true);
+  assert.equal(aiCalls,4,"the public demo must invoke all four specialist model calls");
+  assert.equal(first.data.engine_mode,"supervised_parallel_specialists");
+  assert.equal(first.data.completed_agents,4);
   assert.equal(first.data.completed_workstreams,4);
   assert.equal(first.data.workstream_count,4);
   assert.equal(first.data.assets.length,4);
