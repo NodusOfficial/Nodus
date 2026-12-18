@@ -96,17 +96,19 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"customer.html"','"customer-sales.html"','"customer-sales-import.js"','"customer-sales-import-loader.js"','"customer-workspace.css"','"customer-workspace-ui.js"','"customers.html"','"sales.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"customer.html"','"customer-sales.html"','"customer-sales-import.js"','"customer-sales-import-loader.js"','"customer-workspace.css"','"customer-workspace-ui.js"','"customers.html"','"sales.html"','"product.html"','"trust.html"','"nodus-intel.js"','"nodus-experience.css"'])assert.ok(build.includes(asset),"missing public asset "+asset);
+ for(const route of ['"/product":"index.html"','"/trust":"trust.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
-test("the public product site explains its system and trust boundaries",async()=>{
+test("the public product site explains evidence, authority and current limits",async()=>{
  const page=await read("index.html");
- assert.match(page,/One operating cycle/);
- assert.match(page,/source references and verification rules/i);
- assert.match(page,/NOT CLAIMED AS LIVE/);
- assert.match(page,/autonomous external communication/);
- assert.match(page,/unverified/);
+ const trust=await read("trust.html");
+ assert.match(page,/Observe\. Understand\.|Observe\. Understand/);
+ assert.match(trust,/Evidence before assertion/);
+ assert.match(trust,/Approval before consequence/);
+ assert.match(trust,/No fictional autonomy/);
+ assert.match(trust,/not a security certification or independent audit/i);
+ assert.match(trust,/not represented as live capabilities/i);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
