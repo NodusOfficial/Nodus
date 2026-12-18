@@ -122,7 +122,7 @@ export async function runSupervisedAgentTeam({AI,model=DEFAULT_MODEL,objective,w
   const jobs=plan.steps.map(step=>{
     const entry=registry.get(step.workstream_key||step.agent_key);
     if(!entry) return Promise.resolve({...step,status:"partial_failure",error:"No specialist contract is registered"});
-    return runOne({AI,model,step:{...step,allowed_asset_types:entry.assetTypes},objective,context,sourceIndex});
+    return runOne({AI,model,step:{...step,purpose:entry.purpose,allowed_asset_types:entry.assetTypes},objective,context,sourceIndex});
   });
   const steps=await Promise.all(jobs);
   const merged=steps.map(({allowed_asset_types,...step})=>step);
