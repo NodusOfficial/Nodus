@@ -1,13 +1,13 @@
 import { isAdmin, json } from "../../_lib/admin.js";
-
-const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+import { createNodusModelAdapter } from "../../../engine/model-adapter.js";
 const STAGES = ["new", "qualified", "contacted", "pilot", "won", "lost"];
 
 export async function onRequestPost({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
   const db = env.LEADS_DB || env.NODUS_DB;
   if (!db) return json({ error: "Sales database is not configured" }, 503);
-  if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding AI is not configured" }, 503);
+  const model = createNodusModelAdapter(env, { maxTokens: 3500 });
+  if (!model) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable sales reasoning." }, 503);
   let body = {};
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const instruction = typeof body.instruction === "string" ? body.instruction.trim() : "Review the pipeline and recommend the next best sales actions.";
@@ -43,28 +43,17 @@ export async function onRequestPost({ request, env }) {
       "recommended_operator_actions: array of objects with action, rationale, owner, requires_approval (always true).",
       "Do not output any message without citing which supplied facts support its personalisation. If the data is insufficient, state what is missing."
     ].join(" ");
-    const result = await env.AI.run(MODEL, {
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: JSON.stringify({ operator_instruction: instruction, sales_snapshot: snapshot }) }
-      ],
-      max_tokens: 3500,
-      temperature: 0.15
-    });
-    const raw = typeof result?.response === "string" ? result.response : typeof result === "string" ? result : "";
-    let report;
-    try { report = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim()); }
-    catch { return json({ error: "Sales agent returned invalid structured output. Retry the analysis.", diagnostic: raw.slice(0, 800) }, 502); }
+    const report = await model.complete({ system, input: { operator_instruction: instruction, sales_snapshot: snapshot } });
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     await db.prepare("INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'sales_management_review', 'waiting_approval', ?, ?, ?, ?)")
-      .bind(id, JSON.stringify({ instruction, lead_count: leads.length }), JSON.stringify({ model: MODEL, report }), now, now).run();
+      .bind(id, JSON.stringify({ instruction, lead_count: leads.length }), JSON.stringify({ model: model.model, provider: model.provider, report }), now, now).run();
     return json({
-      ok: true, run_id: id, status: "waiting_approval", model: MODEL,
+      ok: true, run_id: id, status: "waiting_approval", model: model.model, provider: model.provider,
       evidence_count: leads.length, generated_at: now, report,
       execution_boundary: "Analysis and drafts only. No messages sent, records changed, or external actions executed."
     }, 201);
   } catch {
-    return json({ error: "Sales agent failed. Verify migrations 0001, 0003, 0004 and the Workers AI binding." }, 502);
+    return json({ error: "Sales agent failed. Verify migrations 0001, 0003, 0004 and the configured NODUS model provider." }, 502);
   }
 }
