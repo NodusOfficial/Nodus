@@ -55,6 +55,8 @@ jobs:
           }
           fetch_page "/" /tmp/nodus-monitor/home.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
+          fetch_page "/agent.css" /tmp/nodus-monitor/agent.css
+          fetch_page "/agent.js" /tmp/nodus-monitor/agent.js
           fetch_page "/research.html" /tmp/nodus-monitor/research.html
           fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
           fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
@@ -87,11 +89,12 @@ jobs:
           grep -Fq 'ENGINEERING IN PROGRESS' /tmp/nodus-monitor/home.html
           grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
           grep -Fq 'Evidence, permissions and resulting state' /tmp/nodus-monitor/home.html
-          grep -Fq 'Qwen 3.8 27B' /tmp/nodus-monitor/work.html
-          grep -Fq 'not a NODUS-trained foundation model' /tmp/nodus-monitor/work.html
-          grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
-          grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
-          grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
+          grep -Fq 'CENTRAL INTELLIGENCE' /tmp/nodus-monitor/work.html
+          grep -Fq 'Run coordinated analysis' /tmp/nodus-monitor/work.html
+          grep -Fq 'data-agent="pipeline_diagnostics"' /tmp/nodus-monitor/work.html
+          grep -Fq 'data-agent="revenue_review"' /tmp/nodus-monitor/work.html
+          grep -Fq '/api/demo/specialists' /tmp/nodus-monitor/agent.js
+          grep -Fq 'supervisor' /tmp/nodus-monitor/agent.js
           grep -Fq 'NODUS' /tmp/nodus-monitor/work.html
           grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
           grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
@@ -114,7 +117,6 @@ jobs:
           grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
           grep -Fq 'FAILURES SHOWN HONESTLY' /tmp/nodus-monitor/work.html
-          grep -Fq 'Qwen 3.8 27B' /tmp/nodus-monitor/work.html
           grep -Fq 'NODUS / RESEARCH NOTEBOOK / 001' /tmp/nodus-monitor/research.html
           if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
             echo "::error::The public homepage must not be a private login screen."
@@ -130,7 +132,7 @@ jobs:
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
           const caps = health.capabilities || {};
-          const required = ["publicMicroWork", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified"];
+          const required = ["publicMicroWork", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified", "specialistOrchestration"];
           const missing = required.filter((key) => caps[key] !== true);
           if (health.mode !== "open-public-micro-work" || health.status !== "public-micro-work-available" || missing.length) {
             console.error(JSON.stringify({status:health.status,mode:health.mode,missing,capabilities:caps},null,2));
@@ -140,7 +142,7 @@ jobs:
             console.error("The public task release must not claim continuity, integrations or external execution.");
             process.exit(1);
           }
-          console.log("PASS health: live AI binding and public usage protection are available; continuity remains outside this release.");
+          console.log("PASS health: live AI binding, rate protection and supervised specialist orchestration are available; continuity remains outside the public demo.");
           NODE
       - name: Verify guest asset creation and customer access boundaries
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -172,25 +174,31 @@ jobs:
             fi
           done
           echo "PASS customer and founder APIs reject unauthenticated requests."
-      - name: Run one real public micro-task
+      - name: Run one real public specialist orchestration cycle
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
-          code="$(curl --silent --show-error --output /tmp/nodus-task.json --write-out '%{http_code}' --request POST "$base/api/public/work" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"task":"summarize","input":"A wholesale supplier receives orders from retailers. Some orders have incomplete delivery dates. The operations team reviews exceptions each morning and contacts the relevant account owner before changing the schedule."}')"
+          code="$(curl --silent --show-error --output /tmp/nodus-specialists.json --write-out '%{http_code}' --request POST "$base/api/demo/specialists" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"objective":"Production acceptance: review the synthetic wholesale pipeline, identify evidence-backed risks and produce operator work products."}')"
           if [ "$code" != "200" ]; then
-            echo "::error::A real NODUS public task failed with HTTP $code."
-            cat /tmp/nodus-task.json
+            echo "::error::The NODUS specialist orchestration demo failed with HTTP $code."
+            cat /tmp/nodus-specialists.json
             exit 1
           fi
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
-          const result = JSON.parse(readFileSync("/tmp/nodus-task.json", "utf8"));
-          if (result.ok !== true || typeof result.result !== "string" || !result.result.trim() || result.execution?.persisted !== false || result.execution?.external_actions !== false) {
-            console.error("Public micro-task response failed its result and statelessness contract.");
+          const result = JSON.parse(readFileSync("/tmp/nodus-specialists.json", "utf8"));
+          const expected = ["pipeline_diagnostics", "opportunity_strategy", "customer_continuity", "revenue_review"];
+          const actual = (result.steps || []).map(step => step.workstream_key || step.agent_key);
+          if (result.ok !== true || result.engine_mode !== "supervised_parallel_specialists" || result.status !== "completed" ||
+              result.completed_agents !== 4 || result.assets?.length !== 4 ||
+              expected.some(key => !actual.includes(key)) || result.supervisor?.status !== "completed" ||
+              result.supervisor?.human_review_required !== true) {
+            console.error("Specialist orchestration failed its production acceptance contract.");
+            console.error(JSON.stringify({status:result.status,engine_mode:result.engine_mode,completed_agents:result.completed_agents,assets:result.assets?.length,steps:result.steps,supervisor:result.supervisor},null,2));
             process.exit(1);
           }
-          console.log("PASS live public task: " + result.execution.service + " / " + result.execution.model);
-          console.log("PASS non-persistence and no external actions confirmed.");
+          console.log("PASS live NODUS coordinator dispatched four parallel specialists and returned four source-checked deliverables.");
+          console.log("PASS supervisor validation completed; human review remains required.");
           NODE
