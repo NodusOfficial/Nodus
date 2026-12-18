@@ -21,14 +21,7 @@ async function environment(){
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
- return {sqlite,env:{LEADS_DB:new LocalD1(sqlite),NODUS_DB:new LocalD1(sqlite),AI:{async run(model,request){
-  if(request.messages[0].content.includes("rigorous sales operations analyst"))return {response:JSON.stringify({executive_summary:"Review the recorded workspace opportunities.",qualification_gaps:[],priority_actions:[],risks:[],metrics:{}})};
-  const role=request.messages[0].content.split("\n").find(line=>line.startsWith("Your workstream: "))||"";
-  const input=JSON.parse(request.messages[1].content);
-  const leadId=input.leads[0].id;
-  const type=role.includes("Diagnose operational")?"pipeline_exception_report":role.includes("Turn independently verified")?"opportunity_action_brief":role.includes("Prepare an internal contact-readiness")?"contact_readiness_brief":"revenue_operations_memo";
-  return {response:JSON.stringify({summary:"Evidence-backed synthetic workspace review.",findings:[{title:"Review recorded need",detail:"Confirm the next operator step against the source record.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}],assets:[{asset_type:type,title:"Workspace operator deliverable",content_markdown:"Review the recorded need and confirm the next internal action.",lead_id:leadId,source_refs:[{lead_id:leadId,field:"need"}]}]})};
- }}}};
+ return {sqlite,env:{LEADS_DB:new LocalD1(sqlite),NODUS_DB:new LocalD1(sqlite)}};
 }
 function seedTenant(sqlite,suffix){
  const now=new Date(),iso=now.toISOString(),email="operator-"+suffix+"@synthetic.test";
@@ -79,5 +72,40 @@ test("authenticated NODUS operating cycle persists evidence-selected work and en
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_jobs WHERE workspace_id=?").get(alpha.workspaceId).n,1);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_steps WHERE workspace_id=?").get(alpha.workspaceId).n,3);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_assets WHERE workspace_id=?").get(alpha.workspaceId).n,3);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_task_checkpoints WHERE workspace_id=? AND status='succeeded'").get(alpha.workspaceId).n,3);
+  assert.ok(sqlite.prepare("SELECT plan_json FROM customer_agent_job_state WHERE workspace_id=?").get(alpha.workspaceId).plan_json.length>2);
+ }finally{sqlite.close()}
+});
+
+test("interrupted NODUS jobs resume from verified checkpoints without rerunning completed specialists",async()=>{
+ const {sqlite,env}=await environment();
+ try{
+  const tenant=seedTenant(sqlite,"recovery");
+  const lead=sqlite.prepare("SELECT id,name,company,need,stage,next_action,next_follow_up_at,last_contacted_at,created_at FROM customer_sales_leads WHERE workspace_id=?").get(tenant.workspaceId);
+  const now=new Date(),stale=new Date(now.getTime()-5*60*1000).toISOString(),jobId="job-recovery-"+tenant.workspaceId;
+  const taskId="task-pipeline_diagnostics";
+  const plan=[{id:taskId,agent_key:"pipeline_diagnostics",depends_on:[],effect:"internal_artifact",input:{workstream_key:"pipeline_diagnostics"}}];
+  const output={
+   summary:"Restored verified pipeline diagnostics.",
+   findings:[{title:"Recorded need requires review",detail:"Confirm the next operator step.",priority:"high",lead_id:lead.id,source_refs:[{lead_id:lead.id,field:"need"}]}],
+   assets:[{asset_type:"pipeline_exception_report",title:"Recovered pipeline report",content_markdown:"Review the recorded need and confirm the next internal action.",lead_id:lead.id,source_refs:[{lead_id:lead.id,field:"need"}]}],
+   discarded_unreferenced_items:true
+  };
+  sqlite.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running','deterministic',1,'{}',?,'')")
+   .run(jobId,tenant.workspaceId,"Recover interrupted diagnostics",stale);
+  sqlite.prepare("INSERT INTO customer_agent_job_state (job_id,workspace_id,snapshot_json,plan_json,lease_token,heartbeat_at,recovery_count,last_error,updated_at) VALUES (?,?,?,?,?,?,0,'',?)")
+   .run(jobId,tenant.workspaceId,JSON.stringify({leads:[lead],activities:[],outcomes:[],businessProfile:null,review:{summary:"Saved deterministic review",proposals:[]}}),JSON.stringify(plan),"old-lease",stale,stale);
+  sqlite.prepare("INSERT INTO customer_agent_task_checkpoints (job_id,workspace_id,task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at,updated_at) VALUES (?,?,?,?,'succeeded',1,?,?, '',?,?,?)")
+   .run(jobId,tenant.workspaceId,taskId,"pipeline_diagnostics",JSON.stringify(output),JSON.stringify({ok:true,normalized_output:output}),stale,stale,stale);
+  const resumed=await call(env,"/api/customer/sales/agent/jobs/recover",{method:"POST",token:tenant.token,body:{job_id:jobId},ip:"198.51.100.88"});
+  assert.equal(resumed.response.status,201,JSON.stringify(resumed.data));
+  assert.equal(resumed.data.recovered,true);
+  assert.equal(resumed.data.status,"completed");
+  assert.equal(resumed.data.completed_workstreams,1);
+  assert.equal(resumed.data.assets.length,1);
+  assert.equal(resumed.data.assets[0].title,"Recovered pipeline report");
+  const saved=sqlite.prepare("SELECT status,recovery_count FROM customer_agent_jobs j JOIN customer_agent_job_state s ON s.job_id=j.id WHERE j.id=?").get(jobId);
+  assert.equal(saved.status,"completed");
+  assert.equal(saved.recovery_count,1);
  }finally{sqlite.close()}
 });
