@@ -6,6 +6,7 @@ import { rateLimitDecision } from "./engine/rate-limit.js";
 import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
 import { runNodusOperatingCycle } from "./engine/specialist-agents.js";
+import { runSupervisedAgentTeam } from "./engine/agent-supervisor.js";
 import { collectBriefingSourceIds, validateBriefingAnalysis, briefingAnalysisPrompt } from "./engine/briefing-analysis.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { handleGuestRenewal } from "./engine/guest-renewal.js";
@@ -1622,7 +1623,7 @@ async function handleApi(request, env) {
         const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[],businessProfile=profileResult||null;
         const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective});
         await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running','@cf/qwen/qwen3.8-27b',?,'{}',?,'')").bind(jobId,customer.workspace_id,objective,leads.length,createdAt).run();
-        const team=await runNodusOperatingCycle({AI:env.AI,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
+        const team=await runSupervisedAgentTeam({AI:env.AI,model:env.NODUS_AGENT_MODEL||"@cf/qwen/qwen3.8-27b",objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
         const steps=team.steps.map(step=>db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,step.status,step.model,JSON.stringify(step.output||{}),step.error||"",step.started_at,step.completed_at));
         const assets=team.assets.map(asset=>db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,asset.agent_key,asset.asset_type,asset.title,asset.lead_id||"",asset.content_markdown,JSON.stringify(asset.provenance),createdAt));
         const finalStatus=team.job_status;
