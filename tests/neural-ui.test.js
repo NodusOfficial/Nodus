@@ -12,7 +12,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- assert.match(home,/<title>NODUS — Business Intelligence & Execution/);
+ assert.match(home,/<title>NODUS — Business Intelligence &amp; Execution/);
  assert.match(home,/BUSINESS OPERATING INTELLIGENCE/);
  assert.match(home,/href="\/work"/);
  assert.match(home,/href="\/research.html"/);
@@ -20,7 +20,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  assert.match(home,/central coordinator/);
  assert.ok(home.includes('href="/sovreth.css"'));
  assert.match(homeJs,/IntersectionObserver/);
- assert.match(css,/\.capability-grid/);
+ assert.match(css,/\.feature-grid/);
  assert.doesNotMatch(home,/data-micro-form|name="task"/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
