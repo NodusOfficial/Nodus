@@ -45,32 +45,6 @@ export function createOpenAICompatibleAdapter({
   };
 }
 
-export function createWorkersAIAdapter({binding, model, maxTokens = 2400} = {}) {
-  if (!binding || typeof binding.run !== "function") throw new Error("Workers AI binding is unavailable");
-  if (typeof model !== "string" || !/^@cf\/qwen\//.test(model)) throw new Error("NODUS Workers AI is restricted to the approved non-Meta Qwen model family");
-  const tokenLimit = Math.max(128, Math.min(6000, Number(maxTokens) || 2400));
-  return {
-    provider: "cloudflare-workers-ai",
-    model,
-    async complete({system, input, temperature = 0.1, jsonMode = true} = {}) {
-      const response = await binding.run(model, {
-        messages: [
-          {role: "system", content: String(system || "Return a JSON object only.")},
-          {role: "user", content: JSON.stringify(input ?? {})}
-        ],
-        temperature,
-        max_tokens: tokenLimit
-      });
-      const content = typeof response?.response === "string"
-        ? response.response
-        : response?.choices?.[0]?.message?.content;
-      if (jsonMode) return parseJsonContent(content);
-      if (typeof content !== "string") throw new Error("Workers AI returned no text content");
-      return content;
-    }
-  };
-}
-
 export function createReasoningAgent({key, system, adapter, verify} = {}) {
   if (typeof key !== "string" || !key.trim()) throw new Error("Agent key is required");
   if (!adapter || typeof adapter.complete !== "function") throw new Error("A model adapter is required");
@@ -124,14 +98,6 @@ export function createNodusModelAdapter(env = {}, options = {}) {
         apiKey, model, provider:env.NODUS_MODEL_PROVIDER || "openai-compatible",
         maxTokens
       });
-    } catch { return null; }
-  }
-  const workersAiModel = typeof env.NODUS_WORKERS_AI_MODEL === "string" && env.NODUS_WORKERS_AI_MODEL.trim()
-    ? env.NODUS_WORKERS_AI_MODEL.trim()
-    : "@cf/qwen/qwen3.8-27b";
-  if (env.AI && typeof env.AI.run === "function") {
-    try {
-      return createWorkersAIAdapter({binding:env.AI, model:workersAiModel, maxTokens});
     } catch { return null; }
   }
   return null;
