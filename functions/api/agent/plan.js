@@ -1,14 +1,12 @@
 import { isAdmin, json } from "../../_lib/admin.js";
-
-const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+import { createNodusModelAdapter } from "../../../engine/model-adapter.js";
 
 export async function onRequestPost({ request, env }) {
   if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
   const db = env.LEADS_DB || env.NODUS_DB;
   if (!db) return json({ error: "Database is not configured" }, 503);
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "Workers AI binding AI is not configured" }, 503);
-  }
+  const model = createNodusModelAdapter(env, { maxTokens: 1800 });
+  if (!model) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable planning." }, 503);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
@@ -45,29 +43,11 @@ export async function onRequestPost({ request, env }) {
     persistent_business_memory: memories
   });
 
-  let modelResult;
-  try {
-    modelResult = await env.AI.run(MODEL, {
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: prompt }
-      ],
-      max_tokens: 1800,
-      temperature: 0.2
-    });
-  } catch {
-    return json({ error: "Workers AI request failed. Check the AI binding and account model access." }, 502);
-  }
-
-  const raw = typeof modelResult?.response === "string"
-    ? modelResult.response
-    : typeof modelResult === "string" ? modelResult : "";
   let plan;
   try {
-    const cleaned = raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
-    plan = JSON.parse(cleaned);
+    plan = await model.complete({ system, input: { objective, business_context: context, persistent_business_memory: memories } });
   } catch {
-    return json({ error: "The model did not return valid structured JSON", raw: raw.slice(0, 2000) }, 502);
+    return json({ error: "NODUS model planning failed. Check the configured provider and model." }, 502);
   }
 
   const id = crypto.randomUUID();
@@ -75,7 +55,7 @@ export async function onRequestPost({ request, env }) {
   try {
     await db.prepare(
       "INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'business_plan', 'waiting_approval', ?, ?, ?, ?)"
-    ).bind(id, JSON.stringify({ objective, context }), JSON.stringify({ model: MODEL, plan }), createdAt, createdAt).run();
+    ).bind(id, JSON.stringify({ objective, context }), JSON.stringify({ model: model.model, provider: model.provider, plan }), createdAt, createdAt).run();
   } catch {
     return json({ error: "Agent run could not be recorded. Apply schema/0003_agent_operations.sql." }, 503);
   }
@@ -83,7 +63,8 @@ export async function onRequestPost({ request, env }) {
   return json({
     id,
     status: "waiting_approval",
-    model: MODEL,
+    model: model.model,
+    provider: model.provider,
     created_at: createdAt,
     plan,
     execution: "No external actions were executed. Proposed actions require a separate approved execution workflow."
