@@ -20,7 +20,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Business Intelligence & Execution/);
+ assert.match(page,/<title>NODUS — Business Intelligence &amp; Execution/);
  assert.match(page,/BUSINESS OPERATING INTELLIGENCE/);
  assert.match(page,/central coordinator/);
  assert.match(page,/From scattered context/);
