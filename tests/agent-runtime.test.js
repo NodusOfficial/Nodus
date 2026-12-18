@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { executeAgentPlan, orchestrateObjective } from "../engine/agent-runtime.js";
-import { createOpenAICompatibleAdapter, createWorkersAIAdapter, createNodusModelAdapter } from "../engine/model-adapter.js";
+import { createOpenAICompatibleAdapter } from "../engine/model-adapter.js";
 
 const ok = async () => ({ok:true, evidence:["deterministic-check"]});
 
