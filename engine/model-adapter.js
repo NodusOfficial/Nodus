@@ -19,14 +19,14 @@ export function createOpenAICompatibleAdapter({
   if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost") throw new Error("Model endpoint must use HTTPS");
   return {
     provider, model,
-    async complete({system, input, temperature = 0.1} = {}) {
+    async complete({system, input, temperature = 0.1, jsonMode = true} = {}) {
       const response = await fetchImpl(endpoint.toString(), {
         method:"POST",
         headers:{"content-type":"application/json",authorization:"Bearer " + apiKey},
         body:JSON.stringify({
           model, temperature,
           max_tokens:Math.max(128,Math.min(6000,Number(maxTokens)||2400)),
-          response_format:{type:"json_object"},
+          ...(jsonMode ? {response_format:{type:"json_object"}} : {}),
           messages:[
             {role:"system",content:String(system || "Return a JSON object only.")},
             {role:"user",content:JSON.stringify(input ?? {})}
@@ -36,7 +36,7 @@ export function createOpenAICompatibleAdapter({
       if (!response.ok) throw new Error("Model provider request failed with HTTP " + response.status);
       const payload = await response.json();
       const content = payload?.choices?.[0]?.message?.content;
-      return parseJsonContent(content);
+      return jsonMode ? parseJsonContent(content) : (typeof content === "string" ? content : "");
     }
   };
 }
@@ -79,5 +79,16 @@ export function createAgentPlanner({adapter, system = ""} = {}) {
       String(system || "")
     ].filter(Boolean).join("\\n"),
     input:{tenant_id, objective, context, agent_registry}
+  });
+}
+
+export function createNodusModelAdapter(env = {}, options = {}) {
+  const apiKey = env.NODUS_MODEL_API_KEY;
+  const model = env.NODUS_MODEL_NAME;
+  if (typeof apiKey !== "string" || !apiKey.trim() || typeof model !== "string" || !model.trim()) return null;
+  return createOpenAICompatibleAdapter({
+    baseUrl:env.NODUS_MODEL_BASE_URL || "https://api.openai.com/v1",
+    apiKey, model, provider:env.NODUS_MODEL_PROVIDER || "openai-compatible",
+    maxTokens:options.maxTokens || 2400
   });
 }
