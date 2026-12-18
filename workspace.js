@@ -238,9 +238,22 @@ async function wireIntelligenceConsole(){
    const deliverables=plan.deliverables.map(d=>'<li><b>'+esc(d.title)+'</b><span>Planned · not yet generated</span></li>').join("");
    const steps=plan.steps.map(x=>'<li><b>'+esc(x.description)+'</b><span>Proposed · human review required</span></li>').join("");
    const evidence=plan.evidence_required.map(x=>'<li>'+esc(x.item)+'</li>').join("");
-   const markup='<div class="plan-result-head"><span class="eyebrow">NODUS WORK PLAN · '+esc(plan.intent.label.toUpperCase())+'</span><span class="tag">DRAFT</span></div><h3>'+esc(message)+'</h3><p class="plan-summary">Matched '+records.length+' workspace records. '+esc(plan.business_context.context_note)+'</p><h4>Planned deliverables</h4><ul>'+deliverables+'</ul><h4>Work sequence</h4><ol>'+steps+'</ol><h4>Evidence to check</h4><ul>'+evidence+'</ul><div class="plan-controls"><span>Independent deterministic planner · '+esc(plan.version)+'</span><button type="button" class="button button-quiet" id="download-work-plan">Export plan ↧</button></div><p class="plan-limit">'+esc(plan.limitations.join(" "))+'</p>';
+   const markup='<div class="plan-result-head"><span class="eyebrow">NODUS WORK PLAN · '+esc(plan.intent.label.toUpperCase())+'</span><span class="tag">DRAFT</span></div><h3>'+esc(message)+'</h3><p class="plan-summary">Matched '+records.length+' workspace records. '+esc(plan.business_context.context_note)+'</p><h4>Planned deliverables</h4><ul>'+deliverables+'</ul><h4>Work sequence</h4><ol>'+steps+'</ol><h4>Evidence to check</h4><ul>'+evidence+'</ul><div class="plan-controls"><span>Independent deterministic planner · '+esc(plan.version)+'</span><div><button type="button" class="button button-quiet" id="download-work-plan">Export plan ↧</button> <button type="button" class="button button-primary" id="create-plan-tasks">Create internal tasks</button></div></div><p class="plan-limit">'+esc(plan.limitations.join(" "))+'</p>';
    result.innerHTML=markup;result.hidden=false;
    $("#download-work-plan").onclick=()=>downloadTextFile("nodus-work-plan-"+new Date().toISOString().slice(0,10)+".md",workPlanMarkdown(plan));
+   $("#create-plan-tasks").onclick=async()=>{
+    const createButton=$("#create-plan-tasks");createButton.disabled=true;
+    try{
+     const titles=plan.steps.map((step,index)=>"NODUS plan "+(index+1)+": "+plan.intent.label);
+     const existing=await db(sb.from("tasks").select("title").eq("organization_id",state.org.id).in("title",titles));
+     const existingTitles=new Set(existing.map(x=>x.title));
+     const inserts=plan.steps.filter((step,index)=>!existingTitles.has(titles[index])).map((step,index)=>({organization_id:state.org.id,title:titles[plan.steps.indexOf(step)],description:"Approved internal work from NODUS plan: "+message+"\n\n"+step.description,status:"open",priority:"normal"}));
+     if(inserts.length)await db(sb.from("tasks").insert(inserts));
+     createButton.textContent=inserts.length?"Internal tasks created":"Matching tasks already exist";
+     status.textContent=inserts.length+" internal tasks created from the approved plan. No external action was taken.";
+     toast(inserts.length+" internal tasks added to the execution queue.");
+    }catch(taskError){createButton.disabled=false;status.textContent="Could not create internal tasks: "+taskError.message;}
+   };
    let saved=false;
    try{
     const savedPlan=await db(sb.from("business_work_plans").insert({organization_id:state.org.id,created_by:state.user.id,objective:message,intent:plan.intent.id,plan,source_refs:{record_ids:records.map(x=>x.id)}}).select("id").single());
