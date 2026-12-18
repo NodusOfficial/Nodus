@@ -51,11 +51,12 @@ export function validateAgentPlan({tenantId, objective, tasks, registry}) {
 
 export async function executeAgentPlan({
   tenantId, objective, context = {}, tasks, agents, maxConcurrency = 3,
-  maxAttempts = 2, verifyOutput, onTask, initialReceipts = [], clock = () => new Date()
+  maxAttempts = 2, verifyOutput, onTask, onPlan, initialReceipts = [], clock = () => new Date()
 } = {}) {
   const safeObjective = boundedText(objective, 4000);
   const registry = agents instanceof Map ? agents : new Map(Object.entries(agents || {}));
   const plan = validateAgentPlan({tenantId, objective:safeObjective, tasks, registry});
+  if (typeof onPlan === "function") await onPlan(serializable(plan));
   const concurrency = Math.max(1, Math.min(8, Math.floor(maxConcurrency) || 1));
   const attemptsLimit = Math.max(1, Math.min(4, Math.floor(maxAttempts) || 1));
   const restored = new Map((Array.isArray(initialReceipts) ? initialReceipts : []).map(item => [String(item.task_id || ""), item]));
