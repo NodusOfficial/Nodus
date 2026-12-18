@@ -1565,7 +1565,7 @@ async function handleApi(request, env) {
     if((path==="/api/customer/intelligence/work"||path==="/api/customer/intelligence/jobs/recover")&&method==="POST"){
       const recovering=path==="/api/customer/intelligence/jobs/recover";
       let body;try{body=await readJson(request,12000)}catch(error){return json({error:error.message},400)}
-      const rate=await enforceRateLimit(request,db,"customer-intelligence-work",5,60*60*1000);
+      const rate=await enforceRateLimit(request,db,env,"customer-intelligence-work",5,60*60*1000);
       if(rate.unavailable)return json({error:"Workspace intelligence rate protection is unavailable"},503);
       if(!rate.allowed)return json({error:"Workspace intelligence allowance reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
       const modelAdapter=createNodusModelAdapter(env,{maxTokens:1800});
