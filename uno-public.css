@@ -145,6 +145,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible
 .boundary-check{display:grid;place-items:center;width:27px;height:27px;border:1px solid #4ade8040;border-radius:50%;color:var(--green);font-style:normal;font-size:11px}
 .boundary-list span{display:flex;flex-direction:column;gap:2px}.boundary-list b{font-size:10px;font-weight:600}.boundary-list small{font-size:9px;color:#84909e}
 .boundary-list .text-link{margin-top:12px;color:var(--accent)}
+.boundary-footnote{margin:4px 0 0;color:#758190;font-size:9px;line-height:1.8}
 .section-work{background:radial-gradient(ellipse at 5% 20%,#8b5d3019,transparent 40%),#07090d;border-top:1px solid #ffffff10}
 .work-grid{display:grid;grid-template-columns:.8fr 1fr;gap:8vw;align-items:start;max-width:1220px;margin:auto}
 .work-copy{position:sticky;top:140px}
