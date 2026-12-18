@@ -26,9 +26,9 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/From scattered context/);
  assert.match(page,/An operating loop/);
  assert.match(page,/Ambition without/);
- assert.match(page,/href="\\/research.html"/);
+ assert.ok(page.includes('href="/research.html"'));
  assert.match(page,/mailto:dhairytopia@gmail.com/);
- assert.match(page,/href="\\/work"/);
+ assert.ok(page.includes('href="/work"'));
  assert.match(homeJs,/IntersectionObserver/);
  assert.match(build,/sovreth.css/);
  assert.match(build,/sovreth.js/);
@@ -70,7 +70,7 @@ test("the contact page submits to the real lead endpoint",async()=>{
  const page=await read("contact.html");
  const script=await read("nodus-site.js");
  const build=await read("scripts/build-worker.mjs");
- assert.match(page,/<title>NODUS — Request a revenue pipeline review<\/title>/);
+ assert.ok(page.includes("<title>NODUS — Business enquiry</title>"));
  assert.match(page,/id="lead-form"/);
  assert.match(page,/name="email"/);
  assert.match(page,/name="company"/);
