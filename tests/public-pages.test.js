@@ -51,16 +51,16 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
- assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(work,/Give NODUS/);
- assert.match(work,/something real to work on/);
- assert.match(work,/name="task"/);
- assert.match(work,/name="input"/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(work,/LIVE INFERENCE/);
- assert.match(work,/Qwen 3.8 27B/);
- assert.match(work,/FAILURES SHOWN HONESTLY/);
+ assert.match(work,/<title>NODUS — Intelligence workbench/);
+ assert.match(work,/OPEN INTELLIGENCE/);
+ assert.match(work,/What needs to change/);
+ assert.match(work,/operational asset/);
+ assert.match(work,/name="asset_type"/);
+ assert.match(work,/name="objective"/);
+ assert.match(js,/request\("\/api\/guest\/renewal"/);
+ assert.match(work,/MODEL-ASSISTED ANALYSIS/);
+ assert.match(work,/Cloudflare Workers AI/);
+ assert.match(work,/Failures are shown honestly/);
  assert.match(page,/ENGINEERING IN PROGRESS/);
  assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
@@ -85,15 +85,12 @@ test("the contact page submits to the real lead endpoint",async()=>{
 
 test("the public workbench explains its actual operating boundary",async()=>{
  const page=await read("micro-work.html");
- assert.match(page,/Analyze supplied material/);
- assert.match(page,/summarize/);
- assert.match(page,/compare options/);
- assert.match(page,/extract facts/);
- assert.match(page,/small plans/);
+ assert.match(page,/operational asset/i);
+ assert.match(page,/reported evidence/i);
  assert.match(page,/does not provide persistent business memory/i);
  assert.match(page,/continuous monitoring/i);
  assert.match(page,/business-system integrations/i);
- assert.match(page,/consistently and verify the results/i);
+ assert.match(page,/deliver them consistently and verify the results/i);
 });
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
@@ -103,16 +100,15 @@ test("public and authenticated routes are separated without redirecting business
  assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
 
-test("public intelligence endpoint is real, bounded and stateless",async()=>{
+test("public intelligence creates and revises an isolated guest asset",async()=>{
  const worker=await read("_worker.js");
  const js=await read("micro-work.js");
- assert.match(worker,/path==="\/api\/public\/work"/);
- assert.match(worker,/public-micro-work-global/);
- assert.match(worker,/persisted:false/);
- assert.match(worker,/external_actions:false/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(js,/TASK NOT COMPLETED/);
- assert.match(js,/No successful result is being claimed/);
+ assert.match(worker,/path==="\/api\/guest\/renewal"/);
+ assert.match(js,/request\("\/api\/guest\/renewal"/);
+ assert.match(js,/sessionStorage/);
+ assert.match(js,/method:"PATCH"/);
+ assert.match(js,/WORK NOT COMPLETED/);
+ assert.match(js,/No successful asset update is being claimed/);
 });
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
