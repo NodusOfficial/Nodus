@@ -62,7 +62,7 @@ function validateAgentResult(step, output, sourceIndex) {
 function safeContext(leads, activities, outcomes) {
   const allowed = value => Object.fromEntries(Object.entries(value).filter(([key])=>FIELDS.has(key)).map(([key,val])=>[key,typeof val==="string"?val.slice(0,700):val]));
   return {
-    opportunities:leads.slice(0,50).map(lead=>({id:lead.id,...allowed(lead)})),
+    leads:leads.slice(0,50).map(lead=>({id:lead.id,...allowed(lead)})),
     activities:activities.slice(0,80).map(row=>allowed(row)),
     outcomes:outcomes.slice(0,40).map(row=>allowed(row))
   };
