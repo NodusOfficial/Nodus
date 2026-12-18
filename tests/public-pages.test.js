@@ -46,8 +46,8 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(customerImport,/export function parseSalesLeadCsv/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/research.html/);
- assert.match(build,/nodus.css/);
- assert.match(build,/nodus.js/);
+ assert.match(build,/sovreth.css/);
+ assert.match(build,/sovreth.js/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
