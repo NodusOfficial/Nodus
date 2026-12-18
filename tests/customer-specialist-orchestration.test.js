@@ -118,3 +118,109 @@ test("interrupted NODUS jobs resume from verified checkpoints without rerunning 
   assert.equal(saved.recovery_count,1);
  }finally{sqlite.close()}
 });
+
+function installWorkspaceIntelligenceProvider(material){
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{
+  const payload=JSON.parse(options.body),system=payload.messages[0].content;
+  const input=JSON.parse(payload.messages[1].content);
+  calls.push({url,payload,system,input});
+  let output;
+  if(system.includes("supervisory planner")){
+   output={tasks:[
+    {id:"analysis",agent_key:"analyst",depends_on:[],effect:"internal_artifact"},
+    {id:"critique",agent_key:"critic",depends_on:["analysis"],effect:"internal_artifact"},
+    {id:"deliverable",agent_key:"deliverable",depends_on:["analysis","critique"],effect:"internal_artifact"}
+   ]};
+  }else if(system.includes("NODUS Evidence Analyst")){
+   output={summary:"The supplied material records milestones but no named owners.",facts:[{statement:"The plan contains milestones.",evidence_quotes:[material]}],inferences:["Ownership may be unclear."],assumptions:[],unknowns:["Who owns each milestone?"],risks:["Accountability is not explicit."],next_steps:["Assign an accountable owner."]};
+  }else if(system.includes("NODUS Quality Reviewer")){
+   output={unsupported_claims:[],missing_caveats:["The source does not identify owners."],quality_notes:["Do not claim milestones are complete."]};
+  }else if(system.includes("NODUS Deliverable Specialist")){
+   output={claims:[
+    {id:"summary",statement:"The plan records milestones but does not name their owners.",kind:"inference",evidence_quotes:[]},
+    {id:"source",statement:"The source explicitly states that the plan has milestones but no named owners.",kind:"fact",evidence_quotes:[material]},
+    {id:"interpretation",statement:"Ownership may be unclear.",kind:"inference",evidence_quotes:[]},
+    {id:"unknown",statement:"Who owns each milestone?",kind:"unknown",evidence_quotes:[]},
+    {id:"next",statement:"Assign an accountable owner to each milestone and define a completion test.",kind:"recommendation",evidence_quotes:[]},
+    {id:"limit",statement:"This report uses only the submitted text; no external records or live systems were checked.",kind:"limitation",evidence_quotes:[]}
+   ],sections:{summary:["summary"],evidence:["source"],interpretation:["interpretation"],unknowns:["unknown"],next_steps:["next"],limitations:["limit"]}};
+  }else throw new Error("Unexpected workspace specialist prompt");
+  return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(output)}}]}),{status:200,headers:{"content-type":"application/json"}});
+ };
+ return calls;
+}
+
+test("authenticated workspace intelligence coordinates specialists and persists a source-grounded report",async()=>{
+ const originalFetch=globalThis.fetch;
+ const {sqlite,env}=await environment();
+ const material="The launch plan has milestones but no named owners.";
+ try{
+  const tenant=seedTenant(sqlite,"general-work");
+  env.NODUS_MODEL_API_KEY="test-secret";env.NODUS_MODEL_NAME="unit-test-model";
+  const calls=installWorkspaceIntelligenceProvider(material);
+  const result=await call(env,"/api/customer/intelligence/work",{method:"POST",token:tenant.token,body:{task:"analyze",input:material},ip:"198.51.100.91"});
+  assert.equal(result.response.status,201,JSON.stringify(result.data));
+  assert.equal(result.data.ok,true);
+  assert.equal(result.data.status,"completed");
+  assert.equal(result.data.execution.persisted,true);
+  assert.equal(result.data.execution.agents_completed,3);
+  assert.match(result.data.result,/Assign an accountable owner/);
+  assert.match(result.data.result,/The launch plan has milestones but no named owners/);
+  assert.equal(calls.length,4);
+  const jobs=await call(env,"/api/customer/intelligence/jobs",{token:tenant.token});
+  assert.equal(jobs.data.jobs.length,1);
+  assert.equal(jobs.data.jobs[0].status,"completed");
+  assert.equal(jobs.data.jobs[0].asset_count,1);
+  const assets=await call(env,"/api/customer/intelligence/assets",{token:tenant.token});
+  assert.equal(assets.data.assets.length,1);
+  assert.equal(assets.data.assets[0].asset_type,"intelligence_analyze");
+  assert.equal(assets.data.assets[0].review_status,"draft");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_steps WHERE workspace_id=? AND status='completed'").get(tenant.workspaceId).n,3);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM customer_agent_task_checkpoints WHERE workspace_id=? AND status='succeeded'").get(tenant.workspaceId).n,3);
+ }finally{globalThis.fetch=originalFetch;sqlite.close()}
+});
+
+test("workspace intelligence recovery restores verified specialist checkpoints and remains tenant-scoped",async()=>{
+ const originalFetch=globalThis.fetch;
+ const {sqlite,env}=await environment();
+ try{
+  const alpha=seedTenant(sqlite,"general-recovery-alpha"),beta=seedTenant(sqlite,"general-recovery-beta");
+  env.NODUS_MODEL_API_KEY="test-secret";env.NODUS_MODEL_NAME="unit-test-model";
+  let inferenceCalls=0;
+  globalThis.fetch=async()=>{inferenceCalls++;throw new Error("Recovery should use verified checkpoints without inference");};
+  const material="The launch plan has milestones but no named owners.";
+  const now=new Date(),stale=new Date(now.getTime()-25*60*1000).toISOString(),jobId="general-recovery-"+alpha.workspaceId;
+  const plan=[
+   {id:"analysis",agent_key:"analyst",depends_on:[],effect:"internal_artifact"},
+   {id:"critique",agent_key:"critic",depends_on:["analysis"],effect:"internal_artifact"},
+   {id:"deliverable",agent_key:"deliverable",depends_on:["analysis","critique"],effect:"internal_artifact"}
+  ];
+  const outputs=[
+   {summary:"The supplied material records milestones.",facts:[{statement:"The plan contains milestones.",evidence_quotes:[material]}],inferences:["Ownership may be unclear."],assumptions:[],unknowns:["Who owns each milestone?"],risks:["Accountability is not explicit."],next_steps:["Assign an accountable owner."]},
+   {unsupported_claims:[],missing_caveats:["The source does not identify owners."],quality_notes:["Do not claim milestones are complete."]},
+   {result_markdown:"## Summary\nThe plan records milestones but does not name their owners.\n\n## Evidence\n- \""+material+"\"\n\n## Interpretation\nOwnership may be unclear.\n\n## Unknowns\nWho owns each milestone?\n\n## Next steps\nAssign an accountable owner.\n\n## Limitations\nOnly supplied material was checked.",claims:[]}
+  ];
+  const verifications=outputs.map((output,index)=>({ok:true,evidence:["persisted verification "+index],normalized_output:output}));
+  sqlite.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running','unit-test-model',?,'{}',?,'')")
+   .run(jobId,alpha.workspaceId,"Workspace analyze request",material.length,stale);
+  sqlite.prepare("INSERT INTO customer_agent_job_state (job_id,workspace_id,snapshot_json,plan_json,lease_token,heartbeat_at,recovery_count,last_error,updated_at) VALUES (?,?,?,?,?,?,0,'',?)")
+   .run(jobId,alpha.workspaceId,JSON.stringify({task:"analyze",input:material}),JSON.stringify(plan),"old-lease",stale,stale);
+  for(let i=0;i<plan.length;i++){
+   sqlite.prepare("INSERT INTO customer_agent_task_checkpoints (job_id,workspace_id,task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at,updated_at) VALUES (?,?,?,?,'succeeded',1,?,?, '',?,?,?)")
+    .run(jobId,alpha.workspaceId,plan[i].id,plan[i].agent_key,JSON.stringify(outputs[i]),JSON.stringify(verifications[i]),stale,stale,stale);
+  }
+  const crossTenant=await call(env,"/api/customer/intelligence/jobs/recover",{method:"POST",token:beta.token,body:{job_id:jobId},ip:"198.51.100.92"});
+  assert.equal(crossTenant.response.status,404);
+  const recovered=await call(env,"/api/customer/intelligence/jobs/recover",{method:"POST",token:alpha.token,body:{job_id:jobId},ip:"198.51.100.93"});
+  assert.equal(recovered.response.status,201,JSON.stringify(recovered.data));
+  assert.equal(recovered.data.recovered,true);
+  assert.equal(recovered.data.status,"completed");
+  assert.equal(recovered.data.execution.persisted,true);
+  assert.equal(recovered.data.assets?.length,undefined);
+  assert.equal(inferenceCalls,0);
+  const saved=sqlite.prepare("SELECT j.status,s.recovery_count FROM customer_agent_jobs j JOIN customer_agent_job_state s ON s.job_id=j.id WHERE j.id=?").get(jobId);
+  assert.equal(saved.status,"completed");
+  assert.equal(saved.recovery_count,1);
+ }finally{globalThis.fetch=originalFetch;sqlite.close()}
+});
