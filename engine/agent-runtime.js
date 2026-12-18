@@ -51,14 +51,22 @@ export function validateAgentPlan({tenantId, objective, tasks, registry}) {
 
 export async function executeAgentPlan({
   tenantId, objective, context = {}, tasks, agents, maxConcurrency = 3,
-  maxAttempts = 2, verifyOutput, onTask, clock = () => new Date()
+  maxAttempts = 2, verifyOutput, onTask, initialReceipts = [], clock = () => new Date()
 } = {}) {
   const safeObjective = boundedText(objective, 4000);
   const registry = agents instanceof Map ? agents : new Map(Object.entries(agents || {}));
   const plan = validateAgentPlan({tenantId, objective:safeObjective, tasks, registry});
   const concurrency = Math.max(1, Math.min(8, Math.floor(maxConcurrency) || 1));
   const attemptsLimit = Math.max(1, Math.min(4, Math.floor(maxAttempts) || 1));
-  const states = new Map(plan.map(task => [task.id, {task, status:"queued", attempts:0, output:null, verification:null, error:null}]));
+  const restored = new Map((Array.isArray(initialReceipts) ? initialReceipts : []).map(item => [String(item.task_id || ""), item]));
+  const states = new Map(plan.map(task => {
+    const saved = restored.get(task.id);
+    const validCheckpoint = saved && saved.agent_key === task.agent_key && saved.status === "succeeded" &&
+      plainObject(saved.output) && plainObject(saved.verification) && saved.verification.ok === true;
+    return [task.id, validCheckpoint
+      ? {task,status:"succeeded",attempts:Math.max(1,Math.floor(Number(saved.attempts)||1)),output:serializable(saved.output),verification:serializable(saved.verification),error:null,started_at:saved.started_at||null,completed_at:saved.completed_at||clock().toISOString()}
+      : {task,status:"queued",attempts:0,output:null,verification:null,error:null}];
+  }));
   const start = clock().toISOString();
 
   async function notify(state) {
@@ -74,7 +82,8 @@ export async function executeAgentPlan({
     const {task} = state;
     const agent = registry.get(task.agent_key);
     state.status = "running";
-    state.started_at = clock().toISOString();
+    state.started_at = state.started_at || clock().toISOString();
+    await notify(state);
     while (state.attempts < attemptsLimit) {
       state.attempts += 1;
       let succeeded = false;
@@ -153,9 +162,13 @@ export async function executeAgentPlan({
   };
 }
 
-export async function orchestrateObjective({tenantId, objective, context = {}, planner, agents, ...options} = {}) {
-  if (typeof planner !== "function") throw new Error("A NODUS planning function is required");
-  const proposal = await planner({tenant_id:tenantId, objective:boundedText(objective,4000), context:serializable(context), agent_registry:[...(agents instanceof Map ? agents.keys() : Object.keys(agents || {}))]});
-  if (!plainObject(proposal) || !Array.isArray(proposal.tasks)) throw new Error("Planner returned an invalid task graph");
-  return executeAgentPlan({tenantId, objective, context, tasks:proposal.tasks, agents, ...options});
+export async function orchestrateObjective({tenantId, objective, context = {}, planner, planOverride, initialReceipts = [], agents, ...options} = {}) {
+  let tasks = planOverride;
+  if (tasks === undefined) {
+    if (typeof planner !== "function") throw new Error("A NODUS planning function is required");
+    const proposal = await planner({tenant_id:tenantId, objective:boundedText(objective,4000), context:serializable(context), agent_registry:[...(agents instanceof Map ? agents.keys() : Object.keys(agents || {}))]});
+    if (!plainObject(proposal) || !Array.isArray(proposal.tasks)) throw new Error("Planner returned an invalid task graph");
+    tasks = proposal.tasks;
+  }
+  return executeAgentPlan({tenantId, objective, context, tasks, agents, initialReceipts, ...options});
 }
