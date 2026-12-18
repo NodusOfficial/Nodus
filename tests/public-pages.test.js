@@ -48,7 +48,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
+ assert.match(work,/<title>NODUS — Native Intelligence Workbench<\/title>/);
  assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
  assert.match(work,/Give NODUS/);
  assert.match(work,/something real to work on/);
