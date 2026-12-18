@@ -56,27 +56,58 @@ function validateCritique(output) {
   },evidence:["Critique schema and output bounds checked"]};
 }
 function validateDeliverable(output, material) {
-  if (!object(output)) return {ok:false,reason:"Deliverable output is not an object"};
-  const markdown=text(output.result_markdown,16000);
-  if (markdown.length<100) return {ok:false,reason:"Deliverable is too short to be useful"};
-  for (const heading of ["## Summary","## Evidence","## Interpretation","## Unknowns","## Next steps","## Limitations"]) {
-    if (!markdown.toLowerCase().includes(heading.toLowerCase())) return {ok:false,reason:"Deliverable is missing required section: "+heading};
+  if (!object(output) || !Array.isArray(output.claims) || !object(output.sections)) {
+    return {ok:false,reason:"Deliverable must contain structured claims and sections"};
   }
-  if (!Array.isArray(output.claims)||!output.claims.length||output.claims.length>40) {
-    return {ok:false,reason:"Deliverable claims are missing or exceed the output limit"};
-  }
-  const claims=[];
+  if (output.claims.length<1||output.claims.length>40) return {ok:false,reason:"Deliverable claims are missing or exceed the output limit"};
+  const claims=new Map();
   for (const claim of output.claims) {
+    const id=String(claim?.id||"");
     const statement=text(claim?.statement,500);
     const kind=String(claim?.kind||"");
-    if (!statement||!markdown.includes(statement)||!["fact","inference","assumption","recommendation","unknown"].includes(kind)) {
-      return {ok:false,reason:"Deliverable contains an unclassified or untraceable claim"};
+    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(id)||claims.has(id)||!statement||
+      !["fact","inference","assumption","recommendation","unknown","limitation"].includes(kind)) {
+      return {ok:false,reason:"Deliverable contains an invalid or duplicate claim"};
     }
     const quotes=Array.isArray(claim?.evidence_quotes)?claim.evidence_quotes.filter(q=>quoteIsGrounded(q,material)).slice(0,4):[];
     if (kind==="fact"&&!quotes.length) return {ok:false,reason:"A deliverable fact lacks an exact source excerpt"};
-    claims.push({statement,kind,evidence_quotes:quotes});
+    claims.set(id,{id,statement,kind,evidence_quotes:quotes});
   }
-  return {ok:true,normalized_output:{result_markdown:markdown,claims},evidence:["Required report sections checked","Claim types checked","Factual claims checked against exact user-supplied excerpts"]};
+  const sectionKinds={
+    summary:new Set(["fact","inference","assumption"]),
+    evidence:new Set(["fact"]),
+    interpretation:new Set(["inference","assumption"]),
+    unknowns:new Set(["unknown"]),
+    next_steps:new Set(["recommendation"]),
+    limitations:new Set(["limitation"])
+  };
+  const used=new Set(),sections={};
+  for (const [section,allowedKinds] of Object.entries(sectionKinds)) {
+    const ids=output.sections[section];
+    if (!Array.isArray(ids)||ids.length>20) return {ok:false,reason:"Deliverable section is missing or malformed: "+section};
+    sections[section]=[];
+    for (const idValue of ids) {
+      const id=String(idValue||""),claim=claims.get(id);
+      if (!claim||!allowedKinds.has(claim.kind)||used.has(id)) return {ok:false,reason:"Deliverable section references an invalid, repeated or misclassified claim"};
+      used.add(id);sections[section].push(claim);
+    }
+  }
+  if (used.size!==claims.size) return {ok:false,reason:"Every deliverable claim must appear in exactly one verified section"};
+  const render=(items,empty)=>items.length?items.map(item=>"- "+item.statement).join("\\n"): "- "+empty;
+  const evidence=sections.evidence.flatMap(item=>item.evidence_quotes.map(quote=>"- \\""+quote+"\\""));
+  const markdown=[
+    "## Summary",render(sections.summary,"No supported summary claim was supplied."),
+    "## Evidence",evidence.length?evidence.join("\\n"):"- No directly quoted factual evidence was supplied.",
+    "## Interpretation",render(sections.interpretation,"No additional inference or assumption is stated."),
+    "## Unknowns",render(sections.unknowns,"No explicit unknowns were identified."),
+    "## Next steps",render(sections.next_steps,"No next step is recommended from the supplied material."),
+    "## Limitations",render(sections.limitations,"This report uses only the submitted material. No external records or live systems were checked.")
+  ].join("\\n\\n");
+  return {ok:true,normalized_output:{result_markdown:markdown,claims:[...claims.values()]},evidence:[
+    "Required report sections generated deterministically from validated claims",
+    "Every factual claim contains an exact excerpt found in the supplied material",
+    "Every claim is classified and appears in exactly one report section"
+  ]};
 }
 
 export async function runPublicMicroWork({task,input,modelAdapter}={}) {
@@ -119,7 +150,7 @@ export async function runPublicMicroWork({task,input,modelAdapter}={}) {
           "Use the analyst's evidence and the reviewer's critique. Correct or explicitly qualify every flagged issue.",
           "Never invent facts. Every factual claim must cite an exact evidence excerpt from the original material.",
           "Clearly label inference, assumption and recommendation. State what was not verified.",
-          "Return JSON with result_markdown and claims[{statement,kind,evidence_quotes}].",
+          "Return JSON with claims[{id,statement,kind,evidence_quotes}] and sections {summary:[],evidence:[],interpretation:[],unknowns:[],next_steps:[],limitations:[]} containing claim IDs. Every claim must appear in exactly one compatible section. Do not return Markdown; NODUS will render the verified report.",
           "The Markdown must contain these headings: ## Summary, ## Evidence, ## Interpretation, ## Unknowns, ## Next steps, ## Limitations."
         ].join("\n"),
         input:{task:taskKey,instructions:TASK_INSTRUCTIONS[taskKey],material,analysis:dependencies.analysis,critique:dependencies.critique}
