@@ -251,7 +251,9 @@ async function wireIntelligenceConsole(){
    state.conversationId=receipt.conversation_id;
    const workers=(receipt.workers_triggered||[]).map(x=>x.worker+" ("+x.status+")").join(", ");
    status.textContent=(saved?"Saved plan":"Session plan")+". Intelligence cycle "+receipt.status+". Workers: "+workers+". Assets refreshed: "+(receipt.assets_generated||[]).map(assetLabel).join(", ")+". Proposed steps have not been executed.";
-   await renderRoute(location.pathname);
+   const history=$("#intelligence-history");
+   if(history)history.insertAdjacentHTML("beforeend",'<article class="signal-message signal-system"><div class="signal-message-meta">NODUS CYCLE RECEIPT · '+fmt(new Date())+'</div><p>Completed the deterministic business cycle. Specialist workers: '+esc(workers||"No worker receipt returned")+'. Five operational assets refreshed. Proposed work remains for human review.</p></article>');
+   if(saved){const list=$(".work-plan-list");if(list)list.insertAdjacentHTML("afterbegin",'<article class="work-plan-history"><div><span class="eyebrow">'+esc(plan.intent.label)+'</span><small>Just now · draft</small></div><p>'+esc(message)+'</p><span class="tag">'+plan.deliverables.length+' planned outputs</span></article>');}
   }catch(err){status.textContent="NODUS could not complete this planning cycle: "+err.message;}
   finally{button.disabled=false;}
  };
