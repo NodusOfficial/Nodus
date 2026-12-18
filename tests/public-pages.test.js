@@ -15,8 +15,8 @@ test("the Sovreth product homepage is distinct from the live public workbench",a
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
  assert.match(page,/<title>Sovreth — Commitment intelligence/);
  assert.match(page,/COMMITMENT INTELLIGENCE SYSTEM/);
- assert.match(page,/SYSTEM IN DEVELOPMENT/);
- assert.match(page,/connected operating system is still in development/);
+ assert.match(page,/CONTROLLED PREVIEW/);
+ assert.match(page,/current controlled preview identifies explicit obligations/);
  assert.match(page,/Commitment ledger/);
  assert.match(page,/ILLUSTRATIVE VIEW/);
  assert.match(page,/NOT A LIVE WORKSPACE/);
@@ -25,17 +25,17 @@ test("the Sovreth product homepage is distinct from the live public workbench",a
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>SOVRETH — Public Intelligence Workbench<\/title>/);
- assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(work,/Give SOVRETH/);
- assert.match(work,/something real to work on/);
- assert.match(work,/name="task"/);
+ assert.match(work,/<title>Sovreth — Native Commitment Intelligence<\/title>/);
+ assert.match(work,/NATIVE COMMITMENT INTELLIGENCE \/ PUBLIC PREVIEW/);
+ assert.match(work,/Know what the business/);
+ assert.match(work,/has promised/);
+ assert.doesNotMatch(work,/name="task"/);
  assert.match(work,/name="input"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(work,/LIVE INFERENCE/);
- assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/Meta Llama 3\.3 70B Instruct/);
- assert.match(work,/has not yet deployed an independently trained foundation model/);
+ assert.match(work,/NO EXTERNAL MODEL CALLS/);
+ assert.match(work,/SOURCE-TRACED/);
+ assert.doesNotMatch(page,/Meta Llama|@cf\/meta/i);
+ assert.match(work,/does not save your notes/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
 
@@ -56,15 +56,15 @@ test("the contact page submits to the real lead endpoint",async()=>{
 
 test("the public workbench explains its actual operating boundary",async()=>{
  const page=await read("micro-work.html");
- assert.match(page,/Analyze supplied material/);
- assert.match(page,/summarize/);
- assert.match(page,/compare options/);
- assert.match(page,/extract facts/);
- assert.match(page,/small plans/);
- assert.match(page,/does not provide persistent business memory/i);
- assert.match(page,/continuous monitoring/i);
- assert.match(page,/business-system integrations/i);
- assert.match(page,/consistently and verify the results/i);
+ assert.match(page,/Extract explicit obligations/);
+ assert.match(page,/identify named owners and deadlines/);
+ assert.match(page,/classify operational risk/);
+ assert.match(page,/preserve source excerpts/);
+ assert.match(page,/propose internal review actions/);
+ assert.match(page,/does not save your notes/i);
+ assert.match(page,/does not connect to external business systems/i);
+ assert.match(page,/execute customer-facing actions/i);
+ assert.match(page,/authenticated workspace access/i);
 });
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
@@ -77,13 +77,13 @@ test("public and authenticated routes are separated without redirecting business
 test("public intelligence endpoint is real, bounded and stateless",async()=>{
  const worker=await read("_worker.js");
  const js=await read("micro-work.js");
- assert.match(worker,/path==="\/api\/public\/work"/);
- assert.match(worker,/public-micro-work-global/);
+ assert.match(worker,/\/api\/public\/work/);
+ assert.match(worker,/native-commitment-analysis-global/);
  assert.match(worker,/persisted:false/);
  assert.match(worker,/external_actions:false/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(js,/TASK NOT COMPLETED/);
- assert.match(js,/No successful result is being claimed/);
+ assert.match(js,/ANALYSIS NOT COMPLETED/);
+ assert.match(js,/Your input was not saved/);
 });
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
