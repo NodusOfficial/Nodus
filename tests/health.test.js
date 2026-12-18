@@ -38,6 +38,11 @@ test("the NODUS homepage is public while the live workbench and private workspac
   assert.equal(access.status,200);
   assert.match(accessHtml,/Send secure sign-in link/);
   assert.match(accessHtml,/id="access-form"/);
+  const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
+  assert.equal(founder.status,200);
+  assert.match(await founder.text(),/Founder access token/);
+  const protectedLeads=await worker.fetch(new Request("https://nodus.example/api/sales/leads"),{});
+  assert.equal(protectedLeads.status,401);
   for(const path of ["/workspace","/feed","/daily-briefings","/weekly-reports"]) {
     const response=await worker.fetch(new Request("https://nodus.example"+path),{});
     assert.equal(response.status,200,path);
