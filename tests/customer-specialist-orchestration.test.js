@@ -82,7 +82,7 @@ test("interrupted NODUS jobs resume from verified checkpoints without rerunning 
  try{
   const tenant=seedTenant(sqlite,"recovery");
   const lead=sqlite.prepare("SELECT id,name,company,need,stage,next_action,next_follow_up_at,last_contacted_at,created_at FROM customer_sales_leads WHERE workspace_id=?").get(tenant.workspaceId);
-  const now=new Date(),stale=new Date(now.getTime()-5*60*1000).toISOString(),jobId="job-recovery-"+tenant.workspaceId;
+  const now=new Date(),stale=new Date(now.getTime()-25*60*1000).toISOString(),jobId="job-recovery-"+tenant.workspaceId;
   const taskId="task-pipeline_diagnostics";
   const plan=[{id:taskId,agent_key:"pipeline_diagnostics",depends_on:[],effect:"internal_artifact",input:{workstream_key:"pipeline_diagnostics"}}];
   const output={
