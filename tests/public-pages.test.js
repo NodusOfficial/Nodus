@@ -121,20 +121,20 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
  assert.match(js,/analyzeSalesPipeline/);
 });
 
-test("production monitor checks the NODUS site and separate live workbench",async()=>{
+test("production monitor checks the rebuilt NODUS product and workspace",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
- assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
- assert.match(workflow,/fetch_page "\/nodus-premium\.css"/);
- assert.match(workflow,/fetch_page "\/uno-public\.css"/);
- assert.match(workflow,/fetch_page "\/uno-public\.js"/);
- assert.match(workflow,/fetch_page "\/contact"/);
- assert.match(workflow,/fetch_page "\/micro-work\.js"/);
- assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/REVENUE PIPELINE INTEGRITY SYSTEM/);
- assert.match(workflow,/GUEST ASSET CREATION/);
+ assert.match(workflow,/fetch_page "\/access" \/tmp\/nodus-monitor\/access\.html/);
+ assert.match(workflow,/fetch_page "\/workspace" \/tmp\/nodus-monitor\/workspace\.html/);
+ assert.match(workflow,/fetch_page "\/trust" \/tmp\/nodus-monitor\/trust\.html/);
+ assert.match(workflow,/fetch_page "\/nodus-intel\.js"/);
+ assert.match(workflow,/fetch_page "\/nodus-experience\.css"/);
+ assert.match(workflow,/NODUS — Business intelligence that moves work forward/);
+ assert.match(workflow,/BUSINESS INTELLIGENCE · EXECUTION · ASSURANCE/);
+ assert.match(workflow,/NODUS deterministic business-work planner/);
+ assert.match(workflow,/Evidence before assertion/);
+ assert.doesNotMatch(workflow,/GUEST ASSET CREATION|api\/public\/work|api\/guest\/renewal|Client access/);
 });
-
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
  for(const file of ["privacy.html","terms.html"]){const html=await read(file);assert.match(html,/DRAFT — NOT LEGALLY REVIEWED/);assert.match(html,/must be reviewed|must be completed|working draft/i);}
 });
