@@ -9,6 +9,9 @@ if (!firstLine.startsWith("const STATIC_ASSETS = ") || !firstLine.endsWith(";"))
 
 const assets = JSON.parse(firstLine.slice("const STATIC_ASSETS = ".length, -1));
 const html = assets["index.html"];
+if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
+  throw new Error("Protected founder console is not published at /founder");
+}
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
