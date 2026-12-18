@@ -30,7 +30,7 @@ async function environment(){
   const assetLeadId=revenue?null:leadId;
   return {response:JSON.stringify({summary:"Synthetic evidence reviewed.",findings:[{title:"Review next step",detail:"Confirm the recorded action.",priority:"high",lead_id:leadId,source_refs:[{lead_id:leadId,field}]}],assets:[{asset_type:type,title:"Synthetic operator deliverable",content_markdown:"Review the recorded evidence and confirm the next internal step.",lead_id:assetLeadId,source_refs:[{lead_id:leadId,field}]}]})};
  }}};
- return {sqlite,env};
+ return {sqlite,env,getAiCalls:()=>aiCalls};
 }
 async function call(env,ip){
  const response=await worker.fetch(new Request("https://nodus.test/api/demo/operating-cycle",{method:"POST",headers:{"CF-Connecting-IP":ip,"Content-Type":"application/json"},body:"{}"}),env);
@@ -39,12 +39,12 @@ async function call(env,ip){
 }
 
 test("public live demo selects evidence-relevant NODUS workstreams on synthetic data and enforces shared rate limits",async()=>{
- const {sqlite,env}=await environment();
+ const setup=await environment();const {sqlite,env}=setup;
  try{
   const first=await call(env,"198.51.100.11");
   assert.equal(first.response.status,200,JSON.stringify(first.data));
   assert.equal(first.data.demo,true);
-  assert.equal(aiCalls,4,"the public demo must invoke all four specialist model calls");
+  assert.equal(setup.getAiCalls(),4,"the public demo must invoke all four specialist model calls");
   assert.equal(first.data.engine_mode,"supervised_parallel_specialists");
   assert.equal(first.data.completed_agents,4);
   assert.equal(first.data.completed_workstreams,4);
