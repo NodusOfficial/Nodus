@@ -9,7 +9,7 @@ This document is an engineering disclosure. It is not a security certification, 
 
 - Prevent one customer workspace from accessing another.
 - Keep account credentials and server secrets out of browser-visible code.
-- Ensure models cannot grant themselves authority or bypass policy.
+- Ensure no inference component can grant authority or bypass policy.
 - Make state-changing operations attributable and idempotent.
 - Minimise unnecessary collection and exposure of customer information.
 - Make product readiness and known limitations visible.
@@ -24,7 +24,7 @@ This document is an engineering disclosure. It is not a security certification, 
 | Entitlements | Active status and start/end windows checked | Operator payment confirmation occurs outside the application; production code activation requires acceptance testing |
 | Rate limiting | D1-backed limits on public enquiries, invitation acceptance and customer authentication | Not a complete platform-wide abuse-prevention programme |
 | Action permissions | L1/L2/L3 policy; unknown actions default to L3 | Current external actions remain disabled |
-| AI boundary | Bounded advisory use; model output is untrusted | Prompt-injection and model evaluation programme remains incomplete |
+| Model dependency boundary | Native deterministic engines; no external model inference in the current runtime | Rule coverage and false-positive/false-negative evaluation remain required |
 | Commercial access | One-time, email-bound invitation plus active entitlement; payment arranged directly with operator | Production invitation acceptance and tenant-isolation testing remain outstanding |
 | Data export | Customer JSON export endpoint | Formal retention and verified deletion programme remain incomplete |
 
@@ -43,15 +43,15 @@ The application stores customer account, workspace, payment-submission and entit
 ### Technical and security information
 The application and infrastructure may process request metadata, rate-limit state, authentication events and operational logs needed to protect and operate the service. Logs should not contain raw credentials, tokens or unnecessary personal data.
 
-## 4. AI processing controls
+## 4. Native intelligence processing controls
 
-- AI is optional and depends on the configured Workers AI binding.
-- Public enquiries are not automatically sent to a model at submission time.
-- AI analysis is initiated through authorised application workflows.
-- Deterministic calculations remain authoritative for numeric results and policy.
-- Model output is untrusted and must be validated before use.
-- Models cannot choose a tenant, change entitlements, grant permissions or bypass approval.
-- AI-generated statements must not be stored as verified business facts without source verification.
+- The current runtime does not require or call an external model provider.
+- Public commitment analysis is stateless and protected by D1-backed rate limits.
+- The native engine uses explicit action, owner, date, value and status signals; it does not claim general language understanding.
+- Ambiguous numeric dates, missing owners, missing deadlines and unsupported values remain unresolved.
+- Reported completion or cancellation is not treated as independent verification.
+- Candidate commitments require operator approval before persistence.
+- Deterministic calculations, workspace authorization and policy remain authoritative.
 
 ## 5. External action boundary
 
@@ -61,7 +61,7 @@ Any future external connector requires least-privilege scopes, secure credential
 
 ## 6. Service providers
 
-The current public experience uses Cloudflare Pages, Workers and D1, with optional Cloudflare Workers AI. Google Fonts is loaded by the public pages. NODUS does not connect a payment provider or process payments. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
+The current public experience uses Cloudflare Pages, Workers and D1-backed rate limiting. The authenticated workspace uses Supabase organisation membership and row-level security. Google Fonts is loaded by the public pages. No model-inference provider is required by the current runtime. NODUS does not connect a payment provider or process payments. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
 
 ## 7. Customer requests and lifecycle
 
