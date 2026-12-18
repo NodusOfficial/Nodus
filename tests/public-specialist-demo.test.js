@@ -51,7 +51,7 @@ test("public live demo selects evidence-relevant NODUS workstreams on synthetic 
     {id:"revenue",agent_key:"revenue_review",depends_on:["diagnostics"],effect:"internal_artifact"}
    ]};
   }else{
-   const key=system.match(/You are ([a-z_]+) specialist inside NODUS/)?.[1];
+   const key=system.match(/You are the ([a-z_]+) specialist inside NODUS/)?.[1];
    const map={
     pipeline_diagnostics:["pipeline_exception_report",null,"stage"],
     opportunity_strategy:["opportunity_action_brief","demo-opportunity-northstar","stage"],
