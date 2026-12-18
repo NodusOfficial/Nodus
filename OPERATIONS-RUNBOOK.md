@@ -1,6 +1,6 @@
 # NODUS launch and operations runbook
 
-**Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
+**Production target:** Cloudflare Pages, Workers and D1  
 **Public origin:** https://nodus-official.pages.dev  
 **Commercial model:** Directly agreed, founder-operated engagement; no public checkout or automated subscription collection.
 
