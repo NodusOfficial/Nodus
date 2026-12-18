@@ -1638,11 +1638,12 @@ async function handleApi(request, env) {
       const persistStep=async step=>{
         const now=new Date().toISOString();
         const verifiedOutput=step.verification?.normalized_output||{};
-        const checkpoint=await db.prepare("INSERT INTO customer_agent_task_checkpoints (job_id,workspace_id,task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(job_id,task_id) DO UPDATE SET status=excluded.status,attempts=excluded.attempts,output_json=excluded.output_json,verification_json=excluded.verification_json,error_text=excluded.error_text,started_at=excluded.started_at,completed_at=excluded.completed_at,updated_at=excluded.updated_at")
-          .bind(jobId,customer.workspace_id,step.task_id,step.agent_key,step.status,step.attempts,JSON.stringify(verifiedOutput),JSON.stringify(step.verification||{}),step.error||"",step.started_at||"",step.completed_at||"",now);
+        const checkpoint=await db.prepare("INSERT INTO customer_agent_task_checkpoints (job_id,workspace_id,task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at,updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM customer_agent_job_state WHERE job_id=? AND workspace_id=? AND lease_token=?) ON CONFLICT(job_id,task_id) DO UPDATE SET status=excluded.status,attempts=excluded.attempts,output_json=excluded.output_json,verification_json=excluded.verification_json,error_text=excluded.error_text,started_at=excluded.started_at,completed_at=excluded.completed_at,updated_at=excluded.updated_at")
+          .bind(jobId,customer.workspace_id,step.task_id,step.agent_key,step.status,step.attempts,JSON.stringify(verifiedOutput),JSON.stringify(step.verification||{}),step.error||"",step.started_at||"",step.completed_at||"",now,jobId,customer.workspace_id,leaseToken);
+        const checkpointResult=await checkpoint.run();
+        if(!checkpointResult.meta?.changes)throw new Error("NODUS intelligence job lease was lost before task checkpoint persistence");
         const heartbeat=await db.prepare("UPDATE customer_agent_job_state SET heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
           .bind(now,now,jobId,customer.workspace_id,leaseToken);
-        await checkpoint.run();
         const heartbeatResult=await heartbeat.run();
         if(!heartbeatResult.meta?.changes)throw new Error("NODUS intelligence job lease was lost while persisting task progress");
         if(step.status==="succeeded"||step.status==="failed"||step.status==="blocked"){
