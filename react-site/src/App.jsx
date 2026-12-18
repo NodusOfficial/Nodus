@@ -52,14 +52,7 @@ const cycle = [
   ["05 / VERIFY", "Check the outcome", "Inspect evidence, persistence and recorded results. Preserve uncertainty."]
 ];
 
-function ThemeToggle({ theme, onToggle }) {
-  return <button className="theme-toggle" type="button" onClick={onToggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
-    <span className="theme-toggle-icon" aria-hidden="true">{theme === "dark" ? "☼" : "◐"}</span>
-    <span className="theme-toggle-label">{theme === "dark" ? "Light" : "Dark"}</span>
-  </button>;
-}
-
-function Header({ theme, onToggle }) {
+function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const close = event => { if (event.key === "Escape") setMenuOpen(false); };
@@ -74,7 +67,6 @@ function Header({ theme, onToggle }) {
         {links.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
       </nav>
       <div className="nav-actions">
-        <ThemeToggle theme={theme} onToggle={onToggle} />
         <a className="button button-primary nav-cta" href="/work">Use NODUS <span>↗</span></a>
       </div>
       <button className="mobile-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(v => !v)}>
@@ -83,7 +75,6 @@ function Header({ theme, onToggle }) {
     </div>
     <div className={`mobile-nav ${menuOpen ? "is-open" : ""}`} id="mobile-nav" aria-hidden={!menuOpen}>
       {links.map(([label, href], i) => <a key={label} href={href} style={{ "--item": i }} onClick={() => setMenuOpen(false)}>{label}<span>↗</span></a>)}
-      <ThemeToggle theme={theme} onToggle={onToggle} />
       <a className="button button-primary" href="/work">Use NODUS ↗</a>
     </div>
   </header>;
@@ -115,18 +106,11 @@ function ProductWindow({ active, setActive }) {
 }
 
 function App() {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || localStorage.getItem("nodus-theme") || "dark");
   const [active, setActive] = useState("reality");
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("nodus-theme", theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#090d15" : "#f7f9fd");
-  }, [theme]);
-  const toggleTheme = () => setTheme(value => value === "dark" ? "light" : "dark");
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="topline"><span>BUSINESS INTELLIGENCE / COMMITMENT INTELLIGENCE</span><a href="/trust">Evidence before assertion ↗</a></div>
-    <Header theme={theme} onToggle={toggleTheme} />
+    <Header />
     <main id="main">
       <section className="hero">
         <div className="hero-grid">
@@ -172,7 +156,7 @@ function App() {
           <AnimatedContent trigger="scroll" distance={24}><div className="eyebrow">ONE INTELLIGENCE ENVIRONMENT</div><h2>Different questions.<br /><em>One business.</em></h2></AnimatedContent>
           <AnimatedContent trigger="scroll" distance={18} delay={0.12}><p>Each surface works from the same authorised business context. A finding in one area can be understood alongside the customer, project, commitment or outcome it affects.</p></AnimatedContent>
         </div>
-        <div className="story-grid">{stories.map(([number, title, body, href, label], index) => <AnimatedContent key={number} trigger="scroll" distance={28} delay={index * 0.07}><SpotlightCard className="story-card" theme={theme} spotlightColor={theme === "dark" ? "#7e9bff" : "#315ee8"} intensity={0.12} spotlightSize={220} borderGlow={0.25} smoothing={0.36}><span className="story-number">{number}</span><h3>{title}</h3><p>{body}</p><a href={href}>{label} <span>↗</span></a></SpotlightCard></AnimatedContent>)}</div>
+        <div className="story-grid">{stories.map(([number, title, body, href, label], index) => <AnimatedContent key={number} trigger="scroll" distance={28} delay={index * 0.07}><SpotlightCard className="story-card" theme="dark" spotlightColor="#d2ad67" intensity={0.12} spotlightSize={220} borderGlow={0.25} smoothing={0.36}><span className="story-number">{number}</span><h3>{title}</h3><p>{body}</p><a href={href}>{label} <span>↗</span></a></SpotlightCard></AnimatedContent>)}</div>
       </section>
 
       <section className="section cycle-section">
@@ -189,9 +173,9 @@ function App() {
           <AnimatedContent trigger="scroll" distance={18} delay={0.12}><p>Business intelligence is only useful when people can inspect its reasoning, understand its authority and distinguish what the system knows from what it merely suggests.</p></AnimatedContent>
         </div>
         <div className="principle-grid">
-          <AnimatedContent trigger="scroll" distance={18}><SpotlightCard className="principle-card" theme={theme} spotlightColor="#d2ad67" intensity={0.08} borderGlow={0.2}><span>01 / EVIDENCE</span><h3>Every finding has a basis.</h3><p>Recommendations should show their reason, supporting records and confidence. Missing evidence remains missing.</p></SpotlightCard></AnimatedContent>
-          <AnimatedContent trigger="scroll" distance={18} delay={0.08}><SpotlightCard className="principle-card" theme={theme} spotlightColor="#7392ff" intensity={0.08} borderGlow={0.2}><span>02 / AUTHORITY</span><h3>People keep the final say.</h3><p>NODUS prepares and coordinates permitted internal work. External actions require the appropriate authority and controls.</p></SpotlightCard></AnimatedContent>
-          <AnimatedContent trigger="scroll" distance={18} delay={0.16}><SpotlightCard className="principle-card" theme={theme} spotlightColor="#7392ff" intensity={0.08} borderGlow={0.2}><span>03 / VERIFICATION</span><h3>Claims must survive checks.</h3><p>Task completion, operator feedback and independently verified business outcomes are separate states.</p></SpotlightCard></AnimatedContent>
+          <AnimatedContent trigger="scroll" distance={18}><SpotlightCard className="principle-card" theme="dark" spotlightColor="#d2ad67" intensity={0.08} borderGlow={0.2}><span>01 / EVIDENCE</span><h3>Every finding has a basis.</h3><p>Recommendations should show their reason, supporting records and confidence. Missing evidence remains missing.</p></SpotlightCard></AnimatedContent>
+          <AnimatedContent trigger="scroll" distance={18} delay={0.08}><SpotlightCard className="principle-card" theme="dark" spotlightColor="#7392ff" intensity={0.08} borderGlow={0.2}><span>02 / AUTHORITY</span><h3>People keep the final say.</h3><p>NODUS prepares and coordinates permitted internal work. External actions require the appropriate authority and controls.</p></SpotlightCard></AnimatedContent>
+          <AnimatedContent trigger="scroll" distance={18} delay={0.16}><SpotlightCard className="principle-card" theme="dark" spotlightColor="#7392ff" intensity={0.08} borderGlow={0.2}><span>03 / VERIFICATION</span><h3>Claims must survive checks.</h3><p>Task completion, operator feedback and independently verified business outcomes are separate states.</p></SpotlightCard></AnimatedContent>
         </div>
       </section>
 
