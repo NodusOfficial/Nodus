@@ -7,21 +7,22 @@
 
 NODUS is open to use before it is sold as a continuous operating service.
 
-- The public entry point is `/work`. It requires no account, sign-in, client invitation or payment.
-- Public micro-work supports bounded analysis, summarisation, comparison, action planning, extraction and classification.
-- Each public task invokes the configured Workers AI model, is processed independently, and is not persisted as a user workspace or business memory. Inputs are limited to 8,000 characters.
-- Public task usage is rate-limited using hashed network identifiers and a global service budget. Raw prompt text is not stored by the public micro-work handler.
-- `/access`, `/workspace`, legacy workspace destinations and legacy customer portal entry routes resolve to the public workbench. The old authenticated workspace and customer-management source files remain in the repository as internal/legacy implementation; they are not the public product entry.
-- Commercial engagement is reserved for continuity: persistent authorised business context, recurring observation, integrations, operating cadence, accountable execution and verified outcomes. These capabilities must be implemented and accepted before they are offered as a paid service.
-- The public micro-work endpoint is not a claim of continuous autonomous business monitoring, persistent memory, external system access or autonomous external action.
+- The public entry point is `/`, with the full workbench at `/work`. Neither requires an account, sign-in, client invitation or payment.
+- A guest can create a typed operational asset through `/api/guest/renewal`. The asset is persisted in D1, isolated by a short-lived bearer session and expires after two hours.
+- Guest assets preserve user-reported context, attached source excerpts, model-assisted interpretation, verification status and version history. Corrections and new evidence create a new version.
+- Workers AI provides bounded interpretation; NODUS owns the asset contract, session isolation, evidence labels and operational policy. Model output remains advisory and unverified.
+- Proposed operations are marked as requiring evidence and approval. This public guest slice does not execute external actions, connect to company systems or establish business outcomes.
+- Guest usage is rate-limited using hashed network identifiers. Session tokens are stored as hashes in D1 and are returned only to the creating browser session.
+- Commercial engagement is reserved for continuity: persistent organisational context, recurring observation, integrations, accountable execution and verified outcomes. These capabilities must be implemented and accepted before they are offered as a paid service.
 
-This release is intentionally useful but bounded. The public workbench is a real inference path, not a synthetic-data demonstration. The separate synthetic operating-cycle page remains labelled as a synthetic demonstration and must never be presented as a live customer result.
+The public workbench is a real inference and persistence path, not a synthetic-data demonstration. Its temporary guest asset is not persistent organisational memory. The separate synthetic operating-cycle page remains labelled as a synthetic demonstration and must never be presented as a live customer result.
 
 ## Runtime architecture
 
 - **Cloudflare Pages advanced-mode Worker:** `_worker.js` is the deployed API router and static asset host.
 - **Cloudflare D1:** `LEADS_DB` stores leads, sales operations, tasks, agent runs, approvals, datasets, engine decisions and customer entitlements.
-- **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding.
+- **Workers AI:** optional AI-assisted planning and sales review through the `AI` binding; the guest operational asset path uses a bounded structured interpretation when enabled.
+- **Guest operational assets:** `engine/guest-renewal.js` provides two-hour isolated sessions, D1-backed asset persistence, evidence attachment, correction history and model-assisted interpretation. This is a temporary guest workspace, not organisation memory.
 - **Scheduled sales agent:** `workers/sales-agent.js` is a separate Cloudflare Worker configured by `wrangler.sales-agent.toml`. Its 15-minute Cron Trigger reviews active paid workspaces, applies deterministic follow-up rules, and creates idempotent internal tasks. It uses optional Workers AI for advisory strategy; external communication remains disabled.
 - **Business Digital Twin:** `engine/business-twin.js` builds a tenant-scoped company/opportunity/activity graph, currency-safe pipeline measures and data-quality diagnostics. It is integrated into both on-demand and scheduled customer sales reviews; see [Business Twin runtime](./docs/BUSINESS_TWIN.md).
 - **Deterministic engine:** `engine/pipeline.js` implements a traced 12-stage pipeline. `engine/permissions.js` enforces autonomy tiers and fail-closed policy. `engine/memory.js` validates typed memory and blocks unsupported factual claims.
