@@ -160,10 +160,14 @@ async function wireAssetVerifications(){
  });
 }
 async function intelligencePage(){
- const messages=await db(sb.from("intelligence_messages").select("id,conversation_id,role,content,metadata,created_at").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(40));
- const history=messages.reverse().map(m=>'<article class="signal-message '+(m.role==="user"?"signal-user":"signal-system")+'"><div class="signal-message-meta">'+(m.role==="user"?"BUSINESS SIGNAL":"NODUS RECEIPT")+' · '+fmt(m.created_at)+'</div><p>'+esc(m.content)+'</p>'+(m.metadata?.assets?'<small>Assets: '+esc(m.metadata.assets.join(", "))+'</small>':"")+'</article>').join("");
- return header("Intelligence Console","Signals enter here. NODUS evaluates them against the organization's persistent business state.",'<a class="button button-quiet" href="/assets">Operational assets ↗</a>')+
- '<section class="intelligence-workspace"><div class="intelligence-history">'+(history||empty("No signals recorded","Introduce the first business signal below. This conversation is persisted as part of operational memory."))+'</div><div class="console-dock"><div class="console-dock-heading"><span class="eyebrow">SIGNAL INTAKE</span><span class="console-mode">EVENT → ORCHESTRATION → ASSETS</span></div><form id="intelligence-form"><label for="intelligence-message">What has changed in the business?</label><div class="console-input-row"><textarea id="intelligence-message" name="message" rows="3" maxlength="5000" placeholder="Describe a customer event, opportunity change, delivery issue or new instruction."></textarea><button class="button button-primary" type="submit">Process signal ↗</button></div><p class="form-hint" id="intelligence-status">NODUS records the signal, executes its deterministic worker cycle and updates all five persistent assets. External actions remain approval-gated.</p></form></div></section>';
+ const messages=await db(sb.from("intelligence_messages").select("id,conversation_id,role,content,metadata,created_at").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(24));
+ const history=messages.reverse().map(m=>'<article class="signal-message '+(m.role==="user"?"signal-user":"signal-system")+'"><div class="signal-message-meta">'+(m.role==="user"?"BUSINESS INPUT":"NODUS CYCLE RECEIPT")+' · '+fmt(m.created_at)+'</div><p>'+esc(m.content)+'</p></article>').join("");
+ let plans=[],planStoreReady=true;
+ try{plans=await db(sb.from("business_work_plans").select("id,objective,intent,status,plan,created_at").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(8));}catch(e){planStoreReady=false;}
+ const planHistory=plans.length?plans.map(p=>'<article class="work-plan-history"><div><span class="eyebrow">'+esc(p.intent.replaceAll("_"," "))+'</span><small>'+fmt(p.created_at)+' · '+esc(p.status)+'</small></div><p>'+esc(p.objective)+'</p><span class="tag">'+(p.plan?.deliverables?.length||0)+' planned outputs</span></article>').join(""):empty("No work plans yet","Give NODUS a concrete business objective. It will create a structured plan and match it to available workspace records.");
+ const storeNote=planStoreReady?"Plans are stored in your private workspace.":"Work-plan persistence needs the latest database migration. Planning remains available in this session; saved history will appear after the migration is applied.";
+ return header("NODUS Intelligence","Give NODUS a business objective. Its independent, rule-based planner structures the work, checks available records and exposes what remains unknown.",'<a class="button button-quiet" href="/assets">Work products ↗</a>')+
+ '<section class="intelligence-workspace"><div class="intelligence-main"><div class="intelligence-history">'+(history||empty("No intelligence activity","Your business signals, processing receipts and work history will appear here."))+'</div><section class="work-plan-panel"><div class="panel-head"><div><h2>Work plans</h2><p>Reviewable plans created from business objectives.</p></div><span class="tag">'+plans.length+' SAVED</span></div><div class="work-plan-list">'+planHistory+'</div></section></div><aside class="console-dock"><div class="console-dock-heading"><span class="eyebrow">NODUS / WORK INTAKE</span><span class="console-mode">LOCAL DOMAIN ENGINE</span></div><form id="intelligence-form"><label for="intelligence-message">What do you need NODUS to accomplish?</label><textarea id="intelligence-message" name="message" rows="6" maxlength="5000" placeholder="Example: Review our active proposals, identify follow-ups that are late or unowned, rank the commercial exposure, and prepare a practical recovery plan."></textarea><button class="button button-primary" type="submit">Understand and plan work ↗</button><p class="form-hint" id="intelligence-status">NODUS classifies the objective, inspects relevant records, creates a structured plan, then runs its evidence-led business cycle. This planner does not require an external model.</p></form><div id="work-plan-result" class="work-plan-result" hidden></div><p class="form-hint plan-store-note">'+storeNote+'</p></aside></section>';
 }
 
 async function wireDocumentDownloads(){
@@ -216,26 +220,69 @@ async function wireBriefingAnalysis(){
 async function wireIntelligenceConsole(){
  const form=$("#intelligence-form");
  if(form)form.onsubmit=async e=>{
-  e.preventDefault();const message=String(new FormData(form).get("message")||"").trim();
-  const status=$("#intelligence-status"),button=form.querySelector("button[type=submit]");
-  if(message.length<3){status.textContent="Enter a business signal of at least three characters.";return;}
-  button.disabled=true;status.textContent="Capturing signal · coordinating specialist workers · generating assets…";
+  e.preventDefault();
+  const message=String(new FormData(form).get("message")||"").trim();
+  const status=$("#intelligence-status"),button=form.querySelector("button[type=submit]"),result=$("#work-plan-result");
+  if(message.length<8){status.textContent="Describe the objective in at least eight characters.";return;}
+  if(!window.NODUS_INTEL){status.textContent="The NODUS planning engine did not load. Refresh and try again.";return;}
+  button.disabled=true;status.textContent="Understanding objective · retrieving business context · constructing work plan…";result.hidden=true;
   try{
-   const result=await db(sb.rpc("process_intelligence_signal",{p_organization_id:state.org.id,p_message:message,p_conversation_id:state.conversationId}));
-   state.conversationId=result.conversation_id;
-   const workers=(result.workers_triggered||[]).map(x=>x.worker+" ("+x.status+")").join(", ");
-   status.textContent="Completed. Workers: "+workers+". Assets: "+(result.assets_generated||[]).map(assetLabel).join(", ")+".";
-   await renderRoute(location.pathname);
-  }catch(err){status.textContent="Processing failed: "+err.message;}
+   const rows=await Promise.all([
+    db(sb.from("commitments").select("id,title,status,owner,deadline,priority").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(25)),
+    db(sb.from("tasks").select("id,title,status,priority,due_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(25)),
+    db(sb.from("opportunities").select("id,title,stage,estimated_value,currency,next_follow_up_at,last_activity_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(25)),
+    db(sb.from("projects").select("id,name,status,due_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(15)),
+    db(sb.from("clients").select("id,name,company,status,last_interaction_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(20))
+   ]);
+   const records=[...rows[0].map(x=>({type:"commitment",id:x.id,label:x.title,status:x.status,owner:x.owner,deadline:x.deadline,priority:x.priority})),...rows[1].map(x=>({type:"task",id:x.id,label:x.title,status:x.status,owner:x.owner,due_at:x.due_at,priority:x.priority})),...rows[2].map(x=>({type:"opportunity",id:x.id,label:x.title,status:x.stage,deadline:x.next_follow_up_at,last_activity_at:x.last_activity_at})),...rows[3].map(x=>({type:"project",id:x.id,label:x.name,status:x.status,due_at:x.due_at})),...rows[4].map(x=>({type:"client",id:x.id,label:x.company||x.name,status:x.status,last_interaction_at:x.last_interaction_at}))];
+   const plan=window.NODUS_INTEL.buildWorkPlan({objective:message,context:{records}});
+   const deliverables=plan.deliverables.map(d=>'<li><b>'+esc(d.title)+'</b><span>Planned · not yet generated</span></li>').join("");
+   const steps=plan.steps.map(x=>'<li><b>'+esc(x.description)+'</b><span>Proposed · human review required</span></li>').join("");
+   const evidence=plan.evidence_required.map(x=>'<li>'+esc(x.item)+'</li>').join("");
+   const priorityReview=plan.priority_review.length?'<ul>'+plan.priority_review.map(x=>'<li><b>'+esc(x.label)+'</b><span>'+esc(x.type)+' · review score '+x.review_priority+'</span><span>'+esc(x.review_reasons.join(" ")) +'</span><span>Next review: '+esc(x.suggested_review)+'</span></li>').join("")+'</ul>':'<p class="plan-summary">No elevated review signals were identified in the selected records. This is not proof that no business risk exists.</p>';
+   const markup='<div class="plan-result-head"><span class="eyebrow">NODUS WORK PLAN · '+esc(plan.intent.label.toUpperCase())+'</span><span class="tag">DRAFT</span></div><h3>'+esc(message)+'</h3><p class="plan-summary">Inspected '+plan.business_context.records_inspected+' workspace records; selected '+plan.business_context.record_count+'. '+esc(plan.business_context.context_note)+'</p><h4>Planned deliverables</h4><ul>'+deliverables+'</ul><h4>Records needing review</h4>'+priorityReview+'<h4>Work sequence</h4><ol>'+steps+'</ol><h4>Evidence to check</h4><ul>'+evidence+'</ul><div class="plan-controls"><span>Independent deterministic planner · '+esc(plan.version)+'</span><div><button type="button" class="button button-quiet" id="download-work-plan">Export plan ↧</button> <button type="button" class="button button-primary" id="create-plan-tasks">Create internal tasks</button></div></div><p class="plan-limit">'+esc(plan.limitations.join(" "))+'</p>';
+   result.innerHTML=markup;result.hidden=false;
+   $("#download-work-plan").onclick=()=>downloadTextFile("nodus-work-plan-"+new Date().toISOString().slice(0,10)+".md",workPlanMarkdown(plan));
+   $("#create-plan-tasks").onclick=async()=>{
+    const createButton=$("#create-plan-tasks");createButton.disabled=true;
+    try{
+     const titles=plan.steps.map((step,index)=>"NODUS plan "+(index+1)+": "+plan.intent.label);
+     const existing=await db(sb.from("tasks").select("title").eq("organization_id",state.org.id).in("title",titles));
+     const existingTitles=new Set(existing.map(x=>x.title));
+     const inserts=plan.steps.filter((step,index)=>!existingTitles.has(titles[index])).map((step,index)=>({organization_id:state.org.id,title:titles[plan.steps.indexOf(step)],description:"Approved internal work from NODUS plan: "+message+"\n\n"+step.description,status:"open",priority:"normal"}));
+     if(inserts.length)await db(sb.from("tasks").insert(inserts));
+     if(inserts.length)await db(sb.rpc("regenerate_operational_assets",{p_organization_id:state.org.id}));
+     createButton.textContent=inserts.length?"Internal tasks created":"Matching tasks already exist";
+     status.textContent=inserts.length+" internal tasks created from the approved plan. No external action was taken.";
+     toast(inserts.length+" internal tasks added to the execution queue.");
+    }catch(taskError){createButton.disabled=false;status.textContent="Could not create internal tasks: "+taskError.message;}
+   };
+   let saved=false;
+   try{
+    const savedPlan=await db(sb.from("business_work_plans").insert({organization_id:state.org.id,created_by:state.user.id,objective:message,intent:plan.intent.id,plan,source_refs:{record_ids:records.map(x=>x.id)}}).select("id").single());
+    saved=!!savedPlan?.id;
+   }catch(saveError){console.warn("NODUS plan persistence unavailable:",saveError.message);}
+   status.textContent=saved?"Work plan saved. Running the organisation's evidence-led intelligence cycle…":"Plan created in this session. Plan history requires the latest database migration. Running the intelligence cycle…";
+   const receipt=await db(sb.rpc("process_intelligence_signal",{p_organization_id:state.org.id,p_message:message,p_conversation_id:state.conversationId}));
+   state.conversationId=receipt.conversation_id;
+   const workers=(receipt.workers_triggered||[]).map(x=>x.worker+" ("+x.status+")").join(", ");
+   status.textContent=(saved?"Saved plan":"Session plan")+". Intelligence cycle "+receipt.status+". Workers: "+workers+". Assets refreshed: "+(receipt.assets_generated||[]).map(assetLabel).join(", ")+". Proposed steps have not been executed.";
+   const history=$(".intelligence-history");
+   if(history)history.insertAdjacentHTML("beforeend",'<article class="signal-message signal-system"><div class="signal-message-meta">NODUS CYCLE RECEIPT · '+fmt(new Date())+'</div><p>Completed the deterministic business cycle. Specialist workers: '+esc(workers||"No worker receipt returned")+'. Five operational assets refreshed. Proposed work remains for human review.</p></article>');
+   if(saved){const list=$(".work-plan-list");if(list)list.insertAdjacentHTML("afterbegin",'<article class="work-plan-history"><div><span class="eyebrow">'+esc(plan.intent.label)+'</span><small>Just now · draft</small></div><p>'+esc(message)+'</p><span class="tag">'+plan.deliverables.length+' planned outputs</span></article>');}
+  }catch(err){status.textContent="NODUS could not complete this planning cycle: "+err.message;}
   finally{button.disabled=false;}
  };
  const regen=$("#regenerate-assets");
  if(regen)regen.onclick=async()=>{
   regen.disabled=true;
-  try{const result=await db(sb.rpc("regenerate_operational_assets",{p_organization_id:state.org.id}));toast("Five operational assets regenerated.");await renderRoute("/assets");}
+  try{await db(sb.rpc("regenerate_operational_assets",{p_organization_id:state.org.id}));toast("Five operational assets regenerated.");await renderRoute("/assets");}
   catch(e){toast("Asset regeneration failed: "+e.message);}
   finally{regen.disabled=false;}
  };
+}
+function workPlanMarkdown(plan){
+ const lines=["# NODUS Work Plan","","> Draft generated by the independent deterministic NODUS planner. Proposed work is not completed work.","","## Objective",plan.objective,"","## Classification",plan.intent.label+" ("+plan.intent.classification_status+")","","## Workspace context",plan.business_context.context_note,"","Records inspected: "+plan.business_context.records_inspected,"","## Records needing review",...plan.priority_review.map(x=>"- "+x.label+" ["+x.type+"] — score "+x.review_priority+"; "+x.review_reasons.join(" ")+" Next: "+x.suggested_review),"","## Deliverables",...plan.deliverables.map(x=>"- "+x.title+" — "+x.status),"","## Work sequence",...plan.steps.map(x=>x.step+". "+x.description+" — "+x.status),"","## Evidence required",...plan.evidence_required.map(x=>"- "+x.item+" — "+x.status),"","## Controls","- External actions executed: no","- Financial actions executed: no","- Customer messages sent: no","- Records modified: no","","## Limitations",...plan.limitations.map(x=>"- "+x),""];return lines.join("\n");
 }
 
 async function feedPage(risksOnly=false){const types=risksOnly?["overdue_task","neglected_client","stalled_project"]:null;const recs=await recommendations(types);const ids=recs.map(x=>x.id);const [evidence,feedback,clients,tasks,opps]=await Promise.all([ids.length?db(sb.from("recommendation_evidence").select("*").eq("organization_id",state.org.id).in("recommendation_id",ids)):[],feedbackMap(ids),db(sb.from("clients").select("id,status").eq("organization_id",state.org.id)),db(sb.from("tasks").select("id,status,due_at").eq("organization_id",state.org.id)),db(sb.from("opportunities").select("id,stage,estimated_value").eq("organization_id",state.org.id))]);const evidenceBy={};for(const x of evidence)(evidenceBy[x.recommendation_id]??=[]).push(x);const urgent=recs.filter(x=>x.priority==="urgent"||x.priority==="high").length;const opportunityRecs=recs.filter(x=>["overdue_opportunity_followup","opportunity_no_next_step"].includes(x.source_finding_type));const riskRecs=recs.filter(x=>["overdue_task","neglected_client","stalled_project"].includes(x.source_finding_type));const signalList=list=>list.length?list.slice(0,4).map(r=>'<article class="record-card"><div><h3>'+esc(r.title)+'</h3><p>'+esc(r.rationale)+'</p><div class="record-meta">Confidence '+Math.round(Number(r.confidence)*100)+'% · '+esc(r.priority)+'</div></div><span class="tag">VERIFIED</span></article>').join(""):empty("Nothing requires attention","No verified signals in this category.");$("#last-cycle").textContent=recs[0]?.published_at?"Updated "+fmt(recs[0].published_at):"No recommendations yet";$("#feed-count").textContent=String(recs.length);return header(risksOnly?"Operational risks":"Operations Feed",risksOnly?"Exceptions and operational exposure grounded in recorded client, project and task activity.":"The current state of the operation: opportunities, risks and recommended actions, ranked by evidence and prior outcomes.",'<button class="button button-primary" id="refresh-cycle">Refresh intelligence ↻</button>')+'<div class="grid-metrics"><div class="metric-card"><span>Open clients</span><strong>'+clients.filter(x=>x.status==="active").length+'</strong><small>Active client records</small></div><div class="metric-card"><span>Open tasks</span><strong>'+tasks.filter(x=>!["completed","cancelled"].includes(x.status)).length+'</strong><small>'+tasks.filter(x=>x.due_at&&new Date(x.due_at)<new Date()&&!["completed","cancelled"].includes(x.status)).length+' overdue</small></div><div class="metric-card"><span>Open opportunities</span><strong>'+opps.filter(x=>!["won","lost","dormant"].includes(x.stage)).length+'</strong><small>Recorded pipeline</small></div><div class="metric-card"><span>Priority findings</span><strong>'+urgent+'</strong><small>High or urgent priority</small></div></div>'+(risksOnly?"":'<div class="content-grid"><section class="panel"><div class="panel-head"><h2>Today\'s Opportunities</h2><span class="tag">'+opportunityRecs.length+' SIGNALS</span></div><div class="record-list">'+signalList(opportunityRecs)+'</div></section><section class="panel"><div class="panel-head"><h2>Today\'s Risks</h2><span class="tag">'+riskRecs.length+' SIGNALS</span></div><div class="record-list">'+signalList(riskRecs)+'</div></section></div>')+'<div class="content-grid"><section><div class="panel-head"><div><h2>'+(risksOnly?"Verified risk findings":"Recommended actions")+'</h2><p>Each item includes its reason, source evidence and verification.</p></div><span class="tag">'+recs.length+' PUBLISHED</span></div><div class="recommendation-list">'+(recs.length?recs.map(r=>recCard(r,feedback,evidenceBy[r.id]||[])).join(""):empty(risksOnly?"No verified risks currently published":"No recommendations yet","Add clients, projects, tasks or opportunities. NODUS will analyze the recorded activity automatically."))+'</div></section><aside><section class="panel"><div class="panel-head"><h2>System status</h2><span class="tag gold">ACTIVE</span></div><div class="memory-block"><h3>Continuous analysis</h3><p>Scheduled database cycles run every 15 minutes. Operational record changes are captured as events.</p></div><div class="memory-block"><h3>Verification policy</h3><p>Recommendations are published only after a fresh database predicate confirms the underlying condition and evidence is attached.</p></div><div class="memory-block"><h3>Feedback loop</h3><p>Accepted, rejected, ignored and completed outcomes adjust future priority scores over a rolling 90-day window.</p></div></section></aside></div>';}
@@ -482,7 +529,7 @@ async function boot(){
   state.session=data.session;state.user=data.session.user;
   const org=await membership();
   if(!org){await onboarding();return;}
-  shell();await renderRoute(location.pathname||"/daily-briefings");
+  shell();await renderRoute(location.pathname==="/workspace"||location.pathname==="/workspace.html"?"/feed":location.pathname||"/feed");
  }catch(e){
   const raw=String(e?.message||"Authentication could not be completed.");
   const message=/code verifier|pkce|flow state|verifier/i.test(raw)
