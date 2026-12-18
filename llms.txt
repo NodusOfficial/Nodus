@@ -1,42 +1,30 @@
 # NODUS
 
-NODUS is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
+NODUS is an operational intelligence system. It structures business problems, creates maintained operational assets, coordinates bounded work and keeps evidence and uncertainty visible.
 
 ## Public workbench
 
-The homepage is the working interface. It supports:
-- Analysis of supplied business or operational material.
-- Faithful summarisation.
-- Comparison of options against explicit criteria.
-- Small, ordered action plans.
-- Extraction of information explicitly present in supplied material.
-- Classification with stated criteria and uncertainty.
-
-Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
+- `/` and `/work` are open without an account or payment.
+- A visitor can create a temporary operational asset from a business objective and optional source text.
+- The asset is persisted in Cloudflare D1 under an isolated guest session with a two-hour expiry.
+- Corrections and new evidence create versioned updates.
+- Workers AI provides bounded interpretation. NODUS owns the asset structure, evidence labels, session policy and approval boundaries.
+- Model interpretation is advisory and unverified. User-reported material is not automatically treated as verified fact.
+- Proposed operations require evidence and approval. The public guest slice does not execute external actions.
 
 ## Current boundaries
 
-- This release is a bounded task service, not continuous autonomous business monitoring.
-- It does not retain business memory between tasks.
-- It does not connect to a user's CRM, finance system, email or other business software.
-- It does not autonomously send messages, change third-party records or make financial decisions.
-- Model conclusions must be reviewed before consequential use.
-- Failures and unavailable service states must be shown as failures, not successful work.
-
-## Commercial principle
-
-Individual bounded tasks are open to use. Payment is relevant only when NODUS can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
-
-## Public pages
-
-- / — live public workbench.
-- /work — the same workbench.
-- /product — explanation of the operating model and current boundaries.
-- /trust — evidence, authority and release boundaries.
+- Temporary guest assets are not persistent organisational memory.
+- No CRM, finance, email or calendar integrations are enabled in this public guest slice.
+- No autonomous external messages, third-party writes or financial actions are performed.
+- A generated recommendation is not proof of completion or business impact.
+- Continuous monitoring, recurring reports and paid continuity must not be claimed unless implemented and tested.
+- Failures and unavailable service states must be shown honestly.
 
 ## Runtime
 
 - Cloudflare Pages Worker serves the public site and API.
-- /api/public/work performs bounded AI tasks.
-- /api/health reports whether the public task service and its protections are available.
-- The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
+- Cloudflare D1 stores guest sessions and versioned guest operational assets.
+- `/api/guest/renewal` creates, reads and updates the isolated guest asset.
+- `/api/public/work` remains available as a separate stateless bounded inference endpoint.
+- Workers AI is an inference component; NODUS owns orchestration and operational policy.
