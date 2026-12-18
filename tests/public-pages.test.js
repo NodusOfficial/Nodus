@@ -45,6 +45,9 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(customerSales,/api\/customer\/sales\/agent\/operate/);
  assert.match(customerImport,/export function parseSalesLeadCsv/);
  assert.match(build,/toString\("base64"\)/);
+ assert.match(build,/research.html/);
+ assert.match(build,/sovreth.css/);
+ assert.match(build,/sovreth.js/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
@@ -55,9 +58,10 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(work,/name="task"/);
  assert.match(work,/name="input"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(work,/LIVE INFERENCE/);\n assert.match(work,/Qwen 3.8 27B/);
+ assert.match(work,/LIVE INFERENCE/);
+ assert.match(work,/Qwen 3.8 27B/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/temporary operational asset/);
+ assert.match(page,/NOT CLAIMED AS LIVE/);
  assert.match(work,/not a Sovreth-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
