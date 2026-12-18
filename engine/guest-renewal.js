@@ -1,3 +1,4 @@
+import { coordinateGuestObjective } from "./guest-coordinator.js";
 const SESSION_TTL_MS=2*60*60*1000;
 const MAX_OBJECTIVE=2400;
 const MAX_CONTEXT=1200;
@@ -139,7 +140,8 @@ async function updateGuestAsset(request,db,env){
   added={id:id(),title,content,sourceType:"user_supplied_text",status:"reported",receivedAt:new Date().toISOString(),contentHash:await sha(content)};
   evidence=[...evidence,added];evidenceIds=[...evidenceIds,added.id];
  }
- const interpretation=await interpret(env,nextObjective,nextContext,saved.asset_type,evidence);
+ const modelInterpretation=await interpret(env,nextObjective,nextContext,saved.asset_type,evidence);
+ const interpretation={...modelInterpretation,...coordinateGuestObjective({objective:nextObjective,context:nextContext,assetType:saved.asset_type,evidence,interpretation:modelInterpretation})};
  const now=new Date().toISOString(),version=Number(saved.version)+1;
  const history=JSON.parse(saved.history_json||"[]");
  history.push({version,changed_at:now,reason:added?"Evidence received; operational interpretation refreshed": "User corrected reported context; operational interpretation refreshed",previous:{reported_objective:saved.reported_objective,reported_context:saved.reported_context},changes:{objective:nextObjective!==saved.reported_objective,context:nextContext!==saved.reported_context,evidence_id:added?.id||null}});
@@ -173,7 +175,8 @@ export async function handleGuestRenewal(request,env){
  const now=new Date(),createdAt=now.toISOString(),expiresAt=new Date(now.getTime()+SESSION_TTL_MS).toISOString();
  const sessionId=id(),sessionToken=token(),assetId=id(),ipHash=await sha(String(env.NODUS_RATE_LIMIT_SECRET||env.NODUS_ADMIN_TOKEN||"nodus-guest-session-v1")+":"+request.headers.get("CF-Connecting-IP"));
  const purpose=assetType==="customer_renewal_management"?"Maintain an evidence-backed view of customer renewal obligations and follow-through.":"Establish a bounded operational view from the request and available evidence.";
- const interpretation=await interpret(env,objective,context,assetType);
+ const modelInterpretation=await interpret(env,objective,context,assetType);
+ const interpretation={...modelInterpretation,...coordinateGuestObjective({objective,context,assetType,evidence:[],interpretation:modelInterpretation})};
  const operations=interpretation.initial_operations.map((description,index)=>({id:id(),kind:"evidence_or_review",description,status:"needs_evidence",approval_required:true,sequence:index+1}));
  const history=[{version:1,changed_at:createdAt,reason:"Initial guest asset created from user-reported context"}];
  const relationships={customer_ids:[],contract_ids:[],commitment_ids:[],risk_ids:[],project_ids:[],outcome_ids:[]};
