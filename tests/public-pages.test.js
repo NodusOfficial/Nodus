@@ -12,7 +12,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
- const homeJs=await read("sovreth.js");
+ const homeJs=await read("nodus.js");
  const founder=await read("founder.html");
  const pilot=await read("pilot.html");
  const customer=await read("customer.html");
@@ -20,7 +20,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>SOVRETH — Commitment Intelligence System/);
+ assert.match(page,/<title>NODUS — Commitment Intelligence System/);
  assert.match(page,/COMMITMENT INTELLIGENCE SYSTEM/);
  assert.match(page,/One coordinator/);
  assert.match(page,/NOT CLAIMED AS LIVE/);
@@ -46,14 +46,14 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(customerImport,/export function parseSalesLeadCsv/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/research.html/);
- assert.match(build,/sovreth.css/);
- assert.match(build,/sovreth.js/);
+ assert.match(build,/nodus.css/);
+ assert.match(build,/nodus.js/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>SOVRETH — Public Intelligence Workbench<\/title>/);
+ assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
  assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(work,/Give SOVRETH/);
+ assert.match(work,/Give NODUS/);
  assert.match(work,/something real to work on/);
  assert.match(work,/name="task"/);
  assert.match(work,/name="input"/);
@@ -62,7 +62,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(work,/Qwen 3.8 27B/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
  assert.match(page,/NOT CLAIMED AS LIVE/);
- assert.match(work,/not a Sovreth-trained foundation model/);
+ assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
 
@@ -70,7 +70,7 @@ test("the contact page submits to the real lead endpoint",async()=>{
  const page=await read("contact.html");
  const script=await read("nodus-site.js");
  const build=await read("scripts/build-worker.mjs");
- assert.match(page,/<title>SOVRETH — Request a revenue pipeline review<\/title>/);
+ assert.match(page,/<title>NODUS — Request a revenue pipeline review<\/title>/);
  assert.match(page,/id="lead-form"/);
  assert.match(page,/name="email"/);
  assert.match(page,/name="company"/);
@@ -150,7 +150,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/SOVRETH \/ RESEARCH NOTEBOOK/);
+ assert.match(workflow,/NODUS \/ RESEARCH NOTEBOOK/);
  assert.match(workflow,/One coordinator/);
 });
 
