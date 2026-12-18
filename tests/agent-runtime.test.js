@@ -73,3 +73,14 @@ test("OpenAI-compatible adapter is configurable and does not hard-code a model v
  assert.equal(JSON.parse(request.options.body).model,"custom-model");
  assert.equal(request.options.headers.authorization,"Bearer test-secret");
 });
+
+test("model-backed planner receives the registered agent set and returns a validated graph", async () => {
+ let received;
+ const adapter={async complete(input){received=input;return {tasks:[{id:"inspect",agent_key:"worker",depends_on:[],input:{scope:"records"},effect:"analysis"}]};}};
+ const { createAgentPlanner } = await import("../engine/model-adapter.js");
+ const planner=createAgentPlanner({adapter});
+ const plan=await planner({tenant_id:"tenant-a",objective:"Inspect records",context:{},agent_registry:["worker"]});
+ assert.equal(plan.tasks[0].agent_key,"worker");
+ assert.match(received.system,/dependency-aware task graph/);
+ assert.deepEqual(received.input.agent_registry,["worker"]);
+});
