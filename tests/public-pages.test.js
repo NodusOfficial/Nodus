@@ -115,7 +115,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
  assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
- assert.match(workflow,/fetch_page "\/sovreth\.css"/);
+ assert.match(workflow,/fetch_page "\/nodus-premium\.css"/);
  assert.match(workflow,/fetch_page "\/uno-public\.css"/);
  assert.match(workflow,/fetch_page "\/uno-public\.js"/);
  assert.match(workflow,/fetch_page "\/contact"/);
