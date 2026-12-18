@@ -12,7 +12,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
- const homeJs=await read("nodus.js");
+ const homeJs=await read("sovreth.js");
  const founder=await read("founder.html");
  const pilot=await read("pilot.html");
  const customer=await read("customer.html");
@@ -20,18 +20,18 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Commitment Intelligence System/);
- assert.match(page,/COMMITMENT INTELLIGENCE SYSTEM/);
- assert.match(page,/One coordinator/);
- assert.match(page,/NOT CLAIMED AS LIVE/);
- assert.match(page,/Business activity creates obligations/);
- assert.match(page,/Work with the intelligence/);
- assert.match(page,/General public multi-agent orchestration over customer data/);
- assert.match(page,/assets\/nodus-logo\.png/);
- assert.match(homeJs,/data-panel/);
- assert.match(page,/Read the research/);
- assert.match(page,/EVIDENCE BEFORE ASSERTION/i);
- assert.match(page,/href="\/research.html"/);
+ assert.match(page,/<title>NODUS — Business Intelligence & Execution/);
+ assert.match(page,/BUSINESS OPERATING INTELLIGENCE/);
+ assert.match(page,/central coordinator/);
+ assert.match(page,/From scattered context/);
+ assert.match(page,/An operating loop/);
+ assert.match(page,/Ambition without/);
+ assert.match(page,/href="\\/research.html"/);
+ assert.match(page,/mailto:dhairytopia@gmail.com/);
+ assert.match(page,/href="\\/work"/);
+ assert.match(homeJs,/IntersectionObserver/);
+ assert.match(build,/sovreth.css/);
+ assert.match(build,/sovreth.js/);
  assert.match(founder,/Founder access token/);
  assert.match(founder,/api\/sales\/leads/);
  assert.match(pilot,/10-BUSINESS-DAY ENGAGEMENT/);
@@ -61,7 +61,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(work,/LIVE INFERENCE/);
  assert.match(work,/Qwen 3.8 27B/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/NOT CLAIMED AS LIVE/);
+ assert.match(page,/ENGINEERING IN PROGRESS/);
  assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
@@ -123,11 +123,11 @@ test("the public asset manifest keeps only the pages needed to explain and use N
 
 test("the public product site explains its system and trust boundaries",async()=>{
  const page=await read("index.html");
- assert.match(page,/One coordinator/);
- assert.match(page,/Evidence-linked decisions/);
+ assert.match(page,/central coordinator/);
+ assert.match(page,/evidence-backed priorities/);
  assert.match(page,/NOT CLAIMED AS LIVE/);
- assert.match(page,/outbound email execution/);
- assert.match(page,/verified without evidence/);
+ assert.match(page,/business integrations/);
+ assert.match(page,/Evidence and permissions are checked/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
