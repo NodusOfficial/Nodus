@@ -2,6 +2,13 @@ name = "nodus-official"
 compatibility_date = "2026-12-05"
 pages_build_output_dir = "."
 
+[ai]
+binding = "AI"
+
+[vars]
+NODUS_MODEL_PROVIDER = "cloudflare-workers-ai"
+NODUS_MODEL_NAME = "@cf/qwen/qwen3.8-27b"
+
 
 
 [[d1_databases]]
