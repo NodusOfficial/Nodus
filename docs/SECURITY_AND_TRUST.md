@@ -45,7 +45,7 @@ The application and infrastructure may process request metadata, rate-limit stat
 
 ## 4. AI processing controls
 
-- AI is optional and depends on the configured Workers AI binding.
+- Model inference is optional and requires explicit `NODUS_MODEL_API_KEY` and `NODUS_MODEL_NAME` configuration. The application does not call Meta or the configured model provider.
 - Public enquiries are not automatically sent to a model at submission time.
 - AI analysis is initiated through authorised application workflows.
 - Deterministic calculations remain authoritative for numeric results and policy.
@@ -61,7 +61,7 @@ Any future external connector requires least-privilege scopes, secure credential
 
 ## 6. Service providers
 
-The current public experience uses Cloudflare Pages, Workers and D1, with optional Cloudflare Workers AI. Google Fonts is loaded by the public pages. NODUS does not connect a payment provider or process payments. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
+The current public experience uses Cloudflare Pages, Workers and D1, with optional the configured model provider. Google Fonts is loaded by the public pages. NODUS does not connect a payment provider or process payments. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
 
 ## 7. Customer requests and lifecycle
 
