@@ -59,6 +59,10 @@ jobs:
           fetch_page "/founder" /tmp/nodus-monitor/founder.html
           fetch_page "/customer.html" /tmp/nodus-monitor/customer.html
           fetch_page "/customer-sales.html" /tmp/nodus-monitor/customer-sales.html
+          fetch_page "/customer-sales-import-loader.js" /tmp/nodus-monitor/customer-sales-import-loader.js
+          fetch_page "/customer-sales-import.js" /tmp/nodus-monitor/customer-sales-import.js
+          fetch_page "/customer-workspace.css" /tmp/nodus-monitor/customer-workspace.css
+          fetch_page "/customer-workspace-ui.js" /tmp/nodus-monitor/customer-workspace-ui.js
           fetch_page "/sales.html" /tmp/nodus-monitor/sales.html
           fetch_page "/customers.html" /tmp/nodus-monitor/customers.html
           fetch_page "/billing.html" /tmp/nodus-monitor/billing.html
@@ -92,6 +96,8 @@ jobs:
           grep -Fq 'Founder access token' /tmp/nodus-monitor/founder.html
           grep -Fq 'Activate your private workspace' /tmp/nodus-monitor/customer.html
           grep -Fq 'Your sales operation' /tmp/nodus-monitor/customer-sales.html
+          grep -Fq 'customer-sales-import-loader.js' /tmp/nodus-monitor/customer-sales.html
+          grep -Fq 'window.parseSalesLeadCsv' /tmp/nodus-monitor/customer-sales-import-loader.js
           grep -Fq 'NODUS — Sales desk' /tmp/nodus-monitor/sales.html
           grep -Fq 'NODUS · Customer operations' /tmp/nodus-monitor/customers.html
           grep -Fq 'NODUS — Revenue pipeline integrity' /tmp/nodus-monitor/billing.html
@@ -129,6 +135,36 @@ jobs:
           }
           console.log("PASS health: live AI binding and public usage protection are available; continuity remains outside this release.");
           NODE
+      - name: Verify guest asset creation and customer access boundaries
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://nodus-official.pages.dev"
+          code="$(curl --silent --show-error --output /tmp/nodus-guest-asset.json --write-out '%{http_code}' --request POST "$base/api/guest/renewal" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"asset_type":"business_work_assessment","objective":"Production smoke test: confirm a synthetic operational assessment can be saved without customer data.","context":"Automated deployment verification only."}')"
+          if [ "$code" != "200" ]; then
+            echo "::error::Guest operational asset creation failed with HTTP $code."
+            cat /tmp/nodus-guest-asset.json
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const result = JSON.parse(readFileSync("/tmp/nodus-guest-asset.json", "utf8"));
+          if (result.ok !== true || !result.asset?.id || result.asset?.verificationStatus !== "unverified" || !result.session_expires_at) {
+            console.error("Guest asset response did not meet its temporary, unverified contract.");
+            process.exit(1);
+          }
+          console.log("PASS guest asset persisted as temporary and explicitly unverified.");
+          NODE
+          for path in "/api/customer/sales/leads" "/api/admin/customer-workspaces"; do
+            code="$(curl --silent --show-error --output /tmp/nodus-protected.json --write-out '%{http_code}' "$base$path")"
+            if [ "$code" != "401" ]; then
+              echo "::error::Protected endpoint $path returned HTTP $code without a session or founder token."
+              cat /tmp/nodus-protected.json
+              exit 1
+            fi
+          done
+          echo "PASS customer and founder APIs reject unauthenticated requests."
       - name: Run one real public micro-task
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
