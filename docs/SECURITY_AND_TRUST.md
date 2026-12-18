@@ -61,7 +61,7 @@ Any future external connector requires least-privilege scopes, secure credential
 
 ## 6. Service providers
 
-The current public experience uses Cloudflare Pages, Workers and D1, with optional Cloudflare Workers AI. Google Fonts is loaded by the public pages. NODUS does not connect a payment provider or process payments. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
+The current public experience uses Cloudflare Pages, Workers and D1, with no external model-inference binding in the core runtime. Google Fonts is loaded by the public pages. NODUS does not connect a payment provider or process payments. Exact production configuration and provider terms must be reviewed by the operating entity before customer launch.
 
 ## 7. Customer requests and lifecycle
 
