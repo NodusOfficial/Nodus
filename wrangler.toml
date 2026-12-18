@@ -23,3 +23,6 @@ database_id = "e11bcda8-7b02-4d70-8e70-a0a346adc7e2"
 NODUS_GUEST_AI_ENABLED = "true"
 NODUS_MODEL_NAME = "@cf/qwen/qwen3.8-27b"
 NODUS_MODEL_PROVIDER = "cloudflare-workers-ai"
+
+[env.preview.ai]
+binding = "AI"
