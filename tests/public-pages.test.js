@@ -81,6 +81,9 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
  assert.match(worker,/public-micro-work-global/);
  assert.match(worker,/persisted:false/);
  assert.match(worker,/external_actions:false/);
+ assert.match(worker,/runPublicMicroWork/);
+ assert.match(worker,/specialistAgentCount: 3/);
+ assert.match(js,/SPECIALISTS · /);
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(js,/TASK NOT COMPLETED/);
  assert.match(js,/No successful result is being claimed/);
