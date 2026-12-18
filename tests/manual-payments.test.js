@@ -50,7 +50,7 @@ test("customer invitation and authenticated sales workspace are published",async
  const login=await worker.fetch(new Request("https://nodus.example/customer.html?invite=example"),{});
  assert.equal(login.status,200);const loginHtml=await login.text();assert.match(loginHtml,/Activate your private workspace/);assert.match(loginHtml,/api\/customer\/accept-invite/);
  const sales=await worker.fetch(new Request("https://nodus.example/customer-sales.html"),{});
- assert.equal(sales.status,200);const salesHtml=await sales.text();assert.match(salesHtml,/Your sales operation/);assert.match(salesHtml,/customer-sales-import\.js/);assert.match(salesHtml,/api\/customer\/sales\/agent\/operate/);
+ assert.equal(sales.status,200);const salesHtml=await sales.text();assert.match(salesHtml,/Your sales operation/);assert.match(salesHtml,/customer-sales-import-loader\.js/);assert.match(salesHtml,/api\/customer\/sales\/agent\/operate/);
  const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
  assert.equal(founder.status,200);assert.match(await founder.text(),/PRIVATE OPERATING COMMAND/);
 });
