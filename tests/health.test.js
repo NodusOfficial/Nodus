@@ -47,7 +47,7 @@ test("the NODUS homepage is public while the live workbench and private workspac
   const customers=await worker.fetch(new Request("https://nodus.example/customers.html"),{});
   assert.equal(customers.status,200);assert.match(await customers.text(),/NODUS · Customer operations/);
   const billing=await worker.fetch(new Request("https://nodus.example/billing.html"),{});
-  assert.equal(billing.status,200);assert.match(await billing.text(),/NODUS/);
+  assert.equal(billing.status,200);assert.match(await billing.text(),/NODUS — Revenue pipeline integrity/);
   const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
   assert.equal(founder.status,200);
   assert.match(await founder.text(),/Founder access token/);
