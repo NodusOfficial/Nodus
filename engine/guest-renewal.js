@@ -45,7 +45,7 @@ async function interpret(env,objective,context,assetType){
   boundedText(context,MAX_CONTEXT),
   "ASSET TYPE:",
   assetType
- ].join("\\n");
+ ].join(String.fromCharCode(10));
  try{
   const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{
    messages:[
@@ -54,7 +54,7 @@ async function interpret(env,objective,context,assetType){
    ]
   });
   const raw=String(result?.response??result?.output??"");
-  const candidate=raw.match(/\\{[\\s\\S]*\\}/)?.[0];
+  const candidate=raw.match(/\{[\s\S]*\}/)?.[0];
   if(!candidate)throw new Error("Model returned no structured object");
   const parsed=JSON.parse(candidate);
   const safe=safeInterpretation(parsed,"workers_ai_assisted");
