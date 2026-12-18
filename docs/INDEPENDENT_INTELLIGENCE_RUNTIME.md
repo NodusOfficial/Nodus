@@ -1,0 +1,83 @@
+# NODUS Independent Intelligence Runtime
+
+## What NODUS owns
+
+NODUS owns the supervisory planner, specialist registry, dependency graph, task state, permission boundary, evidence checks, durable checkpoints, recovery leases, and deliverable persistence. A model provider is an interchangeable inference dependency; it is not the orchestrator or system of record.
+
+NODUS does not claim to be an independently trained foundation model.
+
+## Execution paths
+
+### Public micro-work
+
+`POST /api/public/work` accepts bounded user-supplied material and one of six tasks: analyze, summarize, compare, plan, extract, or classify.
+
+Central Intelligence selects three registered specialists:
+
+1. Evidence Analyst — separates source facts, inferences, assumptions, unknowns, risks, and next steps.
+2. Quality Reviewer — challenges unsupported claims and missing caveats.
+3. Deliverable Specialist — structures the final report from classified claims.
+
+The final report is rendered by NODUS from structured claims. Every factual claim must contain an exact excerpt present in the supplied material. Each claim must appear in one compatible section. Invalid source claims fail closed. Public work is stateless, does not write to a customer workspace, and cannot execute external actions.
+
+### Customer sales operating cycle
+
+`POST /api/customer/sales/agent/operate` runs a tenant-scoped operating cycle using workspace leads, activities, outcomes, and business profile data. Registered workstreams include pipeline diagnostics, opportunity strategy, customer continuity, and revenue review.
+
+When a configured model adapter is available, the supervisory planner and model-backed specialists can run. Without provider configuration, supported deterministic workstreams remain available and are labelled deterministic. The system must never report a deterministic run as model-backed.
+
+### Durable execution and recovery
+
+Each customer operating job stores:
+
+- The immutable input snapshot used for the run.
+- The supervisory task plan.
+- A lease token and heartbeat.
+- A checkpoint for each task, including attempts, output, verification receipt, and timestamps.
+- Specialist deliverables with provenance and review status.
+
+Task progress is persisted as execution proceeds. Only a successful checkpoint with a passing verification receipt can be restored. Recovery is workspace-scoped, uses a compare-and-swap lease, and waits for a stale heartbeat before claiming an interrupted job. Current stale-lease threshold: 20 minutes. Recovered tasks do not rerun if their verified checkpoint is valid.
+
+Recovery endpoint: `POST /api/customer/sales/agent/jobs/recover` with the workspace-owned `job_id`.
+
+## Data boundaries
+
+- Public micro-work: transient input, transient output, no workspace persistence.
+- Customer operating jobs: D1 workspace-scoped jobs, task checkpoints, steps, and assets.
+- Supabase event-driven intelligence: a separate deterministic SQL subsystem with five operational asset types. It is not the same runtime as the Cloudflare customer-agent orchestrator.
+
+## Provider configuration
+
+The Pages Worker model adapter requires:
+
+- `NODUS_MODEL_API_KEY`
+- `NODUS_MODEL_NAME`
+- Optional `NODUS_MODEL_BASE_URL`
+- Optional `NODUS_MODEL_PROVIDER`
+
+No Meta model identifier is used by the new Pages runtime. If provider configuration is absent, model-backed routes fail closed; deterministic customer work may still run where explicitly supported. Do not represent the product as having a self-trained foundation model.
+
+## Deployment separation
+
+- Production Pages D1: `nodus-official`.
+- Preview Pages D1: `nodus-preview` (isolated from production).
+- The preview database has the current D1 schema through migration 0023.
+- Production migration 0021 and 0023 still require application before production recovery/commitment functionality is enabled.
+
+The preview binding must remain isolated. Do not test preview jobs against the production D1 database.
+
+## Current verification and release blockers
+
+Automated verification covers the Worker build, source checks, D1-backed integration tests, provider adapter, specialist orchestration, evidence validation, incremental checkpoints, and recovery semantics.
+
+The following are not yet proven in production:
+
+1. A real provider-backed run using configured production secrets.
+2. A complete customer workspace with authorized membership and business data.
+3. External integrations and their permissions.
+4. Continuous background operation, stale-job monitoring, and recovery alerts.
+5. Customer acceptance of deliverables and measured business outcomes.
+
+The production D1 database currently has no provisioned customer accounts, workspaces, operating jobs, or deliverable assets. Do not claim active customer operations until a real workspace has been provisioned and an end-to-end run has been verified.
+
+The separate Supabase demonstration workspace contains synthetic records. Its asset-refresh SQL defect was fixed and five derived operational assets were generated, but the demonstration workspace has no organization membership or commitment records. It is not evidence of a live customer deployment.
