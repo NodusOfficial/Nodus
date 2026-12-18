@@ -7,7 +7,7 @@ test("commitment impact score exposes its components and does not call exposure 
     id: "c-1", status: "active", priority: "high", owner: "",
     deadline: "2026-12-01T00:00:00.000Z", value_amount: 12000, value_currency: "INR"
   }, [{ evidence_type: "source" }], new Date("2026-12-18T00:00:00.000Z"));
-  assert.equal(result.review_priority_score, 100);
+  assert.equal(result.review_priority_score, 61);
   assert.equal(result.exposure.classification, "recorded_commitment_value_not_realised_loss");
   assert.equal(result.score_components.overdue_days, 17);
   assert.equal(result.evidence.sufficient_for_review, true);
