@@ -42,6 +42,12 @@ test("the NODUS homepage is public while the live workbench and private workspac
   assert.equal(customer.status,200);assert.match(await customer.text(),/Activate your private workspace/);
   const customerSales=await worker.fetch(new Request("https://nodus.example/customer-sales.html"),{});
   assert.equal(customerSales.status,200);assert.match(await customerSales.text(),/Your sales operation/);
+  const sales=await worker.fetch(new Request("https://nodus.example/sales.html"),{});
+  assert.equal(sales.status,200);assert.match(await sales.text(),/NODUS — Sales desk/);
+  const customers=await worker.fetch(new Request("https://nodus.example/customers.html"),{});
+  assert.equal(customers.status,200);assert.match(await customers.text(),/NODUS · Customer operations/);
+  const billing=await worker.fetch(new Request("https://nodus.example/billing.html"),{});
+  assert.equal(billing.status,200);assert.match(await billing.text(),/NODUS/);
   const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
   assert.equal(founder.status,200);
   assert.match(await founder.text(),/Founder access token/);
