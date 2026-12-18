@@ -79,13 +79,13 @@ jobs:
           fetch_page "/demo" /tmp/nodus-monitor/demo.html
           fetch_page "/pilot" /tmp/nodus-monitor/pilot.html
           grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'REVENUE PIPELINE INTEGRITY SYSTEM' /tmp/nodus-monitor/home.html
+          grep -Fq 'BUSINESS REALITY &amp; EXECUTION SYSTEM' /tmp/nodus-monitor/home.html
           grep -Fq 'GUEST ASSET CREATION' /tmp/nodus-monitor/home.html
-          grep -Fq 'temporary operational asset' /tmp/nodus-monitor/home.html
+          grep -Fq 'temporary, structured starting asset' /tmp/nodus-monitor/home.html
           grep -Fq 'Create an operational assessment' /tmp/nodus-monitor/home.html
-          grep -Fq 'Persistent pipeline reviews and task tracking require an authenticated customer workspace' /tmp/nodus-monitor/home.html
-          grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/work.html
-          grep -Fq 'has not yet deployed an independently trained foundation model' /tmp/nodus-monitor/work.html
+          grep -Fq 'NO LIVE CUSTOMER DATA' /tmp/nodus-monitor/home.html
+          grep -Fq 'NODUS native deterministic engine' /tmp/nodus-monitor/work.html
+          grep -Fq 'does not call Meta, Llama or another external model provider' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
@@ -133,7 +133,7 @@ jobs:
             console.error("The public task release must not claim continuity, integrations or external execution.");
             process.exit(1);
           }
-          console.log("PASS health: live AI binding and public usage protection are available; continuity remains outside this release.");
+          console.log("PASS health: native intelligence and database-backed public usage protection are available; continuity remains outside this release.");
           NODE
       - name: Verify guest asset creation and customer access boundaries
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
