@@ -7,34 +7,57 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("the Sovreth product homepage is distinct from the live public workbench",async()=>{
+test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const page=await read("index.html");
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
+ const homeJs=await read("uno-public.js");
+ const founder=await read("founder.html");
+ const pilot=await read("pilot.html");
+ const customer=await read("customer.html");
+ const customerSales=await read("customer-sales.html");
+ const customerImport=await read("customer-sales-import.js");
+ const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>Sovreth — Commitment intelligence/);
- assert.match(page,/COMMITMENT INTELLIGENCE SYSTEM/);
- assert.match(page,/SYSTEM IN DEVELOPMENT/);
- assert.match(page,/connected operating system is still in development/);
- assert.match(page,/Commitment ledger/);
- assert.match(page,/ILLUSTRATIVE VIEW/);
- assert.match(page,/NOT A LIVE WORKSPACE/);
- assert.match(page,/data:image\/png;base64,/);
+ assert.match(page,/<title>NODUS — Revenue pipeline integrity/);
+ assert.match(page,/REVENUE PIPELINE INTEGRITY SYSTEM/);
+ assert.match(page,/GUEST ASSET CREATION/);
+ assert.match(page,/temporary operational asset/);
+ assert.match(page,/Follow-up task queue/);
+ assert.match(page,/Create an operational assessment/);
+ assert.match(page,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
+ assert.match(page,/assets\/nodus-logo\.png/);
+ assert.match(homeJs,/fetch\("\/api\/guest\/renewal"/);
+ assert.match(page,/Run the sample pipeline/);
+ assert.match(page,/Check your CSV locally/);
+ assert.match(homeJs,/ASSET CREATED/);
+ assert.match(founder,/Founder access token/);
+ assert.match(founder,/api\/sales\/leads/);
+ assert.match(pilot,/10-BUSINESS-DAY ENGAGEMENT/);
+ assert.match(pilot,/no self-serve checkout/i);
+ assert.match(customer,/api\/customer\/accept-invite/);
+ assert.match(customer,/api\/customer\/login/);
+ assert.match(customerSales,/type="module"/);
+ assert.match(customerSales,/customer-sales-import-loader\.js/);
+ assert.match(customerImportLoader,/import \{ parseSalesLeadCsv \} from "\/customer-sales-import\.js"/);
+ assert.match(customerImportLoader,/window\.parseSalesLeadCsv/);
+ assert.match(customerSales,/api\/customer\/sales\/agent\/operate/);
+ assert.match(customerImport,/export function parseSalesLeadCsv/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>SOVRETH — Public Intelligence Workbench<\/title>/);
+ assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
  assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(work,/Give SOVRETH/);
+ assert.match(work,/Give NODUS/);
  assert.match(work,/something real to work on/);
  assert.match(work,/name="task"/);
  assert.match(work,/name="input"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(work,/LIVE INFERENCE/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/Meta Llama 3\.3 70B Instruct/);
+ assert.match(page,/temporary operational asset/);
  assert.match(work,/has not yet deployed an independently trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
@@ -43,7 +66,7 @@ test("the contact page submits to the real lead endpoint",async()=>{
  const page=await read("contact.html");
  const script=await read("nodus-site.js");
  const build=await read("scripts/build-worker.mjs");
- assert.match(page,/<title>Sovreth — Discuss an engagement<\/title>/);
+ assert.match(page,/<title>NODUS — Request a revenue pipeline review<\/title>/);
  assert.match(page,/id="lead-form"/);
  assert.match(page,/name="email"/);
  assert.match(page,/name="company"/);
@@ -51,6 +74,8 @@ test("the contact page submits to the real lead endpoint",async()=>{
  assert.match(page,/id="form-status"/);
  assert.match(script,/fetch\("\/api\/leads"/);
  assert.match(build,/"\/contact":"contact.html"/);
+ assert.match(build,/"founder.html"/);
+ assert.match(build,/"\/founder":"founder.html"/);
  assert.match(build,/"contact.html"/);
 });
 
@@ -69,7 +94,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const route of ['"/access":"access.html"','"/work":"micro-work.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
+ for(const route of ['"/access":"access.html"','"/work":"micro-work.html"','"/founder":"founder.html"','"/workspace":"workspace.html"','"/feed":"workspace.html"','"/daily-briefings":"workspace.html"','"/weekly-reports":"workspace.html"'])assert.ok(build.includes(route),"missing route "+route);
  const redirects=await read("_redirects");
  assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
@@ -88,17 +113,17 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
- for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"customer.html"','"customer-sales.html"','"customer-sales-import.js"','"customer-sales-import-loader.js"','"customer-workspace.css"','"customer-workspace-ui.js"','"customers.html"','"sales.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
+ for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
 test("the public product site explains its system and trust boundaries",async()=>{
  const page=await read("index.html");
- assert.match(page,/Four connected layers/);
- assert.match(page,/supporting evidence and confidence/i);
+ assert.match(page,/One operating cycle/);
+ assert.match(page,/source references and verification rules/i);
  assert.match(page,/NOT CLAIMED AS LIVE/);
- assert.match(page,/No autonomous customer messages or financial actions/);
- assert.match(page,/No guaranteed revenue or outcome claims/);
+ assert.match(page,/autonomous external communication/);
+ assert.match(page,/unverified/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
@@ -111,17 +136,18 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
  assert.match(js,/analyzeSalesPipeline/);
 });
 
-test("production monitor checks the Sovreth site and separate live workbench",async()=>{
+test("production monitor checks the NODUS site and separate live workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
  assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
- assert.match(workflow,/fetch_page "\/sovreth\.css"/);
- assert.match(workflow,/fetch_page "\/sovreth\.js"/);
+ assert.match(workflow,/fetch_page "\/nodus-premium\.css"/);
+ assert.match(workflow,/fetch_page "\/uno-public\.css"/);
+ assert.match(workflow,/fetch_page "\/uno-public\.js"/);
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/COMMITMENT INTELLIGENCE SYSTEM/);
- assert.match(workflow,/ILLUSTRATIVE VIEW/);
+ assert.match(workflow,/REVENUE PIPELINE INTEGRITY SYSTEM/);
+ assert.match(workflow,/GUEST ASSET CREATION/);
 });
 
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{

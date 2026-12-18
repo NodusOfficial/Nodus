@@ -37,7 +37,7 @@ jobs:
           done
           echo "::error::Production did not serve expected commit $expected."
           exit 1
-      - name: Verify the Sovreth website and public workbench
+      - name: Verify the NODUS website and public workbench
         shell: bash
         run: |
           set -euo pipefail
@@ -56,29 +56,55 @@ jobs:
           fetch_page "/" /tmp/nodus-monitor/home.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
+          fetch_page "/founder" /tmp/nodus-monitor/founder.html
+          fetch_page "/customer.html" /tmp/nodus-monitor/customer.html
+          fetch_page "/customer-sales.html" /tmp/nodus-monitor/customer-sales.html
+          fetch_page "/customer-sales-import-loader.js" /tmp/nodus-monitor/customer-sales-import-loader.js
+          fetch_page "/customer-sales-import.js" /tmp/nodus-monitor/customer-sales-import.js
+          fetch_page "/customer-workspace.css" /tmp/nodus-monitor/customer-workspace.css
+          fetch_page "/customer-workspace-ui.js" /tmp/nodus-monitor/customer-workspace-ui.js
+          fetch_page "/sales.html" /tmp/nodus-monitor/sales.html
+          fetch_page "/customers.html" /tmp/nodus-monitor/customers.html
+          fetch_page "/billing.html" /tmp/nodus-monitor/billing.html
           fetch_page "/nodus-site.js" /tmp/nodus-monitor/nodus-site.js
-          fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
-          fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
+          fetch_page "/nodus-premium.css" /tmp/nodus-monitor/nodus-premium.css
+          fetch_page "/nodus-theme.css" /tmp/nodus-monitor/nodus-theme.css
+          fetch_page "/uno-public.css" /tmp/nodus-monitor/uno-public.css
+          fetch_page "/uno-public.js" /tmp/nodus-monitor/uno-public.js
           fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
           fetch_page "/micro-work.css" /tmp/nodus-monitor/micro-work.css
           fetch_page "/product" /tmp/nodus-monitor/product.html
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
           fetch_page "/control" /tmp/nodus-monitor/control.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/home.html
-          grep -Fq 'COMMITMENT INTELLIGENCE SYSTEM' /tmp/nodus-monitor/home.html
-          grep -Fq 'SYSTEM IN DEVELOPMENT' /tmp/nodus-monitor/home.html
-          grep -Fq 'connected operating system is still in development' /tmp/nodus-monitor/home.html
-          grep -Fq 'ILLUSTRATIVE VIEW' /tmp/nodus-monitor/home.html
-          grep -Fq 'NOT A LIVE WORKSPACE' /tmp/nodus-monitor/home.html
-          grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/home.html
+          fetch_page "/demo" /tmp/nodus-monitor/demo.html
+          fetch_page "/pilot" /tmp/nodus-monitor/pilot.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
+          grep -Fq 'REVENUE PIPELINE INTEGRITY SYSTEM' /tmp/nodus-monitor/home.html
+          grep -Fq 'GUEST ASSET CREATION' /tmp/nodus-monitor/home.html
+          grep -Fq 'temporary operational asset' /tmp/nodus-monitor/home.html
+          grep -Fq 'Create an operational assessment' /tmp/nodus-monitor/home.html
+          grep -Fq 'Persistent pipeline reviews and task tracking require an authenticated customer workspace' /tmp/nodus-monitor/home.html
+          grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/work.html
           grep -Fq 'has not yet deployed an independently trained foundation model' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/work.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/work.html
           grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
           grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
           grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
+          grep -Fq 'Founder access token' /tmp/nodus-monitor/founder.html
+          grep -Fq 'Activate your private workspace' /tmp/nodus-monitor/customer.html
+          grep -Fq 'Your sales operation' /tmp/nodus-monitor/customer-sales.html
+          grep -Fq 'customer-sales-import-loader.js' /tmp/nodus-monitor/customer-sales.html
+          grep -Fq 'window.parseSalesLeadCsv' /tmp/nodus-monitor/customer-sales-import-loader.js
+          grep -Fq 'NODUS — Sales desk' /tmp/nodus-monitor/sales.html
+          grep -Fq 'NODUS · Customer operations' /tmp/nodus-monitor/customers.html
+          grep -Fq 'NODUS — Revenue pipeline integrity' /tmp/nodus-monitor/billing.html
+          ! grep -Eqi 'paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"' /tmp/nodus-monitor/billing.html
+          grep -Fq 'Run the operating cycle' /tmp/nodus-monitor/demo.html
+          grep -Fq 'SYNTHETIC SAMPLE' /tmp/nodus-monitor/demo.html
+          grep -Fq '10-BUSINESS-DAY ENGAGEMENT' /tmp/nodus-monitor/pilot.html
           grep -Fq 'id="form-status"' /tmp/nodus-monitor/contact.html
           grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
           grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
@@ -88,9 +114,10 @@ jobs:
             exit 1
           fi
           fetch_page "/access" /tmp/nodus-monitor/access.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/access.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/access.html
           grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
-          echo "PASS Sovreth product homepage, separate live workbench and client access route."
+          grep -Fq '/api/guest/renewal' /tmp/nodus-monitor/uno-public.js
+          echo "PASS NODUS homepage, guest asset creation, live workbench, founder console and client access route."
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
@@ -108,6 +135,36 @@ jobs:
           }
           console.log("PASS health: live AI binding and public usage protection are available; continuity remains outside this release.");
           NODE
+      - name: Verify guest asset creation and customer access boundaries
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://nodus-official.pages.dev"
+          code="$(curl --silent --show-error --output /tmp/nodus-guest-asset.json --write-out '%{http_code}' --request POST "$base/api/guest/renewal" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"asset_type":"business_work_assessment","objective":"Production smoke test: confirm a synthetic operational assessment can be saved without customer data.","context":"Automated deployment verification only."}')"
+          if [ "$code" != "201" ]; then
+            echo "::error::Guest operational asset creation failed with HTTP $code."
+            cat /tmp/nodus-guest-asset.json
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const result = JSON.parse(readFileSync("/tmp/nodus-guest-asset.json", "utf8"));
+          if (result.ok !== true || !result.asset?.id || result.asset?.verificationStatus !== "unverified" || !result.session_expires_at) {
+            console.error("Guest asset response did not meet its temporary, unverified contract.");
+            process.exit(1);
+          }
+          console.log("PASS guest asset persisted as temporary and explicitly unverified.");
+          NODE
+          for path in "/api/customer/sales/leads" "/api/admin/customer-workspaces"; do
+            code="$(curl --silent --show-error --output /tmp/nodus-protected.json --write-out '%{http_code}' "$base$path")"
+            if [ "$code" != "401" ]; then
+              echo "::error::Protected endpoint $path returned HTTP $code without a session or founder token."
+              cat /tmp/nodus-protected.json
+              exit 1
+            fi
+          done
+          echo "PASS customer and founder APIs reject unauthenticated requests."
       - name: Run one real public micro-task
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash

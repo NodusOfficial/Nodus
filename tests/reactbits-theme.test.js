@@ -30,16 +30,18 @@ test("React homepage preserves existing NODUS destinations and key product bound
   }
 });
 
-test("Cloudflare build serves the Sovreth product site and a separate live workbench", async () => {
+test("Cloudflare build serves the NODUS product site and a separate live workbench", async () => {
   const build = await read("scripts/build-worker.mjs");
   const home = await read("index.html");
   assert.doesNotMatch(build, /assets\["index\.html"\] = assets\["micro-work\.html"\]/);
   assert.doesNotMatch(build, /react-dist/);
   assert.match(build, /micro-work\.js/);
   assert.match(build, /micro-work\.css/);
-  assert.match(build, /sovreth\.css/);
-  assert.match(build, /sovreth\.js/);
+  assert.match(build, /nodus-premium\.css/);
+  assert.match(build, /nodus-premium\.js/);
   assert.match(build, /"\/work":"micro-work.html"/);
-  assert.match(home, /COMMITMENT INTELLIGENCE SYSTEM/);
-  assert.match(home, /ILLUSTRATIVE VIEW/);
+  assert.match(home, /REVENUE PIPELINE INTEGRITY SYSTEM/);
+  assert.match(home, /GUEST ASSET CREATION/);
+  assert.match(build, /uno-public\.css/);
+  assert.match(build, /uno-public\.js/);
 });

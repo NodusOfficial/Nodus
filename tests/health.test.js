@@ -17,12 +17,13 @@ test("health describes the open public micro-work service and its actual limits"
   assert.equal(body.capabilities.externalActions, false);
 });
 
-test("the Sovreth homepage is public while the live workbench and private workspace remain separate", async () => {
+test("the NODUS homepage is public while the live workbench and private workspace remain separate", async () => {
   const home = await worker.fetch(new Request("https://nodus.example/"), {});
   assert.equal(home.status, 200);
   const homeHtml = await home.text();
-  assert.match(homeHtml, /COMMITMENT INTELLIGENCE SYSTEM/);
-  assert.match(homeHtml, /ILLUSTRATIVE VIEW/);
+  assert.match(homeHtml, /REVENUE PIPELINE INTEGRITY SYSTEM/);
+  assert.match(homeHtml, /GUEST ASSET CREATION/);
+  assert.match(homeHtml, /id="work-form"/);
   assert.doesNotMatch(homeHtml, /secure sign-in|password recovery/i);
 
   const work = await worker.fetch(new Request("https://nodus.example/work"), {});
@@ -37,11 +38,28 @@ test("the Sovreth homepage is public while the live workbench and private worksp
   assert.equal(access.status,200);
   assert.match(accessHtml,/Send secure sign-in link/);
   assert.match(accessHtml,/id="access-form"/);
+  const customer=await worker.fetch(new Request("https://nodus.example/customer.html"),{});
+  assert.equal(customer.status,200);assert.match(await customer.text(),/Activate your private workspace/);
+  const customerSales=await worker.fetch(new Request("https://nodus.example/customer-sales.html"),{});
+  assert.equal(customerSales.status,200);assert.match(await customerSales.text(),/Your sales operation/);
+  const sales=await worker.fetch(new Request("https://nodus.example/sales.html"),{});
+  assert.equal(sales.status,200);assert.match(await sales.text(),/NODUS — Sales desk/);
+  const customers=await worker.fetch(new Request("https://nodus.example/customers.html"),{});
+  assert.equal(customers.status,200);assert.match(await customers.text(),/NODUS · Customer operations/);
+  const billing=await worker.fetch(new Request("https://nodus.example/billing.html"),{});
+  assert.equal(billing.status,200);assert.match(await billing.text(),/NODUS — Revenue pipeline integrity/);
+  const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
+  assert.equal(founder.status,200);
+  assert.match(await founder.text(),/Founder access token/);
+  const protectedLeads=await worker.fetch(new Request("https://nodus.example/api/sales/leads"),{});
+  assert.equal(protectedLeads.status,401);
+  const protectedCustomerLeads=await worker.fetch(new Request("https://nodus.example/api/customer/sales/leads"),{LEADS_DB:{}});
+  assert.equal(protectedCustomerLeads.status,401);
   for(const path of ["/workspace","/feed","/daily-briefings","/weekly-reports"]) {
     const response=await worker.fetch(new Request("https://nodus.example"+path),{});
     assert.equal(response.status,200,path);
     const html=await response.text();
-    assert.match(html,/SOVRETH — Intelligence workspace/,path);
+    assert.match(html,/NODUS — Intelligence workspace/,path);
     assert.match(html,/workspace\.js/,path);
     assert.doesNotMatch(html,/PUBLIC MICRO-WORKBENCH/,path);
   }
@@ -74,7 +92,7 @@ test("legacy billing URLs never expose a checkout or payment form", async () => 
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, /COMMITMENT INTELLIGENCE SYSTEM|PUBLIC MICRO-WORKBENCH/, path);
+    assert.match(html, /NODUS — Revenue pipeline integrity|PUBLIC MICRO-WORKBENCH/, path);
     assert.doesNotMatch(html, /paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"/i, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
