@@ -18,7 +18,7 @@ const validDate = (year,month,day) => {
   const d = new Date(Date.UTC(year,month,day));
   return d.getUTCFullYear()===year && d.getUTCMonth()===month && d.getUTCDate()===day ? d.toISOString().slice(0,10) : null;
 };
-const dayStart = date => Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate());
+function dayStart(date,timeZone="UTC") { const parts=new Intl.DateTimeFormat("en-US",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date); const value=Object.fromEntries(parts.map(part=>[part.type,part.value])); return Date.UTC(Number(value.year),Number(value.month)-1,Number(value.day)); }
 function stableId(value) {
   let hash=2166136261;
   for (const char of value) { hash ^= char.charCodeAt(0); hash=Math.imul(hash,16777619); }
@@ -34,12 +34,12 @@ function segmentsOf(text) {
   }
   return out;
 }
-function parseDeadline(text, now) {
+function parseDeadline(text, now, timeZone) {
   const lower=text.toLowerCase();
   const relative=lower.match(/\b(?:by|before|on|due(?:\s+date)?(?:\s+is)?)?\s*(today|tomorrow)\b/);
   if(relative) {
     const offset=relative[1]==="tomorrow"?1:0;
-    const d=new Date(dayStart(now)+offset*86400000);
+    const d=new Date(dayStart(now,timeZone)+offset*86400000);
     return {date:d.toISOString().slice(0,10),basis:relative[1]};
   }
   const inDays=lower.match(/\bin\s+(\d{1,3})\s+days?\b/);
@@ -108,7 +108,7 @@ function reportedStatus(text) {
   if(/\b(already sent|has been sent|was delivered|delivered successfully|paid in full|payment received|approved and signed|completed successfully|resolved)\b/i.test(text) && !/\b(not|never|yet to)\b.{0,24}\b(sent|delivered|paid|approved|completed|resolved)\b/i.test(text)) return "reported_complete";
   return "open";
 }
-function urgency(deadline,status,now) {
+function urgency(deadline,status,now,timeZone) {
   if(status==="reported_cancelled"||status==="reported_complete") return "not_open";
   if(status==="reported_blocked") return "blocked";
   if(!deadline) return "unknown";
@@ -119,13 +119,13 @@ function urgency(deadline,status,now) {
   if(days<=7) return "upcoming";
   return "scheduled";
 }
-function parseSegment(segment,index,sourceId,now) {
+function parseSegment(segment,index,sourceId,now,timeZone) {
   const text=segment.text;
   const action=ACTION.test(text)||DOMAIN_OBLIGATION.test(text);
   const explicit=SIGNAL.test(text)||ACTION_WITH_MODAL.test(text)||DOMAIN_OBLIGATION.test(text)||(action&&DOMAIN_OBJECT.test(text));
   if(!explicit) return null;
   if(!action && !/\b(?:promise|promised|commitment|committed)\b/i.test(text)) return null;
-  const deadline=parseDeadline(text,now);
+  const deadline=parseDeadline(text,now,timeZone);
   const owner=extractOwner(text);
   const money=extractValue(text);
   const status=reportedStatus(text);
@@ -139,7 +139,7 @@ function parseSegment(segment,index,sourceId,now) {
   if(owner) basis.push("explicit_owner");
   if(money.amount!==null) basis.push("explicit_value");
   const confidence=owner&&deadline&&(basis.includes("explicit_promise_or_commitment")||basis.includes("explicit_action"))?"high":basis.length>=2?"moderate":"low";
-  const risk=urgency(deadline?.date||null,status,now);
+  const risk=urgency(deadline?.date||null,status,now,timeZone);
   const priority=risk==="overdue"?"critical":risk==="blocked"||risk==="due_today"||risk==="imminent"?"high":risk==="upcoming"?"normal":risk==="scheduled"?"low":"review";
   const title=text.length>180?text.slice(0,177)+"…":text;
   return {
@@ -153,15 +153,16 @@ function parseSegment(segment,index,sourceId,now) {
     requires_human_confirmation:true
   };
 }
-export function analyzeBusinessReality(input,{now=new Date(),sourceId="user-supplied"}={}) {
+export function analyzeBusinessReality(input,{now=new Date(),sourceId="user-supplied",timeZone="UTC"}={}) {
   const text=typeof input==="string"?input:clean(input?.text??input?.notes??input?.input??"");
   const source=typeof input==="object"&&input?clean(input.source_id||sourceId):sourceId;
-  if(!text) return {status:"insufficient_input",engine:"NODUS Native Commitment Intelligence",version:"1.0.0",external_model_calls:0,source:{id:source,characters:0,segments:0},commitments:[],risks:[],actions:[],metrics:{commitments:0,overdue:0,blocked:0,missing_owners:0,missing_deadlines:0},limitations:["No source material was supplied."]};
+  if(!text) return {status:"insufficient_input",engine:"NODUS Native Commitment Intelligence",version:"1.0.0",external_model_calls:0,source:{id:source,time_zone:timeZone,characters:0,segments:0},commitments:[],risks:[],actions:[],metrics:{commitments:0,overdue:0,blocked:0,missing_owners:0,missing_deadlines:0},limitations:["No source material was supplied.","Relative dates use the supplied IANA timezone; UTC is used when omitted."]};
   if(text.length>MAX_INPUT) throw new Error("Input exceeds the 12,000 character limit.");
   const timestamp=now instanceof Date?now:new Date(now);
   if(!Number.isFinite(timestamp.getTime())) throw new Error("A valid analysis timestamp is required.");
+  try { new Intl.DateTimeFormat("en-US",{timeZone}).format(timestamp); } catch { throw new Error("A valid IANA time zone is required."); }
   const segments=segmentsOf(text);
-  const parsedSegments=segments.map((segment,index)=>({segment,index,candidate:parseSegment(segment,index,source,timestamp),owner:extractOwner(segment.text)}));
+  const parsedSegments=segments.map((segment,index)=>({segment,index,candidate:parseSegment(segment,index,source,timestamp,timeZone),owner:extractOwner(segment.text)}));
   const commitments=parsedSegments.filter(item=>item.candidate).map(item=>item.candidate);
   for(const ownerItem of parsedSegments.filter(item=>item.owner&&!item.candidate)){
     const adjacent=parsedSegments.filter(item=>item.candidate&&Math.abs(item.index-ownerItem.index)===1);
@@ -176,6 +177,7 @@ export function analyzeBusinessReality(input,{now=new Date(),sourceId="user-supp
     target.source.start=Math.min(target.source.start,ownerItem.segment.start);
     target.source.end=Math.max(target.source.end,ownerItem.segment.end);
     target.source.snippet=text.slice(target.source.start,target.source.end).trim();
+    target.required_action=target.missing_fields.length?("Confirm "+target.missing_fields.join(" and ")+" before treating this obligation as fully assigned."):"Review the current status and record the next accountable action.";
   }
   const risks=commitments.filter(item=>["overdue","blocked","due_today","imminent","unknown"].includes(item.risk_level)||item.missing_fields.length);
   const actions=risks.slice(0,10).map(item=>({commitment_id:item.id,action:item.required_action,reason:item.risk_level,requires_human_confirmation:true,source_ref:item.source}));
@@ -183,17 +185,17 @@ export function analyzeBusinessReality(input,{now=new Date(),sourceId="user-supp
   return {
     status:"analysed",engine:"NODUS Native Commitment Intelligence",version:"1.0.0",
     method:"deterministic_domain_rules",external_model_calls:0,
-    source:{id:source,type:"user_supplied_text",characters:text.length,segments:segments.length},
+    source:{id:source,type:"user_supplied_text",time_zone:timeZone,characters:text.length,segments:segments.length},
     commitments,risks,actions,
     metrics:{commitments:commitments.length,overdue:count("overdue"),blocked:count("blocked"),due_today:count("due_today"),imminent:count("imminent"),missing_owners:commitments.filter(x=>x.missing_fields.includes("owner")).length,missing_deadlines:commitments.filter(x=>x.missing_fields.includes("deadline")).length},
-    limitations:["Only explicit commitment and action language is extracted; implied obligations may be missed.","Owner extraction requires an explicit owner or assignment label.","Numeric dates with ambiguous locale are not interpreted.","A reported completion or cancellation is not independently verified.","No external systems were read or changed; candidates require operator review."]
+    limitations:["Only explicit commitment and action language is extracted; implied obligations may be missed.","Owner extraction requires an explicit owner or assignment label.","Numeric dates with ambiguous locale are not interpreted.","A reported completion or cancellation is not independently verified.","No external systems were read or changed; candidates require operator review.","Relative dates use the supplied IANA timezone; UTC is used when omitted."]
   };
 }
-export function runModelUnoCycle(records=[],{now=new Date()}={}) {
+export function runModelUnoCycle(records=[],{now=new Date(),timeZone="UTC"}={}) {
   const list=Array.isArray(records)?records:[];
   const analyses=list.slice(0,100).map((record,index)=>{
     const id=clean(record?.id)||"record-"+index;
-    const analysis=analyzeBusinessReality({text:record?.text??record?.notes??"",source_id:id},{now,sourceId:id});
+    const analysis=analyzeBusinessReality({text:record?.text??record?.notes??"",source_id:id},{now,sourceId:id,timeZone});
     return {record_id:id,status:analysis.status,commitments:analysis.commitments,metrics:analysis.metrics};
   });
   const commitments=analyses.flatMap(item=>item.commitments.map(candidate=>({...candidate,record_id:item.record_id})));
