@@ -98,7 +98,7 @@ test("the public product site explains its system and trust boundaries",async()=
  assert.match(page,/source references and verification rules/i);
  assert.match(page,/NOT CLAIMED AS LIVE/);
  assert.match(page,/autonomous external communication/);
- assert.match(page,/No guaranteed revenue or outcome claims/);
+ assert.match(page,/does not claim an independently trained foundation model/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
@@ -116,12 +116,12 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
  assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
  assert.match(workflow,/fetch_page "\/sovreth\.css"/);
- assert.match(workflow,/fetch_page "\/sovreth\.js"/);
+ assert.match(workflow,/fetch_page "\/uno-public\.css"/);\n assert.match(workflow,/fetch_page "\/uno-public\.js"/);
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/fetch_page "\/micro-work\.js"/);
  assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/COMMITMENT INTELLIGENCE SYSTEM/);
- assert.match(workflow,/ILLUSTRATIVE VIEW/);
+ assert.match(workflow,/BUSINESS REALITY &amp; EXECUTION SYSTEM/);
+ assert.match(workflow,/LIVE TASK SERVICE/);
 });
 
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
