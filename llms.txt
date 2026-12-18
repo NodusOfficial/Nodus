@@ -12,7 +12,7 @@ The homepage is the working interface. It supports:
 - Extraction of information explicitly present in supplied material.
 - Classification with stated criteria and uncertainty.
 
-Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
+Each task is processed by the configured NODUS inference provider. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
 
 ## Current boundaries
 
@@ -36,7 +36,7 @@ Individual bounded tasks are open to use. Payment is relevant only when NODUS ca
 
 ## Runtime
 
-- Cloudflare Pages Worker serves the public site and API.
+- Cloudflare Pages Worker serves the public site and API. Model inference is accessed through a configurable OpenAI-compatible adapter; no Meta or Workers AI model binding is required.
 - /api/public/work performs bounded AI tasks.
 - /api/health reports whether the public task service and its protections are available.
 - The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
