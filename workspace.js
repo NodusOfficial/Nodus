@@ -398,10 +398,10 @@ async function controlPage(){
   const executeButton=canExecute?'<div class="form-actions"><button class="button button-primary" type="button" data-aurelis-execute="'+esc(p.id)+'" data-task-title="'+esc(p.title)+'" data-task-description="'+esc(preview.description)+'" data-task-priority="'+esc(preview.priority||"medium")+'">Approve &amp; create task</button></div>':"";
   const resultTask=p.result_task_id?'<p class="form-hint">Created task: '+esc(p.result_task_id)+' · <a href="/tasks" data-route="/tasks">Open execution queue</a></p>':"";
   return '<article class="memory-block"><div class="panel-head"><h3>'+esc(p.title)+'</h3><span class="tag">'+esc(p.status)+'</span></div><p>'+esc(p.action_type)+' · '+esc(p.autonomy_tier)+' · '+esc(p.policy_decision)+'</p><p>'+esc(p.rationale||"No rationale supplied.")+'</p><p class="form-hint">Policy: '+esc(p.policy_reason||"No policy explanation supplied.")+'</p>'+evidenceMarkup+'<p class="form-hint">'+fmt(p.created_at)+' · '+esc(p.execution_status||"not_executed")+'</p>'+previewMarkup+resultTask+executeButton+'</article>';
- }).join(""):empty("No action assessments yet","Proposals assessed by Aurelis will appear here with their policy decision and status.");
+ }).join(""):empty("No action assessments yet","Proposals assessed by NODUS will appear here with their policy decision and status.");
  const eventMarkup=events.length?events.map(e=>'<div class="memory-block"><strong>'+esc(e.event_type)+'</strong><p>'+esc(e.entity_type)+' · '+fmt(e.created_at)+'</p></div>').join(""):empty("No control events yet","Policy changes and action assessments will be recorded here.");
- return header("Control &amp; Assurance","Aurelis governs proposals, records policy decisions and preserves an auditable history.")+
-  '<section class="panel"><div class="panel-head"><h2>Current control state</h2><span class="tag">'+(policy.pause_all!==false?"PAUSED":"POLICY ACTIVE")+'</span></div><div class="memory-block"><h3>'+(policy.pause_all!==false?"Autonomy is paused":"Policy-approved proposals may be assessed")+'</h3><p>Daily L2 proposal budget: '+Number(policy.max_l2_per_day||0)+' · Allowlisted L2 actions: '+allowed.length+' · Last policy update: '+fmt(policy.updated_at)+'</p></div><p class="form-hint">Aurelis evaluates proposals. This release can create only an explicitly approved L1 internal task; external actions remain disabled. Evidence references are not proof of source authenticity.</p></section>'+
+ return header("Control &amp; Assurance","NODUS Control &amp; Assurance governs proposals, records policy decisions and preserves an auditable history.")+
+  '<section class="panel"><div class="panel-head"><h2>Current control state</h2><span class="tag">'+(policy.pause_all!==false?"PAUSED":"POLICY ACTIVE")+'</span></div><div class="memory-block"><h3>'+(policy.pause_all!==false?"Autonomy is paused":"Policy-approved proposals may be assessed")+'</h3><p>Daily L2 proposal budget: '+Number(policy.max_l2_per_day||0)+' · Allowlisted L2 actions: '+allowed.length+' · Last policy update: '+fmt(policy.updated_at)+'</p></div><p class="form-hint">NODUS evaluates proposals against organisation policy. This release can create only an explicitly approved L1 internal task; external actions remain disabled. Evidence references are not proof of source authenticity.</p></section>'+
   policyForm+proposalForm+
   '<section class="panel"><div class="panel-head"><h2>Action assessments</h2><span class="tag">'+proposals.length+' RECENT</span></div>'+proposalMarkup+'</section>'+
   '<section class="panel"><div class="panel-head"><h2>Audit history</h2><span class="tag">'+events.length+' EVENTS</span></div>'+eventMarkup+'</section>';
@@ -418,7 +418,7 @@ async function wireAurelisControl(){
    p_max_l2_per_day:Number(f.get("max_l2_per_day"))
   });
   if(error){toast("Policy update failed: "+error.message);return;}
-  toast("Aurelis policy saved.");await renderRoute("/control");
+  toast("NODUS policy saved.");await renderRoute("/control");
  };
  const assessForm=$("#aurelis-assess-form");
  if(assessForm)assessForm.onsubmit=async e=>{
