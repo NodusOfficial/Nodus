@@ -7,6 +7,7 @@ import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
 import { runNodusOperatingCycle } from "./engine/specialist-agents.js";
 import { createNodusModelAdapter } from "./engine/model-adapter.js";
+import { runPublicMicroWork } from "./engine/public-work-orchestrator.js";
 import { collectBriefingSourceIds, validateBriefingAnalysis, briefingAnalysisPrompt } from "./engine/briefing-analysis.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { handleGuestRenewal } from "./engine/guest-renewal.js";
@@ -310,39 +311,35 @@ async function handleApi(request, env) {
 
   if(path==="/api/public/work"&&method==="POST"){
     const origin=request.headers.get("Origin");
-    if(origin){try{if(new URL(origin).origin!==url.origin)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
+    if(origin){try{if(new URL(origin).origin!==url.origin)return json({error:"Origin not allowed"},403)}catch{return json({error:"Origin not allowed"},403)}}
     if(!(request.headers.get("content-type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
     const rate=await enforceRateLimit(request,db,env,"public-micro-work",5,60*60*1000);
-    if(rate.unavailable)return json({error:"Public usage protection is unavailable. No AI task was started."},503);
+    if(rate.unavailable)return json({error:"Public usage protection is unavailable. No NODUS task was started."},503);
     if(!rate.allowed)return json({error:"The public usage allowance is used for this hour. Try again later."},429,{"retry-after":String(rate.retryAfter)});
     const globalRate=await enforceRateLimit(request,db,env,"public-micro-work-global",150,24*60*60*1000,"global-public-micro-work");
-    if(globalRate.unavailable)return json({error:"Public service budget protection is unavailable. No AI task was started."},503);
+    if(globalRate.unavailable)return json({error:"Public service budget protection is unavailable. No NODUS task was started."},503);
     if(!globalRate.allowed)return json({error:"NODUS has reached today's public compute allowance. Try again tomorrow."},429,{"retry-after":String(globalRate.retryAfter)});
     let body;try{body=await readJson(request,12000)}catch(error){return json({error:error.message},400)}
     const task=String(body?.task||"").trim();
     const input=typeof body?.input==="string"?body.input.trim():"";
-    const taskInstructions={
-      analyze:"Analyze the supplied material. State the central question, key findings, evidence, assumptions, risks, and practical next steps. Separate facts from inference.",
-      summarize:"Produce a concise, faithful summary. Preserve important qualifications, numbers, decisions, and unresolved questions. Do not add facts.",
-      compare:"Compare the supplied options against explicit criteria. Identify trade-offs, unknowns, and what evidence would change the conclusion. Do not invent missing values.",
-      plan:"Turn the stated objective into a small, ordered action plan. Include rationale, dependencies, and a clear completion test for each action.",
-      extract:"Extract only information explicitly present in the supplied material. Use clear headings and mark missing fields as unknown.",
-      classify:"Classify the supplied material. Explain the criteria and evidence for each classification, and flag ambiguous cases."
-    };
-    if(!Object.hasOwn(taskInstructions,task))return json({error:"Choose a supported task type."},400);
+    const allowedTasks=["analyze","summarize","compare","plan","extract","classify"];
+    if(!allowedTasks.includes(task))return json({error:"Choose a supported task type."},400);
     if(!input||input.length>8000)return json({error:"Provide 1–8,000 characters of task material."},400);
-    const modelAdapter=createNodusModelAdapter(env,{maxTokens:1200});
+    const modelAdapter=createNodusModelAdapter(env,{maxTokens:1800});
     if(!modelAdapter)return json({error:"NODUS inference is not configured. No result was generated."},503);
     const started=Date.now();
     try{
-      const result=await modelAdapter.complete({
-        system:"You are NODUS, a precise business and analytical intelligence service. Complete the user's bounded task using only supplied material and general reasoning. Never claim to have accessed external systems, checked live facts, saved memory, or executed actions. Clearly distinguish supplied facts, inference, assumptions, and unknowns. If input is insufficient, say what is missing. Return conclusions and concise justifications.",
-        input:{task,task_instructions:taskInstructions[task],user_material:input},
-        jsonMode:false
+      const work=await runPublicMicroWork({task,input,modelAdapter});
+      return json({
+        ok:true,task,result:work.result,
+        execution:{service:"NODUS public micro-work",...work.execution,duration_ms:Date.now()-started,persisted:false},
+        supervisor:work.supervisor,agents:work.receipts,
+        notice:"NODUS Central Intelligence coordinated three specialist agents. The result passed deterministic checks against exact excerpts in your supplied material. This public task is stateless: input and output were not saved to a personal workspace. No external actions were executed."
       });
-      if(!result.trim()||result.length>16000)return json({error:"NODUS returned no usable result. No completion is being claimed."},502);
-      return json({ok:true,task,result:result.trim(),execution:{service:"NODUS public micro-work",model:modelAdapter.model,provider:modelAdapter.provider,duration_ms:Date.now()-started,persisted:false,external_actions:false},notice:"This task ran on the live NODUS service. It is stateless: your input and result were not saved to a personal workspace. Review important conclusions before acting."});
-    }catch(error){console.error("NODUS public micro-work failed",String(error?.message||error).slice(0,160));return json({error:"The NODUS task failed during execution. No result was generated."},502)}
+    }catch(error){
+      console.error("NODUS public micro-work failed",String(error?.message||error).slice(0,160));
+      return json({error:"NODUS could not complete and verify the specialist deliverable. No successful result is being claimed."},502);
+    }
   }
 
   if (path === "/api/leads" && method === "POST") {
