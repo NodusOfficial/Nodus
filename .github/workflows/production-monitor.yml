@@ -94,7 +94,8 @@ jobs:
           grep -Fq 'Your sales operation' /tmp/nodus-monitor/customer-sales.html
           grep -Fq 'NODUS — Sales desk' /tmp/nodus-monitor/sales.html
           grep -Fq 'NODUS · Customer operations' /tmp/nodus-monitor/customers.html
-          grep -Fq 'NODUS' /tmp/nodus-monitor/billing.html
+          grep -Fq 'NODUS — Revenue pipeline integrity' /tmp/nodus-monitor/billing.html
+          ! grep -Eqi 'paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"' /tmp/nodus-monitor/billing.html
           grep -Fq 'Run the operating cycle' /tmp/nodus-monitor/demo.html
           grep -Fq 'SYNTHETIC SAMPLE' /tmp/nodus-monitor/demo.html
           grep -Fq '10-BUSINESS-DAY ENGAGEMENT' /tmp/nodus-monitor/pilot.html
