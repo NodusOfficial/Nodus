@@ -82,7 +82,7 @@ jobs:
           fetch_page "/demo" /tmp/nodus-monitor/demo.html
           fetch_page "/pilot" /tmp/nodus-monitor/pilot.html
           grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'NODUS — Business Intelligence & Execution' /tmp/nodus-monitor/home.html
+          grep -Fq 'NODUS — Business Intelligence &amp; Execution' /tmp/nodus-monitor/home.html
           grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
           grep -Fq 'ENGINEERING IN PROGRESS' /tmp/nodus-monitor/home.html
           grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
@@ -103,7 +103,7 @@ jobs:
           grep -Fq 'window.parseSalesLeadCsv' /tmp/nodus-monitor/customer-sales-import-loader.js
           grep -Fq 'NODUS — Sales desk' /tmp/nodus-monitor/sales.html
           grep -Fq 'NODUS · Customer operations' /tmp/nodus-monitor/customers.html
-          grep -Fq 'NODUS — Business Intelligence & Execution' /tmp/nodus-monitor/billing.html
+          grep -Fq 'NODUS — Business Intelligence &amp; Execution' /tmp/nodus-monitor/billing.html
           ! grep -Eqi 'paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"' /tmp/nodus-monitor/billing.html
           grep -Fq 'Run the operating cycle' /tmp/nodus-monitor/demo.html
           grep -Fq 'SYNTHETIC SAMPLE' /tmp/nodus-monitor/demo.html
