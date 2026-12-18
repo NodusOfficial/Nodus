@@ -4,7 +4,7 @@ export async function onRequestGet({ env }) {
     leadIntake: Boolean(db),
     salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
     nativeIntelligence: Boolean(db),
-    agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN),
+    agentPlanning: false,
     persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
     customerAuth: false,
     billing: false,
