@@ -30,7 +30,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/assets\/nodus-logo\.png/);
  assert.match(homeJs,/data-panel/);
  assert.match(page,/Read the research/);
- assert.match(page,/Evidence before assertion/);
+ assert.match(page,/EVIDENCE BEFORE ASSERTION/i);
  assert.match(page,/href="\/research.html"/);
  assert.match(founder,/Founder access token/);
  assert.match(founder,/api\/sales\/leads/);
