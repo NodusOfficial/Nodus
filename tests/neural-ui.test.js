@@ -20,7 +20,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  assert.match(home,/central coordinator/);
  assert.match(home,/href="\/nodus.css"/);
  assert.match(homeJs,/IntersectionObserver/);
- assert.match(css,/\.system-panel/);
+ assert.match(css,/\.capability-grid/);
  assert.doesNotMatch(home,/data-micro-form|name="task"/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
