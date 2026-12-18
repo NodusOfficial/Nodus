@@ -17,7 +17,7 @@ The current product slice is sales and business operations. The wider product di
 - Cloudflare Pages hosts the application.
 - _worker.js is the advanced-mode Worker entry and API router.
 - D1 (LEADS_DB) is the relational persistence layer.
-- The provider-neutral model adapter is optional; NODUS owns orchestration, deterministic decisions and verification. The Pages Worker does not require Workers AI.
+- The provider-neutral model adapter is optional; NODUS owns orchestration, deterministic decisions and verification. The Pages Worker uses an explicitly selected non-Meta Qwen Workers AI binding or an explicitly configured external inference provider; it never silently falls back.
 - The scheduled sales agent is a separate Worker and deployment unit.
 
 ### Code boundaries
