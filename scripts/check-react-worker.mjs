@@ -12,6 +12,9 @@ const html = assets["index.html"];
 if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
   throw new Error("Protected founder console is not published at /founder");
 }
+if (typeof assets["customer-sales-import-loader.js"] !== "string" || !assets["customer-sales.html"].includes("customer-sales-import-loader.js")) {
+  throw new Error("Customer sales CSV parser loader is not published");
+}
 if (typeof assets["pilot.html"] !== "string" || !worker.includes('"/pilot":"pilot.html"')) {
   throw new Error("NODUS pilot offer is not published at /pilot");
 }
