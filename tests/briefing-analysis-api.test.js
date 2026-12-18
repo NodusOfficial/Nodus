@@ -30,7 +30,7 @@ function mockSupabase({ cached = [], insertStatus = 201 } = {}) {
       return Response.json([{
         id: "66666666-6666-4666-8666-666666666666",
         analysis_version: "1.0.0",
-        model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        model: "@cf/qwen/qwen3.8-27b",
         analysis: JSON.parse(init.body).analysis,
         source_refs: JSON.parse(init.body).source_refs,
         created_at: "2026-12-17T12:00:00.000Z"
