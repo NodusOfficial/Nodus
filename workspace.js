@@ -54,7 +54,7 @@ async function missionControlPage(){
   db(sb.from("opportunities").select("id,title,stage,estimated_value,currency,client_id").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(20)),
   db(sb.from("projects").select("id,name,status,client_id,due_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(20)),
   db(sb.from("commitments").select("id,title,status,owner,business_impact,deadline,client_id,project_id,opportunity_id,required_action").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(100)),
-  db(sb.from("tasks").select("id,title,status,priority,due_at,owner").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(50)),
+  db(sb.from("tasks").select("id,title,status,priority,due_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(50)),
   db(sb.from("operational_assets").select("id,asset_type,title,content,updated_at,source_refs").eq("organization_id",state.org.id).order("asset_type")),
   db(sb.from("events").select("id,event_type,entity_type,payload,created_at").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(10)),
   db(sb.from("orchestration_cycles").select("id,status,current_stage,started_at,completed_at,executive_summary").eq("organization_id",state.org.id).order("created_at",{ascending:false}).limit(1)),
@@ -230,11 +230,11 @@ async function wireIntelligenceConsole(){
    const rows=await Promise.all([
     db(sb.from("commitments").select("id,title,status,owner,deadline,priority").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(25)),
     db(sb.from("tasks").select("id,title,status,priority,due_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(25)),
-    db(sb.from("opportunities").select("id,title,stage,estimated_value,currency").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(25)),
+    db(sb.from("opportunities").select("id,title,stage,estimated_value,currency,next_follow_up_at,last_activity_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(25)),
     db(sb.from("projects").select("id,name,status,due_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(15)),
-    db(sb.from("clients").select("id,name,company,status").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(20))
+    db(sb.from("clients").select("id,name,company,status,last_interaction_at").eq("organization_id",state.org.id).order("updated_at",{ascending:false}).limit(20))
    ]);
-   const records=[...rows[0].map(x=>({type:"commitment",id:x.id,label:x.title,status:x.status,owner:x.owner,deadline:x.deadline,priority:x.priority})),...rows[1].map(x=>({type:"task",id:x.id,label:x.title,status:x.status,owner:x.owner,due_at:x.due_at,priority:x.priority})),...rows[2].map(x=>({type:"opportunity",id:x.id,label:x.title,status:x.stage})),...rows[3].map(x=>({type:"project",id:x.id,label:x.name,status:x.status,due_at:x.due_at})),...rows[4].map(x=>({type:"client",id:x.id,label:x.company||x.name,status:x.status}))];
+   const records=[...rows[0].map(x=>({type:"commitment",id:x.id,label:x.title,status:x.status,owner:x.owner,deadline:x.deadline,priority:x.priority})),...rows[1].map(x=>({type:"task",id:x.id,label:x.title,status:x.status,owner:x.owner,due_at:x.due_at,priority:x.priority})),...rows[2].map(x=>({type:"opportunity",id:x.id,label:x.title,status:x.stage,deadline:x.next_follow_up_at,last_activity_at:x.last_activity_at})),...rows[3].map(x=>({type:"project",id:x.id,label:x.name,status:x.status,due_at:x.due_at})),...rows[4].map(x=>({type:"client",id:x.id,label:x.company||x.name,status:x.status,last_interaction_at:x.last_interaction_at}))];
    const plan=window.NODUS_INTEL.buildWorkPlan({objective:message,context:{records}});
    const deliverables=plan.deliverables.map(d=>'<li><b>'+esc(d.title)+'</b><span>Planned · not yet generated</span></li>').join("");
    const steps=plan.steps.map(x=>'<li><b>'+esc(x.description)+'</b><span>Proposed · human review required</span></li>').join("");
