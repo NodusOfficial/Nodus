@@ -44,7 +44,7 @@ function parseDeadline(text, now, timeZone) {
   }
   const inDays=lower.match(/\bin\s+(\d{1,3})\s+days?\b/);
   if(inDays) {
-    const d=new Date(dayStart(now)+Number(inDays[1])*86400000);
+    const d=new Date(dayStart(now,timeZone)+Number(inDays[1])*86400000);
     return {date:d.toISOString().slice(0,10),basis:inDays[0]};
   }
   const iso=text.match(/\b(?:by|before|on|due(?:\s+date)?(?:\s+is)?)\s+(\d{4})-(\d{2})-(\d{2})\b/i);
@@ -61,7 +61,7 @@ function parseDeadline(text, now, timeZone) {
     let year=Number((dmy?match[3]:match[3])||now.getUTCFullYear());
     let date=validDate(year,month,day);
     if(!date) return null;
-    if(!match[3] && Date.parse(date+"T00:00:00Z")<dayStart(now)) {
+    if(!match[3] && Date.parse(date+"T00:00:00Z")<dayStart(now,timeZone)) {
       year+=1;date=validDate(year,month,day);
     }
     return date?{date,basis:match[0]}:null;
@@ -69,11 +69,11 @@ function parseDeadline(text, now, timeZone) {
   const weekday=text.match(/\b(?:by|before|on|this|next)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
   if(weekday) {
     const target=WEEKDAYS.indexOf(weekday[1].toLowerCase());
-    const today=new Date(dayStart(now)).getUTCDay();
+    const today=new Date(dayStart(now,timeZone)).getUTCDay();
     let delta=(target-today+7)%7;
     if(delta===0 && /next\s+/i.test(weekday[0])) delta=7;
     if(/next\s+/i.test(weekday[0]) && delta<7) delta+=7;
-    const date=new Date(dayStart(now)+delta*86400000);
+    const date=new Date(dayStart(now,timeZone)+delta*86400000);
     return {date:date.toISOString().slice(0,10),basis:weekday[0]};
   }
   // Numeric dates such as 04/05/2027 are deliberately left unresolved: locale is unknown.
@@ -112,7 +112,7 @@ function urgency(deadline,status,now,timeZone) {
   if(status==="reported_cancelled"||status==="reported_complete") return "not_open";
   if(status==="reported_blocked") return "blocked";
   if(!deadline) return "unknown";
-  const days=Math.ceil((Date.parse(deadline+"T00:00:00Z")-dayStart(now))/86400000);
+  const days=Math.ceil((Date.parse(deadline+"T00:00:00Z")-dayStart(now,timeZone))/86400000);
   if(days<0) return "overdue";
   if(days===0) return "due_today";
   if(days<=2) return "imminent";
