@@ -14,7 +14,7 @@ export function createOpenAICompatibleAdapter({
   provider = "openai-compatible", maxTokens = 2400
 } = {}) {
   if (typeof apiKey !== "string" || !apiKey.trim()) throw new Error("Model API credential is not configured");
-  if (typeof model !== "string" || !model.trim()) throw new Error("Model name is not configured");
+  if (typeof model !== "string" || !/^@cf\/qwen\//.test(model) || /meta|llama/i.test(model)) {
   if (typeof fetchImpl !== "function") throw new Error("Fetch implementation is unavailable");
   const endpoint = new URL(baseUrl);
   endpoint.pathname = endpoint.pathname.replace(/\/+$/, "") + "/chat/completions";
@@ -47,7 +47,7 @@ export function createOpenAICompatibleAdapter({
 
 export function createWorkersAIAdapter({binding, model, maxTokens = 2400} = {}) {
   if (!binding || typeof binding.run !== "function") throw new Error("Workers AI binding is unavailable");
-  if (typeof model !== "string" || !/^@cf\\/qwen\\//.test(model) || /meta|llama/i.test(model)) {
+  if (typeof model !== "string" || !/^@cf\/qwen\//.test(model) || /meta|llama/i.test(model)) {
     throw new Error("NODUS Workers AI is restricted to an explicitly selected non-Meta Qwen model");
   }
   const tokenLimit = Math.max(128, Math.min(6000, Number(maxTokens) || 2400));
