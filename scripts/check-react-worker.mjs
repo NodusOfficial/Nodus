@@ -33,7 +33,7 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
   if (typeof assets[asset] !== "string" || !worker.includes(route)) throw new Error("Missing customer/founder asset route: " + asset);
 }
 
-if (typeof html !== "string") throw new Error("Worker homepage is missing");
+if (typeof html !== "string") throw new Error("Worker homepage is missing");\nif (typeof assets["nodus-expressive.css"] !== "string" || !html.includes("nodus-expressive.css")) throw new Error("Material 3 Expressive stylesheet is missing from the public homepage manifest");
 
 if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
   for (const path of ["uno-public.css", "uno-public.js"]) {
