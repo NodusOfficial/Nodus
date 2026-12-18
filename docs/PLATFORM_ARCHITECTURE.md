@@ -29,7 +29,7 @@ The architecture is platform-independent at the product level. The current produ
 | Identity and tenancy | Accounts, sessions, invitations, entitlements and workspace authority | Customer account/session tables and server-side session checks |
 | Business context | Leads, activities, tasks, customer requests, updates and operating records | D1 relational tables |
 | Data plane | Import, validation, profiling and persisted records | CSV-derived profiling and D1; bounded request size |
-| Intelligence | Deterministic signals, decision pipeline and native deterministic interpretation | engine/sales-agent.js, engine/pipeline.js, optional Workers AI |
+| Intelligence | Deterministic signals, decision pipeline and native deterministic interpretation | engine/sales-agent.js, engine/pipeline.js, native deterministic engine |
 | Workflow runtime | Agent runs, proposals, approvals and internal task mutations | Internal task operations and separate scheduled sales Worker |
 | Governance | Permissions, rate limits, audit, export and lifecycle controls | L1/L2/L3 policy primitives, request limits, audit records and customer lifecycle APIs |
 
