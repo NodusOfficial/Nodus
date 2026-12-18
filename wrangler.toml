@@ -7,3 +7,9 @@ binding = "LEADS_DB"
 database_name = "nodus-official"
 database_id = "1158537a-3973-4461-b7d7-c51047d3ec73"
 
+
+# Preview deployments must never write to the production D1 database.
+[[env.preview.d1_databases]]
+binding = "LEADS_DB"
+database_name = "nodus-preview"
+database_id = "e11bcda8-7b02-4d70-8e70-a0a346adc7e2"
