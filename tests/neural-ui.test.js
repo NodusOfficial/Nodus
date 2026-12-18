@@ -5,25 +5,32 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 
-test("the NODUS homepage introduces the product and the workbench remains independently usable",async()=>{
+test("Sovreth product homepage and live workbench remain separate",async()=>{
  const home=await readFile(resolve(root,"index.html"),"utf8");
+ const css=await readFile(resolve(root,"sovreth.css"),"utf8");
+ const homeJs=await readFile(resolve(root,"sovreth.js"),"utf8");
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
- const homeJs=await readFile(resolve(root,"uno-public.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(home,/REVENUE PIPELINE INTEGRITY SYSTEM/);
- assert.match(home,/GUEST ASSET CREATION/);
- assert.match(home,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
- assert.match(home,/id="work-form"/);
- assert.match(homeJs,/fetch\("\/api\/guest\/renewal"/);
+ assert.match(home,/<title>SOVRETH — Commitment Intelligence System/);
+ assert.match(home,/COMMITMENT INTELLIGENCE SYSTEM/);
+ assert.match(home,/href="\/work"/);
+ assert.match(home,/href="\/research.html"/);
+ assert.match(home,/NOT CLAIMED AS LIVE/);
+ assert.match(home,/General public multi-agent orchestration over customer data/);
+ assert.match(home,/href="\/sovreth.css"/);
+ assert.match(homeJs,/data-panel/);
+ assert.match(css,/\.system-panel/);
+ assert.doesNotMatch(home,/data-micro-form|name="task"/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
+ assert.match(html,/Qwen 3\.8 27B/);
  assert.match(build,/"\/work":"micro-work.html"/);
+ assert.match(build,/"\/research":"research.html"/);
  assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(js,/TASK NOT COMPLETED/);
  assert.match(js,/No successful result is being claimed/);
- assert.doesNotMatch(home,/secure sign-in|password recovery/i);
+ assert.doesNotMatch(home,/secure sign-in|password recovery|client access/i);
 });
 
 test("public task interaction exposes execution status and mobile navigation",async()=>{
@@ -33,7 +40,7 @@ test("public task interaction exposes execution status and mobile navigation",as
  assert.match(html,/aria-live="polite"/);
  assert.match(html,/data-mobile-toggle/);
  assert.match(js,/aria-expanded/);
- assert.match(js,/NODUS is working/);
+ assert.match(js,/SOVRETH is working/);
  assert.match(js,/COMPLETED/);
  assert.match(js,/FAILED/);
 });
