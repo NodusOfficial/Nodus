@@ -13,7 +13,7 @@ const routeEnd = routeStart < 0 ? -1 : worker.indexOf("};", routeStart);
 if (routeStart < 0 || routeEnd < 0) throw new Error("Worker route map is missing");
 const routeSource = worker.slice(routeStart + "const routeAssets = ".length, routeEnd + 1);
 const routes = JSON.parse(routeSource);
-for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"pilot.html","/customer.html":"customer.html","/customer-sales":"customer-sales.html","/customer-sales.html":"customer-sales.html","/customers.html":"customers.html","/sales.html":"sales.html","/billing.html":"billing.html"})) {
+for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"pilot.html","/customer.html":"customer.html","/customer-sales":"customer-sales.html","/customer-sales.html":"customer-sales.html","/customers.html":"customers.html","/sales.html":"sales.html","/billing.html":"index.html"})) {
   if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
 }
 const html = assets["index.html"];
@@ -26,7 +26,7 @@ if (typeof assets["customer-sales-import-loader.js"] !== "string" || !assets["cu
 if (typeof assets["pilot.html"] !== "string" || !worker.includes('"/pilot":"pilot.html"')) {
   throw new Error("NODUS pilot offer is not published at /pilot");
 }
-for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html"'], ["customer-sales.html", '"/customer-sales.html":"customer-sales.html"'], ["customers.html", '"/customers.html":"customers.html"'], ["sales.html", '"/sales.html":"sales.html"'], ["billing.html", '"/billing.html":"index.html"']]) {
+for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html"'], ["customer-sales.html", '"/customer-sales.html":"customer-sales.html"'], ["customers.html", '"/customers.html":"customers.html"'], ["sales.html", '"/sales.html":"sales.html"']]) {
   if (typeof assets[asset] !== "string" || !worker.includes(route)) throw new Error("Missing customer/founder asset route: " + asset);
 }
 
