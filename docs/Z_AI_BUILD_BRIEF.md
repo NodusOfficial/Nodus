@@ -1,3 +1,5 @@
+> **Historical document — superseded 18 December 2026.** This brief describes an earlier Workers AI / Meta Llama architecture. It is retained for history only. The active runtime is documented in `README.md`, `docs/PLATFORM_ARCHITECTURE.md` and `docs/SECURITY_AND_TRUST.md`; it does not require an external model provider.
+
 # Z AI — NODUS product, website, engine and ecosystem build brief
 
 **Repository:** https://github.com/NodusOfficial/Nodus  
