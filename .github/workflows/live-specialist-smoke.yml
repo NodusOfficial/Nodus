@@ -1,8 +1,8 @@
-name: NODUS public micro-work production smoke
+name: Sovreth native commitment production smoke
 
 on:
   workflow_run:
-    workflows: ["NODUS production monitor"]
+    workflows: ["Sovreth native commitment production monitor"]
     types: [completed]
   workflow_dispatch:
 
@@ -26,12 +26,12 @@ jobs:
             exit 0
           fi
           files="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}" --jq '.files[].filename')"
-          if printf '%s\n' "$files" | grep -Eq '^(_worker\.js|micro-work\.(js|html|css)|scripts/build-worker\.mjs|\.github/workflows/(live-specialist-smoke|production-monitor)\.yml)$'; then
+          if printf '%s\n' "$files" | grep -Eq '^(_worker\.js|engine/model-uno\.js|workspace\.(js|css)|micro-work\.(js|html|css)|sovreth\.(js|css)|wrangler(\.sales-agent)?\.toml|scripts/build-worker\.mjs|\.github/workflows/(live-specialist-smoke|production-monitor)\.yml)$'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Run a real anonymous NODUS analysis task in production
+      - name: Run a real anonymous native commitment analysis in production
         if: steps.scope.outputs.run == 'true'
         shell: bash
         run: |
@@ -40,7 +40,7 @@ jobs:
             -X POST "https://nodus-official.pages.dev/api/public/work" \
             -H "Content-Type: application/json" \
             -H "Origin: https://nodus-official.pages.dev" \
-            --data '{"task":"analyze","input":"A wholesale supplier promised a revised quotation by Friday. The buyer has not received it. The available note contains no named owner for the follow-up."}')"
+            --data '{"task":"commitment_review","input":"We promised the revised quotation by tomorrow, owner Maya Chen." ,"time_zone":"Asia/Kolkata"}')"
           if [ "$status" != "200" ]; then
             cat /tmp/nodus-public-work.json
             echo "Anonymous NODUS analysis returned HTTP $status"
@@ -50,11 +50,11 @@ jobs:
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("/tmp/nodus-public-work.json", "utf8"));
           if (data.ok !== true) throw new Error("NODUS did not report a successful task.");
-          if (data.task !== "analyze") throw new Error("Unexpected task type: " + data.task);
-          if (typeof data.result !== "string" || data.result.trim().length < 40) throw new Error("NODUS returned no substantive analysis.");
-          if (data.execution?.persisted !== false) throw new Error("Public micro-work must not persist task input or output.");
-          if (data.execution?.external_actions !== false) throw new Error("Public micro-work must not execute external actions.");
-          if (data.execution?.model !== "@cf/meta/llama-3.3-70b-instruct-fp8-fast") throw new Error("Unexpected model execution metadata.");
+          if (data.task !== "commitment_review") throw new Error("Unexpected task type: " + data.task);
+          if (!Array.isArray(data.analysis?.commitments) || data.analysis.commitments.length !== 1 || data.analysis.commitments[0].owner !== "Maya Chen") throw new Error("Native commitment extraction failed.");
+          if (data.execution?.persisted !== false) throw new Error("Public analysis must not persist task input or output.");
+          if (data.execution?.external_actions !== false) throw new Error("Public analysis must not execute external actions.");
+          if (data.execution?.external_model_calls !== 0) throw new Error("The native engine must not call an external model.");
           if (!data.notice || !/not saved/i.test(data.notice)) throw new Error("Stateless execution boundary is not disclosed.");
           console.log(JSON.stringify({
             task: data.task,
