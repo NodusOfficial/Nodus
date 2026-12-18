@@ -57,6 +57,7 @@ jobs:
           fetch_page "/access" /tmp/nodus-monitor/access.html
           fetch_page "/workspace" /tmp/nodus-monitor/workspace.html
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
+          fetch_page "/control" /tmp/nodus-monitor/control.html
           fetch_page "/nodus-intel.js" /tmp/nodus-monitor/nodus-intel.js
           fetch_page "/workspace.js" /tmp/nodus-monitor/workspace.js
           fetch_page "/workspace.css" /tmp/nodus-monitor/workspace.css
@@ -81,6 +82,7 @@ jobs:
           grep -Fq 'Evidence before assertion' /tmp/nodus-monitor/trust.html
           grep -Fq 'Approval before consequence' /tmp/nodus-monitor/trust.html
           grep -Fq 'No fictional autonomy' /tmp/nodus-monitor/trust.html
+          grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
           grep -Fq 'Create or access your private NODUS workspace' /tmp/nodus-monitor/access.html
           grep -Fq 'id="access-form"' /tmp/nodus-monitor/access.html
           echo "PASS rebuilt NODUS website, secure workspace entry, independent planner and trust boundaries."
