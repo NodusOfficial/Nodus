@@ -309,8 +309,6 @@ async function handleApi(request, env) {
 
 
   if(path==="/api/public/work"&&method==="POST"){
-    const modelAdapter=createNodusModelAdapter(env,{maxTokens:1200});
-    if(!modelAdapter)return json({error:"NODUS inference is not configured. No result was generated."},503);
     const origin=request.headers.get("Origin");
     if(origin){try{if(new URL(origin).origin!==url.origin)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
     if(!(request.headers.get("content-type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
@@ -333,6 +331,8 @@ async function handleApi(request, env) {
     };
     if(!Object.hasOwn(taskInstructions,task))return json({error:"Choose a supported task type."},400);
     if(!input||input.length>8000)return json({error:"Provide 1–8,000 characters of task material."},400);
+    const modelAdapter=createNodusModelAdapter(env,{maxTokens:1200});
+    if(!modelAdapter)return json({error:"NODUS inference is not configured. No result was generated."},503);
     const started=Date.now();
     try{
       const result=await modelAdapter.complete({
