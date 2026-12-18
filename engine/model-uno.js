@@ -5,9 +5,11 @@
 
 const MAX_INPUT = 12000;
 const MAX_SEGMENTS = 200;
-const ACTION = /\b(?:send|deliver|submit|collect|pay|settle|renew|confirm|resolve|approve|complete|schedule|respond|reply|follow[ -]?up|provide|prepare|revise|issue|return|reconcile|publish|sign|file|dispatch|ship|install|review)\b/i;
+const ACTION = /\b(?:send|sent|deliver(?:ed)?|submit(?:ted)?|collect(?:ed)?|pay|paid|settle(?:d)?|renew(?:ed|al)?|confirm(?:ed)?|resolve(?:d)?|approve(?:d|al)?|complete(?:d)?|schedule(?:d)?|respond(?:ed)?|reply|replied|follow[ -]?up|provide(?:d)?|prepare(?:d)?|revise(?:d)?|issue(?:d)?|return(?:ed)?|reconcile(?:d)?|publish(?:ed)?|sign(?:ed)?|filed?|dispatch(?:ed)?|ship(?:ped)?|install(?:ed)?|review(?:ed)?|blocked|pending)\b/i;
 const SIGNAL = /\b(?:promis(?:e|ed|es)|committed\s+to|commitment\s+to|deadline|due\s+(?:by|on|today|tomorrow)|follow[ -]?up|invoice\s+(?:payment|collection)|renewal\s+(?:due|by|before))\b/i;
 const ACTION_WITH_MODAL = /\b(?:must|will|shall|needs?\s+to|has\s+to|have\s+to|agreed\s+to|is\s+responsible\s+for)\s+(?:not\s+)?(?:send|deliver|submit|collect|pay|settle|renew|confirm|resolve|approve|complete|schedule|respond|reply|follow[ -]?up|provide|prepare|revise|issue|return|reconcile|publish|sign|file|dispatch|ship|install|review)\b/i;
+const DOMAIN_OBJECT = /\b(?:invoice|payment|proposal|quotation|quote|estimate|delivery|shipment|milestone|contract|renewal|customer|client|order|meeting|report|document|email|message|project|follow[ -]?up|approval|purchase order|statement)\b/i;
+const DOMAIN_OBLIGATION = /\b(?:invoice|payment|renewal|proposal|quotation|delivery|milestone|contract|order)\b.{0,80}\b(?:due|by|before|on|pending|awaiting|blocked|must|will|is|was|has been)\b|\b(?:due|pending|awaiting|blocked)\b.{0,80}\b(?:invoice|payment|renewal|proposal|quotation|delivery|milestone|contract|order)\b/i;
 const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 const MONTH_RE = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 const WEEKDAYS = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
@@ -120,9 +122,9 @@ function urgency(deadline,status,now) {
 }
 function parseSegment(segment,index,sourceId,now) {
   const text=segment.text;
-  const explicit=SIGNAL.test(text)||ACTION_WITH_MODAL.test(text)||(/\b(?:due|deadline)\b/i.test(text)&&ACTION.test(text));
+  const action=ACTION.test(text)||DOMAIN_OBLIGATION.test(text);
+  const explicit=SIGNAL.test(text)||ACTION_WITH_MODAL.test(text)||DOMAIN_OBLIGATION.test(text)||(action&&DOMAIN_OBJECT.test(text));
   if(!explicit) return null;
-  const action=ACTION.test(text);
   if(!action && !/\b(?:promise|promised|commitment|committed)\b/i.test(text)) return null;
   const deadline=parseDeadline(text,now);
   const owner=extractOwner(text);
