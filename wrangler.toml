@@ -22,3 +22,10 @@ database_id = "1158537a-3973-4461-b7d7-c51047d3ec73"
 binding = "LEADS_DB"
 database_name = "nodus-preview"
 database_id = "e11bcda8-7b02-4d70-8e70-a0a346adc7e2"
+
+[env.preview.ai]
+binding = "AI"
+
+[env.preview.vars]
+NODUS_MODEL_PROVIDER = "cloudflare-workers-ai"
+NODUS_MODEL_NAME = "@cf/qwen/qwen3.8-27b"
