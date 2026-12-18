@@ -20,7 +20,7 @@ test("the NODUS homepage introduces the product and the workbench remains indepe
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(js,/fetch\("\/api\/guest\/renewal"/);
+ assert.match(js,/fetch\("\/api\/public\/work"/);
  assert.match(js,/TASK NOT COMPLETED/);
  assert.match(js,/No successful result is being claimed/);
  assert.doesNotMatch(home,/secure sign-in|password recovery/i);
