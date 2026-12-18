@@ -1,8 +1,29 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06070A"><title>NODUS — Intelligence workspace</title><link rel="icon" href="/assets/nodus-logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/nodus-system.css"></head>
-<body><div id="app-loading" class="loading-screen"><div class="loading-mark"><img src="/assets/nodus-logo.png" alt="NODUS"></div><p>Restoring operational context…</p></div><div id="app" class="app-shell" hidden>
-<aside class="sidebar"><a class="brand" href="/daily-briefings"><img src="/assets/nodus-logo.png" alt=""><span class="brand-word">NODUS</span></a><div class="org-switch"><span class="eyebrow">WORKSPACE</span><strong id="org-name">Loading…</strong><span id="org-industry" class="muted tiny"></span></div>
-<nav class="side-nav" aria-label="Workspace feeds"><span class="nav-label">YOUR INTELLIGENCE</span><a href="/daily-briefings" data-route="/daily-briefings"><span>◷</span> Daily briefings</a><a href="/weekly-reports" data-route="/weekly-reports"><span>▤</span> Weekly reports</a><a href="/assets" data-route="/assets"><span>▧</span> Asset delivery</a><a href="/intelligence" data-route="/intelligence"><span>⌁</span> Intelligence</a><span class="nav-label nav-label-spaced">BUSINESS CONTEXT</span><a href="/feed" data-route="/feed"><span>◎</span> Reality overview</a><a href="/commitments" data-route="/commitments"><span>◈</span> Commitments</a><a href="/opportunities" data-route="/opportunities"><span>↗</span> Opportunities</a><a href="/risks" data-route="/risks"><span>△</span> Risk findings</a><a href="/clients" data-route="/clients"><span>◉</span> Customers</a><a href="/projects" data-route="/projects"><span>▦</span> Projects</a><a href="/tasks" data-route="/tasks"><span>→</span> Execution queue</a><a href="/memory" data-route="/memory"><span>⌘</span> Operational memory</a><a href="/insights" data-route="/insights"><span>◌</span> Outcomes &amp; insights</a><span class="nav-label nav-label-spaced">GOVERNANCE &amp; ASSURANCE</span><a href="/control" data-route="/control"><span>⌑</span> Control &amp; assurance</a></nav>
-<div class="sidebar-bottom"><div class="system-state"><span class="live-dot"></span><span>Workspace connected</span></div><button id="sign-out" class="signout">Sign out ↗</button></div></aside>
-<main class="main-area"><header class="topbar"><div><span class="eyebrow">NODUS / OPERATIONS</span><span id="page-context" class="top-context">Daily intelligence for your business</span></div><nav class="primary-nav" aria-label="Primary destinations"><a href="/daily-briefings" data-route="/daily-briefings">Today</a><a href="/assets" data-route="/assets">Assets</a><a href="/tasks" data-route="/tasks">Operations</a><a href="/weekly-reports" data-route="/weekly-reports">Reports</a><a href="/feed" data-route="/feed">Activity</a><a href="/intelligence" data-route="/intelligence">Intelligence</a><a href="/control" data-route="/control">Control</a></nav><div class="top-actions"><span id="last-cycle" class="last-cycle">Awaiting first cycle</span><button id="run-cycle" class="button button-quiet">Run analysis ↻</button><div id="user-avatar" class="avatar">N</div></div></header><section id="page" class="page-content" aria-live="polite"></section></main></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script><script src="/workspace.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06070A"><title>NODUS — Business workspace</title><link rel="icon" href="/assets/nodus-logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Syncopate:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/workspace.css"></head>
+<body><div id="app-loading" class="loading-screen"><div class="loading-mark"><img src="/assets/nodus-logo.png" alt="NODUS"></div><p>Restoring your business context…</p></div>
+<div id="app" class="app-shell" hidden>
+<aside class="sidebar">
+ <a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span class="brand-word">NODUS</span></a>
+ <div class="org-switch"><span class="eyebrow">BUSINESS WORKSPACE</span><strong id="org-name">Loading…</strong><span id="org-industry" class="muted tiny"></span></div>
+ <nav class="side-nav" aria-label="Business workspace">
+  <span class="nav-label">OPERATE</span>
+  <a href="/feed" data-route="/feed"><span>◫</span> Overview</a>
+  <a href="/intelligence" data-route="/intelligence"><span>⌁</span> NODUS Intelligence</a>
+  <a href="/commitments" data-route="/commitments"><span>◈</span> Commitments</a>
+  <a href="/tasks" data-route="/tasks"><span>↗</span> Work queue</a>
+  <span class="nav-label nav-label-spaced">UNDERSTAND</span>
+  <a href="/opportunities" data-route="/opportunities"><span>◇</span> Opportunities</a>
+  <a href="/risks" data-route="/risks"><span>△</span> Risks</a>
+  <a href="/clients" data-route="/clients"><span>◎</span> Customers</a>
+  <a href="/projects" data-route="/projects"><span>▦</span> Projects</a>
+  <span class="nav-label nav-label-spaced">CREATE &amp; VERIFY</span>
+  <a href="/assets" data-route="/assets"><span>▤</span> Work products</a>
+  <a href="/memory" data-route="/memory"><span>⌘</span> Business memory</a>
+  <a href="/insights" data-route="/insights"><span>◌</span> Outcomes</a>
+  <a href="/control" data-route="/control"><span>⌑</span> Assurance</a>
+ </nav>
+ <div class="sidebar-bottom"><div class="system-state"><span class="live-dot"></span><span>Private workspace</span></div><button id="sign-out" class="signout">Sign out ↗</button></div>
+</aside>
+<main class="main-area"><header class="topbar"><div class="topbar-context"><span class="eyebrow">NODUS / BUSINESS SYSTEM</span><span id="page-context" class="top-context">Your operating picture</span></div><div class="top-actions"><span id="last-cycle" class="last-cycle">Awaiting first analysis</span><button id="run-cycle" class="button button-quiet">Refresh intelligence ↻</button><div id="user-avatar" class="avatar">N</div></div></header><section id="page" class="page-content" aria-live="polite"></section></main>
+</div><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script><script type="module" src="/nodus-intel.js"></script><script src="/workspace.js"></script></body></html>

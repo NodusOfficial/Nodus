@@ -51,6 +51,10 @@ The current MVP persists five organization-scoped assets in `public.operational_
 
 The current deterministic cycle assigns Memory, Opportunity, Risk, Recommendation and Verification workers. User statements remain unassessed unless corroborated by source records. Asset confidence remains null when there is no defensible confidence basis. See `docs/NODUS_INTELLIGENCE_ARCHITECTURE.md` for the implemented boundary and acceptance tests.
 
+## Independent NODUS work planner
+
+The current workspace includes a deterministic domain planner for common business objectives. It inspects organisation-scoped commitments, tasks, opportunities and projects; creates a structured draft with deliverables, work steps and evidence requirements; and can export the plan. A user may explicitly approve creating internal tasks from those steps. It does not call a hosted model, does not autonomously perform external actions and does not mark proposed work as completed. It is a bounded first intelligence capability, not the final NODUS Model UNO research ambition.
+
 ## Product acceptance rule
 
 Every shipped feature must do at least one of the following:
