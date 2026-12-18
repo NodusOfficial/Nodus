@@ -14,6 +14,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const js=await read("micro-work.js");
  const homeJs=await read("uno-public.js");
  const founder=await read("founder.html");
+ const pilot=await read("pilot.html");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
  assert.match(page,/<title>NODUS — Revenue pipeline integrity/);
  assert.match(page,/REVENUE PIPELINE INTEGRITY SYSTEM/);
@@ -29,6 +30,8 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(homeJs,/ASSET CREATED/);
  assert.match(founder,/Founder access token/);
  assert.match(founder,/api\/sales\/leads/);
+ assert.match(pilot,/10-BUSINESS-DAY ENGAGEMENT/);
+ assert.match(pilot,/No self-serve checkout/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
@@ -99,7 +102,7 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
 test("the public product site explains its system and trust boundaries",async()=>{
