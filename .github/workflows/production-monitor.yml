@@ -184,6 +184,6 @@ jobs:
             console.error("Public micro-task response failed its result and statelessness contract.");
             process.exit(1);
           }
-          console.log("PASS live public task: " + result.execution.service + " / " + result.execution.model);
+          console.log("PASS live public task: " + result.execution.service + " / " + result.execution.engine);
           console.log("PASS non-persistence and no external actions confirmed.");
           NODE
