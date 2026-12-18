@@ -280,11 +280,14 @@ async function handleApi(request, env) {
         continuousBusinessMonitoring: false,
         businessSystemIntegrations: false,
         externalActions: false,
-        publicUsageProtection: Boolean(db)
+        publicUsageProtection: Boolean(db),
+        specialistOrchestration: publicServiceReady,
+        specialistWorkstreams: 4,
+        specialistModel: env.NODUS_AGENT_MODEL || "@cf/google/gemma-4-26b-a4b-it"
       },
       deployment,
       message: publicServiceReady
-        ? "NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release."
+        ? "NODUS exposes a rate-limited supervised specialist demonstration on synthetic business data. The customer workspace has a separate authenticated orchestration path. The public demo does not read customer records, retain task data or execute external actions."
         : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
     });
   }
