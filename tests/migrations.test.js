@@ -58,3 +58,15 @@ test("guest intelligence asset migration is isolated, typed and expiring",async(
  assert.match(sql,/verification_status TEXT NOT NULL DEFAULT 'unverified'/);
  assert.match(sql,/expires_at TEXT NOT NULL/);
 });
+
+test("agent recovery migration stores tenant-scoped snapshots, leases and verified checkpoints",async()=>{
+ const sql=await readFile(new URL("../schema/0023_agent_recovery_checkpoints.sql",import.meta.url),"utf8");
+ assert.match(sql,/customer_agent_job_state/);
+ assert.match(sql,/snapshot_json TEXT NOT NULL/);
+ assert.match(sql,/plan_json TEXT NOT NULL/);
+ assert.match(sql,/lease_token TEXT NOT NULL/);
+ assert.match(sql,/heartbeat_at TEXT NOT NULL/);
+ assert.match(sql,/customer_agent_task_checkpoints/);
+ assert.match(sql,/status IN \('queued','running','succeeded','failed','blocked'\)/);
+ assert.match(sql,/PRIMARY KEY\(job_id,task_id\)/);
+});
