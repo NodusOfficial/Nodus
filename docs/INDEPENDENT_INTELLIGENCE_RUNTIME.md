@@ -20,6 +20,16 @@ Central Intelligence selects three registered specialists:
 
 The final report is rendered by NODUS from structured claims. Every factual claim must contain an exact excerpt present in the supplied material. Each claim must appear in one compatible section. Invalid source claims fail closed. Public work is stateless, does not write to a customer workspace, and cannot execute external actions.
 
+### Persistent workspace intelligence
+
+Authenticated workspaces can submit general business material through `POST /api/customer/intelligence/work`. It uses the same three-specialist workflow as public micro-work, but stores the input snapshot, validated plan, per-agent checkpoints, execution steps, and final report as a workspace-owned draft asset.
+
+- `GET /api/customer/intelligence/jobs` returns workspace-scoped job history and recovery state.
+- `GET /api/customer/intelligence/assets` returns workspace-scoped deliverables.
+- `POST /api/customer/intelligence/jobs/recover` resumes an interrupted job from passing checkpoints after its lease becomes stale.
+
+The report remains a draft until a human reviews it. No external side effect is enabled by this workflow.
+
 ### Customer sales operating cycle
 
 `POST /api/customer/sales/agent/operate` runs a tenant-scoped operating cycle using workspace leads, activities, outcomes, and business profile data. Registered workstreams include pipeline diagnostics, opportunity strategy, customer continuity, and revenue review.
