@@ -314,7 +314,7 @@ function buildDeterministicWorkstream(workstream, context) {
 
 export async function runNodusOperatingCycle({
   objective, workspaceId, leads=[], activities=[], outcomes=[], deterministicReview,
-  businessProfile=null, modelAdapter=null, now=new Date(), maxConcurrency=3
+  businessProfile=null, modelAdapter=null, onTask, now=new Date(), maxConcurrency=3
 }={}) {
   if (!workspaceId) throw new Error("Authenticated workspace is required");
   if (!Array.isArray(leads) || !Array.isArray(activities) || !Array.isArray(outcomes)) throw new Error("Invalid operating-cycle input");
@@ -440,7 +440,7 @@ export async function runNodusOperatingCycle({
 
   const run = await orchestrateObjective({
     tenantId:workspaceId,objective:safeObjective,context:modelContext,
-    planner,agents,maxConcurrency,maxAttempts:2
+    planner,agents,maxConcurrency,maxAttempts:2,onTask
   });
   const workstreamByKey = new Map(selection.selected.map(item=>[item.key,item]));
   const steps = run.receipts.map(receipt=>{
@@ -449,7 +449,7 @@ export async function runNodusOperatingCycle({
       agent_key:receipt.agent_key,workstream_key:receipt.agent_key,title:workstream?.title || receipt.agent_key,
       status:receipt.status==="succeeded"?"completed":receipt.status,
       model:receipt.status==="succeeded"?(receipt.agent_key==="revenue_review"?"deterministic":modelAdapter?.model||"deterministic"):"not_completed",
-      started_at:run.started_at,completed_at:receipt.completed_at || run.completed_at,
+      started_at:receipt.started_at || run.started_at,completed_at:receipt.completed_at || run.completed_at,
       error:receipt.error || (receipt.status==="blocked"?"A dependency did not complete":null),
       output:receipt.verification?.normalized_output || {summary:"No verified deliverable was produced.",findings:[],assets:[]}
     };
