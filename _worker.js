@@ -263,7 +263,7 @@ async function handleApi(request, env) {
     const productionDeploymentVerified = deployment.platform === "cloudflare-pages" &&
       deployment.branch === "main" &&
       /^[0-9a-f]{40}$/i.test(String(deployment.commit || "")) &&
-      /^https:\/\/[a-z0-9-]+\.nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
+      /^https:\/\/(?:[a-z0-9-]+\.)?nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
     return json({
       service: "nodus-public-intelligence",
       status: publicServiceReady ? "public-micro-work-available" : "public-service-unavailable",
