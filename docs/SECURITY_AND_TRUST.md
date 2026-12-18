@@ -24,7 +24,7 @@ This document is an engineering disclosure. It is not a security certification, 
 | Entitlements | Active status and start/end windows checked | Operator payment confirmation occurs outside the application; production code activation requires acceptance testing |
 | Rate limiting | D1-backed limits on public enquiries, invitation acceptance and customer authentication | Not a complete platform-wide abuse-prevention programme |
 | Action permissions | L1/L2/L3 policy; unknown actions default to L3 | Current external actions remain disabled |
-| AI boundary | Bounded advisory use; model output is untrusted | Prompt-injection and model evaluation programme remains incomplete |
+| Intelligence boundary | Native deterministic analysis over supplied workspace records; no external model inference in the core runtime | Rule coverage and domain evaluation remain incomplete; deterministic signals are not independent verification |
 | Commercial access | One-time, email-bound invitation plus active entitlement; payment arranged directly with operator | Production invitation acceptance and tenant-isolation testing remain outstanding |
 | Data export | Customer JSON export endpoint | Formal retention and verified deletion programme remain incomplete |
 
@@ -43,13 +43,13 @@ The application stores customer account, workspace, payment-submission and entit
 ### Technical and security information
 The application and infrastructure may process request metadata, rate-limit state, authentication events and operational logs needed to protect and operate the service. Logs should not contain raw credentials, tokens or unnecessary personal data.
 
-## 4. AI processing controls
+## 4. Native intelligence controls
 
-- AI is optional and depends on the configured Workers AI binding.
-- Public enquiries are not automatically sent to a model at submission time.
-- AI analysis is initiated through authorised application workflows.
+- Core runtime analysis uses `engine/native-intelligence.js`; it does not call Meta, Llama, OpenAI, Anthropic or another external model provider.
+- The engine uses bounded deterministic rules and extractive evidence selection. It does not claim foundation-model capability or online self-training.
+- User-supplied and customer-entered content remains untrusted data and must never be treated as executable instructions.
 - Deterministic calculations remain authoritative for numeric results and policy.
-- Model output is untrusted and must be validated before use.
+- Findings are signals from recorded data, not independent proof that a real-world event occurred.
 - Models cannot choose a tenant, change entitlements, grant permissions or bypass approval.
 - AI-generated statements must not be stored as verified business facts without source verification.
 
