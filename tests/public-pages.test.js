@@ -24,6 +24,8 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/Persistent pipeline reviews and task tracking require an authenticated customer workspace/);
  assert.match(page,/assets\/nodus-logo\.png/);
  assert.match(homeJs,/fetch\("\/api\/guest\/renewal"/);
+ assert.match(page,/Run the sample pipeline/);
+ assert.match(page,/Check your CSV locally/);
  assert.match(homeJs,/ASSET CREATED/);
  assert.match(founder,/Founder access token/);
  assert.match(founder,/api\/sales\/leads/);
@@ -97,7 +99,7 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
 test("the public product site explains its system and trust boundaries",async()=>{
