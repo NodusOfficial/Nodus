@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
 const build = await readFile(new URL("../scripts/build-worker.mjs", import.meta.url), "utf8");
+const monitor = await readFile(new URL("../.github/workflows/production-monitor.yml", import.meta.url), "utf8");
 
 test("Control & Assurance is presented as an integrated NODUS capability", () => {
   assert.match(workspace, /NODUS Control &amp; Assurance governs proposals/);
@@ -16,6 +17,12 @@ test("the authenticated control workspace remains reachable in the Pages Worker"
   assert.match(build, /"\/control":"workspace\.html"/);
   assert.match(workspace, /if\(path==="\/control"\)markup=await controlPage\(\)/);
   assert.match(workspace, /await wireAurelisControl\(\)/);
+});
+
+test("production smoke monitor checks the deployed control route", () => {
+  assert.match(monitor, /fetch_page "\/control" \/tmp\/nodus-monitor\/control\.html/);
+  assert.match(monitor, /data-route="\/control"/);
+  assert.match(monitor, /GOVERNANCE &amp; ASSURANCE/);
 });
 
 test("governance mutations remain server-authorised and execution remains explicit", () => {
