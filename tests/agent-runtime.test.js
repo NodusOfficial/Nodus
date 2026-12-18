@@ -1,0 +1,93 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { executeAgentPlan, orchestrateObjective } from "../engine/agent-runtime.js";
+import { createOpenAICompatibleAdapter } from "../engine/model-adapter.js";
+
+const ok = async () => ({ok:true, evidence:["deterministic-check"]});
+
+test("agent runtime respects dependency order and independently verifies every result", async () => {
+ const order=[];
+ const agents={
+  research:{async run(){order.push("research");return {facts:["source-a"]};},verify:ok},
+  analysis:{async run({dependencies}){order.push("analysis");assert.deepEqual(dependencies.research.facts,["source-a"]);return {finding:"supported"};},verify:ok}
+ };
+ const result=await executeAgentPlan({tenantId:"tenant-a",objective:"Review the account",agents,tasks:[
+  {id:"research",agent_key:"research"},
+  {id:"analysis",agent_key:"analysis",depends_on:["research"]}
+ ]});
+ assert.deepEqual(order,["research","analysis"]);
+ assert.equal(result.status,"completed");
+ assert.equal(result.succeeded,2);
+ assert.ok(result.receipts.every(x=>x.verification.ok));
+});
+
+test("unverified output fails closed and blocks dependent work", async () => {
+ let downstream=0;
+ const agents={
+  weak:{async run(){return {claim:"unsupported"};},verify:async()=>({ok:false,reason:"Evidence missing"})},
+  next:{async run(){downstream++;return {done:true};},verify:ok}
+ };
+ const result=await executeAgentPlan({tenantId:"tenant-a",objective:"Test failure",agents,maxAttempts:3,tasks:[
+  {id:"weak",agent_key:"weak"},
+  {id:"next",agent_key:"next",depends_on:["weak"]}
+ ]});
+ assert.equal(result.status,"failed");
+ assert.equal(result.receipts[0].attempts,1);
+ assert.equal(result.receipts[0].status,"failed");
+ assert.equal(result.receipts[1].status,"blocked");
+ assert.equal(downstream,0);
+});
+
+test("retryable agent failures are bounded", async () => {
+ let calls=0;
+ const agents={worker:{async run(){calls++;if(calls<2)throw new Error("transient");return {done:true};},verify:ok}};
+ const result=await executeAgentPlan({tenantId:"tenant-a",objective:"Retry",agents,maxAttempts:2,tasks:[{id:"one",agent_key:"worker"}]});
+ assert.equal(calls,2);
+ assert.equal(result.status,"completed");
+ assert.equal(result.receipts[0].attempts,2);
+});
+
+test("plans reject unknown agents, cycles and external side effects", async () => {
+ const agents={worker:{async run(){return {};},verify:ok}};
+ await assert.rejects(()=>executeAgentPlan({tenantId:"t",objective:"x",agents,tasks:[{id:"a",agent_key:"missing"}]}),/Unknown agent/);
+ await assert.rejects(()=>executeAgentPlan({tenantId:"t",objective:"x",agents,tasks:[{id:"a",agent_key:"worker",depends_on:["b"]},{id:"b",agent_key:"worker",depends_on:["a"]}]}),/cycle/);
+ await assert.rejects(()=>executeAgentPlan({tenantId:"t",objective:"x",agents,tasks:[{id:"a",agent_key:"worker",effect:"external_write"}]}),/external side effects/);
+});
+
+test("planner is required and its task graph is executed through the supervisor", async () => {
+ const agents={worker:{async run(){return {artifact:"ready"};},verify:ok}};
+ const result=await orchestrateObjective({tenantId:"tenant-a",objective:"Create an operating brief",agents,planner:async()=>({tasks:[{id:"brief",agent_key:"worker",effect:"internal_artifact"}]})});
+ assert.equal(result.status,"completed");
+ assert.equal(result.receipts[0].task_id,"brief");
+});
+
+test("OpenAI-compatible adapter is configurable and does not hard-code a model vendor", async () => {
+ let request;
+ const adapter=createOpenAICompatibleAdapter({
+  baseUrl:"https://inference.example/v1",apiKey:"test-secret",model:"custom-model",
+  fetchImpl:async(url,options)=>{request={url,options};return {ok:true,status:200,json:async()=>({choices:[{message:{content:'{"ok":true}'}}]})};}
+ });
+ const result=await adapter.complete({system:"Return JSON",input:{task:"test"}});
+ assert.equal(result.ok,true);
+ assert.equal(request.url,"https://inference.example/v1/chat/completions");
+ assert.equal(JSON.parse(request.options.body).model,"custom-model");
+ assert.equal(request.options.headers.authorization,"Bearer test-secret");
+});
+
+test("model-backed planner receives the registered agent set and returns a validated graph", async () => {
+ let received;
+ const adapter={async complete(input){received=input;return {tasks:[{id:"inspect",agent_key:"worker",depends_on:[],input:{scope:"records"},effect:"analysis"}]};}};
+ const { createAgentPlanner } = await import("../engine/model-adapter.js");
+ const planner=createAgentPlanner({adapter});
+ const plan=await planner({tenant_id:"tenant-a",objective:"Inspect records",context:{},agent_registry:["worker"]});
+ assert.equal(plan.tasks[0].agent_key,"worker");
+ assert.match(received.system,/dependency-aware task graph/);
+ assert.deepEqual(received.input.agent_registry,["worker"]);
+});
+
+test("NODUS model adapter fails closed when explicit provider configuration is absent", async () => {
+ const { createNodusModelAdapter } = await import("../engine/model-adapter.js");
+ assert.equal(createNodusModelAdapter({}),null);
+ assert.equal(createNodusModelAdapter({NODUS_MODEL_API_KEY:"secret"}),null);
+ assert.equal(createNodusModelAdapter({NODUS_MODEL_NAME:"custom-model"}),null);
+});
