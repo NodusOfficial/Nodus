@@ -490,7 +490,8 @@ async function handleApi(request, env) {
         return json({ runs: result.results || [] });
       } catch { return json({ error: "Agent run schema is not ready. Apply schema/0001_initial.sql." }, 503); }
     }
-    if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding AI is not configured" }, 503);
+    const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1800 });
+    if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable planning." }, 503);
     let body;
     try { body = await readJson(request, 9000); } catch (error) { return json({ error: error.message }, 400); }
     const objective = typeof body.objective === "string" ? body.objective.trim() : "";
@@ -501,7 +502,7 @@ async function handleApi(request, env) {
       const result = await db.prepare("SELECT memory_key, memory_value FROM business_memory ORDER BY updated_at DESC LIMIT 30").all();
       memories = result.results || [];
     } catch { return json({ error: "Apply schema/0003_agent_operations.sql first" }, 503); }
-    const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+    const model = modelAdapter.model;
     const system = [
       "You are NODUS, a cautious business operations analyst.",
       "Create an evidence-aware operating plan. Do not claim actions have been executed.",
@@ -512,23 +513,13 @@ async function handleApi(request, env) {
       "actions must be proposed actions only; every action must include requires_approval: true.",
       "If evidence is insufficient, say what data is needed before making a recommendation."
     ].join(" ");
-    let generated;
-    try {
-      generated = await env.AI.run(model, {
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: JSON.stringify({ objective, business_context: context, persistent_business_memory: memories }) }
-        ],
-        max_tokens: 1800,
-        temperature: 0.2
-      });
-    } catch { return json({ error: "Workers AI request failed. Check the AI binding and model access." }, 502); }
-    const raw = typeof generated?.response === "string" ? generated.response : typeof generated === "string" ? generated : "";
     let plan;
     try {
-      const cleaned = raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
-      plan = JSON.parse(cleaned);
-    } catch { return json({ error: "The model did not return valid structured JSON" }, 502); }
+      plan = await modelAdapter.complete({
+        system,
+        input:{objective,business_context:context,persistent_business_memory:memories}
+      });
+    } catch { return json({ error: "NODUS planning failed. Check the configured provider and model." }, 502); }
     const id = globalThis.crypto.randomUUID(), now = new Date().toISOString();
     try {
       await db.prepare("INSERT INTO agent_runs (id, tenant_id, run_type, status, input_json, output_json, created_at, updated_at) VALUES (?, 'founder', 'business_plan', 'waiting_approval', ?, ?, ?, ?)")
@@ -564,7 +555,8 @@ async function handleApi(request, env) {
   if (path === "/api/agent/sales" && method === "POST") {
     if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
     if (!db) return json({ error: "Sales database is not configured" }, 503);
-    if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding AI is not configured" }, 503);
+    const modelAdapter = createNodusModelAdapter(env, { maxTokens: 3000 });
+    if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable sales reasoning." }, 503);
     let body;
     try { body = await readJson(request, 8000); } catch (error) { return json({ error: error.message }, 400); }
     const instruction = typeof body.instruction === "string" ? body.instruction.trim() : "Review the pipeline and recommend the next best sales actions.";
@@ -586,7 +578,7 @@ async function handleApi(request, env) {
         business_memory: memoryResult.results || [],
         open_tasks: taskResult.results || []
       };
-      const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+      const model = modelAdapter.model;
       const system = [
         "You are NODUS, an AI sales operations manager.",
         "Review recorded pipeline data, identify operational exceptions, prioritise follow-through and report pipeline health. Treat missing contact records as data gaps, not buyer disinterest.",
@@ -597,18 +589,13 @@ async function handleApi(request, env) {
         "Return valid JSON with keys: executive_summary, pipeline_diagnosis, priority_leads, follow_up_queue, risks, missing_information, recommended_operator_actions, metrics. Do not include customer-facing message copy.",
         "Every recommended operator action must set approval_required or requires_approval to true. Keep follow-up items internal and evidence-linked; do not write messages or scripts."
       ].join(" ");
-      const generated = await env.AI.run(model, {
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: JSON.stringify({ operator_instruction: instruction, sales_snapshot: snapshot }) }
-        ],
-        max_tokens: 3000,
-        temperature: 0.15
-      });
-      const raw = typeof generated?.response === "string" ? generated.response : typeof generated === "string" ? generated : "";
       let report;
-      try { report = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim()); }
-      catch { return json({ error: "Sales agent returned invalid structured output" }, 502); }
+      try {
+        report = await modelAdapter.complete({
+          system,
+          input:{operator_instruction:instruction,sales_snapshot:snapshot}
+        });
+      } catch { return json({ error: "NODUS sales reasoning failed. Check the configured provider and model." }, 502); }
       const stripCustomerCopy = value => {
         if (Array.isArray(value)) return value.map(stripCustomerCopy);
         if (!value || typeof value !== "object") return value;
@@ -876,22 +863,16 @@ async function handleApi(request, env) {
       });
       const summary = { dataset: source.name, row_count: rows.length, column_count: columns.length, profile };
       let interpretation = null;
-      if (env.AI && typeof env.AI.run === "function") {
+      const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1000 });
+      if (modelAdapter) {
         try {
-          const generated = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
-            messages: [
-              { role: "system", content: "You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Separate observations from hypotheses. Return concise JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps." },
-              { role: "user", content: JSON.stringify(summary) }
-            ],
-            max_tokens: 1000,
-            temperature: 0.15
+          interpretation = await modelAdapter.complete({
+            system:"You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Separate observations from hypotheses. Return JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps.",
+            input:summary
           });
-          const raw = typeof generated?.response === "string" ? generated.response : "";
-          try { interpretation = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim()); }
-          catch { interpretation = { text: raw.slice(0,3000) }; }
         } catch { interpretation = { unavailable: true }; }
       }
-      return json({ ok: true, ...summary, interpretation, mode: "deterministic-profile-with-optional-ai-synthesis" });
+      return json({ ok: true, ...summary, interpretation, mode: "deterministic-profile-with-optional-provider-neutral-model", model:modelAdapter?.model||null, provider:modelAdapter?.provider||null });
     } catch { return json({ error: "Dataset analysis failed" }, 503); }
   }
 
