@@ -72,6 +72,7 @@ jobs:
           fi
           grep -Fq 'NODUS Intelligence' /tmp/nodus-monitor/workspace.html
           grep -Fq 'Work queue' /tmp/nodus-monitor/workspace.html
+          grep -Fq 'data-route="/control"' /tmp/nodus-monitor/workspace.html
           grep -Fq 'src="/nodus-intel.js"' /tmp/nodus-monitor/workspace.html
           if grep -Eqi 'data-route="/daily-briefings"|data-route="/weekly-reports"|Client access' /tmp/nodus-monitor/workspace.html; then
             echo "::error::Scheduled reports or legacy access remain in primary navigation."
