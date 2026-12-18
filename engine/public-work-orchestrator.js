@@ -151,7 +151,6 @@ export async function runPublicMicroWork({task,input,modelAdapter}={}) {
           "Never invent facts. Every factual claim must cite an exact evidence excerpt from the original material.",
           "Clearly label inference, assumption and recommendation. State what was not verified.",
           "Return JSON with claims[{id,statement,kind,evidence_quotes}] and sections {summary:[],evidence:[],interpretation:[],unknowns:[],next_steps:[],limitations:[]} containing claim IDs. Every claim must appear in exactly one compatible section. Do not return Markdown; NODUS will render the verified report.",
-          "The Markdown must contain these headings: ## Summary, ## Evidence, ## Interpretation, ## Unknowns, ## Next steps, ## Limitations."
         ].join("\n"),
         input:{task:taskKey,instructions:TASK_INSTRUCTIONS[taskKey],material,analysis:dependencies.analysis,critique:dependencies.critique}
       });},
