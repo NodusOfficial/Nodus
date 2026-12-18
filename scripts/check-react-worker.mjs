@@ -12,7 +12,20 @@ const html = assets["index.html"];
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
-if (html.includes("COMMITMENT INTELLIGENCE SYSTEM") && html.includes("SOVRETH")) {
+if (html.includes("<title>NODUS — Business intelligence") && html.includes('id="work-form"')) {
+  for (const path of ["uno-public.css", "uno-public.js"]) {
+    if (typeof assets[path] !== "string" || assets[path].length === 0) {
+      throw new Error(`NODUS Uno homepage asset is missing from Worker manifest: ${path}`);
+    }
+  }
+  if (!assets["uno-public.js"].includes('fetch("/api/public/work"') || !html.includes('name="task"') || !html.includes('name="input"')) {
+    throw new Error("NODUS homepage composer is not connected to the live public task endpoint");
+  }
+  if (/ILLUSTRATIVE VIEW|NOT A LIVE WORKSPACE|SOVRETH/i.test(html)) {
+    throw new Error("NODUS homepage contains stale brand or synthetic workspace claims");
+  }
+  console.log("Verified NODUS Uno homepage, live task composer and CSS / JS assets in the Worker manifest.");
+} else if (html.includes("COMMITMENT INTELLIGENCE SYSTEM") && html.includes("SOVRETH")) {
   for (const path of ["sovreth.css", "sovreth.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`Sovreth website asset is missing from Worker manifest: ${path}`);
