@@ -34,7 +34,7 @@
  #report-panel .report-row p{color:#333!important}
  #report-panel .report-chip{color:#333!important;border-color:#bbb!important}
 }
-</style><link rel="stylesheet" href="/customer-workspace.css"><link rel="stylesheet" href="/nodus-desk.css"><link rel="stylesheet" href="/nodus-system.css">
+</style><link rel="stylesheet" href="/customer-workspace.css"><link rel="stylesheet" href="/nodus-desk.css"><link rel="stylesheet" href="/nodus-system.css"><script type="module" src="/customer-sales-import-loader.js"></script>
 </head><body><main class="shell">
 <header class="top"><a class="brand" href="/customer.html"><img src="/nodus-mark.svg" alt=""><span class="brand-word">NODUS</span> <span class="muted">/ SALES OPERATIONS</span></a><div style="display:flex;gap:18px;flex-wrap:wrap"><a class="muted" href="/desktop-download.html">Desktop app ↗</a><a class="muted" href="/customer.html">Customer workspace ↗</a></div></header>
 <div class="eyebrow">CUSTOMER WORKSPACE · SALES INTELLIGENCE</div><h1 class="heading">Your sales operation.</h1><p class="intro">A private revenue-operations workspace for pipeline integrity, activity tracking and evidence-backed operational recommendations. Your records remain scoped to your workspace. NODUS identifies recorded process gaps and creates internal work; it does not predict buyer intent, promise revenue, write or send customer messages, or make commercial commitments.</p>
@@ -85,8 +85,7 @@
 <div class="panel"><h2>Internal task queue</h2><div id="tasks" class="list"><div class="empty">No tasks yet.</div></div><div class="divider"></div><h3>Recently auto-resolved by NODUS</h3><p class="small">NODUS closes its own tasks only when the underlying condition is absent from a complete review window. These transitions are recorded and remain visible here.</p><div id="auto-resolved-tasks" class="list"><div class="empty">No automatic resolutions recorded.</div></div></div>
 <div class="panel"><h2>Execution policy</h2><p class="small">The agent can analyse records and create idempotent internal tasks for the authorised workspace operator. Employee accounts, individual task assignment and notifications are not enabled. Customer-facing message generation, sending email, messaging, changing prices, offering discounts, accepting terms and closing deals are disabled. The operator remains responsible for deciding whether and how to contact a prospect.</p></div>
 </aside></div></main>
-<script type="module">
-import { parseSalesLeadCsv } from "/customer-sales-import.js";
+<script>
 const $=id=>document.getElementById(id);let token=sessionStorage.getItem('nodus_customer_token')||'';let leads=[];
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...options.headers}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
