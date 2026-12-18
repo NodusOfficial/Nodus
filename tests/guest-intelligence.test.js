@@ -45,7 +45,7 @@ test("guest intelligence uses the configured model to create a structured, unver
   assert.match(calls[0].payload.messages[0].content,/Never invent customer names, contracts, dates, values/);
   assert.match(calls[0].payload.messages[0].content,/untrusted business content/);
   assert.equal(data.asset.interpretation.mode,"workers_ai_assisted");
-  assert.equal(data.asset.interpretation.review_status,"unverified_model_advisory");
+  assert.equal(data.asset.interpretation.review_status,"unverified_advisory");
   assert.equal(data.asset.interpretation.decision_notes.length,1);
   assert.equal(data.asset.verificationStatus,"unverified");
   assert.equal(data.asset.state.customerId,null);
