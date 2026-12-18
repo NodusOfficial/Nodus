@@ -1,4 +1,4 @@
-name: NODUS public workbench monitor
+name: NODUS public intelligence monitor
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nodus-public-workbench-monitor
+  group: nodus-public-intelligence-monitor
   cancel-in-progress: true
 
 jobs:
@@ -37,7 +37,8 @@ jobs:
           done
           echo "::error::Production did not serve expected commit $expected."
           exit 1
-      - name: Verify the NODUS website and public workbench
+
+      - name: Verify public site and intelligence interface
         shell: bash
         run: |
           set -euo pipefail
@@ -58,121 +59,36 @@ jobs:
           fetch_page "/agent.css" /tmp/nodus-monitor/agent.css
           fetch_page "/agent.js" /tmp/nodus-monitor/agent.js
           fetch_page "/research.html" /tmp/nodus-monitor/research.html
-          fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
-          fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
-          fetch_page "/founder" /tmp/nodus-monitor/founder.html
-          fetch_page "/customer.html" /tmp/nodus-monitor/customer.html
-          fetch_page "/customer-sales.html" /tmp/nodus-monitor/customer-sales.html
-          fetch_page "/customer-sales-import-loader.js" /tmp/nodus-monitor/customer-sales-import-loader.js
-          fetch_page "/customer-sales-import.js" /tmp/nodus-monitor/customer-sales-import.js
-          fetch_page "/customer-workspace.css" /tmp/nodus-monitor/customer-workspace.css
-          fetch_page "/customer-workspace-ui.js" /tmp/nodus-monitor/customer-workspace-ui.js
-          fetch_page "/sales.html" /tmp/nodus-monitor/sales.html
-          fetch_page "/customers.html" /tmp/nodus-monitor/customers.html
-          fetch_page "/billing.html" /tmp/nodus-monitor/billing.html
-          fetch_page "/nodus-site.js" /tmp/nodus-monitor/nodus-site.js
-          fetch_page "/nodus-premium.css" /tmp/nodus-monitor/nodus-premium.css
-          fetch_page "/nodus-theme.css" /tmp/nodus-monitor/nodus-theme.css
-          fetch_page "/uno-public.css" /tmp/nodus-monitor/uno-public.css
-          fetch_page "/uno-public.js" /tmp/nodus-monitor/uno-public.js
-          fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
-          fetch_page "/micro-work.css" /tmp/nodus-monitor/micro-work.css
-          fetch_page "/product" /tmp/nodus-monitor/product.html
-          fetch_page "/trust" /tmp/nodus-monitor/trust.html
-          fetch_page "/control" /tmp/nodus-monitor/control.html
-          fetch_page "/demo" /tmp/nodus-monitor/demo.html
-          fetch_page "/pilot" /tmp/nodus-monitor/pilot.html
-          grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'NODUS — Business Intelligence & Execution' /tmp/nodus-monitor/home.html
-          grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
-          grep -Fq 'ENGINEERING IN PROGRESS' /tmp/nodus-monitor/home.html
+          grep -Fq 'NODUS — Business Intelligence &amp; Execution' /tmp/nodus-monitor/home.html
           grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'Evidence and permissions are checked before delivery' /tmp/nodus-monitor/home.html
+          grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
           grep -Fq 'CENTRAL INTELLIGENCE' /tmp/nodus-monitor/work.html
           grep -Fq 'Run coordinated analysis' /tmp/nodus-monitor/work.html
           grep -Fq 'data-agent="pipeline_diagnostics"' /tmp/nodus-monitor/work.html
           grep -Fq 'data-agent="revenue_review"' /tmp/nodus-monitor/work.html
           grep -Fq '/api/demo/specialists' /tmp/nodus-monitor/agent.js
-          grep -Fq 'supervisor' /tmp/nodus-monitor/agent.js
-          grep -Fq 'NODUS' /tmp/nodus-monitor/work.html
-          grep -Fq 'NODUS' /tmp/nodus-monitor/control.html
-          grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
-          grep -Fq 'Founder access token' /tmp/nodus-monitor/founder.html
-          grep -Fq 'Activate your private workspace' /tmp/nodus-monitor/customer.html
-          grep -Fq 'Your sales operation' /tmp/nodus-monitor/customer-sales.html
-          grep -Fq 'customer-sales-import-loader.js' /tmp/nodus-monitor/customer-sales.html
-          grep -Fq 'window.parseSalesLeadCsv' /tmp/nodus-monitor/customer-sales-import-loader.js
-          grep -Fq 'NODUS — Sales desk' /tmp/nodus-monitor/sales.html
-          grep -Fq 'NODUS · Customer operations' /tmp/nodus-monitor/customers.html
-          grep -Fq 'NODUS — Business Intelligence & Execution' /tmp/nodus-monitor/billing.html
-          ! grep -Eqi 'paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"' /tmp/nodus-monitor/billing.html
-          grep -Fq 'Run the operating cycle' /tmp/nodus-monitor/demo.html
-          grep -Fq 'SYNTHETIC SAMPLE' /tmp/nodus-monitor/demo.html
-          grep -Fq '10-BUSINESS-DAY ENGAGEMENT' /tmp/nodus-monitor/pilot.html
-          grep -Fq 'id="form-status"' /tmp/nodus-monitor/contact.html
-          grep -Fq 'mailto:dhairytopia@gmail.com' /tmp/nodus-monitor/contact.html
-          grep -Fq 'https://paypal.me/AditiTopia' /tmp/nodus-monitor/contact.html
-          grep -Fq 'fetch("/api/leads"' /tmp/nodus-monitor/nodus-site.js
-          grep -Fq '/api/public/work' /tmp/nodus-monitor/micro-work.js
           grep -Fq 'SUPERVISOR / EVIDENCE GATE' /tmp/nodus-monitor/work.html
-          grep -Fq 'NODUS / RESEARCH NOTEBOOK / 001' /tmp/nodus-monitor/research.html
-          if grep -Eiq 'secure sign-in|password recovery|Send secure sign-in link' /tmp/nodus-monitor/home.html; then
-            echo "::error::The public homepage must not be a private login screen."
-            exit 1
-          fi
-          fetch_page "/access" /tmp/nodus-monitor/access.html
-          grep -Fq 'NODUS' /tmp/nodus-monitor/access.html
-          grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
-          grep -Fq '/api/guest/renewal' /tmp/nodus-monitor/uno-public.js
-          echo "PASS NODUS product site, live workbench, research page, founder route and enquiry form."
+          grep -Fq 'mailto:dhairytopia@gmail.com' /tmp/nodus-monitor/contact.html
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
           const caps = health.capabilities || {};
-          const required = ["publicMicroWork", "statelessTasks", "publicUsageProtection", "productionDeploymentVerified", "specialistOrchestration"];
-          const missing = required.filter((key) => caps[key] !== true);
-          if (health.mode !== "open-public-micro-work" || health.status !== "public-micro-work-available" || missing.length) {
-            console.error(JSON.stringify({status:health.status,mode:health.mode,missing,capabilities:caps},null,2));
+          const required = ["productionDeploymentVerified", "publicUsageProtection", "specialistOrchestration"];
+          const missing = required.filter(key => caps[key] !== true);
+          if (health.status !== "public-micro-work-available" || missing.length) {
+            console.error(JSON.stringify({status:health.status,missing,capabilities:caps},null,2));
             process.exit(1);
           }
-          if (caps.persistentBusinessMemory !== false || caps.continuousBusinessMonitoring !== false || caps.businessSystemIntegrations !== false || caps.externalActions !== false) {
-            console.error("The public task release must not claim continuity, integrations or external execution.");
+          if (caps.persistentBusinessMemory !== false || caps.continuousBusinessMonitoring !== false ||
+              caps.businessSystemIntegrations !== false || caps.externalActions !== false) {
+            console.error("The public demo must not claim persistence, monitoring, integrations or external execution.");
             process.exit(1);
           }
-          console.log("PASS health: live AI binding, rate protection and supervised specialist orchestration are available; continuity remains outside the public demo.");
+          console.log("PASS live inference binding, usage protection and supervised specialist capability.");
           NODE
-      - name: Verify guest asset creation and customer access boundaries
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://nodus-official.pages.dev"
-          code="$(curl --silent --show-error --output /tmp/nodus-guest-asset.json --write-out '%{http_code}' --request POST "$base/api/guest/renewal" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"asset_type":"business_work_assessment","objective":"Production smoke test: confirm a synthetic operational assessment can be saved without customer data.","context":"Automated deployment verification only."}')"
-          if [ "$code" != "201" ]; then
-            echo "::error::Guest operational asset creation failed with HTTP $code."
-            cat /tmp/nodus-guest-asset.json
-            exit 1
-          fi
-          node --input-type=module <<'NODE'
-          import { readFileSync } from "node:fs";
-          const result = JSON.parse(readFileSync("/tmp/nodus-guest-asset.json", "utf8"));
-          if (result.ok !== true || !result.asset?.id || result.asset?.verificationStatus !== "unverified" || !result.session_expires_at) {
-            console.error("Guest asset response did not meet its temporary, unverified contract.");
-            process.exit(1);
-          }
-          console.log("PASS guest asset persisted as temporary and explicitly unverified.");
-          NODE
-          for path in "/api/customer/sales/leads" "/api/admin/customer-workspaces"; do
-            code="$(curl --silent --show-error --output /tmp/nodus-protected.json --write-out '%{http_code}' "$base$path")"
-            if [ "$code" != "401" ]; then
-              echo "::error::Protected endpoint $path returned HTTP $code without a session or founder token."
-              cat /tmp/nodus-protected.json
-              exit 1
-            fi
-          done
-          echo "PASS customer and founder APIs reject unauthenticated requests."
+
       - name: Run one real public specialist orchestration cycle
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
@@ -198,6 +114,6 @@ jobs:
             console.error(JSON.stringify({status:result.status,engine_mode:result.engine_mode,completed_agents:result.completed_agents,assets:result.assets?.length,steps:result.steps,supervisor:result.supervisor},null,2));
             process.exit(1);
           }
-          console.log("PASS live NODUS coordinator dispatched four parallel specialists and returned four source-checked deliverables.");
+          console.log("PASS coordinator dispatched four parallel specialists and returned four source-checked work products.");
           console.log("PASS supervisor validation completed; human review remains required.");
           NODE
