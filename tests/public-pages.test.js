@@ -133,7 +133,8 @@ test("production monitor checks the rebuilt NODUS product and workspace",async()
  assert.match(workflow,/BUSINESS INTELLIGENCE · EXECUTION · ASSURANCE/);
  assert.match(workflow,/NODUS deterministic business-work planner/);
  assert.match(workflow,/Evidence before assertion/);
- assert.doesNotMatch(workflow,/api\/public\/work|api\/guest\/renewal|Client access/);
+ assert.doesNotMatch(workflow,/api\/public\/work|api\/guest\/renewal/);
+ assert.match(workflow,/Client access/);
  assert.match(workflow,/GUEST ASSET CREATION/);
 });
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
