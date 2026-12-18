@@ -18,14 +18,54 @@ function rateLimitDatabase(){
     }
   };
 }
-
-test("anonymous public micro-work uses the configured NODUS model adapter",async()=>{
-  const originalFetch=globalThis.fetch;
-  let invocation=null;
+function providerMock(material){
+  const invocations=[];
   globalThis.fetch=async(url,options)=>{
-    invocation={url,options,payload:JSON.parse(options.body)};
-    return new Response(JSON.stringify({choices:[{message:{content:"Finding: the supplied plan lacks an owner.\n\nNext step: assign one and define a completion test."}}]}),{status:200,headers:{"content-type":"application/json"}});
+    const payload=JSON.parse(options.body),system=payload.messages[0].content;
+    const input=JSON.parse(payload.messages[1].content);
+    invocations.push({url,options,payload,system,input});
+    let output;
+    if(system.includes("supervisory planner")){
+      output={tasks:[
+        {id:"analysis",agent_key:"analyst",depends_on:[],effect:"internal_artifact"},
+        {id:"critique",agent_key:"critic",depends_on:["analysis"],effect:"internal_artifact"},
+        {id:"deliverable",agent_key:"deliverable",depends_on:["analysis","critique"],effect:"internal_artifact"}
+      ]};
+    }else if(system.includes("NODUS Evidence Analyst")){
+      output={
+        summary:"The supplied plan records milestones but no named owners.",
+        facts:[{statement:"The plan contains milestones.",evidence_quotes:[material]}],
+        inferences:["Ownership may be unclear."],assumptions:[],unknowns:["Who owns each milestone?"],
+        risks:["Accountability is not explicit in the supplied text."],
+        next_steps:["Assign an accountable owner to each milestone."]
+      };
+    }else if(system.includes("NODUS Quality Reviewer")){
+      output={unsupported_claims:[],missing_caveats:["The source does not identify milestone owners."],quality_notes:["Do not claim that milestones are complete."]};
+    }else if(system.includes("NODUS Deliverable Specialist")){
+      output={
+        result_markdown:[
+          "## Summary","The supplied plan contains milestones, but does not name their owners.",
+          "## Evidence","The source states: \""+material+"\".",
+          "## Interpretation","Ownership may be unclear.",
+          "## Unknowns","Who owns each milestone?",
+          "## Next steps","Assign an accountable owner to each milestone and define a completion test.",
+          "## Limitations","This report uses only the submitted text. No external records or live systems were checked."
+        ].join("\n\n"),
+        claims:[
+          {statement:"The plan contains milestones.",kind:"fact",evidence_quotes:[material]},
+          {statement:"Ownership may be unclear.",kind:"inference",evidence_quotes:[]}
+        ]
+      };
+    }else throw new Error("Unexpected specialist prompt");
+    return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(output)}}]}),{status:200,headers:{"content-type":"application/json"}});
   };
+  return invocations;
+}
+
+test("public micro-work uses Central Intelligence and three verified specialist agents",async()=>{
+  const originalFetch=globalThis.fetch;
+  const material="The launch plan has milestones but no named owners.";
+  const invocations=providerMock(material);
   try{
     const env={
       LEADS_DB:rateLimitDatabase(),
@@ -35,18 +75,26 @@ test("anonymous public micro-work uses the configured NODUS model adapter",async
     const response=await worker.fetch(new Request("https://nodus.example/api/public/work",{
       method:"POST",
       headers:{"content-type":"application/json","origin":"https://nodus.example","cf-connecting-ip":"203.0.113.10"},
-      body:JSON.stringify({task:"analyze",input:"The launch plan has milestones but no named owners."})
+      body:JSON.stringify({task:"analyze",input:material})
     }),env);
     assert.equal(response.status,200);
     const body=await response.json();
     assert.equal(body.ok,true);
-    assert.match(body.result,/lacks an owner/);
+    assert.match(body.result,/Assign an accountable owner/);
     assert.equal(body.execution.persisted,false);
     assert.equal(body.execution.external_actions,false);
+    assert.equal(body.execution.agents_completed,3);
+    assert.equal(body.execution.task_count,3);
     assert.equal(body.execution.model,"unit-test-model");
-    assert.equal(invocation.url,"https://api.openai.com/v1/chat/completions");
-    assert.equal(invocation.payload.model,"unit-test-model");
-    assert.equal(JSON.parse(invocation.payload.messages[1].content).task,"analyze");
+    assert.equal(body.agents.length,3);
+    assert.ok(body.agents.every(agent=>agent.status==="succeeded"));
+    assert.equal(invocations.length,4);
+    assert.ok(invocations.every(call=>call.url==="https://api.openai.com/v1/chat/completions"));
+    assert.equal(invocations[0].payload.model,"unit-test-model");
+    assert.match(invocations[0].system,/supervisory planner/);
+    assert.ok(invocations.some(call=>call.system.includes("NODUS Evidence Analyst")));
+    assert.ok(invocations.some(call=>call.system.includes("NODUS Quality Reviewer")));
+    assert.ok(invocations.some(call=>call.system.includes("NODUS Deliverable Specialist")));
   }finally{globalThis.fetch=originalFetch}
 });
 
