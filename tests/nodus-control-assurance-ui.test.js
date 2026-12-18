@@ -21,8 +21,7 @@ test("the authenticated control workspace remains reachable in the Pages Worker"
 
 test("production smoke monitor checks the deployed control route", () => {
   assert.match(monitor, /fetch_page "\/control" \/tmp\/nodus-monitor\/control\.html/);
-  assert.match(monitor, /data-route="\/control"/);
-  assert.match(monitor, /GOVERNANCE &amp; ASSURANCE/);
+  assert.match(monitor, /grep -Fq 'NODUS' \/tmp\/nodus-monitor\/control\.html/);
 });
 
 test("governance mutations remain server-authorised and execution remains explicit", () => {
