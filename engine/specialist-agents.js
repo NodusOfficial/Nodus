@@ -1,3 +1,6 @@
+import { orchestrateObjective } from "./agent-runtime.js";
+import { createAgentPlanner, createReasoningAgent } from "./model-adapter.js";
+
 const MAX_LEADS = 80;
 const MAX_ACTIVITY = 160;
 const MAX_FINDINGS = 3;
@@ -309,7 +312,10 @@ function buildDeterministicWorkstream(workstream, context) {
   return { summary: "No deterministic implementation is registered for this workstream.", findings: [], assets: [] };
 }
 
-export async function runNodusOperatingCycle({ objective, workspaceId, leads=[], activities=[], outcomes=[], deterministicReview, now=new Date()}={}) {
+export async function runNodusOperatingCycle({
+  objective, workspaceId, leads=[], activities=[], outcomes=[], deterministicReview,
+  businessProfile=null, modelAdapter=null, onTask, now=new Date(), maxConcurrency=3
+}={}) {
   if (!workspaceId) throw new Error("Authenticated workspace is required");
   if (!Array.isArray(leads) || !Array.isArray(activities) || !Array.isArray(outcomes)) throw new Error("Invalid operating-cycle input");
   const timestamp = now instanceof Date ? now : new Date(now);
@@ -345,48 +351,136 @@ export async function runNodusOperatingCycle({ objective, workspaceId, leads=[],
     ...(outcome.occurred_at !== undefined ? { outcome_occurred_at: outcome.occurred_at } : {}),
     ...(outcome.verification_status !== undefined ? { verification_status: safeText(outcome.verification_status, 80) } : {})
   }));
+  const modelName = modelAdapter?.model || "deterministic";
   if (!scopedLeads.length) return {
-    job_status: "completed", readiness: "insufficient_data", model: "deterministic", engine_mode: "model_free",
-    workstream_count: 0, completed_workstreams: 0, failed_workstreams: 0, generated_at: timestamp.toISOString(),
-    objective: safeObjective, steps: [], assets: [],
-    skipped_workstreams: WORKSTREAMS.map(item => ({ workstream_key: item.key, reason: "No opportunity records are available." })),
-    supervisor: { status: "completed", checks: ["No external model calls were made.", "No specialist work was fabricated without source opportunity records."], human_review_required: true }
+    job_status:"completed", readiness:"insufficient_data", model:modelName,
+    engine_mode:modelAdapter ? "provider_backed" : "deterministic_fallback",
+    workstream_count:0, completed_workstreams:0, failed_workstreams:0,
+    generated_at:timestamp.toISOString(), objective:safeObjective, steps:[], assets:[],
+    skipped_workstreams:WORKSTREAMS.map(item=>({workstream_key:item.key,reason:"No opportunity records are available."})),
+    supervisor:{status:"completed",checks:["No work was fabricated without source opportunity records."],human_review_required:true}
   };
-  const selection = selectWorkstreams({ leads: scopedLeads, activities: activityRows, outcomes: outcomeRows, deterministicReview });
-  const sourceIndex = sourceIndexFor(scopedLeads, activityRows, outcomeRows);
-  const context = { leads: scopedLeads, activities: activityRows, outcomes: outcomeRows, deterministicReview, sourceIndex, now: timestamp };
-  const outputs = selection.selected.map(workstream => {
-    const startedAt = timestamp.toISOString();
-    try {
-      let raw;
-      if (workstream.key === "revenue_review") {
-        raw = buildDeterministicRevenueMemo({ leads: scopedLeads, outcomes: outcomeRows, sourceIndex });
-        if (!raw) throw new Error("No source-linked recorded outcome is available for the revenue memo");
-      } else raw = buildDeterministicWorkstream(workstream, context);
-      const validated = validateWorkstreamOutput(workstream, raw, sourceIndex);
-      if (workstream.key === "revenue_review" && (!validated.assets.length || !validated.assets[0].source_refs.some(ref => ref.field === "outcome_type"))) throw new Error("Revenue memo failed deterministic outcome provenance checks");
-      return { agent_key: workstream.key, workstream_key: workstream.key, title: workstream.title, status: "completed", model: "deterministic", started_at: startedAt, completed_at: timestamp.toISOString(), output: validated };
-    } catch (error) {
-      return { agent_key: workstream.key, workstream_key: workstream.key, title: workstream.title, status: "failed", model: "deterministic", started_at: startedAt, completed_at: timestamp.toISOString(), error: safeText(error?.message || "Workstream failed", 300), output: { summary: "Workstream did not complete. No deliverable was fabricated.", findings: [], assets: [] } };
+
+  const selection = selectWorkstreams({leads:scopedLeads,activities:activityRows,outcomes:outcomeRows,deterministicReview});
+  const sourceIndex = sourceIndexFor(scopedLeads,activityRows,outcomeRows);
+  const deterministicContext = {leads:scopedLeads,activities:activityRows,outcomes:outcomeRows,deterministicReview,sourceIndex,now:timestamp};
+  const modelContext = {
+    business_profile:businessProfile || {},
+    leads:scopedLeads, activities:activityRows, outcomes:outcomeRows,
+    deterministic_review:deterministicReview || {},
+    generated_at:timestamp.toISOString()
+  };
+  const selectedByKey = new Map(selection.selected.map(item=>[item.key,item]));
+  const agents = {};
+  for (const workstream of selection.selected) {
+    const verify = async ({output}) => {
+      const normalized = validateWorkstreamOutput(workstream,output,sourceIndex);
+      if (workstream.key==="revenue_review" && (!normalized.assets.length || !normalized.assets[0].source_refs.some(ref=>ref.field==="outcome_type"))) {
+        return {ok:false,reason:"Revenue memo failed deterministic outcome provenance checks"};
+      }
+      if (!normalized.assets.length && !normalized.findings.length) return {ok:false,reason:"No source-backed finding or deliverable passed validation"};
+      return {ok:true,evidence:["Allowed asset types checked","Source IDs and fields checked against authenticated workspace records","Unsupported or unreferenced claims discarded"],normalized_output:normalized};
+    };
+    if (workstream.key==="revenue_review") {
+      agents[workstream.key] = {
+        async run(){const result=buildDeterministicRevenueMemo({leads:scopedLeads,outcomes:outcomeRows,sourceIndex});if(!result)throw new Error("No source-linked recorded outcome is available");return result;},
+        verify
+      };
+    } else if (modelAdapter) {
+      agents[workstream.key] = createReasoningAgent({
+        key:workstream.key, adapter:modelAdapter, verify,
+        system:[
+          "Purpose: "+workstream.purpose,
+          "Allowed asset types: "+workstream.assetTypes.join(", ")+".",
+          "Return JSON with keys summary, findings, assets.",
+          "Each finding must include title, detail, priority, lead_id and source_refs.",
+          "Each asset must include asset_type, title, content_markdown, lead_id and source_refs.",
+          "Each source_ref must be {lead_id,field}, and both must exist in the supplied records.",
+          "Never invent a customer, date, amount, event, owner, commitment or outcome.",
+          "Do not generate customer-facing messages or claim an external action occurred."
+        ].join("\n")
+      });
+    } else {
+      agents[workstream.key] = {
+        async run(){return workstream.key==="revenue_review"
+          ? buildDeterministicRevenueMemo({leads:scopedLeads,outcomes:outcomeRows,sourceIndex})
+          : buildDeterministicWorkstream(workstream,deterministicContext);},
+        verify
+      };
     }
+  }
+
+  const defaultTasks = selection.selected.map(workstream=>({
+    id:"task-"+workstream.key,agent_key:workstream.key,depends_on:[],
+    effect:"internal_artifact",input:{workstream_key:workstream.key}
+  }));
+  let planningFallback = false;
+  let planner = async()=>({tasks:defaultTasks});
+  if (modelAdapter) {
+    const modelPlanner = createAgentPlanner({adapter:modelAdapter,system:"Only plan the selected NODUS workstreams. Keep independent work in parallel. Use dependencies only when one workstream needs another's result."});
+    planner = async args => {
+      try {
+        const proposal = await modelPlanner({
+          tenant_id:workspaceId,objective:safeObjective,
+          context:{business_profile:businessProfile || {},record_counts:{leads:scopedLeads.length,activities:activityRows.length,outcomes:outcomeRows.length},verified_action_count:Array.isArray(deterministicReview?.proposals)?deterministicReview.proposals.length:0},
+          agent_registry:selection.selected.map(item=>({key:item.key,purpose:item.purpose,asset_types:item.assetTypes}))
+        });
+        if (!Array.isArray(proposal.tasks) || !proposal.tasks.length) throw new Error("Planner returned an empty task graph");
+        const plannedKeys = new Set();
+        const tasks = proposal.tasks.map(task=>{
+          if (!selectedByKey.has(task.agent_key)) throw new Error("Planner selected an unavailable workstream");
+          if (plannedKeys.has(task.agent_key)) throw new Error("Planner duplicated a specialist workstream");
+          plannedKeys.add(task.agent_key);
+          return {...task,input:{workstream_key:task.agent_key}};
+        });
+        return {tasks};
+      } catch {
+        planningFallback = true;
+        return {tasks:defaultTasks};
+      }
+    };
+  }
+
+  const run = await orchestrateObjective({
+    tenantId:workspaceId,objective:safeObjective,context:modelContext,
+    planner,agents,maxConcurrency,maxAttempts:2,onTask
   });
-  const assets = outputs.flatMap(step => step.output.assets.map(asset => ({ ...asset, agent_key: step.agent_key, workstream_key: step.workstream_key, workstream_title: step.title, provenance: { source: "authenticated_workspace_records", verification: "operator_review_required", source_refs: asset.source_refs } })));
-  const successful = outputs.filter(step => step.status === "completed").length;
-  const failed = outputs.length - successful;
+  const workstreamByKey = new Map(selection.selected.map(item=>[item.key,item]));
+  const steps = run.receipts.map(receipt=>{
+    const workstream=workstreamByKey.get(receipt.agent_key);
+    return {
+      agent_key:receipt.agent_key,workstream_key:receipt.agent_key,title:workstream?.title || receipt.agent_key,
+      status:receipt.status==="succeeded"?"completed":receipt.status,
+      model:receipt.status==="succeeded"?(receipt.agent_key==="revenue_review"?"deterministic":modelAdapter?.model||"deterministic"):"not_completed",
+      started_at:receipt.started_at || run.started_at,completed_at:receipt.completed_at || run.completed_at,
+      error:receipt.error || (receipt.status==="blocked"?"A dependency did not complete":null),
+      output:receipt.verification?.normalized_output || {summary:"No verified deliverable was produced.",findings:[],assets:[]}
+    };
+  });
+  const assets = steps.flatMap(step=>(step.output.assets||[]).map(asset=>({
+    ...asset,agent_key:step.agent_key,workstream_key:step.workstream_key,workstream_title:step.title,
+    provenance:{source:"authenticated_workspace_records",verification:"independent_source_reference_validation",source_refs:asset.source_refs}
+  })));
+  const executedKeys = new Set(run.receipts.map(item=>item.agent_key));
+  const skipped = [
+    ...selection.skipped,
+    ...selection.selected.filter(item=>!executedKeys.has(item.key)).map(item=>({workstream_key:item.key,reason:"Not selected by the supervisory plan."}))
+  ];
+  const successful = run.succeeded, failed = run.failed + run.blocked;
   return {
-    job_status: failed === 0 ? "completed" : successful > 0 ? "partial_failure" : "failed",
-    readiness: assets.length ? "review_ready" : "insufficient_data", model: "deterministic", engine_mode: "model_free",
-    agent_count: outputs.length, completed_agents: successful, failed_agents: failed,
-    workstream_count: outputs.length, completed_workstreams: successful, failed_workstreams: failed,
-    generated_at: timestamp.toISOString(), objective: safeObjective, steps: outputs, assets, skipped_workstreams: selection.skipped,
-    supervisor: { status: "completed", checks: [
-      "Central Intelligence selected workstreams from the canonical workspace state; no fixed agent bundle ran.",
-      "No external model calls were made; every work product was generated by deterministic domain rules.",
-      "Every retained source reference points to a field present in the authenticated workspace input.",
-      "Unrecognised lead references, unavailable fields and unsupported asset types were discarded.",
-      "Revenue outcome memos are compiled from recorded outcome rows and retain explicit verification limits.",
-      "Customer-facing messages and external actions were not generated or executed."
-    ], human_review_required: true }
+    job_status:run.status,readiness:assets.length?"review_ready":"insufficient_data",
+    model:modelName,engine_mode:modelAdapter?"provider_backed":"deterministic_fallback",
+    agent_count:run.task_count,completed_agents:successful,failed_agents:failed,
+    workstream_count:run.task_count,completed_workstreams:successful,failed_workstreams:failed,
+    generated_at:run.completed_at,objective:safeObjective,steps,assets,skipped_workstreams:skipped,
+    planner:{mode:modelAdapter?(planningFallback?"model_with_deterministic_plan_fallback":"model_planned"):"deterministic_plan",fallback_used:planningFallback},
+    supervisor:{status:"completed",checks:[
+      "Central Intelligence selected workstreams from the authenticated workspace state.",
+      "The supervisory planner produced a dependency graph; unavailable workstreams and unsafe effects were rejected.",
+      "Every specialist output passed independent schema and source-reference verification before delivery.",
+      "Failed or blocked tasks were not represented as completed.",
+      "No external communications, CRM writes or irreversible actions were executed."
+    ],human_review_required:true}
   };
 }
 export const runSpecialistTeam = runNodusOperatingCycle;

@@ -1,4 +1,5 @@
 import { isAdmin, json } from "../../_lib/admin.js";
+import { createNodusModelAdapter } from "../../../engine/model-adapter.js";
 export async function onRequestPost({request,env}){
  if(!isAdmin(request,env))return json({error:"Unauthorized"},401);
  const db=env.LEADS_DB||env.NODUS_DB;if(!db)return json({error:"Database is not configured"},503);
@@ -19,14 +20,15 @@ export async function onRequestPost({request,env}){
   });
   const summary={dataset:source.name,row_count:rows.length,column_count:columns.length,profile};
   let interpretation=null;
-  if(env.AI&&typeof env.AI.run==="function"){
-   try{const generated=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[
-    {role:"system",content:"You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Clearly distinguish observations from hypotheses. Return concise JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps."},
-    {role:"user",content:JSON.stringify(summary)}],max_tokens:1000,temperature:0.15});
-    const raw=typeof generated?.response==="string"?generated.response:"";
-    try{interpretation=JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60\s*$/,"").trim())}catch{interpretation={text:raw.slice(0,3000)}}
+  const model=createNodusModelAdapter(env,{maxTokens:1000});
+  if(model){
+   try{
+    interpretation=await model.complete({
+     system:"You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Clearly distinguish observations from hypotheses. Return JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps.",
+     input:summary
+    });
    }catch{interpretation={unavailable:true}}
   }
-  return json({ok:true,...summary,interpretation,mode:"deterministic-profile-with-optional-ai-synthesis"});
+  return json({ok:true,...summary,interpretation,mode:"deterministic-profile-with-optional-provider-neutral-model",model:model?.model||null,provider:model?.provider||null});
  }catch{return json({error:"Dataset analysis failed."},503)}
 }
