@@ -5,18 +5,15 @@ import { resolve } from "node:path";
 
 const read = path => readFile(resolve(process.cwd(), path), "utf8");
 
-test("React experience uses official React Bits components and dual theme tokens", async () => {
+test("React experience uses official React Bits components and a single dark theme", async () => {
   const app = await read("react-site/src/App.jsx");
   const style = await read("react-site/src/style.css");
-  const theme = await read("nodus-theme.css");
   assert.match(app, /BlurText/);
   assert.match(app, /AnimatedContent/);
   assert.match(app, /SpotlightCard/);
-  assert.match(app, /localStorage\.setItem\("nodus-theme"/);
-  assert.match(style, /data-theme="light"/);
-  assert.match(style, /data-theme="dark"/);
-  assert.match(theme, /html\[data-theme="light"\]/);
-  assert.match(theme, /html\[data-theme="dark"\]/);
+  assert.doesNotMatch(app, /ThemeToggle|toggleTheme|nodus-theme/);
+  assert.doesNotMatch(style, /data-theme="light"|\.theme-toggle/);
+  assert.match(style, /color-scheme:\s*dark/);
   assert.match(style, /prefers-reduced-motion/);
 });
 
