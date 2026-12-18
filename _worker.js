@@ -6,6 +6,7 @@ import { rateLimitDecision } from "./engine/rate-limit.js";
 import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.js";
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
 import { runNodusOperatingCycle } from "./engine/specialist-agents.js";
+import { createNodusModelAdapter } from "./engine/model-adapter.js";
 import { collectBriefingSourceIds, validateBriefingAnalysis, briefingAnalysisPrompt } from "./engine/briefing-analysis.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { handleGuestRenewal } from "./engine/guest-renewal.js";
@@ -126,13 +127,12 @@ async function enforceRateLimit(request, db, env, scope, limit, windowMs, identi
 const SUPABASE_PROJECT_URL = "https://hyglhbnkzzeizvovtrcd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KjmhDAZUdx8fBC80kCOo9g_0Iikatth";
 const BRIEFING_ANALYSIS_VERSION = "1.0.0";
-const BRIEFING_ANALYSIS_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+
 
 async function handleBriefingAnalysis(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, { allow: "POST" });
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "The AI analysis service is unavailable. The evidence-backed deterministic briefing remains available." }, 503);
-  }
+  const modelAdapter = createNodusModelAdapter(env, { maxTokens: 1400 });
+  if (!modelAdapter) return json({ error: "Configure NODUS_MODEL_API_KEY and NODUS_MODEL_NAME to enable briefing analysis." }, 503);
   const authorization = request.headers.get("Authorization") || "";
   if (!authorization.startsWith("Bearer ") || authorization.length < 20) {
     return json({ error: "A valid signed-in workspace session is required." }, 401);
@@ -181,34 +181,24 @@ async function handleBriefingAnalysis(request, env) {
     const sourceIds = collectBriefingSourceIds(briefing.content || {});
     if (!sourceIds.length) return json({ error: "This briefing contains no attributable source records. AI interpretation was withheld." }, 422);
 
-    const generated = await env.AI.run(BRIEFING_ANALYSIS_MODEL, {
-      messages: [
-        { role: "system", content: "You are NODUS's evidence-constrained business analysis specialist. Follow the system instructions in the supplied analysis contract exactly." },
-        { role: "user", content: briefingAnalysisPrompt(briefing) }
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 1400,
-      temperature: 0.1
-    });
-    const raw = typeof generated?.response === "string" ? generated.response
-      : generated?.response && typeof generated.response === "object" ? JSON.stringify(generated.response)
-      : typeof generated === "string" ? generated : "";
-    if (!raw || raw.length > 18000) return json({ error: "AI returned no usable analysis. The original briefing remains unchanged." }, 502);
     let parsed;
     try {
-      parsed = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim());
+      parsed = await modelAdapter.complete({
+        system: "You are NODUS's evidence-constrained business analysis specialist. Follow the supplied analysis contract exactly. Return a JSON object only.",
+        input: { analysis_contract: briefingAnalysisPrompt(briefing) }
+      });
     } catch {
-      return json({ error: "AI output failed structured validation. No analysis was saved." }, 502);
+      return json({ error: "NODUS model inference failed. The original briefing remains unchanged." }, 502);
     }
     let analysis;
     try { analysis = validateBriefingAnalysis(parsed, new Set(sourceIds)); }
-    catch (error) { return json({ error: "AI analysis failed evidence validation: " + String(error.message).slice(0, 220) }, 502); }
+    catch (error) { return json({ error: "NODUS analysis failed evidence validation: " + String(error.message).slice(0, 220) }, 502); }
 
     const record = {
       organization_id: briefing.organization_id,
       briefing_id: briefing.id,
       analysis_version: BRIEFING_ANALYSIS_VERSION,
-      model: BRIEFING_ANALYSIS_MODEL,
+      model: modelAdapter.model,
       analysis,
       source_refs: [...new Set([
         ...analysis.summary_source_ids,
@@ -229,7 +219,7 @@ async function handleBriefingAnalysis(request, env) {
         if (Array.isArray(rows) && rows[0]) return json({ ok: true, cached: true, analysis_record: rows[0] });
       }
     }
-    if (!insertResponse.ok) return json({ error: "AI analysis passed validation but could not be saved to the workspace. The deterministic briefing remains intact." }, 503);
+    if (!insertResponse.ok) return json({ error: "NODUS analysis passed validation but could not be saved to the workspace. The deterministic briefing remains intact." }, 503);
     const saved = await insertResponse.json();
     const analysisRecord = Array.isArray(saved) ? saved[0] : saved;
     if (!analysisRecord?.id) return json({ error: "The analysis save could not be verified. Do not treat it as delivered." }, 503);
@@ -252,7 +242,7 @@ async function handleApi(request, env) {
   if(path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"Customer billing management is not enabled for manual PayPal.Me access."},410);
 
   if (path === "/api/health" && method === "GET") {
-    const publicServiceReady = Boolean(db && env.AI && typeof env.AI.run === "function");
+    const publicServiceReady = Boolean(db && createNodusModelAdapter(env));
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
@@ -284,12 +274,13 @@ async function handleApi(request, env) {
       deployment,
       message: publicServiceReady
         ? "NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release."
-        : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
+        : "The public micro-work service is not ready. Both the database-backed usage protection and configured NODUS inference provider must be available."
     });
   }
 
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
-    if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
+    const modelAdapter=createNodusModelAdapter(env,{maxTokens:2400});
+    if(!modelAdapter)return json({error:"Configure the NODUS model provider before running the live specialist demonstration."},503);
     const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
     if(rate.unavailable)return json({error:"Demo protection is unavailable",...(env.NODUS_TEST_MODE?{diagnostic:rate.diagnostic}: {})},503);
     if(!rate.allowed)return json({error:"This network has used its live demo run. Try again in an hour."},429,{"retry-after":String(rate.retryAfter)});
@@ -309,7 +300,7 @@ async function handleApi(request, env) {
     const businessProfile={company:"Aster Wholesale",industry:"Wholesale distribution",revenue_model:"B2B distribution",products_services:"Packaging supplies and regional distribution",target_customers:"Retail purchasing and operations teams",sales_process:"Qualification, proposal, quantity confirmation"};
     try{
       const review=buildCustomerSalesReview({workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,now,staleAfterDays:7,objective:demoObjective});
-      const team=await runNodusOperatingCycle({AI:env.AI,objective:demoObjective,workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
+      const team=await runNodusOperatingCycle({modelAdapter,objective:demoObjective,workspaceId:"nodus-public-demo",leads,activities,outcomes,businessProfile,deterministicReview:review,now});
       const responseBody={ok:team.job_status!=="failed",demo:true,objective:demoObjective,notice:"Synthetic example data only. Outputs are internal work products selected from the deterministic review and checked against supplied source fields. They are not customer results and no external action is executed.",status:team.job_status,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],completed_agents:team.completed_agents,failed_agents:team.failed_agents,assets:team.assets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,model:x.model,summary:x.output?.summary||"",error:x.error||null})),supervisor:team.supervisor};
       if(team.job_status==="failed")responseBody.error="All specialist calls failed. No deliverables were produced.";
       return json(responseBody,team.job_status==="failed"?502:200);
@@ -318,7 +309,8 @@ async function handleApi(request, env) {
 
 
   if(path==="/api/public/work"&&method==="POST"){
-    if(!env.AI||typeof env.AI.run!=="function")return json({error:"NODUS intelligence is temporarily unavailable. No result was generated."},503);
+    const modelAdapter=createNodusModelAdapter(env,{maxTokens:1200});
+    if(!modelAdapter)return json({error:"NODUS inference is not configured. No result was generated."},503);
     const origin=request.headers.get("Origin");
     if(origin){try{if(new URL(origin).origin!==url.origin)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
     if(!(request.headers.get("content-type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
@@ -343,17 +335,13 @@ async function handleApi(request, env) {
     if(!input||input.length>8000)return json({error:"Provide 1–8,000 characters of task material."},400);
     const started=Date.now();
     try{
-      const generated=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{
-        messages:[
-          {role:"system",content:"You are NODUS, a precise business and analytical intelligence service. Complete the user's bounded task using only supplied material and general reasoning. Never claim to have accessed external systems, checked live facts, saved memory, or executed actions. Clearly distinguish supplied facts, inference, assumptions, and unknowns. If the input is insufficient, say what is missing. Be concise, useful, and specific. Do not expose hidden reasoning; provide conclusions and concise justifications."},
-          {role:"user",content:"TASK: "+task+"\n\nTASK INSTRUCTIONS: "+taskInstructions[task]+"\n\nUSER MATERIAL:\n"+input}
-        ],
-        max_tokens:1200,
-        temperature:0.2
+      const result=await modelAdapter.complete({
+        system:"You are NODUS, a precise business and analytical intelligence service. Complete the user's bounded task using only supplied material and general reasoning. Never claim to have accessed external systems, checked live facts, saved memory, or executed actions. Clearly distinguish supplied facts, inference, assumptions, and unknowns. If input is insufficient, say what is missing. Return conclusions and concise justifications.",
+        input:{task,task_instructions:taskInstructions[task],user_material:input},
+        jsonMode:false
       });
-      const result=typeof generated?.response==="string"?generated.response:typeof generated==="string"?generated:"";
       if(!result.trim()||result.length>16000)return json({error:"NODUS returned no usable result. No completion is being claimed."},502);
-      return json({ok:true,task,result:result.trim(),execution:{service:"NODUS public micro-work",model:"@cf/meta/llama-3.3-70b-instruct-fp8-fast",duration_ms:Date.now()-started,persisted:false,external_actions:false},notice:"This task ran on the live NODUS service. It is stateless: your input and result were not saved to a personal workspace. Review important conclusions before acting."});
+      return json({ok:true,task,result:result.trim(),execution:{service:"NODUS public micro-work",model:modelAdapter.model,provider:modelAdapter.provider,duration_ms:Date.now()-started,persisted:false,external_actions:false},notice:"This task ran on the live NODUS service. It is stateless: your input and result were not saved to a personal workspace. Review important conclusions before acting."});
     }catch(error){console.error("NODUS public micro-work failed",String(error?.message||error).slice(0,160));return json({error:"The NODUS task failed during execution. No result was generated."},502)}
   }
 
@@ -1601,7 +1589,7 @@ async function handleApi(request, env) {
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
     if((path==="/api/customer/sales/agent/operate"||path==="/api/customer/sales/agent/orchestrate")&&method==="POST"){
-      if(!env.AI||typeof env.AI.run!=="function")return json({error:"Workers AI is unavailable. The deterministic review remains available; no AI workstream was started."},503);
+      const modelAdapter=createNodusModelAdapter(env,{maxTokens:2400});
       let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const objective=typeof body.objective==="string"?body.objective.trim():"Review revenue operations and create the most useful evidence-backed operator work products.";
       if(!objective||objective.length>1200)return json({error:"A valid objective of up to 1,200 characters is required"},400);
@@ -1621,9 +1609,10 @@ async function handleApi(request, env) {
         ]);
         const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[],businessProfile=profileResult||null;
         const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective});
-        await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running','@cf/meta/llama-3.3-70b-instruct-fp8-fast',?,'{}',?,'')").bind(jobId,customer.workspace_id,objective,leads.length,createdAt).run();
-        const team=await runNodusOperatingCycle({AI:env.AI,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
-        const steps=team.steps.map(step=>db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,step.status,step.model,JSON.stringify(step.output||{}),step.error||"",step.started_at,step.completed_at));
+        const orchestrationModel=modelAdapter?.model||"deterministic";
+        await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running',?,?,'{}',?,'')").bind(jobId,customer.workspace_id,objective,orchestrationModel,leads.length,createdAt).run();
+        const team=await runNodusOperatingCycle({modelAdapter,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
+        const steps=team.steps.map(step=>db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,step.status==="completed"?"completed":"failed",step.model,JSON.stringify(step.output||{}),step.error||"",step.started_at,step.completed_at));
         const assets=team.assets.map(asset=>db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,asset.agent_key,asset.asset_type,asset.title,asset.lead_id||"",asset.content_markdown,JSON.stringify(asset.provenance),createdAt));
         const finalStatus=team.job_status;
         await db.batch([
@@ -1632,7 +1621,7 @@ async function handleApi(request, env) {
         ]);
         const saved=await db.prepare("SELECT id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? AND job_id=? ORDER BY created_at,agent_key").bind(customer.workspace_id,jobId).all();
         const savedAssets=(saved.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
-        return json({ok:true,job_id:jobId,status:finalStatus,readiness:team.readiness||"ready",model:team.model,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary},team.job_status==="failed"?502:201);
+        return json({ok:true,job_id:jobId,status:finalStatus,readiness:team.readiness||"ready",model:team.model,provider:modelAdapter?.provider||null,engine_mode:team.engine_mode,planner:team.planner,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary},team.job_status==="failed"?502:201);
       }catch(error){
         try{await db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(JSON.stringify({error:String(error?.message||"orchestration failed").slice(0,300)}),new Date().toISOString(),jobId,customer.workspace_id).run()}catch{}
         return json({error:"NODUS operating cycle failed. The run was not reported as completed."},503);
