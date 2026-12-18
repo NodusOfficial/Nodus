@@ -57,8 +57,8 @@ jobs:
           fetch_page "/work" /tmp/nodus-monitor/work.html
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
           fetch_page "/nodus-site.js" /tmp/nodus-monitor/nodus-site.js
-          fetch_page "/sovreth.css" /tmp/nodus-monitor/sovreth.css
-          fetch_page "/sovreth.js" /tmp/nodus-monitor/sovreth.js
+          fetch_page "/nodus-premium.css" /tmp/nodus-monitor/nodus-premium.css
+          fetch_page "/nodus-theme.css" /tmp/nodus-monitor/nodus-theme.css
           fetch_page "/uno-public.css" /tmp/nodus-monitor/uno-public.css
           fetch_page "/uno-public.js" /tmp/nodus-monitor/uno-public.js
           fetch_page "/micro-work.js" /tmp/nodus-monitor/micro-work.js
@@ -67,17 +67,17 @@ jobs:
           fetch_page "/trust" /tmp/nodus-monitor/trust.html
           fetch_page "/control" /tmp/nodus-monitor/control.html
           grep -Fq 'NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'BUSINESS REALITY &amp; EXECUTION SYSTEM' /tmp/nodus-monitor/home.html
+          grep -Fq 'REVENUE PIPELINE INTEGRITY SYSTEM' /tmp/nodus-monitor/home.html
           grep -Fq 'LIVE TASK SERVICE' /tmp/nodus-monitor/home.html
-          grep -Fq 'bounded, one-off tasks' /tmp/nodus-monitor/home.html
-          grep -Fq 'What should NODUS examine?' /tmp/nodus-monitor/home.html
-          grep -Fq 'does not create a persistent company workspace' /tmp/nodus-monitor/home.html
+          grep -Fq 'temporary operational asset' /tmp/nodus-monitor/home.html
+          grep -Fq 'Create an operational assessment' /tmp/nodus-monitor/home.html
+          grep -Fq 'Persistent pipeline reviews and task tracking require an authenticated customer workspace' /tmp/nodus-monitor/home.html
           grep -Fq 'Meta Llama 3.3 70B Instruct' /tmp/nodus-monitor/home.html
           grep -Fq 'has not yet deployed an independently trained foundation model' /tmp/nodus-monitor/work.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/work.html
           grep -Fq 'name="task"' /tmp/nodus-monitor/work.html
           grep -Fq 'name="input"' /tmp/nodus-monitor/work.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/work.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/work.html
           grep -Fq 'data-route="/control"' /tmp/nodus-monitor/control.html
           grep -Fq 'GOVERNANCE &amp; ASSURANCE' /tmp/nodus-monitor/control.html
           grep -Fq 'id="lead-form"' /tmp/nodus-monitor/contact.html
@@ -90,9 +90,9 @@ jobs:
             exit 1
           fi
           fetch_page "/access" /tmp/nodus-monitor/access.html
-          grep -Fq 'SOVRETH' /tmp/nodus-monitor/access.html
+          grep -Fq 'NODUS' /tmp/nodus-monitor/access.html
           grep -Fq 'secure sign-in link' /tmp/nodus-monitor/access.html
-          grep -Fq '/api/public/work' /tmp/nodus-monitor/uno-public.js
+          grep -Fq '/api/guest/renewal' /tmp/nodus-monitor/uno-public.js
           echo "PASS NODUS homepage, real public task composer, separate live workbench and client access route."
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
