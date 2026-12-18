@@ -1562,49 +1562,130 @@ async function handleApi(request, env) {
         return json({ok:true,run_id:id,status:"completed",model,evidence_count:leads.length,task_count:taskCount,report,created_at:now});
       }catch(error){return json({error:"Sales analysis failed. Verify migration 0013 and the customer workspace database."},503)}
     }
-    if((path==="/api/customer/sales/agent/operate"||path==="/api/customer/sales/agent/orchestrate")&&method==="POST"){
+    if((path==="/api/customer/sales/agent/operate"||path==="/api/customer/sales/agent/orchestrate"||path==="/api/customer/sales/agent/jobs/recover")&&method==="POST"){
+      const recovering=path==="/api/customer/sales/agent/jobs/recover";
       const modelAdapter=createNodusModelAdapter(env,{maxTokens:2400});
       let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const objective=typeof body.objective==="string"?body.objective.trim():"Review revenue operations and create the most useful evidence-backed operator work products.";
-      if(!objective||objective.length>1200)return json({error:"A valid objective of up to 1,200 characters is required"},400);
+      if(!recovering&&(!objective||objective.length>1200))return json({error:"A valid objective of up to 1,200 characters is required"},400);
       const rate=await enforceRateLimit(request,db,env,"customer-operating-cycle",3,60*60*1000);
       if(rate.unavailable)return json({error:"Operating-cycle rate protection is unavailable"},503);
       if(!rate.allowed)return json({error:"Operating-cycle limit reached. Try again later."},429,{"retry-after":String(rate.retryAfter)});
       let settings;
       try{settings=await db.prepare("SELECT enabled,stale_after_days FROM customer_sales_agent_settings WHERE workspace_id=?").bind(customer.workspace_id).first()}catch{return json({error:"Customer sales settings are unavailable"},503)}
       if(settings&&Number(settings.enabled)!==1)return json({error:"The sales agent is paused for this workspace"},403);
-      const createdAt=new Date().toISOString(),jobId=globalThis.crypto.randomUUID();
-      try{
-        const [leadResult,activityResult,outcomeResult,profileResult]=await Promise.all([
-          db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 80").bind(customer.workspace_id).all(),
-          db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 160").bind(customer.workspace_id).all(),
-          db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 100").bind(customer.workspace_id).all(),
-          db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status FROM customer_business_profiles WHERE workspace_id=?").bind(customer.workspace_id).first()
-        ]);
-        const leads=leadResult.results||[],activities=activityResult.results||[],outcomes=outcomeResult.results||[],businessProfile=profileResult||null;
-        const review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective});
-        const orchestrationModel=modelAdapter?.model||"deterministic";
-        await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running',?,?,'{}',?,'')").bind(jobId,customer.workspace_id,objective,orchestrationModel,leads.length,createdAt).run();
-        const persistStep=async step=>{
+      const createdAt=new Date().toISOString();
+      let jobId=globalThis.crypto.randomUUID(),leaseToken=globalThis.crypto.randomUUID(),runObjective=objective;
+      let leads=[],activities=[],outcomes=[],businessProfile=null,review=null,planOverride=null,initialReceipts=[];
+      if(recovering){
+        const requestedJobId=typeof body.job_id==="string"?body.job_id.trim():"";
+        if(!requestedJobId||requestedJobId.length>80)return json({error:"A valid job_id is required"},400);
+        let job,state;
+        try{
+          [job,state]=await Promise.all([
+            db.prepare("SELECT id,workspace_id,objective,status,model FROM customer_agent_jobs WHERE id=? AND workspace_id=?").bind(requestedJobId,customer.workspace_id).first(),
+            db.prepare("SELECT snapshot_json,plan_json,lease_token,heartbeat_at,recovery_count FROM customer_agent_job_state WHERE job_id=? AND workspace_id=?").bind(requestedJobId,customer.workspace_id).first()
+          ]);
+        }catch{return json({error:"Recovery checkpoint store is unavailable. Apply migration 0022."},503)}
+        if(!job||!state)return json({error:"Recoverable job was not found in this workspace"},404);
+        if(!["running","failed","partial_failure"].includes(job.status))return json({error:"Only interrupted or incomplete jobs can be recovered"},409);
+        const heartbeat=Date.parse(state.heartbeat_at||"");
+        if(Number.isFinite(heartbeat)&&heartbeat>Date.now()-120000)return json({error:"This job has a recent heartbeat and is not eligible for recovery yet"},409);
+        if(job.model!=="deterministic"&&(!modelAdapter||modelAdapter.model!==job.model))return json({error:"The original model provider and model must be configured before this job can resume"},503);
+        try{
+          const claim=await db.prepare("UPDATE customer_agent_job_state SET lease_token=?,heartbeat_at=?,recovery_count=recovery_count+1,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=? AND heartbeat_at=?")
+            .bind(leaseToken,createdAt,createdAt,requestedJobId,customer.workspace_id,state.lease_token,state.heartbeat_at).run();
+          if(!claim.meta?.changes)return json({error:"Another recovery worker claimed this job. Refresh its status."},409);
+          const snapshot=JSON.parse(state.snapshot_json);
+          leads=snapshot.leads||[];activities=snapshot.activities||[];outcomes=snapshot.outcomes||[];
+          businessProfile=snapshot.businessProfile||null;review=snapshot.review||null;
+          runObjective=String(job.objective||"");
+          planOverride=JSON.parse(state.plan_json||"[]");
+          if(!Array.isArray(planOverride)||!planOverride.length)return json({error:"No saved supervisory plan exists; this job cannot be resumed safely"},409);
+          const checkpoints=await db.prepare("SELECT task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at FROM customer_agent_task_checkpoints WHERE job_id=? AND workspace_id=?")
+            .bind(requestedJobId,customer.workspace_id).all();
+          initialReceipts=(checkpoints.results||[]).filter(item=>item.status==="succeeded").map(item=>{
+            let output={},verification={};
+            try{output=JSON.parse(item.output_json||"{}")}catch{}
+            try{verification=JSON.parse(item.verification_json||"{}")}catch{}
+            return {task_id:item.task_id,agent_key:item.agent_key,status:item.status,attempts:item.attempts,output,verification,started_at:item.started_at,completed_at:item.completed_at};
+          });
+          jobId=requestedJobId;
+          await db.prepare("UPDATE customer_agent_jobs SET status='running',completed_at='' WHERE id=? AND workspace_id=?").bind(jobId,customer.workspace_id).run();
+        }catch(error){return json({error:"Could not acquire and restore the saved job checkpoint: "+String(error?.message||error).slice(0,180)},503)}
+      }else{
+        try{
+          const [leadResult,activityResult,outcomeResult,profileResult]=await Promise.all([
+            db.prepare("SELECT id,name,email,company,role,need,stage,deal_value,currency,notes AS sales_notes,next_follow_up_at,last_contacted_at,next_action,created_at,updated_at FROM customer_sales_leads WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 80").bind(customer.workspace_id).all(),
+            db.prepare("SELECT lead_id,activity_type,body,created_at FROM customer_sales_activities WHERE workspace_id=? ORDER BY created_at DESC LIMIT 160").bind(customer.workspace_id).all(),
+            db.prepare("SELECT lead_id,outcome_type,recorded_value,currency,occurred_at,verification_status FROM customer_sales_outcomes WHERE workspace_id=? ORDER BY occurred_at DESC LIMIT 100").bind(customer.workspace_id).all(),
+            db.prepare("SELECT company,website,industry,revenue_model,products_services,target_customers,lead_sources,sales_process,average_deal_value,monthly_lead_volume,monthly_revenue_range,pain_points,profile_status FROM customer_business_profiles WHERE workspace_id=?").bind(customer.workspace_id).first()
+          ]);
+          leads=leadResult.results||[];activities=activityResult.results||[];outcomes=outcomeResult.results||[];businessProfile=profileResult||null;
+          review=buildCustomerSalesReview({workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,staleAfterDays:settings?.stale_after_days||7,objective:runObjective});
+          const orchestrationModel=modelAdapter?.model||"deterministic";
+          const snapshot={leads,activities,outcomes,businessProfile,review};
+          await db.prepare("INSERT INTO customer_agent_jobs (id,workspace_id,objective,status,model,input_count,output_json,created_at,completed_at) VALUES (?,?,?,'running',?,?,'{}',?,'')")
+            .bind(jobId,customer.workspace_id,runObjective,orchestrationModel,leads.length,createdAt).run();
+          await db.prepare("INSERT INTO customer_agent_job_state (job_id,workspace_id,snapshot_json,plan_json,lease_token,heartbeat_at,recovery_count,last_error,updated_at) VALUES (?,?,?,'[]',?,?,0,'',?)")
+            .bind(jobId,customer.workspace_id,JSON.stringify(snapshot),leaseToken,createdAt,createdAt).run();
+        }catch(error){
+          try{await db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?")
+            .bind(JSON.stringify({error:String(error?.message||"job initialization failed").slice(0,300)}),new Date().toISOString(),jobId,customer.workspace_id).run()}catch{}
+          return json({error:"NODUS could not initialize a durable operating job. Apply migrations 0020 and 0022."},503);
+        }
+      }
+      const persistPlan=async tasks=>{
+        const now=new Date().toISOString();
+        const result=await db.prepare("UPDATE customer_agent_job_state SET plan_json=?,heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
+          .bind(JSON.stringify(tasks),now,now,jobId,customer.workspace_id,leaseToken).run();
+        if(!result.meta?.changes)throw new Error("NODUS job lease was lost before plan persistence");
+      };
+      const persistStep=async step=>{
+        const now=new Date().toISOString();
+        const verifiedOutput=step.verification?.normalized_output||{};
+        const checkpoint=await db.prepare("INSERT INTO customer_agent_task_checkpoints (job_id,workspace_id,task_id,agent_key,status,attempts,output_json,verification_json,error_text,started_at,completed_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(job_id,task_id) DO UPDATE SET status=excluded.status,attempts=excluded.attempts,output_json=excluded.output_json,verification_json=excluded.verification_json,error_text=excluded.error_text,started_at=excluded.started_at,completed_at=excluded.completed_at,updated_at=excluded.updated_at")
+          .bind(jobId,customer.workspace_id,step.task_id,step.agent_key,step.status,step.attempts,JSON.stringify(verifiedOutput),JSON.stringify(step.verification||{}),step.error||"",step.started_at||"",step.completed_at||"",now);
+        const heartbeat=await db.prepare("UPDATE customer_agent_job_state SET heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
+          .bind(now,now,jobId,customer.workspace_id,leaseToken);
+        const writes=await db.batch([checkpoint,heartbeat]);
+        if(!writes[1]?.meta?.changes)throw new Error("NODUS job lease was lost while persisting task progress");
+        if(step.status==="succeeded"||step.status==="failed"||step.status==="blocked"){
           const status=step.status==="succeeded"?"completed":"failed";
-          const output=step.verification?.normalized_output||{};
           const stepModel=step.agent_key==="revenue_review"?"deterministic":modelAdapter?.model||"deterministic";
           await db.prepare("INSERT INTO customer_agent_steps (id,workspace_id,job_id,agent_key,status,model,output_json,error_text,started_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-            .bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,status,stepModel,JSON.stringify(output),step.error||"",step.started_at||createdAt,step.completed_at||new Date().toISOString()).run();
-        };
-        const team=await runNodusOperatingCycle({modelAdapter,onTask:persistStep,objective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,deterministicReview:review,now:createdAt});
-        const assets=team.assets.map(asset=>db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)").bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,asset.agent_key,asset.asset_type,asset.title,asset.lead_id||"",asset.content_markdown,JSON.stringify(asset.provenance),createdAt));
+            .bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,step.agent_key,status,stepModel,JSON.stringify(verifiedOutput),step.error||"",step.started_at||createdAt,step.completed_at||now).run();
+        }
+      };
+      try{
+        const team=await runNodusOperatingCycle({
+          modelAdapter,objective:runObjective,workspaceId:customer.workspace_id,leads,activities,outcomes,businessProfile,
+          deterministicReview:review,now:createdAt,onTask:persistStep,onPlan:persistPlan,
+          ...(planOverride?{planOverride,initialReceipts}:{})
+        });
+        const assets=team.assets.map(asset=>db.prepare("INSERT INTO customer_agent_assets (id,workspace_id,job_id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,'draft',?)")
+          .bind(globalThis.crypto.randomUUID(),customer.workspace_id,jobId,asset.agent_key,asset.asset_type,asset.title,asset.lead_id||"",asset.content_markdown,JSON.stringify(asset.provenance),createdAt));
         const finalStatus=team.job_status;
         await db.batch([
-          db.prepare("UPDATE customer_agent_jobs SET status=?,output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(finalStatus,JSON.stringify({readiness:team.readiness||"ready",supervisor:team.supervisor,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],asset_count:team.assets.length}),new Date().toISOString(),jobId,customer.workspace_id),
+          db.prepare("UPDATE customer_agent_jobs SET status=?,output_json=?,completed_at=? WHERE id=? AND workspace_id=?")
+            .bind(finalStatus,JSON.stringify({readiness:team.readiness||"ready",supervisor:team.supervisor,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],asset_count:team.assets.length}),new Date().toISOString(),jobId,customer.workspace_id),
           ...assets
         ]);
-        const saved=await db.prepare("SELECT id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? AND job_id=? ORDER BY created_at,agent_key").bind(customer.workspace_id,jobId).all();
+        const saved=await db.prepare("SELECT id,agent_key,asset_type,title,lead_id,content_markdown,provenance_json,review_status,created_at FROM customer_agent_assets WHERE workspace_id=? AND job_id=? ORDER BY created_at,agent_key")
+          .bind(customer.workspace_id,jobId).all();
         const savedAssets=(saved.results||[]).map(x=>({...x,provenance:(()=>{try{return JSON.parse(x.provenance_json)}catch{return {}}})()}));
-        return json({ok:true,job_id:jobId,status:finalStatus,readiness:team.readiness||"ready",model:team.model,provider:modelAdapter?.provider||null,engine_mode:team.engine_mode,planner:team.planner,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary},team.job_status==="failed"?502:201);
+        return json({ok:true,job_id:jobId,status:finalStatus,readiness:team.readiness||"ready",model:team.model,provider:modelAdapter?.provider||null,engine_mode:team.engine_mode,planner:team.planner,workstream_count:team.workstream_count,completed_workstreams:team.completed_workstreams,failed_workstreams:team.failed_workstreams,skipped_workstreams:team.skipped_workstreams||[],input_count:leads.length,assets:savedAssets,steps:team.steps.map(x=>({agent_key:x.agent_key,workstream_key:x.workstream_key||x.agent_key,title:x.title,status:x.status,error:x.error||null,summary:x.output?.summary||""})),supervisor:team.supervisor,review_summary:review.summary,recovered:recovering},team.job_status==="failed"?502:201);
       }catch(error){
-        try{await db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?").bind(JSON.stringify({error:String(error?.message||"orchestration failed").slice(0,300)}),new Date().toISOString(),jobId,customer.workspace_id).run()}catch{}
-        return json({error:"NODUS operating cycle failed. The run was not reported as completed."},503);
+        const message=String(error?.message||"orchestration failed").slice(0,300);
+        try{
+          await db.batch([
+            db.prepare("UPDATE customer_agent_jobs SET status='failed',output_json=?,completed_at=? WHERE id=? AND workspace_id=?")
+              .bind(JSON.stringify({error:message}),new Date().toISOString(),jobId,customer.workspace_id),
+            db.prepare("UPDATE customer_agent_job_state SET last_error=?,heartbeat_at=?,updated_at=? WHERE job_id=? AND workspace_id=? AND lease_token=?")
+              .bind(message,new Date().toISOString(),new Date().toISOString(),jobId,customer.workspace_id,leaseToken)
+          ]);
+        }catch{}
+        return json({error:"NODUS operating cycle failed. Its verified checkpoints remain stored; the job can be recovered after its lease expires."},503);
       }
     }
     if(path==="/api/customer/sales/agent/assets"&&(method==="GET"||method==="PATCH")){
