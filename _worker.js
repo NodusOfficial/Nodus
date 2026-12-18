@@ -1586,7 +1586,7 @@ async function handleApi(request, env) {
             db.prepare("SELECT id,workspace_id,objective,status,model FROM customer_agent_jobs WHERE id=? AND workspace_id=?").bind(requestedJobId,customer.workspace_id).first(),
             db.prepare("SELECT snapshot_json,plan_json,lease_token,heartbeat_at,recovery_count FROM customer_agent_job_state WHERE job_id=? AND workspace_id=?").bind(requestedJobId,customer.workspace_id).first()
           ]);
-        }catch{return json({error:"Recovery checkpoint store is unavailable. Apply migration 0022."},503)}
+        }catch{return json({error:"Recovery checkpoint store is unavailable. Apply migration 0023."},503)}
         if(!job||!state)return json({error:"Recoverable job was not found in this workspace"},404);
         if(!["running","failed","partial_failure"].includes(job.status))return json({error:"Only interrupted or incomplete jobs can be recovered"},409);
         const heartbeat=Date.parse(state.heartbeat_at||"");
