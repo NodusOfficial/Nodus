@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createNodusModelAdapter,createWorkersAIAdapter,createOpenAICompatibleAdapter} from "../engine/model-adapter.js";
+import {createNodusModelAdapter,createWorkersAIAdapter} from "../engine/model-adapter.js";
 
 test("Workers AI adapter uses the approved non-Meta Qwen model and parses its response field",async()=>{
  let invocation;
  const adapter=createWorkersAIAdapter({
-  model:"@cf/qwen/qwen3.8-27b",
+  model:"@cf/qwen/qwen3.8-27b",maxTokens:400,
   binding:{async run(model,options){invocation={model,options};return{response:'```json\n{"approved":true,"count":3}\n```'};}}
  });
  const output=await adapter.complete({system:"Return JSON.",input:{task:"analyze"},maxTokens:400});
@@ -13,7 +13,7 @@ test("Workers AI adapter uses the approved non-Meta Qwen model and parses its re
  assert.equal(adapter.model,"@cf/qwen/qwen3.8-27b");
  assert.deepEqual(output,{approved:true,count:3});
  assert.equal(invocation.model,"@cf/qwen/qwen3.8-27b");
- assert.equal(invocation.options.max_tokens,2400);
+ assert.equal(invocation.options.max_tokens,400);
  assert.equal(invocation.options.messages[1].content,'{"task":"analyze"}');
 });
 
