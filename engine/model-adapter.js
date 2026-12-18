@@ -44,6 +44,32 @@ export function createOpenAICompatibleAdapter({
   };
 }
 
+export function createWorkersAIAdapter({binding, model = "deepseek-ai/deepseek-v4.1-flash-1017", maxTokens = 2400} = {}) {
+  if (!binding || typeof binding.run !== "function") throw new Error("Workers AI binding is unavailable");
+  if (typeof model !== "string" || !model.trim()) throw new Error("Workers AI model name is required");
+  const tokenLimit = Math.max(128, Math.min(6000, Number(maxTokens) || 2400));
+  return {
+    provider: "cloudflare-workers-ai",
+    model,
+    async complete({system, input, temperature = 0.1, jsonMode = true} = {}) {
+      const response = await binding.run(model, {
+        model,
+        messages: [
+          {role: "system", content: String(system || "Return a JSON object only.")},
+          {role: "user", content: JSON.stringify(input ?? {})}
+        ],
+        temperature,
+        max_completion_tokens: tokenLimit,
+        ...(jsonMode ? {response_format: {type: "json_object"}} : {})
+      });
+      const result = response?.choices?.[0]?.message?.content;
+      if (jsonMode) return parseJsonContent(result);
+      if (typeof result !== "string") throw new Error("Workers AI returned no text content");
+      return result;
+    }
+  };
+}
+
 export function createReasoningAgent({key, system, adapter, verify} = {}) {
   if (typeof key !== "string" || !key.trim()) throw new Error("Agent key is required");
   if (!adapter || typeof adapter.complete !== "function") throw new Error("A model adapter is required");
@@ -88,12 +114,24 @@ export function createAgentPlanner({adapter, system = ""} = {}) {
 export function createNodusModelAdapter(env = {}, options = {}) {
   const apiKey = env.NODUS_MODEL_API_KEY;
   const model = env.NODUS_MODEL_NAME;
-  if (typeof apiKey !== "string" || !apiKey.trim() || typeof model !== "string" || !model.trim()) return null;
-  try {
-    return createOpenAICompatibleAdapter({
-      baseUrl:env.NODUS_MODEL_BASE_URL || "https://api.openai.com/v1",
-      apiKey, model, provider:env.NODUS_MODEL_PROVIDER || "openai-compatible",
-      maxTokens:options.maxTokens || 2400
-    });
-  } catch { return null; }
+  const maxTokens = options.maxTokens || 2400;
+  if (typeof apiKey === "string" && apiKey.trim() && typeof model === "string" && model.trim()) {
+    try {
+      return createOpenAICompatibleAdapter({
+        baseUrl:env.NODUS_MODEL_BASE_URL || "https://api.openai.com/v1",
+        apiKey, model, provider:env.NODUS_MODEL_PROVIDER || "openai-compatible",
+        maxTokens
+      });
+    } catch { return null; }
+  }
+  if (env.AI && typeof env.AI.run === "function") {
+    try {
+      return createWorkersAIAdapter({
+        binding:env.AI,
+        model:env.NODUS_WORKERS_AI_MODEL || "deepseek-ai/deepseek-v4.1-flash-1017",
+        maxTokens
+      });
+    } catch { return null; }
+  }
+  return null;
 }
