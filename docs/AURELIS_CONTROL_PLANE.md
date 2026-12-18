@@ -1,10 +1,10 @@
-# Aurelis Control Plane inside SOVRETH
+# NODUS Control & Assurance
 
-**Architecture:** Aurelis is the governance and assurance subsystem over the NODUS operating core.
+**Architecture:** The former Aurelis control plane is now an internal NODUS subsystem. It is not a separate product, brand, workspace or commercial offer. Database objects retain the `aurelis_*` prefix for migration stability; user-facing product language is NODUS Control & Assurance.
 
 ## Unified product
 
-SOVRETH combines:
+NODUS combines:
 - **Business reality:** commitments, customers, opportunities, projects, risks, evidence and outcomes.
 - **NODUS intelligence:** deterministic analysis, specialist interpretation, business memory and prioritisation.
 - **Execution:** proposed work, task orchestration, approvals and verified post-conditions.
