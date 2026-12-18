@@ -144,16 +144,16 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
  assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
- assert.match(workflow,/fetch_page "\/nodus-premium\.css"/);
- assert.match(workflow,/fetch_page "\/uno-public\.css"/);
- assert.match(workflow,/fetch_page "\/uno-public\.js"/);
+ assert.match(workflow,/fetch_page "\/agent\.css"/);
+ assert.match(workflow,/fetch_page "\/agent\.js"/);
+ assert.match(workflow,/fetch_page "\/research\.html"/);
  assert.match(workflow,/fetch_page "\/contact"/);
- assert.match(workflow,/fetch_page "\/micro-work\.js"/);
- assert.match(workflow,/api\/public\/work/);
- assert.match(workflow,/NODUS \/ RESEARCH NOTEBOOK/);
+ assert.match(workflow,/api\/public\/work|api\/demo\/specialists/);
+ assert.match(workflow,/NODUS — Business Intelligence &amp; Execution/);
  assert.match(workflow,/central coordinator/);
+ assert.match(workflow,/productionDeploymentVerified/);
+ assert.match(workflow,/specialistOrchestration/);
 });
-
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
  for(const file of ["privacy.html","terms.html"]){const html=await read(file);assert.match(html,/DRAFT — NOT LEGALLY REVIEWED/);assert.match(html,/must be reviewed|must be completed|working draft/i);}
 });
