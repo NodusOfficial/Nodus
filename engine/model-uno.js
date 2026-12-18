@@ -72,7 +72,6 @@ function parseDeadline(text, now) {
     const today=new Date(dayStart(now)).getUTCDay();
     let delta=(target-today+7)%7;
     if(delta===0 && /next\s+/i.test(weekday[0])) delta=7;
-    if(delta===0 && !/today/i.test(weekday[0])) delta=7;
     if(/next\s+/i.test(weekday[0]) && delta<7) delta+=7;
     const date=new Date(dayStart(now)+delta*86400000);
     return {date:date.toISOString().slice(0,10),basis:weekday[0]};
@@ -139,7 +138,7 @@ function parseSegment(segment,index,sourceId,now) {
   if(deadline) basis.push("explicit_deadline");
   if(owner) basis.push("explicit_owner");
   if(money.amount!==null) basis.push("explicit_value");
-  const confidence=basis.length>=4?"high":basis.length>=2?"moderate":"low";
+  const confidence=owner&&deadline&&(basis.includes("explicit_promise_or_commitment")||basis.includes("explicit_action"))?"high":basis.length>=2
   const risk=urgency(deadline?.date||null,status,now);
   const priority=risk==="overdue"?"critical":risk==="blocked"||risk==="due_today"||risk==="imminent"?"high":risk==="upcoming"?"normal":risk==="scheduled"?"low":"review";
   const title=text.length>180?text.slice(0,177)+"…":text;
@@ -162,7 +161,22 @@ export function analyzeBusinessReality(input,{now=new Date(),sourceId="user-supp
   const timestamp=now instanceof Date?now:new Date(now);
   if(!Number.isFinite(timestamp.getTime())) throw new Error("A valid analysis timestamp is required.");
   const segments=segmentsOf(text);
-  const commitments=segments.map((segment,index)=>parseSegment(segment,index,source,timestamp)).filter(Boolean);
+  const parsedSegments=segments.map((segment,index)=>({segment,index,candidate:parseSegment(segment,index,source,timestamp),owner:extractOwner(segment.text)}));
+  const commitments=parsedSegments.filter(item=>item.candidate).map(item=>item.candidate);
+  for(const ownerItem of parsedSegments.filter(item=>item.owner&&!item.candidate)){
+    const adjacent=parsedSegments.filter(item=>item.candidate&&Math.abs(item.index-ownerItem.index)===1);
+    if(adjacent.length!==1) continue;
+    const target=adjacent[0].candidate;
+    if(target.owner) continue;
+    target.owner=ownerItem.owner;
+    target.confidence_basis.push("explicit_owner");
+    target.missing_fields=target.missing_fields.filter(field=>field!=="owner");
+    target.confidence=target.deadline&&(target.confidence_basis.includes("explicit_promise_or_commitment")||target.confidence_basis.includes("explicit_action"))?"high":target.confidence_basis.length>=2?"moderate":"low";
+    target.owner_source={start:ownerItem.segment.start,end:ownerItem.segment.end,snippet:ownerItem.segment.text};
+    target.source.start=Math.min(target.source.start,ownerItem.segment.start);
+    target.source.end=Math.max(target.source.end,ownerItem.segment.end);
+    target.source.snippet=text.slice(target.source.start,target.source.end).trim();
+  }
   const risks=commitments.filter(item=>["overdue","blocked","due_today","imminent","unknown"].includes(item.risk_level)||item.missing_fields.length);
   const actions=risks.slice(0,10).map(item=>({commitment_id:item.id,action:item.required_action,reason:item.risk_level,requires_human_confirmation:true,source_ref:item.source}));
   const count=risk=>commitments.filter(item=>item.risk_level===risk).length;
