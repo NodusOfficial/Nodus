@@ -45,7 +45,7 @@ The application and infrastructure may process request metadata, rate-limit stat
 
 ## 4. AI processing controls
 
-- Model inference is optional and requires explicit `NODUS_MODEL_API_KEY` and `NODUS_MODEL_NAME` configuration. The application does not call Meta or the configured model provider.
+- Model inference requires explicit `NODUS_MODEL_API_KEY` and `NODUS_MODEL_NAME` configuration for provider-backed workflows. The application rejects Meta/Llama model identifiers and calls only the configured provider when an authorised workflow invokes inference; it does not silently fall back to a platform-hosted model.
 - Public enquiries are not automatically sent to a model at submission time.
 - AI analysis is initiated through authorised application workflows.
 - Deterministic calculations remain authoritative for numeric results and policy.
