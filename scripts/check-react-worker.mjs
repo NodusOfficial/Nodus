@@ -15,6 +15,9 @@ if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"
 if (typeof assets["pilot.html"] !== "string" || !worker.includes('"/pilot":"pilot.html"')) {
   throw new Error("NODUS pilot offer is not published at /pilot");
 }
+for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html"'], ["customer-sales.html", '"/customer-sales.html":"customer-sales.html"'], ["customers.html", '"/customers.html":"customers.html"'], ["sales.html", '"/sales.html":"sales.html"'], ["billing.html", '"/billing.html":"billing.html"']]) {
+  if (typeof assets[asset] !== "string" || !worker.includes(route)) throw new Error("Missing customer/founder asset route: " + asset);
+}
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
