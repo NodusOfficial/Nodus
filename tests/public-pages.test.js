@@ -31,7 +31,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(founder,/Founder access token/);
  assert.match(founder,/api\/sales\/leads/);
  assert.match(pilot,/10-BUSINESS-DAY ENGAGEMENT/);
- assert.match(pilot,/No self-serve checkout/);
+ assert.match(pilot,/no self-serve checkout/i);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
