@@ -13,9 +13,18 @@ class LocalStatement{
  async run(){const result=this.database.prepare(this.sql).run(...this.values);return {meta:{changes:Number(result.changes),last_row_id:Number(result.lastInsertRowid||0)}}}
 }
 class LocalD1{
- constructor(database){this.database=database}
+ constructor(database){this.database=database;this.batchQueue=Promise.resolve()}
  prepare(sql){return new LocalStatement(this.database,sql)}
- async batch(statements){this.database.exec("BEGIN");try{const out=[];for(const statement of statements)out.push(await statement.run());this.database.exec("COMMIT");return out}catch(error){this.database.exec("ROLLBACK");throw error}}
+ async batch(statements){
+  const execute=async()=>{
+   this.database.exec("BEGIN");
+   try{const out=[];for(const statement of statements)out.push(await statement.run());this.database.exec("COMMIT");return out}
+   catch(error){this.database.exec("ROLLBACK");throw error}
+  };
+  const pending=this.batchQueue.then(execute,execute);
+  this.batchQueue=pending.catch(()=>{});
+  return pending;
+ }
 }
 async function environment(){
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
