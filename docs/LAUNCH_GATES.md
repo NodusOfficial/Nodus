@@ -1,18 +1,18 @@
 # NODUS launch gates
 
-**Status date:** 15 December 2026  
-**Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
+**Status date:** 18 December 2026 (branch implementation; production not reverified)  
+**Production target:** Cloudflare Pages, Workers, D1 and Supabase (no model-inference binding)  
 **Public origin:** https://nodus-official.pages.dev
 
 ## Current release definition
 
-NODUS is a Revenue Operations Intelligence System for pipeline integrity, evidence-backed operational review and internal task tracking for one authorised workspace operator.
+NODUS is a Business Reality & Execution System. The current release slice focuses on explicit commitment extraction, evidence-linked operational review, a persistent commitment ledger and operator-approved internal work for one authorised workspace operator.
 
 The current release:
 - Reads workspace-scoped sales records and customer-entered activity.
 - Detects overdue follow-ups, missing next steps, incomplete fields and gaps in recorded customer activity.
 - Uses deterministic rules for operational priorities; those scores are not close probabilities.
-- Provides optional AI interpretation through evidence-selected internal workstreams; Central Intelligence remains the authority for the canonical state and priorities.
+- Uses native deterministic commitment reasoning and evidence-selected specialist workstreams; no external model API participates in the core operating loop.
 - Selects pipeline diagnostics, opportunity strategy, customer continuity and revenue review only when the corresponding workspace evidence exists.
 - Validates work-product citations against actual fields in the authenticated workspace before saving.
 - Creates and tracks internal tasks for the authorised operator.
@@ -27,7 +27,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Cloudflare Pages project connected to NodusOfficial/Nodus, production branch main.
 - [x] Public company and product site deployed.
 - [x] Interactive product preview clearly labelled illustrative and non-operational.
-- [x] Public live NODUS operating demonstration uses fixed synthetic data, evidence-selected workstreams, source-field validation, per-network throttling and a shared global AI usage budget.
+- [x] Public NODUS operating demonstration uses fixed synthetic data, deterministic specialist workstreams, source-field validation and per-network/global usage limits; no model inference is called.
 - [x] Browser-local CSV pipeline assessment; the CSV remains in the browser.
 - [x] Public pages explain that customer-facing message generation, employee assignment and revenue guarantees are not part of the current release.
 - [x] Public access page explains direct engagement; no fixed public prices or checkout.
@@ -40,8 +40,8 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Tenant-scoped customer identity and workspace foundations.
 - [x] Business Memory profile and customer-entered activity history.
 - [x] Deterministic pipeline review, operational priorities and internal task creation.
-- [x] AI-assisted advisory analysis with known-workspace lead-ID filtering.
-- [x] Customer-facing message drafts suppressed in deterministic and AI-assisted workflows.
+- [x] Native deterministic operational analysis with workspace-scoped record and source-reference checks.
+- [x] Customer-facing message drafts and external actions remain disabled in the native runtime.
 - [x] Unknown and administrative activity types do not reset customer-contact recency.
 - [x] Historical conversion calculations are labelled as historical baselines, not revenue forecasts or promises.
 - [x] Tenant-scoped revenue outcome ledger with idempotent writes and explicit operator-recorded verification status.
@@ -76,16 +76,16 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 ## Gate 4 — Scheduled sales agent
 
-- [x] The nodus-sales-agent Worker exists in Cloudflare with a 15-minute Cron Trigger, D1 binding and optional Workers AI binding.
+- [x] The nodus-sales-agent Worker exists in Cloudflare with a 15-minute Cron Trigger and D1 binding; the current source no longer requires a Workers AI binding.
 - [x] The scheduled Worker has separate source and deployment configuration.
 - [x] Deploy the integrated Central Intelligence module and all specialist dependencies to the scheduled Worker (14 December 2026; deployment ID `dbb1cef88f1643e49370486da41cc811`; version tag `995c725817384476bdd230c98ffda5c7`).
 - [x] The deployment workflow now fails closed if its credential is missing; source validation is not treated as deployment.
 - [x] Deploy the scheduled Worker directly through the authorised Cloudflare API connection from the current `main` source (14 December 2026; Worker deployment ID `f9181bedc25b4f209b22ce1be6d20ba6`).
-- [x] Verify the Worker entry point, D1 binding, Workers AI binding and retained 15-minute Cron Trigger after deployment.
+- [x] Verify the Worker entry point, D1 binding and retained 15-minute Cron Trigger after deployment; no model binding is required.
 - [ ] Configure CLOUDFLARE_API_TOKEN in GitHub Actions secrets to restore automated deployment on future source changes. This is an automation requirement, not a blocker to the already-deployed Worker revision.
 - [x] Apply D1 migration `0019_customer_sales_task_automation.sql` to production (14 December 2026).
 - [x] Apply D1 migration `0020_specialist_agent_runtime.sql` to production for tenant-scoped operating-cycle jobs, traces and work products.
-- [x] Deploy Worker version `dee2ac91-7bc3-4309-aa66-b05f82fbed65` with the automated task lifecycle (14 December 2026); D1 and Workers AI bindings retained, Cron Trigger remains `*/15 * * * *`, persistent logs/traces enabled.
+- [x] Historical deployment snapshot: Worker version `dee2ac91-7bc3-4309-aa66-b05f82fbed65` was deployed on 14 December 2026 with D1 and a Workers AI binding attached. The current branch removes the model dependency; deployment of this branch is still pending. Cron Trigger was `*/15 * * * *` in that historical snapshot.
 - [x] Main-branch CI and production route/health monitor passed after merge of PR #46.
 - [ ] Verify at least one successful invocation against a synthetic entitled test workspace.
 - [ ] Confirm a persisted run report and internal task write, then verify the read-after-write result.
@@ -179,17 +179,18 @@ The product contract is now defined in [PRODUCT_DIRECTIVE.md](PRODUCT_DIRECTIVE.
 **Boundary:** The current Supabase report builder compiles structured database evidence into deterministic briefing sections. It is not yet an LLM-authored business analysis. A scheduled database job completing does not prove that a useful report was generated for a particular workspace; the workspace must have eligible access, sufficient records and a persisted report for the reporting period.
 
 
-## AI-assisted briefing interpretation (17 December 2026)
+## Native intelligence independence and commitment extraction (18 December 2026)
 
-- [x] Add an authenticated Cloudflare Workers AI endpoint for saved operational briefings.
-- [x] Validate the Supabase access token and derive the briefing through the authenticated user's RLS-visible records.
-- [x] Require the AI executive summary, priorities and patterns to cite record IDs already present in the persisted briefing.
-- [x] Reject uncited summaries and discard unsupported source references.
-- [x] Persist versioned interpretations in an organization-scoped table with RLS and actor attribution.
-- [x] Keep deterministic source facts, numeric calculations, lifecycle states and outcome verification outside model authority.
-- [x] Add an on-demand AI interpretation action to daily and weekly briefing cards.
-- [ ] Exercise the endpoint with a real authenticated workspace session and Workers AI in production.
-- [ ] Verify saved analysis readback under two different organization memberships.
-- [ ] Add automated generation and delivery only after production cost controls, failure alerts and report-quality acceptance are established.
+- [x] Add a NODUS-owned deterministic commitment engine with explicit action detection, owner labels, timezone-aware dates, value references, status classification and source spans.
+- [x] Preserve unknowns: ambiguous numeric dates and missing owners/deadlines remain unresolved.
+- [x] Replace the public generic model-backed workbench with a bounded commitment-review endpoint.
+- [x] Remove Workers AI bindings from the Pages and scheduled Worker configurations.
+- [x] Retire legacy model-backed founder endpoints and remove optional model synthesis from data analysis and customer sales review.
+- [x] Make specialist workstreams deterministic and remove model gating from the operating-cycle route.
+- [x] Connect candidate review to the Supabase Commitment Ledger; operator approval is required before persistence and source evidence is attached.
+- [x] Add source-level checks that fail if the native runtime reintroduces known hosted model bindings or inference endpoints.
+- [ ] Run the complete CI suite on the implementation branch and resolve every failure.
+- [ ] Deploy the branch to a controlled preview and verify public analysis, authenticated candidate creation, evidence readback and failure recovery.
+- [ ] Complete deployed two-tenant isolation, account lifecycle, backup/restore and independent security review before customer data onboarding.
 
-**Boundary:** AI interpretation is on demand, not part of the scheduled briefing cron. The daily and weekly report records remain deterministic SQL outputs. AI interpretation is not independent verification and requires human review. No external action is executed.
+**Boundary:** The native engine is a specialised deterministic operational reasoning system, not a newly trained general-purpose foundation model. It does not independently verify user-entered claims, connect to external business systems or execute customer-facing actions. Production deployment and customer acceptance remain unverified.
