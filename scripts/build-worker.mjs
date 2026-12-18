@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","uno-public.css","uno-public.js","sovreth.css","sovreth.js","contact.html","access.html","access.css","access.js","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
   "desktop-download.html",
