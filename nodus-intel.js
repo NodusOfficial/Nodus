@@ -28,7 +28,9 @@ function rankWorkspaceRecords(records=[],intent={},asOf=new Date()){
   if(["blocked","escalated","stalled","on_hold"].includes(status)){score+=35;reasons.push("Record is marked "+status+".");}
   if(priority==="critical"){score+=30;reasons.push("Record has critical priority.");}
   else if(priority==="high"||priority==="urgent"){score+=20;reasons.push("Record has high or urgent priority.");}
-  if(["commitment","task"].includes(record.type)&&!String(record.owner||"").trim()&&!closed.has(status)){score+=10;reasons.push("No accountable owner is recorded.");}
+  if(record.type==="commitment"&&!String(record.owner||"").trim()&&!closed.has(status)){score+=10;reasons.push("No accountable owner is recorded.");}
+  const lastInteraction=Date.parse(record.last_interaction_at||record.last_activity_at||"");
+  if(record.type==="client"&&Number.isFinite(lastInteraction)&&asOf.getTime()-lastInteraction>30*86400000){score+=20;reasons.push("No client interaction is recorded in the last 30 days.");}
   const suggestedReview=reasons.includes("Recorded deadline is overdue.")?"Confirm the current state, accountable owner and revised due date or record the actual outcome.":reasons.includes("Record is marked blocked.")?"Record the blocker and assign an accountable resolution owner.":reasons.includes("No accountable owner is recorded.")?"Assign a named owner and a due date before treating this as controlled work.":"Review the source record and confirm its next step.";
   return {...record,review_priority:score,review_reasons:reasons,suggested_review:suggestedReview};
  }).sort((a,b)=>b.review_priority-a.review_priority);
