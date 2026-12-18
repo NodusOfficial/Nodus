@@ -206,6 +206,8 @@ async function handleApi(request, env) {
       capabilities: {
         productionDeploymentVerified,
         publicMicroWork: publicServiceReady,
+        nativeCommitmentIntelligence: publicServiceReady,
+        externalModelDependency: false,
         accountRequired: false,
         clientAccessRequired: false,
         statelessTasks: true,
@@ -219,7 +221,7 @@ async function handleApi(request, env) {
       },
       deployment,
       message: publicServiceReady
-        ? "NODUS accepts anonymous, bounded micro-work tasks. Each task is processed independently; inputs and outputs are not saved to a personal workspace. Continuous business monitoring, persistent memory, integrations and external execution are not included in the public micro-work release."
+        ? "NODUS runs native deterministic commitment analysis. Public inputs and outputs are stateless; no external model or business-system write is used. Persistent records require authenticated operator approval in the workspace."
         : "The native commitment service is not ready. Database-backed usage protection must be configured."
     });
   }
