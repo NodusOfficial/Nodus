@@ -1,4 +1,6 @@
-# Z AI — NODUS product, website, engine and ecosystem build brief
+# ARCHIVED — Former AI-assisted NODUS build brief
+
+> **Superseded on 18 December 2026.** This document records an earlier model-assisted implementation direction. Do not follow its Workers AI, Meta Llama, or hosted-model instructions. The current implementation target is the native deterministic commitment intelligence described in [README.md](../README.md), [PLATFORM_ARCHITECTURE.md](./PLATFORM_ARCHITECTURE.md), and [LAUNCH_GATES.md](./LAUNCH_GATES.md). The current engine is specialised operational reasoning, not a trained general-purpose foundation model. Its production deployment and customer acceptance remain pending.
 
 **Repository:** https://github.com/NodusOfficial/Nodus  
 **Production runtime:** Cloudflare Pages advanced-mode Worker + Cloudflare D1 + Workers AI.  
