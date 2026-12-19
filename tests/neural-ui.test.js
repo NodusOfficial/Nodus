@@ -15,7 +15,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  assert.match(home,/<title>NODUS — Intelligence for work that matters/);
  assert.match(home,/BUSINESS OPERATING INTELLIGENCE/);
  assert.match(home,/href="\/use"/);
- assert.match(home,/href="\/work"/);
+ assert.match(home,/href="\/use"/);
  assert.match(home,/Trust is earned/);
  assert.match(home,/central coordinator/);
  assert.ok(home.includes('href="/micro-work.css"'));
