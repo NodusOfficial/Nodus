@@ -227,7 +227,7 @@ form?.addEventListener("submit",async event=>{
  let objective=input?.value.trim()||"";
  if(websiteUrl&&objective.length<12){objective="Investigate this website and identify its offer, audience, conversion path and evidence-backed improvements: "+websiteUrl; if(input)input.value=objective;}
  if(objective.length<12){input?.focus();return}
- const evidenceTitle=form.elements.evidence_title.value.trim(),evidenceContent=form.elements.evidence_content.value.trim();
+ const evidenceTitle=form.elements.evidence_title?.value.trim()||"",evidenceContent=form.elements.evidence_content?.value.trim()||"";
  if(websiteUrl&&(evidenceTitle||evidenceContent)){showFailure(new Error("Website investigation currently retrieves its own public source pages. Run it separately from pasted source material."));return}
  if((evidenceTitle||evidenceContent)&&(!evidenceTitle||evidenceContent.length<20)){showFailure(new Error("Source material needs a name and at least 20 characters of text."));return}
  if(submit){submit.disabled=true;submit.textContent="NODUS is working…"}
@@ -238,7 +238,7 @@ form?.addEventListener("submit",async event=>{
    setState("RETRIEVING PUBLIC PAGES");setResultState("RETRIEVING");
    data=await request("/api/website/intelligence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:websiteUrl})});
   }else{
-   const body={objective,context:context?.value.trim()||"",asset_type:form.elements.asset_type.value};
+   const body={objective,context:context?.value.trim()||"",asset_type:form.elements.asset_type?.value||"business_work_assessment"};
    if(evidenceTitle||evidenceContent)body.evidence={title:evidenceTitle,content:evidenceContent};
    data=await request("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   }
