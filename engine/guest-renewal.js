@@ -94,7 +94,7 @@ function buildGuestOperations(interpretation,assetId){
  return operations.slice(0,20);
 }
 
-function guestAsset(saved){
+function guestAsset(saved,tasks=[]){
  const parse=(value,fallback)=>{try{return JSON.parse(value||"")}catch{return fallback}};
  return {
   id:saved.id,type:saved.asset_type,purpose:saved.purpose,
@@ -103,7 +103,7 @@ function guestAsset(saved){
   evidenceIds:parse(saved.evidence_ids_json,[]),evidence:parse(saved.evidence_json,[]),
   riskIds:parse(saved.risk_ids_json,[]),actionIds:parse(saved.action_ids_json,[]),approvalIds:parse(saved.approval_ids_json,[]),outcomeIds:parse(saved.outcome_ids_json,[]),
   relationships:parse(saved.relationships_json,{}),operations:parse(saved.operations_json,[]),history:parse(saved.history_json,[]),outcomes:parse(saved.outcomes_json,[]),
-  interpretation:parse(saved.interpretation_json,{}),maintenancePolicyId:saved.maintenance_policy_id,
+  interpretation:parse(saved.interpretation_json,{}),tasks,maintenancePolicyId:saved.maintenance_policy_id,
   verificationStatus:saved.verification_status,version:saved.version,createdAt:saved.created_at,updatedAt:saved.updated_at,expiresAt:saved.expires_at
  };
 }
@@ -117,13 +117,18 @@ async function guestSession(request,db){
  await db.prepare("UPDATE guest_intelligence_sessions SET last_seen_at=? WHERE id=? AND status='active'").bind(now,session.id).run();
  return session;
 }
+async function loadGuestTasks(db,assetId,sessionId){
+ const result=await db.prepare("SELECT * FROM guest_asset_tasks WHERE asset_id=? AND guest_session_id=? ORDER BY created_at ASC").bind(assetId,sessionId).all();
+ return (result.results||[]).map(row=>({id:row.id,operationId:row.operation_id,title:row.title,description:row.description,owner:row.owner,dueAt:row.due_at,sourceRefs:JSON.parse(row.source_refs_json||"[]"),status:row.status,createdAt:row.created_at,updatedAt:row.updated_at,completedAt:row.completed_at}));
+}
 async function readGuestAsset(request,db){
  const session=await guestSession(request,db);if(!session)return json({error:"Guest session is invalid or expired"},401);
  const assetId=new URL(request.url).searchParams.get("asset_id")||"";
  if(!assetId||assetId.length>80)return json({error:"Asset id is required"},400);
  const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=? AND expires_at>?").bind(assetId,session.id,new Date().toISOString()).first();
  if(!saved)return json({error:"Asset not found in this guest session"},404);
- return json({ok:true,asset:guestAsset(saved)});
+ const tasks=await loadGuestTasks(db,assetId,session.id);
+ return json({ok:true,asset:guestAsset(saved,tasks)});
 }
 
 async function deleteGuestAsset(request,db){
@@ -146,6 +151,46 @@ async function deleteGuestAsset(request,db){
  return json({ok:true,deleted:true,asset_id:assetId});
 }
 
+
+async function applyGuestDecision(db,session,saved,decision){
+ const type=boundedText(decision?.type,24),operationId=boundedText(decision?.operation_id,120),taskId=boundedText(decision?.task_id,80);
+ const now=new Date().toISOString(),version=Number(saved.version)+1;
+ let operations;let history;
+ try{operations=JSON.parse(saved.operations_json||"[]");history=JSON.parse(saved.history_json||"[]")}catch{return json({error:"Stored operation state is unreadable"},503)}
+ if(type==="approve"||type==="reject"){
+  const index=operations.findIndex(item=>item.id===operationId);
+  if(index<0)return json({error:"Proposed operation was not found"},404);
+  const operation=operations[index];
+  if(operation.status!=="proposed"||operation.approval_required!==true)return json({error:"This operation is no longer awaiting a decision"},409);
+  let task=null;
+  if(type==="approve"){
+   task={id:id(),operation_id:operation.id,title:boundedText(operation.description,240)||"Review operational evidence",description:boundedText(operation.description,1000)||"Review the source material and confirm the required internal work.",owner:null,due_at:null,source_refs_json:JSON.stringify(Array.isArray(operation.source_refs)?operation.source_refs:[]),status:"open",created_at:now,updated_at:now,completed_at:null};
+   operations[index]={...operation,status:"task_created",approved_at:now,approval_required:false,executed:false,execution_mode:"internal_task",external_action:false,task_id:task.id};
+  }else operations[index]={...operation,status:"rejected",rejected_at:now,approval_required:false,executed:false};
+  history.push({version,changed_at:now,reason:type==="approve"?"User approved an internal task; no external action executed":"User rejected a proposed internal task",operation_id:operation.id,task_id:task?.id||null});
+  const update=db.prepare("UPDATE guest_operational_assets SET operations_json=?,history_json=?,version=?,updated_at=? WHERE id=? AND guest_session_id=? AND version=? AND expires_at>?").bind(JSON.stringify(operations),JSON.stringify(history),version,now,saved.id,session.id,saved.version,now);
+  const statements=task?[db.prepare("INSERT INTO guest_asset_tasks (id,guest_session_id,asset_id,operation_id,title,description,owner,due_at,source_refs_json,status,created_at,updated_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(task.id,session.id,saved.id,task.operation_id,task.title,task.description,task.owner,task.due_at,task.source_refs_json,task.status,task.created_at,task.updated_at,task.completed_at),update]:[update];
+  const results=await db.batch(statements),updateResult=results[results.length-1];
+  if(Number(updateResult?.meta?.changes||0)!==1)return json({error:"Asset changed concurrently. Reload before retrying."},409);
+ }else if(type==="complete"){
+  if(!taskId)return json({error:"Task id is required"},400);
+  const task=await db.prepare("SELECT * FROM guest_asset_tasks WHERE id=? AND asset_id=? AND guest_session_id=? AND status='open'").bind(taskId,saved.id,session.id).first();
+  if(!task)return json({error:"Open task not found in this guest asset"},404);
+  const index=operations.findIndex(item=>item.task_id===taskId);
+  if(index<0)return json({error:"Task operation link is missing"},409);
+  operations[index]={...operations[index],status:"completed_reported_by_user",completed_at:now,completed_by:"guest_user",outcome_source:"user_reported",external_action:false};
+  history.push({version,changed_at:now,reason:"User reported an internal task complete",operation_id:task.operation_id,task_id:taskId,outcome_source:"user_reported"});
+  const results=await db.batch([
+   db.prepare("UPDATE guest_asset_tasks SET status='completed',updated_at=?,completed_at=? WHERE id=? AND guest_session_id=? AND status='open'").bind(now,now,taskId,session.id),
+   db.prepare("UPDATE guest_operational_assets SET operations_json=?,history_json=?,version=?,updated_at=? WHERE id=? AND guest_session_id=? AND version=? AND expires_at>?").bind(JSON.stringify(operations),JSON.stringify(history),version,now,saved.id,session.id,saved.version,now)
+  ]);
+  if(Number(results?.[0]?.meta?.changes||0)!==1||Number(results?.[1]?.meta?.changes||0)!==1)return json({error:"Task or asset changed concurrently. Reload before retrying."},409);
+ }else return json({error:"Decision must be approve, reject or complete"},400);
+ const refreshed=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(saved.id,session.id).first();
+ const tasks=await loadGuestTasks(db,saved.id,session.id);
+ return json({ok:true,asset:guestAsset(refreshed,tasks)});
+}
+
 async function updateGuestAsset(request,db,env){
  const session=await guestSession(request,db);if(!session)return json({error:"Guest session is invalid or expired"},401);
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
@@ -153,6 +198,8 @@ async function updateGuestAsset(request,db,env){
  const assetId=boundedText(body.asset_id,80);if(!assetId)return json({error:"Asset id is required"},400);
  const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=? AND expires_at>?").bind(assetId,session.id,new Date().toISOString()).first();
  if(!saved)return json({error:"Asset not found in this guest session"},404);
+ const decision=body.decision&&typeof body.decision==="object"&&!Array.isArray(body.decision)?body.decision:null;
+ if(decision)return await applyGuestDecision(db,session,saved,decision);
  const correction=body.correction&&typeof body.correction==="object"&&!Array.isArray(body.correction)?body.correction:{};
  const nextObjective=correction.objective===undefined?saved.reported_objective:boundedText(correction.objective,MAX_OBJECTIVE);
  const nextContext=correction.context===undefined?saved.reported_context:boundedText(correction.context,MAX_CONTEXT);
@@ -182,7 +229,8 @@ async function updateGuestAsset(request,db,env){
   .bind(nextObjective,nextContext,JSON.stringify(evidence),JSON.stringify(evidenceIds),JSON.stringify(history),JSON.stringify(interpretation),JSON.stringify(operations),JSON.stringify(commitments),version,now,assetId,session.id,saved.version,now).run();
  if(!result.meta?.changes)return json({error:"Asset changed concurrently. Reload before retrying."},409);
  const refreshed=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id).first();
- return json({ok:true,asset:guestAsset(refreshed),addedEvidenceId:added?.id||null});
+ const tasks=await loadGuestTasks(db,assetId,session.id);
+ return json({ok:true,asset:guestAsset(refreshed,tasks),addedEvidenceId:added?.id||null});
 }
 
 export async function handleGuestRenewal(request,env){
