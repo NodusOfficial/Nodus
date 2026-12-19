@@ -80,6 +80,12 @@ if (!worker.includes(guestRoute)) {
   worker = worker.replace('  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);',
     '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);\n' + guestRoute);
 }
+if (!worker.includes(websiteImport)) {
+  worker = worker.replace(guestImport, guestImport + "\\n" + websiteImport);
+}
+if (!worker.includes(websiteRoute)) {
+  worker = worker.replace(guestRoute, guestRoute + "\\n" + websiteRoute);
+}
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
