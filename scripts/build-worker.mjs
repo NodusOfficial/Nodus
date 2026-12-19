@@ -63,7 +63,7 @@ let worker = await readFile(workerPath, "utf8");
 const guestImport = 'import { handleGuestRenewal } from "./engine/guest-renewal.js";';
 const websiteImport = 'import { handleWebsiteIntelligence } from "./engine/website-intelligence.js";';
 if (!worker.includes(websiteImport)) {
-  worker = worker.replace(guestImport, guestImport + "\\n" + websiteImport);
+  worker = worker.replace(guestImport, guestImport + "\n" + websiteImport);
 }
 const websiteRoute = '  if(path==="/api/website/intelligence") return handleWebsiteIntelligence(request, env);';
 if (!worker.includes(websiteRoute)) {
