@@ -347,7 +347,7 @@ async function rateLimitWebsiteResearch(request, db, env) {
   return { allowed: Number(row?.request_count || 0) <= 3, retryAfter: Math.max(1, Math.ceil((Number(row?.window_started_at || now) + windowMs - now) / 1000)) };
 }
 
-export async function handleWebsiteIntelligence(request, env) {
+export async function handleWebsiteIntelligence(request, env, dependencies = {}) {
   if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });
   const origin = request.headers.get("Origin");
   if (origin) {
@@ -369,7 +369,7 @@ export async function handleWebsiteIntelligence(request, env) {
   catch { return Response.json({ error: "Website research protection is unavailable. No retrieval was started." }, { status: 503 }); }
   if (!limit.allowed) return Response.json({ error: limit.unavailable ? "A network identity is required for protected website research." : "Website research limit reached. Try again later." }, { status: limit.unavailable ? 503 : 429, headers: limit.retryAfter ? { "retry-after": String(limit.retryAfter) } : {} });
   let report;
-  try { report = await investigateWebsite(target.toString()); }
+  try { report = await investigateWebsite(target.toString(), { fetchImpl: dependencies.fetchImpl || fetch }); }
   catch (error) { return Response.json({ error: text(error?.message, 220) || "Website retrieval failed. No asset was created." }, { status: 422 }); }
 
   const content = sourceText(report);
