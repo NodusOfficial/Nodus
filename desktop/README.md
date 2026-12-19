@@ -8,7 +8,7 @@ Vishn AI Desktop is a Tauri 2 desktop shell for the hosted Vishn AI customer wor
 - Uses the same server-side account, authentication and workspace APIs as the browser.
 - Requires an internet connection.
 - Does not store a separate local CRM database or copy customer records to the device.
-- Navigation is restricted to `vishn-ai.pages.dev`.
+- Navigation is restricted to `nodus-official.pages.dev`.
 
 ## Build
 
