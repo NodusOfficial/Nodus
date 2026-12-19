@@ -24,7 +24,7 @@ Deno.serve(async (req: Request) => {
     if (!response.ok || !data) throw new Error("Demonstration workspace is unavailable.");
     return json(data);
   } catch (error) {
-    console.error("NODUS demo read failed:", error instanceof Error ? error.message : "unknown error");
+    console.error("Vishn AI demo read failed:", error instanceof Error ? error.message : "unknown error");
     return json({ error: "The demonstration workspace could not be loaded." }, 503);
   }
 });
