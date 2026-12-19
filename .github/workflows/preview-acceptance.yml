@@ -69,6 +69,7 @@ jobs:
           assert(health.status === "public-workbench-available", "Guest intelligence service is not ready");
           assert(health.capabilities?.guestSessionAssetPersistence === true, "Guest D1 persistence is not ready");
           assert(health.capabilities?.specialistOrchestrationConfigured === true, "Workers AI binding is not configured");
+          assert(health.capabilities?.modelInferenceStatus === "not_probed", "Health must not claim an untested model is available");
 
           const createdResponse = await fetch(base + "/api/guest/renewal", {
             method: "POST",
@@ -191,6 +192,9 @@ jobs:
           await page.locator("#evidence-title").fill("Browser acceptance renewal note");
           await page.locator("#evidence-content").fill("Acme North Ltd is in proposal stage. The next action is to schedule a renewal review by 2027-01-15. This is synthetic test data, not a real customer record.");
           await page.locator("[data-micro-submit]").click();
+          await page.locator(".model-status").waitFor({ state: "visible", timeout: 30000 });
+          const inferenceDisclosure = await page.locator(".model-status").innerText();
+          assert(inferenceDisclosure.includes("MODEL INFERENCE"), "The UI did not disclose actual model inference status");
           await page.locator("[data-operation-decision='approve']").first().waitFor({ state: "visible", timeout: 180000 });
           await page.screenshot({ path: "artifacts/workbench-live-output.png", fullPage: true });
           await page.locator("[data-operation-decision='approve']").first().click();
