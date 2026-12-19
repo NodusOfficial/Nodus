@@ -50,7 +50,7 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
   }
   console.log("Verified NODUS homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
 } else if (html.includes("<title>Vishn AI — Business Operations Intelligence</title>")) {
-  for (const path of ["sovreth.css", "sovreth.js", "research.html"]) {
+  for (const path of ["sovreth.css", "sovreth.js", "research.html", "assurance.html", "assurance.css", "assurance.js", "engine/commercial-assurance.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`Vishn AI public-site asset is missing from Worker manifest: ${path}`);
     }
@@ -58,6 +58,7 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
   if (!html.includes('id="assurance-core"') || !html.includes('id="assurance-run"') || !html.includes("/api/public/assurance-demo")) {
     throw new Error("Vishn AI homepage is missing the model-independent assurance demonstration");
   }
+  if (!worker.includes('"/assurance":"assurance.html"')) throw new Error("Commercial assurance workbench route is missing");
   if (!worker.includes("/api/public/assurance-demo")) {
     throw new Error("Model-independent assurance demo endpoint is missing from the Worker");
   }
