@@ -15,7 +15,7 @@ Vishn Operations accepts CSV exports for leads, invoices, payments, contracts an
 
 A central supervisor resolves source references, discards unsupported findings, ranks retained work and prepares a coordinated brief plus specialist work products.
 
-The public workbench reads imported files locally in the browser. It does not transmit file contents to Vishn AI or an external model provider. It does not mutate records, initiate payments or contact customers. All proposed actions require human review.
+The public workbench reads imported files locally in the browser. It does not transmit file contents to Vishn AI or an external model provider. The deployment has no Workers AI binding, and legacy model-dependent endpoints return HTTP 410 before inference. It does not mutate records, initiate payments or contact customers. All proposed actions require human review.
 
 See docs/PRODUCT_BOUNDARIES.md for exact limits.
 
