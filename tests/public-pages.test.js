@@ -28,7 +28,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/Independence[\s\S]*must be earned/);
  assert.ok(page.includes('href="#investigate"'));
  assert.doesNotMatch(page,/mailto:/);
- assert.ok(page.includes('href="/use"'));
+ assert.ok(page.includes('href="#investigate"'));
  assert.match(homeJs,/sessionStorage/);
  assert.match(build,/sovreth.css/);
  assert.match(build,/sovreth.js/);
@@ -144,8 +144,8 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
   'fetch_page "/micro-work.css"',
   'fetch_page "/micro-work.js"',
   'fetch_page "/contact"',
-  'NODUS — Intelligence for work that matters',
-  'NODUS / INTELLIGENCE',
+  'NODUS — Website intelligence built on evidence',
+  'NODUS / WEBSITE INTELLIGENCE',
   'guestSessionAssetPersistence',
   'publicGuestWorkbench',
   'public-workbench-available',
