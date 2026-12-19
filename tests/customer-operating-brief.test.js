@@ -9,7 +9,7 @@ test("customer revenue review exports a print-ready operating brief", async () =
   assert.match(html, /Print \/ save PDF/);
   assert.match(html, /window\.print\(\)/);
   assert.match(html, /@media print/);
-  assert.match(html, /NODUS \/ REVENUE OPERATIONS INTELLIGENCE/);
+  assert.match(html, /Vishn AI \/ REVENUE OPERATIONS INTELLIGENCE/);
   assert.match(html, /Missing records are not evidence of buyer disinterest/);
   assert.match(html, /break-inside:avoid/);
 });
