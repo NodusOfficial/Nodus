@@ -13,6 +13,7 @@ The browser-based Operations product:
 - Identifies contract renewal windows and overdue commitments.
 - Routes findings to receivables, reconciliation, renewals and commitments specialists.
 - Checks evidence references against the supplied dataset.
+- Imports JSON datasets or CSV exports.
 - Exports a structured report.
 
 The current release is an analysis and review-preparation system. It does not connect to accounting or banking systems automatically, change source records, initiate payments, contact customers, authenticate source documents or provide an audit opinion. Imported data is processed locally in the browser; the product path makes no external model calls.
