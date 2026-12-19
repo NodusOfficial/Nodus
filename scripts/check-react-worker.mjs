@@ -16,7 +16,7 @@ const routes = JSON.parse(routeSource);
 for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"pilot.html","/customer.html":"customer.html","/customer-sales":"customer-sales.html","/customer-sales.html":"customer-sales.html","/customers.html":"customers.html","/sales.html":"sales.html","/billing.html":"index.html"})) {
   if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
 }
-if (typeof assets["micro-work.html"] !== "string" || !assets["micro-work.html"].includes("nodus-expressive.css")) throw new Error("Material 3 Expressive is missing from the public workbench");
+if (typeof assets["assurance.html"] !== "string" || typeof assets["assurance.js"] !== "string") throw new Error("Vishn Operations workbench is missing from the Worker manifest.");
 const html = assets["index.html"];
 if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
   throw new Error("Protected founder console is not published at /founder");
@@ -49,7 +49,25 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
     throw new Error("NODUS homepage contains stale brand or synthetic workspace claims");
   }
   console.log("Verified NODUS homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
-} else if (html.includes("<title>Vishn AI — Business Operations Intelligence</title>")) {
+} else if (html.includes("<title>Vishn AI — Intelligence for business operations</title>")) {
+  for (const path of ["vishn.css", "vishn.js", "research.html", "assurance.html", "assurance.css", "assurance.js", "engine/commercial-assurance.js", "engine/operations-intelligence.js", "engine/csv.js"]) {
+    if (typeof assets[path] !== "string" || assets[path].length === 0) throw new Error("Vishn AI asset is missing from Worker manifest: " + path);
+  }
+  for (const [path, asset] of Object.entries({"/assurance":"assurance.html","/operations":"assurance.html","/work":"assurance.html","/research":"research.html"})) {
+    if (routes[path] !== asset) throw new Error("Incorrect Vishn AI route " + path + ": " + String(routes[path]));
+  }
+  const product = assets["assurance.html"], productScript = assets["assurance.js"];
+  if (!product.includes('id="agent-list"') || !product.includes('id="analyse"') || !product.includes('id="invoices"')) {
+    throw new Error("Vishn Operations is missing its specialist panel or working record-analysis controls.");
+  }
+  if (!productScript.includes('import { runOperationsIntelligence }') || !productScript.includes('import { parseCsvRecords }') || /Workers AI|env\.AI|api\/chat/i.test(productScript)) {
+    throw new Error("Vishn Operations must use its own model-independent intelligence and local CSV parser.");
+  }
+  if (!assets["research.html"].includes("RESULTS PENDING") || !assets["research.html"].includes("PROTOCOL REGISTERED")) {
+    throw new Error("Research page must distinguish registered protocols from published results.");
+  }
+  console.log("Verified Vishn AI public site, research section and model-independent Operations workbench.");
+
   for (const path of ["sovreth.css", "sovreth.js", "research.html", "assurance.html", "assurance.css", "assurance.js", "engine/commercial-assurance.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`Vishn AI public-site asset is missing from Worker manifest: ${path}`);
