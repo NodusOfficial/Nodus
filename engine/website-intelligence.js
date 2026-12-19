@@ -1,4 +1,4 @@
-import { handleGuestRenewal } from "./guest-renewal.js";
+import { handleGuestRenewal, refreshGuestWebsiteAsset } from "./guest-renewal.js";
 
 const MAX_PAGES = 4;
 const MAX_HTML_BYTES = 700_000;
@@ -329,8 +329,11 @@ export async function handleWebsiteIntelligence(request, env) {
   try { report = await investigateWebsite(target.toString()); }
   catch (error) { return Response.json({ error: text(error?.message, 220) || "Website retrieval failed. No asset was created." }, { status: 422 }); }
 
-  const objective = text(body.objective, 1200) || "Investigate " + target.hostname + ": establish what the public website says the company offers, identify its audience and conversion signals, inspect its information structure, and recommend evidence-backed improvements.";
   const content = sourceText(report);
+  if (body.asset_id) {
+    return refreshGuestWebsiteAsset(request, env, body.asset_id, report, report.pages[0].url, content);
+  }
+  const objective = text(body.objective, 1200) || "Investigate " + target.hostname + ": establish what the public website says the company offers, identify its audience and conversion signals, inspect its information structure, and recommend evidence-backed improvements.";
   const internalRequest = new Request(new URL("/api/guest/renewal", request.url), {
     method: "POST",
     headers: {
