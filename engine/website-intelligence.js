@@ -202,6 +202,12 @@ function includesAny(value, terms) {
   return terms.filter(term => lower.includes(term));
 }
 
+function hasCompanyPage(page) {
+  return new URL(page.url).pathname.split("/").filter(Boolean).some(segment =>
+    ["about","company","who-we-are"].includes(segment.toLowerCase())
+  );
+}
+
 function verifyFindingEvidence(finding, pages, failedPages, signals) {
   const sources = (finding.evidence || []).map(source => {
     const failed = failedPages.find(item => item.url === source.url);
@@ -216,7 +222,7 @@ function verifyFindingEvidence(finding, pages, failedPages, signals) {
       missing_primary_heading: page.headings.h1.length === 0,
       missing_viewport_metadata: !page.viewport_present,
       no_detected_primary_cta: signals.ctas.length === 0,
-      company_context_page_not_found: !pages.some(item => \/(about|company|who-we-are)(\/|$)/i.test(new URL(item.url).pathname)),
+      company_context_page_not_found: !pages.some(hasCompanyPage),
       pricing_information_not_detected: signals.pricing.length === 0,
       trust_information_not_detected: signals.trust.length === 0
     };
@@ -250,7 +256,7 @@ export function buildWebsiteReport(pages, failedPages = []) {
   if (primary.headings.h1.length > 1) add("multiple_primary_headings", "review", "The homepage contains multiple H1 headings; review the document hierarchy.", [{ url: primary.url, quote: primary.headings.h1.slice(0, 4).join(" | ") }]);
   if (!primary.viewport_present) add("missing_viewport_metadata", "normal", "The homepage does not declare a mobile viewport meta tag.", [{ url: primary.url, quote: "No viewport meta tag was found." }], "Declare a responsive viewport and verify the layout at mobile widths.");
   if (!ctas.length) add("no_detected_primary_cta", "high", "No common conversion or contact action label was detected in the retrieved pages.", [{ url: primary.url, quote: "No contact, trial, demo, purchase or start action label was detected." }], "Make the next customer action explicit and accessible from the primary page.");
-  if (!pages.some(page => /\/(about|company|who-we-are)(\/|$)/i.test(new URL(page.url).pathname))) add("company_context_page_not_found", "review", "No clearly labelled company or about page was discovered within the crawl limit.", [{ url: primary.url, quote: "The bounded crawl did not discover an about or company route." }], "Expose a clear company or about page with verifiable organisation information.");
+  if (!pages.some(hasCompanyPage)) add("company_context_page_not_found", "review", "No clearly labelled company or about page was discovered within the crawl limit.", [{ url: primary.url, quote: "The bounded crawl did not discover an about or company route." }], "Expose a clear company or about page with verifiable organisation information.");
   if (!pricingSignals.length) add("pricing_information_not_detected", "review", "No pricing or commercial-plan language was detected in the retrieved page text.", [{ url: primary.url, quote: "No pricing, plan or subscription terms were detected." }], "Explain the commercial model or state clearly how buyers obtain pricing.");
   if (!trustTerms.length) add("trust_information_not_detected", "review", "No common privacy, security or data-protection terms were detected in retrieved text.", [{ url: primary.url, quote: "No common privacy or security terms were detected." }], "Provide accessible privacy and security information appropriate to the service.");
   if (failedPages.length) add("pages_not_retrieved", "review", failedPages.length + " discovered page(s) could not be retrieved.", failedPages.slice(0, 4).map(item => ({ url: item.url, quote: item.error })), "Check failed routes and confirm that public pages are accessible to normal visitors.");
