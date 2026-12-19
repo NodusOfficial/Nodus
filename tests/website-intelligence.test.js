@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeWebsiteUrl, parseWebsiteHtml, buildWebsiteReport, investigateWebsite } from "../engine/website-intelligence.js";
@@ -70,4 +71,19 @@ test("investigation rejects a redirect into a private network before fetching it
  };
  await assert.rejects(()=>investigateWebsite("https://northstar.example/",{fetchImpl}),/not eligible/);
  assert.equal(calls.length,1);
+});
+
+test("the public composer and Worker build route the real website investigator",async()=>{
+ const [home,workbench,client,builder]=await Promise.all([
+  readFile(new URL("../index.html",import.meta.url),"utf8"),
+  readFile(new URL("../micro-work.html",import.meta.url),"utf8"),
+  readFile(new URL("../micro-work.js",import.meta.url),"utf8"),
+  readFile(new URL("../scripts/build-worker.mjs",import.meta.url),"utf8")
+ ]);
+ assert.match(home,/name="website_url"/);
+ assert.match(workbench,/name="website_url"/);
+ assert.match(client,/\/api\/website\/intelligence/);
+ assert.match(client,/addWebsiteReport/);
+ assert.match(builder,/engine\/website-intelligence\.js/);
+ assert.match(builder,/api\/website\/intelligence/);
 });
