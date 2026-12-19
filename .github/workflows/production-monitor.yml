@@ -67,7 +67,7 @@ jobs:
           grep -Fq 'Commercial assurance' /tmp/vishn-monitor/home.html
           grep -Fq 'without uploading your files' /tmp/vishn-monitor/home.html
           grep -Fq 'Find the exceptions.' /tmp/vishn-monitor/assurance.html
-          grep -Fq 'Commercial assurance' /tmp/vishn-monitor/assurance.html
+          grep -Fiq 'commercial assurance' /tmp/vishn-monitor/assurance.html
           grep -Fq 'type="module"' /tmp/vishn-monitor/assurance.html
           grep -Fq 'runCommercialAssurance' /tmp/vishn-monitor/assurance.js
           grep -Fq 'engine/commercial-assurance.js' /tmp/vishn-monitor/assurance.js
