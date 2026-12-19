@@ -122,6 +122,46 @@ function addBusinessPlan(parent,plan){
  }
  wrap.append(node("p","asset-muted",safe(plan.authorization_boundary,"Guest operations remain approval-gated.")));
 }
+function addCommercialAssurance(parent, report){
+ if(!report||report.engine!=="independent_commercial_assurance")return;
+ const section=addSection(parent,"Commercial assurance");
+ const summary=report.summary||{};
+ section.append(node("p","asset-muted","Deterministic rules and arithmetic · no external language model · raw source records were not retained."));
+ section.append(node("p",null,"Assessment: "+safe(report.assessment_status,report.status).replaceAll("_"," ").toUpperCase()));
+ const counts=node("div","assurance-counts");
+ for(const [label,value] of [["Invoices",summary.invoices_received],["Payments",summary.payments_received],["Contracts",summary.contracts_received],["Commitments",summary.commitments_received],["Findings",report.total_findings??summary.findings],["Invalid records",summary.invalid_record_count]])counts.append(node("div","assurance-count",node("b",null,String(value??0)),node("span",null,label)));
+ section.append(counts);
+ const exposure=summary.financial_exposure_by_currency||{};
+ for(const [kind,values] of Object.entries(exposure)){
+  const lines=Object.entries(values||{});
+  if(!lines.length)continue;
+  const box=addSection(parent,kind.replaceAll("_"," "));
+  for(const [currency,amount] of lines)box.append(node("p",null,currency+" "+Number(amount).toLocaleString(undefined,{maximumFractionDigits:2})));
+ }
+ const findings=addSection(parent,"Prioritised findings");
+ const items=report.findings||[];
+ if(!items.length)findings.append(node("p","asset-muted",report.assessment_status==="insufficient_source_records"?"No source records were supplied. This is not a clean-books conclusion.":"No exceptions were detected in the supplied records. Confirm source completeness before relying on that result."));
+ for(const item of items){
+  const card=node("article","worker-card"),header=node("header");
+  header.append(node("b",null,safe(item.title,item.category)),node("span",null,safe(item.severity,"review").toUpperCase()+" · OPEN"));
+  card.append(header,node("p",null,safe(item.summary,"No summary.")));
+  if(item.financial_exposure!==null&&item.financial_exposure!==undefined)card.append(node("p","assurance-exposure",safe(item.currency,"Currency unknown")+" "+Number(item.financial_exposure).toLocaleString(undefined,{maximumFractionDigits:2})));
+  if(item.evidence?.length)card.append(node("p","quote-ref","Records: "+item.evidence.map(ref=>safe(ref.record_type,"record")+":"+safe(ref.record_id,"unknown")).join(" · ")));
+  if(item.calculation)card.append(node("p","asset-muted","Calculation: "+JSON.stringify(item.calculation)));
+  card.append(node("p","asset-muted","Recommended resolution: "+safe(item.recommended_resolution,"Human review required.")));
+  card.append(node("p","asset-muted","Verify: "+safe(item.verification_required,"Independent verification required.")));
+  card.append(node("p","assurance-review","OPEN · HUMAN REVIEW REQUIRED · NO AUTOMATED ACTION"));
+  findings.append(card);
+ }
+ if(report.findings_truncated)findings.append(node("p","asset-muted","The engine generated "+report.total_findings+" findings; this guest asset stores the highest-priority "+items.length+"."));
+ addList(parent,"Data-quality diagnostics",(report.diagnostics||[]).map(item=>item.code+" · "+item.reason),"No malformed source records were detected.");
+ const limits=addSection(parent,"Method and limits");
+ limits.append(node("p","asset-muted","Evidence policy: "+safe(report.methodology?.evidence_policy,"Record references are retained.")));
+ limits.append(node("p","asset-muted","Currency policy: "+safe(report.methodology?.currency_policy,"No cross-currency aggregation.")));
+ limits.append(node("p","asset-muted","Exposure policy: "+safe(report.methodology?.exposure_policy,"Amounts are not guaranteed recoverable cash.")));
+ limits.append(node("p","asset-muted","Verification policy: "+safe(report.methodology?.verification_policy,"All findings require human review.")));
+ limits.append(node("p","asset-muted","Source payload SHA-256: "+safe(report.source_payload_sha256,"not recorded")));
+}
 function renderAsset(asset){
  if(!result)return;
  result.replaceChildren();result.hidden=false;if(empty)empty.hidden=true;if(refine)refine.hidden=false;
@@ -132,6 +172,7 @@ function renderAsset(asset){
  result.append(node("p","asset-purpose",safe(asset.purpose,"No purpose was recorded.")));
  const interpretation=asset.interpretation||{},operational=interpretation.operational_state||{};
  addWebsiteReport(result,interpretation.website_intelligence||operational.website_intelligence);
+ addCommercialAssurance(result,interpretation.commercial_assurance||operational.commercial_assurance);
  const note=node("div","model-note");
  note.append(node("span","eyebrow","NODUS INTERPRETATION · "+safe(interpretation.mode,"not reported").replaceAll("_"," ").toUpperCase()));
  note.append(node("p",null,safe(interpretation.problem_summary,"No interpretation was returned.")));
@@ -139,10 +180,11 @@ function renderAsset(asset){
  result.append(note);
  const inferenceStatus=safe(interpretation.inference_status||operational.inference_status,"unknown").toLowerCase();
  const inferenceCode=safe(interpretation.inference_error_code||operational.inference_error_code,"provider_error");
- const statusPanel=node("div","model-status "+(inferenceStatus==="available"?"model-available":"model-unavailable"));
+ const statusPanel=node("div","model-status "+(inferenceStatus==="available"?"model-available":inferenceStatus==="not_required"?"model-not-required":"model-unavailable"));
  statusPanel.append(node("span","eyebrow","MODEL INFERENCE · "+inferenceStatus.replaceAll("_"," ").toUpperCase()));
  let statusMessage="Model inference availability was not established. No model-driven extraction or specialist work is claimed.";
- if(inferenceStatus==="available")statusMessage="The model returned a valid interpretation. Extracted business facts still require independent verification.";
+ if(inferenceStatus==="not_required")statusMessage="This capability runs on NODUS-owned deterministic code. No external model was required or called.";
+ else if(inferenceStatus==="available")statusMessage="The model returned a valid interpretation. Extracted business facts still require independent verification.";
  else if(inferenceStatus==="unavailable"&&inferenceCode==="4006")statusMessage="The provider reports that its daily free allocation is exhausted (error 4006). NODUS ran deterministic checks only; model extraction and specialist inference did not run.";
  else if(inferenceStatus==="unavailable")statusMessage="Model inference is unavailable (provider error "+inferenceCode+"). NODUS ran deterministic checks only; model extraction and specialist inference did not run.";
  else if(inferenceStatus==="disabled")statusMessage="Model inference is disabled in this environment. Deterministic checks only.";
@@ -245,13 +287,22 @@ form?.addEventListener("submit",async event=>{
  if(websiteUrl&&objective.length<12){objective="Investigate this website and identify its offer, audience, conversion path and evidence-backed improvements: "+websiteUrl; if(input)input.value=objective;}
  if(objective.length<12){input?.focus();return}
  const evidenceTitle=form.elements.evidence_title?.value.trim()||"",evidenceContent=form.elements.evidence_content?.value.trim()||"";
- if(websiteUrl&&(evidenceTitle||evidenceContent)){showFailure(new Error("Website investigation currently retrieves its own public source pages. Run it separately from pasted source material."));return}
+ const commercialRaw=form.elements.commercial_records_json?.value.trim()||"";
+ if(websiteUrl&&commercialRaw){showFailure(new Error("Choose either a public website URL or structured commercial records for each run."));return}
+ if((websiteUrl||commercialRaw)&&(evidenceTitle||evidenceContent)){showFailure(new Error("Run website or structured-record analysis separately from pasted free-text evidence."));return}
  if((evidenceTitle||evidenceContent)&&(!evidenceTitle||evidenceContent.length<20)){showFailure(new Error("Source material needs a name and at least 20 characters of text."));return}
+ if(commercialRaw&&objective.length<12){objective="Assess the supplied invoices, payments, contracts and commitments for commercial exceptions and verification requirements.";if(input)input.value=objective;}
  if(submit){submit.disabled=true;submit.textContent="NODUS is working…"}
  setState("PROCESSING");setResultState("PROCESSING");
  try{
   let data;
-  if(websiteUrl){
+  if(commercialRaw){
+   let records;
+   try{records=JSON.parse(commercialRaw)}catch{throw new Error("Structured commercial records must be valid JSON.");}
+   if(!records||typeof records!=="object"||Array.isArray(records))throw new Error("Provide a JSON object containing invoices, payments, contracts and commitments arrays.");
+   setState("RUNNING COMMERCIAL ASSURANCE");setResultState("MODEL-FREE ANALYSIS");
+   data=await request("/api/commercial-assurance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...records,objective})});
+  }else if(websiteUrl){
    setState("RETRIEVING PUBLIC PAGES");setResultState("RETRIEVING");
    data=await request("/api/website/intelligence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:websiteUrl,objective,context:context?.value.trim()||""})});
   }else{
