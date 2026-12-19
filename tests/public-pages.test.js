@@ -138,17 +138,18 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
 
 test("production monitor checks the NODUS site and separate live workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
- assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
- assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
- assert.match(workflow,/fetch_page "\/agent\.css"/);
- assert.match(workflow,/fetch_page "\/agent\.js"/);
- assert.match(workflow,/fetch_page "\/research\.html"/);
- assert.match(workflow,/fetch_page "\/contact"/);
- assert.match(workflow,/api\/public\/work|api\/demo\/specialists/);
+ assert.match(workflow,/fetch_page "\\/" \/tmp\/nodus-monitor\/home\\.html/);
+ assert.match(workflow,/fetch_page "\\/work" \/tmp\/nodus-monitor\/work\\.html/);
+ assert.match(workflow,/fetch_page "\\/micro-work\\.css"/);
+ assert.match(workflow,/fetch_page "\\/micro-work\\.js"/);
+ assert.match(workflow,/fetch_page "\\/contact"/);
  assert.match(workflow,/NODUS — Intelligence for work that matters/);
- assert.match(workflow,/central coordinator/);
- assert.match(workflow,/productionDeploymentVerified/);
- assert.match(workflow,/specialistOrchestration/);
+ assert.match(workflow,/NODUS \/ INTELLIGENCE/);
+ assert.match(workflow,/guestSessionAssetPersistence/);
+ assert.match(workflow,/publicGuestWorkbench/);
+ assert.match(workflow,/public-intelligence-available/);
+ assert.match(workflow,/api\/demo\/specialists/);
+ assert.match(workflow,/human_review_required/);
 });
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
  for(const file of ["privacy.html","terms.html"]){const html=await read(file);assert.match(html,/DRAFT — NOT LEGALLY REVIEWED/);assert.match(html,/must be reviewed|must be completed|working draft/i);}
