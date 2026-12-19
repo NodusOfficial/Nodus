@@ -12,7 +12,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- assert.match(home,/<title>NODUS — Business Intelligence &amp; Execution/);
+ assert.match(home,/<title>Vishn AI — Business Operations Intelligence/);
  assert.match(home,/BUSINESS OPERATING INTELLIGENCE/);
  assert.match(home,/href="\/work"/);
  assert.match(home,/href="\/research.html"/);
