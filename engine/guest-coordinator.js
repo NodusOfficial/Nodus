@@ -35,12 +35,13 @@ function evidenceCorpus(evidence) {
 
 function exactQuote(quote, corpus) {
   const q = text(quote, 400);
-  if (q.length < 4) return false;
+  if (q.length < 2) return false;
   return corpus.items.some(item => item.content.includes(q));
 }
 
 function extractField(item, field, corpus, max = 240) {
-  const value = text(item?.value, max);
+  const rawValue = item?.value;
+  const value = typeof rawValue === "number" && Number.isFinite(rawValue) ? String(rawValue) : text(rawValue, max);
   const quote = text(item?.source_quote, 400);
   if (!value || !exactQuote(quote, corpus) || !quote.toLocaleLowerCase().includes(value.toLocaleLowerCase())) return null;
   return { value, evidence_id: corpus.items.find(source => source.content.includes(quote))?.id || null, quote, status: "model_extracted_unverified" };
@@ -89,7 +90,7 @@ async function extractRecords(AI, model, objective, context, evidence) {
       }
       if (!found) continue;
       if (key === "deal_value") {
-        const numeric = Number(found.value.replace(/[, ]/g, ""));
+        const numeric = Number(found.value.replace(/[^0-9.-]/g, ""));
         if (!Number.isFinite(numeric) || numeric < 0 || !/\\d/.test(found.quote)) continue;
         fields.deal_value = numeric;
       } else if (key === "next_follow_up_at" || key === "last_contacted_at") {
