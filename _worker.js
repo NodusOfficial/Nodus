@@ -248,7 +248,26 @@ async function handleApi(request, env) {
   const path = url.pathname;
   const method = request.method;
   const db = database(env);
-  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);
+  const retiredModelPaths = new Set([
+    "/api/briefings/analyse",
+    "/api/public/work",
+    "/api/demo/operating-cycle",
+    "/api/demo/specialists",
+    "/api/agent",
+    "/api/agent/plan",
+    "/api/agent/sales",
+    "/api/agent/analyse-data",
+    "/api/customer/sales/agent/run",
+    "/api/customer/sales/agent/operate",
+    "/api/customer/sales/agent/orchestrate"
+  ]);
+  if (method === "POST" && retiredModelPaths.has(path)) {
+    return json({
+      ok: false,
+      code: "EXTERNAL_MODEL_INFERENCE_RETIRED",
+      error: "This legacy model-dependent endpoint has been retired. Use the model-independent Vishn Operations workbench or specialist orchestration demonstration."
+    }, 410);
+  }
   if(path==="/api/public/assurance-demo"&&method==="GET"){
     const now=new Date(),day=86400000,iso=offset=>new Date(now.getTime()+offset*day).toISOString();
     const result=runCommercialAssurance({workspaceId:"public-synthetic-demonstration",now:now.toISOString(),renewalWindowDays:90,
