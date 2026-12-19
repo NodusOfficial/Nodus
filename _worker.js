@@ -254,7 +254,15 @@ async function handleApi(request, env) {
 
   if (path === "/api/health" && method === "GET") {
     const inferenceReady = Boolean(env.AI && typeof env.AI.run === "function");
-    const publicServiceReady = Boolean(db);
+    let guestSchemaReady = false;
+    if (db) {
+      try {
+        const schema = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('guest_intelligence_sessions','guest_operational_assets','guest_asset_tasks','request_rate_limits')").all();
+        const names = new Set((schema.results || []).map(row => row.name));
+        guestSchemaReady = ["guest_intelligence_sessions","guest_operational_assets","guest_asset_tasks","request_rate_limits"].every(name => names.has(name));
+      } catch { guestSchemaReady = false; }
+    }
+    const publicServiceReady = guestSchemaReady;
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
@@ -273,7 +281,7 @@ async function handleApi(request, env) {
         productionDeploymentVerified,
         publicMicroWork: publicServiceReady,
         publicGuestWorkbench: publicServiceReady,
-        guestSessionAssetPersistence: Boolean(db),
+        guestSessionAssetPersistence: guestSchemaReady,
         guestSessionDurationHours: 2,
         accountRequired: false,
         clientAccessRequired: false,
@@ -287,7 +295,7 @@ async function handleApi(request, env) {
         publicUsageProtection: Boolean(db),
         deterministicWebsiteResearch: true,
         websiteResearchPageLimit: 4,
-        websiteResearchPersistence: Boolean(db),
+        websiteResearchPersistence: guestSchemaReady,
         modelInferenceConfigured: inferenceReady && env.NODUS_GUEST_AI_ENABLED !== "false",
         modelInferenceStatus: "not_probed",
         specialistOrchestrationConfigured: inferenceReady && env.NODUS_GUEST_AI_ENABLED !== "false",
@@ -297,7 +305,7 @@ async function handleApi(request, env) {
       deployment,
       message: publicServiceReady
         ? "The public workbench creates isolated, expiring guest assets and runs deterministic checks. Model-assisted extraction and specialist inference are attempted only when configured; provider availability is reported per asset. Provider quota errors trigger a clearly labelled deterministic fallback. Extracted facts remain unverified. Persistent organisation memory, continuous monitoring, business-system integrations and external execution are not available in this guest session."
-        : "The guest workbench is unavailable until the D1 database is configured."
+        : "The guest workbench is unavailable until its required D1 tables and rate-limit protection are ready."
     });
   }
 
