@@ -66,9 +66,9 @@ jobs:
           const script = await get("/micro-work.js");
           assert((await script.text()).includes("Delete this guest asset"), "Guest asset deletion control is missing");
           const health = await (await get("/api/health")).json();
-          assert(health.status === "public-intelligence-available", "Guest intelligence service is not ready");
+          assert(health.status === "public-workbench-available", "Guest intelligence service is not ready");
           assert(health.capabilities?.guestSessionAssetPersistence === true, "Guest D1 persistence is not ready");
-          assert(health.capabilities?.specialistOrchestration === true, "Workers AI is not configured");
+          assert(health.capabilities?.specialistOrchestrationConfigured === true, "Workers AI binding is not configured");
 
           const createdResponse = await fetch(base + "/api/guest/renewal", {
             method: "POST",
