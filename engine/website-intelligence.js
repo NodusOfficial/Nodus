@@ -216,7 +216,7 @@ function verifyFindingEvidence(finding, pages, failedPages, signals) {
       missing_primary_heading: page.headings.h1.length === 0,
       missing_viewport_metadata: !page.viewport_present,
       no_detected_primary_cta: signals.ctas.length === 0,
-      company_context_page_not_found: !pages.some(item => /\\/(about|company|who-we-are)(\\/|$)/i.test(new URL(item.url).pathname)),
+      company_context_page_not_found: !pages.some(item => \/(about|company|who-we-are)(\/|$)/i.test(new URL(item.url).pathname)),
       pricing_information_not_detected: signals.pricing.length === 0,
       trust_information_not_detected: signals.trust.length === 0
     };
