@@ -1,42 +1,34 @@
-# NODUS
+# Vishn AI
 
-NODUS is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
+Vishn AI researches and builds model-independent computational systems for business operations.
 
-## Public workbench
+## Product
 
-The homepage is the working interface. It supports:
-- Analysis of supplied business or operational material.
-- Faithful summarisation.
-- Comparison of options against explicit criteria.
-- Small, ordered action plans.
-- Extraction of information explicitly present in supplied material.
-- Classification with stated criteria and uncertainty.
+Vishn Operations is an early business-operations intelligence product. The public workbench at /assurance imports CSV exports for leads, invoices, payments, contracts and commitments in the browser. Four deterministic specialists inspect bounded tasks. A central supervisor checks source-record references and produces a coordinated brief and specialist work products.
 
-Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
+The public product path uses deterministic domain logic. It makes no external model calls and does not upload imported files. The separate /agent page demonstrates the same independent orchestration runtime on a fixed synthetic dataset.
 
-## Current boundaries
+## Research
 
-- This release is a bounded task service, not continuous autonomous business monitoring.
-- It does not retain business memory between tasks.
-- It does not connect to a user's CRM, finance system, email or other business software.
-- It does not autonomously send messages, change third-party records or make financial decisions.
-- Model conclusions must be reviewed before consequential use.
-- Failures and unavailable service states must be shown as failures, not successful work.
+- /research — public research index.
+- /research/assurance — Research Note 001: Commercial assurance without a language model.
+- /research/orchestration — Research Note 002: Coordinating specialist work without a language model.
 
-## Commercial principle
+These are engineering research notes. They do not establish scientific novelty, live-customer accuracy, commercial impact or superiority over human or model-assisted baselines.
 
-Individual bounded tasks are open to use. Payment is relevant only when NODUS can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
+## Boundaries
+
+- The current product is a local analysis and work-product preparation tool.
+- It does not connect to accounting, banking, email, CRM or ERP systems automatically.
+- It does not change records, initiate payments or contact customers.
+- It does not authenticate bank settlement, contracts or communications.
+- Every proposed action requires human review.
+- The specialist runtime uses explicit deterministic rules; it does not learn new rules from experience.
 
 ## Public pages
 
-- / — live public workbench.
-- /work — the same workbench.
-- /product — explanation of the operating model and current boundaries.
-- /trust — evidence, authority and release boundaries.
-
-## Runtime
-
-- Cloudflare Pages Worker serves the public site and API.
-- /api/public/work performs bounded AI tasks.
-- /api/health reports whether the public task service and its protections are available.
-- The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
+- / — Vishn AI company and research overview.
+- /assurance — Vishn Operations workbench.
+- /agent — coordinated synthetic demonstration.
+- /research — research index.
+- /contact — public GitHub issue channel.

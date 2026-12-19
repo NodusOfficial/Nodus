@@ -78,7 +78,7 @@ function runOpportunityStrategy(leads, now) {
       "Review the cited fields, confirm commercial context and choose an accountable next action.")),
     diagnostics: [], metrics: { opportunities_ranked: ranked.length } };
 }
-function verifyAndCoordinate(outputs, allowedIds) {
+export function verifyAndCoordinate(outputs, allowedIds) {
   const checks = [], accepted = [], rejected = [];
   for (const output of outputs) {
     for (const item of output.findings || []) {
@@ -139,11 +139,15 @@ export async function runIndependentOrchestration({ workspaceId, objective, lead
     () => runCommitments(input, at.toISOString()),
     () => runOpportunityStrategy(input.leads, at)
   ];
-  const settled = await Promise.allSettled(jobs.map(job => Promise.resolve().then(job)));
+  const settled = await Promise.allSettled(jobs.map(async job => {
+    const jobStarted = Date.now();
+    const value = await job();
+    return { value, execution_ms: Date.now() - jobStarted };
+  }));
   const steps = settled.map((result,index) => {
     const assignment = assignments[index], ok = result.status === "fulfilled";
-    const output = ok ? result.value : { summary:"Specialist failed; no deliverable was fabricated.", findings:[], diagnostics:[], metrics:{} };
-    return { ...assignment, status:ok?"completed":"failed", model:"deterministic", execution_ms:0,
+    const output = ok ? result.value.value : { summary:"Specialist failed; no deliverable was fabricated.", findings:[], diagnostics:[], metrics:{} };
+    return { ...assignment, status:ok?"completed":"failed", model:"deterministic", execution_ms:ok?result.value.execution_ms:null,
       summary:output.summary, findings:output.findings, diagnostics:output.diagnostics, metrics:output.metrics,
       error:ok?null:text(result.reason?.message || "Specialist failed",300) };
   });

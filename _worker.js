@@ -264,7 +264,7 @@ async function handleApi(request, env) {
   if(path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"Customer billing management is not enabled for manual PayPal.Me access."},410);
 
   if (path === "/api/health" && method === "GET") {
-    const publicServiceReady = Boolean(db && env.AI && typeof env.AI.run === "function");
+    const publicDemoReady = Boolean(db);
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
@@ -276,30 +276,26 @@ async function handleApi(request, env) {
       /^[0-9a-f]{40}$/i.test(String(deployment.commit || "")) &&
       /^https:\/\/(?:[a-z0-9-]+\.)?nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
     return json({
-      service: "nodus-public-intelligence",
-      status: publicServiceReady ? "public-micro-work-available" : "public-service-unavailable",
-      mode: "open-public-micro-work",
+      service: "vishn-operations",
+      status: "public-operations-available",
+      mode: "model-independent-business-operations",
       capabilities: {
         productionDeploymentVerified,
-        publicMicroWork: publicServiceReady,
+        localCsvAnalysis: true,
+        independentSpecialistOrchestration: true,
+        externalModelCalls: false,
         accountRequired: false,
         clientAccessRequired: false,
-        statelessTasks: true,
-        taskTypes: ["analyze","summarize","compare","plan","extract","classify"],
-        maximumInputCharacters: 8000,
+        localFileProcessing: true,
         persistentBusinessMemory: false,
         continuousBusinessMonitoring: false,
         businessSystemIntegrations: false,
         externalActions: false,
-        publicUsageProtection: Boolean(db),
-        specialistOrchestration: publicServiceReady,
-        specialistWorkstreams: 4,
-        specialistModel: env.NODUS_AGENT_MODEL || "@cf/google/gemma-4-26b-a4b-it"
+        publicDemoRateLimitProtection: publicDemoReady,
+        specialistWorkstreams: 4
       },
       deployment,
-      message: publicServiceReady
-        ? "NODUS exposes a rate-limited supervised specialist demonstration on synthetic business data. The customer workspace has a separate authenticated orchestration path. The public demo does not read customer records, retain task data or execute external actions."
-        : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
+      message: "Vishn Operations runs deterministic business specialists and source-reference supervision. Imported workbench files are processed locally. The public orchestration demonstration uses synthetic records. No external model is required."
     });
   }
 

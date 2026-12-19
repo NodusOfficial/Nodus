@@ -17,11 +17,39 @@
       "test_name": "pipeline does not report a missing executor as completed"
     },
     {
-      "id": "sample-labelled",
-      "claim": "Illustrative pipeline data is labelled as sample data and not represented as customer evidence.",
-      "source": "pipeline-check.html",
+      "id": "operations-local-csv",
+      "claim": "Vishn Operations reads selected CSV files locally in the browser and does not transmit file contents.",
+      "source": "assurance.js",
       "test_file": "tests/public-pages.test.js",
-      "test_name": "pipeline check remains browser-only and uses dark styling"
+      "test_name": "Vishn Operations uses local CSV parsing and its model-independent engine"
+    },
+    {
+      "id": "operations-model-free",
+      "claim": "Vishn Operations uses four deterministic specialists and makes no external model calls.",
+      "source": "engine/independent-orchestrator.js",
+      "test_file": "tests/independent-orchestrator.test.js",
+      "test_name": "runs four independent specialists in parallel without model inference"
+    },
+    {
+      "id": "operations-source-verification",
+      "claim": "The central supervisor retains only findings whose source references resolve to supplied records.",
+      "source": "engine/independent-orchestrator.js",
+      "test_file": "tests/independent-orchestrator.test.js",
+      "test_name": "supervisor only retains findings whose source references resolve"
+    },
+    {
+      "id": "operations-demo-roles",
+      "claim": "The public orchestration demonstration displays the four specialist roles implemented by the runtime.",
+      "source": "agent.html",
+      "test_file": "tests/public-pages.test.js",
+      "test_name": "independent orchestration demo maps every specialist to a visible card"
+    },
+    {
+      "id": "operations-synthetic-sample",
+      "claim": "The built-in product sample is explicitly synthetic and is not customer evidence.",
+      "source": "assurance.js",
+      "test_file": "tests/public-pages.test.js",
+      "test_name": "Vishn Operations uses local CSV parsing and its model-independent engine"
     }
   ]
 }

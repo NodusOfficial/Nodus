@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runIndependentOrchestration } from "../engine/independent-orchestrator.js";
+import { runIndependentOrchestration, verifyAndCoordinate } from "../engine/independent-orchestrator.js";
 
 const now = "2026-12-19T12:00:00.000Z";
 function sample() {
@@ -21,6 +21,7 @@ test("runs four independent specialists in parallel without model inference", as
  assert.equal(result.status,"completed");assert.equal(result.model_calls,0);
  assert.equal(result.engine_mode,"model_free_deterministic");assert.equal(result.steps.length,4);
  assert.ok(result.steps.every(step=>step.status==="completed"));
+ assert.ok(result.steps.every(step=>Number.isFinite(step.execution_ms)&&step.execution_ms>=0));
  assert.ok(result.findings.length>=5);assert.ok(result.assets.length>=2);
  assert.ok(result.supervisor.checks.some(item=>item.includes("source reference")));
  assert.equal(result.execution_boundary.external_actions,false);
@@ -48,4 +49,20 @@ test("opportunity ranking is deterministic across repeated runs",async()=>{
  const input={...sample(),now};
  const a=await runIndependentOrchestration(input),b=await runIndependentOrchestration(input);
  assert.deepEqual(a.findings.map(x=>[x.id,x.priority_score]),b.findings.map(x=>[x.id,x.priority_score]));
+});
+
+
+test("supervisor rejects a finding whose source record does not resolve",()=>{
+ const output={findings:[{id:"bad-finding",title:"Unsupported",severity:"high",priority_score:70,source_refs:[{record_type:"lead",record_id:"missing",field:"stage"}],proposed_internal_action:"Review"}]};
+ const result=verifyAndCoordinate([output],{lead:new Set(["known-lead"])});
+ assert.equal(result.accepted.length,0);
+ assert.equal(result.rejected.length,1);
+ assert.equal(result.rejected[0].finding_id,"bad-finding");
+});
+
+test("supervisor deduplicates repeated findings by stable finding identifier",()=>{
+ const item={id:"same-finding",title:"Repeated",severity:"medium",priority_score:40,source_refs:[{record_type:"lead",record_id:"lead-1",field:"stage"}],proposed_internal_action:"Review"};
+ const result=verifyAndCoordinate([{findings:[item]},{findings:[{...item,summary:"Duplicate copy"}]}],{lead:new Set(["lead-1"])});
+ assert.equal(result.accepted.length,1);
+ assert.equal(result.accepted[0].id,"same-finding");
 });
