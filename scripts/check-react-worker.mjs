@@ -36,7 +36,30 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
-if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
+if (html.includes("<title>Vishn AI — Intelligence for business operations</title>")) {
+  for (const path of ["vishn.css", "vishn.js", "research.html", "operations.html", "operations.css", "operations.js", "sample-business.json", "engine/commercial-assurance.js", "engine/operations-intelligence.js"]) {
+    if (typeof assets[path] !== "string" || assets[path].length === 0) throw new Error("Vishn AI asset is missing from Worker manifest: " + path);
+  }
+  if (routes["/operations"] !== "operations.html" || routes["/operations.html"] !== "operations.html" || routes["/work"] !== "operations.html") {
+    throw new Error("Vishn Operations entry routes are not mapped to the product.");
+  }
+  const product = assets["operations.html"];
+  const productScript = assets["operations.js"];
+  const sample = JSON.parse(assets["sample-business.json"]);
+  if (!product.includes('id="dataset-file"') || !product.includes('id="run-analysis"') || !product.includes('id="export-report"')) {
+    throw new Error("Vishn Operations is missing dataset import, analysis or report export controls.");
+  }
+  if (!productScript.includes('import { runOperationsIntelligence }') || /Workers AI|env\.AI|api\/chat/i.test(productScript)) {
+    throw new Error("Vishn Operations must call its own model-independent engine without a model-provider route.");
+  }
+  if (!Array.isArray(sample.invoices) || !Array.isArray(sample.payments) || !Array.isArray(sample.contracts) || !Array.isArray(sample.commitments)) {
+    throw new Error("Synthetic sample dataset is incomplete.");
+  }
+  if (!assets["research.html"].includes("RESULTS PENDING") || !assets["research.html"].includes("PROTOCOL REGISTERED")) {
+    throw new Error("Research page must distinguish registered protocols from published results.");
+  }
+  console.log("Verified Vishn AI public site, research section and local model-independent Operations product.");
+} else if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
   for (const path of ["uno-public.css", "uno-public.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`NODUS Uno homepage asset is missing from Worker manifest: ${path}`);
