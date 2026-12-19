@@ -14,7 +14,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.match(home,/<title>NODUS — Website intelligence built on evidence/);
  assert.match(home,/NODUS \/ WEBSITE INTELLIGENCE/);
- assert.match(home,/href="\/use"/);
+ assert.match(home,/href="#investigate"/);
  assert.match(home,/href="\/use"/);
  assert.match(home,/Independence must be earned/);
  assert.match(home,/No model required/);
