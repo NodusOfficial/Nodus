@@ -6,7 +6,7 @@ Vishn AI researches and builds model-independent computational systems for busin
 
 Vishn Operations is an early business-operations intelligence product. The public workbench at /assurance imports CSV exports for leads, invoices, payments, contracts and commitments in the browser. Four deterministic specialists inspect bounded tasks. A central supervisor checks source-record references and produces a coordinated brief and specialist work products.
 
-The public product path uses deterministic domain logic. It makes no external model calls and does not upload imported files. The separate /agent page demonstrates the same independent orchestration runtime on a fixed synthetic dataset.
+The public product path uses deterministic domain logic. It makes no external model calls and does not upload imported files. The deployment has no Workers AI binding; legacy model-dependent endpoints return HTTP 410 before inference. The separate /agent page demonstrates the same independent orchestration runtime on a fixed synthetic dataset.
 
 ## Research
 
