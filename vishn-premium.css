@@ -1,0 +1,50 @@
+/* Vishn AI — shared premium finish. Keep the product surfaces quiet, legible and evidence-first. */
+:root{
+  --nodus-ink:#f1f2ef;
+  --nodus-muted:#a7adb5;
+  --nodus-dim:#737e89;
+  --nodus-bg:#090b0e;
+  --nodus-surface:#10151b;
+  --nodus-line:rgba(218,224,230,.12);
+  --nodus-accent:#c9ad7b;
+  --nodus-accent-soft:#e1cba5;
+  --nodus-ease:cubic-bezier(.22,1,.36,1);
+}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation: nodus-page-out .14s ease-in both}
+::view-transition-new(root){animation: nodus-page-in .28s cubic-bezier(.22,1,.36,1) both}
+@keyframes nodus-page-out{to{opacity:0;transform:translateY(-4px)}}
+@keyframes nodus-page-in{from{opacity:0;transform:translateY(8px)}}
+body{color:var(--nodus-ink);text-rendering:optimizeLegibility}
+::selection{background:rgba(201,173,123,.3);color:#fff}
+:focus-visible{outline:2px solid var(--nodus-accent-soft);outline-offset:4px}
+a,button{ -webkit-tap-highlight-color:transparent }
+button:disabled{cursor:wait}
+.site-header,.top,.nav,.nav-wrap{transition:background .28s ease,border-color .28s ease,box-shadow .28s ease}
+.site-header.scrolled,.site-header.sc-scrolled{background:rgba(9,11,14,.94);border-color:var(--nodus-line);box-shadow:0 12px 36px rgba(0,0,0,.2)}
+.brand img,.frame-brand img{object-fit:contain}
+.button,.button-gold,.button-primary{transition:background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease}
+.button:hover,.button-gold:hover,.button-primary:hover{transform:translateY(-1px)}
+.button:active,.button-gold:active,.button-primary:active{transform:translateY(0) scale(.985)}
+.cap-card,.content-card,.signal-card,.metric,.panel,.feature-card,.demo-card,.integration-card,.method-grid article{transition:border-color .25s ease,background .25s ease,box-shadow .25s ease}
+.cap-card:hover,.content-card:hover,.signal-card:hover,.feature-card:hover,.integration-card:hover,.method-grid article:hover{border-color:rgba(201,173,123,.32)}
+.page-hero h1,.hero h1,.section-head h2{ text-wrap:balance }
+p{ text-wrap:pretty }
+img,svg,video,canvas{max-width:100%}
+.progress-line,.progress,.sc-progress{pointer-events:none}
+.premium-reveal{opacity:1;transform:none}
+.premium-motion-ready .premium-reveal{animation:nodus-reveal .72s var(--nodus-ease) both}
+.premium-motion-ready .premium-reveal:nth-child(2){animation-delay:70ms}
+.premium-motion-ready .premium-reveal:nth-child(3){animation-delay:130ms}
+.premium-motion-ready .premium-reveal:nth-child(4){animation-delay:190ms}
+@keyframes nodus-reveal{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+ .premium-motion-ready .premium-reveal{opacity:1;transform:none;animation:none}
+}
+@media(max-width:760px){
+ .nav-inner,.wrap,.container{max-width:100%}
+ .button:hover,.button-gold:hover,.button-primary:hover{transform:none}
+}
