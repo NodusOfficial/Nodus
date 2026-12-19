@@ -195,7 +195,7 @@ async function analyseWorkspace(db, workspaceId, now) {
     deterministic_review: review,
     strategic_analysis: null,
     decision_intelligence: {
-      engine: "NODUS decision intelligence",
+      engine: "Vishn AI decision intelligence",
       candidate_count: decisionOptions.length,
       total_verified_proposals: review.proposals.length,
       coverage: "top 10 verified proposals by deterministic source priority",
@@ -212,7 +212,7 @@ async function analyseWorkspace(db, workspaceId, now) {
   report.automation = {
     tasks_created_or_refreshed: tasksCreated,
     tasks_auto_resolved: tasksAutoResolved,
-    automatic_resolution_policy: "Only NODUS-generated open tasks are resolved when their source condition is absent from a complete workspace input window. User-created tasks are untouched. Previously auto-resolved tasks reopen if the condition returns."
+    automatic_resolution_policy: "Only Vishn AI-generated open tasks are resolved when their source condition is absent from a complete workspace input window. User-created tasks are untouched. Previously auto-resolved tasks reopen if the condition returns."
   };
   report.verification = verification;
   const runId = crypto.randomUUID();
@@ -274,9 +274,9 @@ export async function runScheduledSalesAgent(env, now = new Date()) {
 export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(runScheduledSalesAgent(env).then(result => {
-      console.log("NODUS scheduled sales agent", JSON.stringify(result));
+      console.log("Vishn AI scheduled sales agent", JSON.stringify(result));
     }).catch(error => {
-      console.error("NODUS scheduled sales agent failed", String(error?.message || error));
+      console.error("Vishn AI scheduled sales agent failed", String(error?.message || error));
     }));
   }
 };

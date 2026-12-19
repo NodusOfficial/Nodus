@@ -7,9 +7,9 @@ fn main() {
         .setup(|app| {
             let url = "https://nodus-official.pages.dev/customer.html"
                 .parse()
-                .expect("valid NODUS workspace URL");
-            WebviewWindowBuilder::new(app, "nodus-workspace", WebviewUrl::External(url))
-                .title("NODUS — Sales Operations")
+                .expect("valid Vishn AI workspace URL");
+            WebviewWindowBuilder::new(app, "vishn-workspace", WebviewUrl::External(url))
+                .title("Vishn AI — Business Operations")
                 .inner_size(1440.0, 920.0)
                 .min_inner_size(960.0, 640.0)
                 .resizable(true)
@@ -18,5 +18,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("NODUS desktop runtime failed");
+        .expect("Vishn AI desktop runtime failed");
 }

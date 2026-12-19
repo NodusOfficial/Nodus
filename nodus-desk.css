@@ -1,4 +1,4 @@
-/* NODUS Operations Desk — Claude-like workspace interaction, original NODUS identity. */
+/* Vishn AI Operations Desk — Claude-like workspace interaction, original Vishn AI identity. */
 :root{--desk-bg:#11120f;--desk-side:#171813;--desk-panel:#1c1d18;--desk-line:#34352d;--desk-ink:#eeeade;--desk-muted:#a7a493;--desk-accent:#c6aa72}
 html{scroll-padding-top:88px}
 body{background:var(--desk-bg);color:var(--desk-ink)}

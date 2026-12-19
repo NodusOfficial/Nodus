@@ -10,7 +10,7 @@ const FIELD_ALLOWLIST = new Set([
   "recorded_value","outcome_occurred_at","verification_status"
 ]);
 
-// These are internal capabilities of one NODUS operating system, not independent
+// These are internal capabilities of one Vishn AI operating system, not independent
 // products. Central Intelligence selects only the workstreams justified by evidence.
 const WORKSTREAMS = [
   {
@@ -389,6 +389,7 @@ export async function runNodusOperatingCycle({ objective, workspaceId, leads=[],
     ], human_review_required: true }
   };
 }
+export const runVishnOperatingCycle = runNodusOperatingCycle;
 export const runSpecialistTeam = runNodusOperatingCycle;
 export const nodusWorkstreamRegistry = WORKSTREAMS.map(({key,title,purpose,assetTypes})=>({key,title,purpose,assetTypes}));
 export const specialistAgentRegistry = nodusWorkstreamRegistry;

@@ -11,4 +11,4 @@ const workerPattern=/(worker\\s*:\\s*defineWorker\\(\\s*\\{)/;
 if(!workerPattern.test(source))throw new Error("Could not find worker: defineWorker({...}) in cloudflare.config.ts.");
 source=source.replace(workerPattern,'$1\\n    triggers: [triggers.scheduled({ schedule: "*/15 * * * *" })],');
 writeFileSync(configPath,source);
-console.log("Configured a 15-minute Cloudflare Cron Trigger for NODUS.");
+console.log("Configured a 15-minute Cloudflare Cron Trigger for Vishn AI.");

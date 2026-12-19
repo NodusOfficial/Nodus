@@ -1,6 +1,6 @@
-# NODUS product thesis
+# Vishn AI product thesis
 
-NODUS is a platform-independent business operating intelligence and supervised execution system. It maintains structured operating context, ingests business data, detects what needs attention, recommends evidence-backed decisions, coordinates work and executes approved internal or connected actions with an auditable record.
+Vishn AI is a platform-independent business operating intelligence and supervised execution system. It maintains structured operating context, ingests business data, detects what needs attention, recommends evidence-backed decisions, coordinates work and executes approved internal or connected actions with an auditable record.
 
 ## Ambition
 
@@ -8,7 +8,7 @@ Build toward a category-defining business operating system. A billion-dollar val
 
 ## Platform scope
 
-NODUS is not a Shopify product, CRM clone, chatbot or dashboard. It is a common operating layer that can support multiple business functions:
+Vishn AI is not a Shopify product, CRM clone, chatbot or dashboard. It is a common operating layer that can support multiple business functions:
 - Revenue and sales operations
 - Customer/account operations
 - Project and delivery operations

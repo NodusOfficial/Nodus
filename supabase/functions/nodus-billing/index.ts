@@ -105,7 +105,7 @@ async function checkout(req: Request) {
     custom_id: orgId,
     subscriber: claims.email ? { email_address: claims.email } : undefined,
     application_context: {
-      brand_name: "NODUS",
+      brand_name: "Vishn AI",
       locale: "en-US",
       user_action: "SUBSCRIBE_NOW",
       shipping_preference: "NO_SHIPPING",
@@ -129,7 +129,7 @@ async function checkout(req: Request) {
     provider_payload: { status: created.status || "APPROVAL_PENDING" },
   });
   if (insertError) {
-    try { await paypalRequest("/v1/billing/subscriptions/" + encodeURIComponent(created.id) + "/cancel", token, "POST", { reason: "NODUS could not persist the subscription request" }); } catch { /* provider cancellation is best-effort */ }
+    try { await paypalRequest("/v1/billing/subscriptions/" + encodeURIComponent(created.id) + "/cancel", token, "POST", { reason: "Vishn AI could not persist the subscription request" }); } catch { /* provider cancellation is best-effort */ }
     throw new Error("Could not persist the subscription request.");
   }
   const { error: orgUpdateError } = await admin.from("organizations").update({ access_status: "pending_payment" }).eq("id", orgId);
@@ -276,7 +276,7 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Unknown billing operation." }, 404);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected billing error";
-    console.error("NODUS billing error:", message);
+    console.error("Vishn AI billing error:", message);
     const status = /authentication required|invalid or expired session/i.test(message) ? 401 : 503;
     return reply({ error: message }, status);
   }

@@ -17,7 +17,7 @@ test("React experience uses official React Bits components and a single dark the
   assert.match(style, /prefers-reduced-motion/);
 });
 
-test("React homepage preserves existing NODUS destinations and key product boundaries", async () => {
+test("React homepage preserves existing Vishn AI destinations and key product boundaries", async () => {
   const app = await read("react-site/src/App.jsx");
   for (const route of ["/work", "/product", "/intelligence-system", "/trust", "/work-products", "/docs", "/contact"]) {
     assert.ok(app.includes(route), "missing route " + route);
@@ -27,7 +27,7 @@ test("React homepage preserves existing NODUS destinations and key product bound
   }
 });
 
-test("Cloudflare build serves the NODUS product site and a separate live workbench", async () => {
+test("Cloudflare build serves the Vishn AI product site and a separate live workbench", async () => {
   const build = await read("scripts/build-worker.mjs");
   const home = await read("index.html");
   assert.doesNotMatch(build, /assets\["index\.html"\] = assets\["micro-work\.html"\]/);
@@ -37,8 +37,8 @@ test("Cloudflare build serves the NODUS product site and a separate live workben
   assert.match(build, /nodus-premium\.css/);
   assert.match(build, /nodus-premium\.js/);
   assert.match(build, /"\/work":"micro-work.html"/);
-  assert.match(home, /BUSINESS OPERATING INTELLIGENCE/);
-  assert.match(home, /central coordinator/);
+  assert.match(home, /BUSINESS INTELLIGENCE SYSTEMS/);
+  assert.match(home, /commercial assurance engine/);
   assert.match(build, /uno-public\.css/);
   assert.match(build, /uno-public\.js/);
 });

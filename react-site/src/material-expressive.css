@@ -50,7 +50,7 @@
   --md-sys-color-surface-tint: #b9c2ff;
 }
 
-/* NODUS maps its existing brand accents to semantic Material color roles. */
+/* Vishn AI maps its existing brand accents to semantic Material color roles. */
 :root {
   --page: var(--md-sys-color-surface);
   --surface: var(--md-sys-color-surface-container-lowest);

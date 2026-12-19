@@ -1,8 +1,8 @@
-# NODUS Central Intelligence operating loop
+# Vishn AI Central Intelligence operating loop
 
 ## Purpose
 
-Central Intelligence is the single orchestration boundary for the current NODUS Revenue Operations release. It coordinates deterministic specialist modules and returns one evidence-backed operating decision to the customer workspace.
+Central Intelligence is the single orchestration boundary for the current Vishn AI Revenue Operations release. It coordinates deterministic specialist modules and returns one evidence-backed operating decision to the customer workspace.
 
 It is not a free-form chatbot and does not receive authority to perform external business actions.
 

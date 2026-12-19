@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Script } from "node:vm";
 
-test("NODUS Operations Desk invokes the evidence-led operating cycle and renders reviewable work products", async () => {
+test("Vishn AI Operations Desk invokes the evidence-led operating cycle and renders reviewable work products", async () => {
   const html = await readFile(new URL("../customer-sales.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../nodus-desk.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../nodus-desk.css", import.meta.url), "utf8");
@@ -20,7 +20,7 @@ test("NODUS Operations Desk invokes the evidence-led operating cycle and renders
   assert.ok(js.includes("/api/customer/sales/agent/assets"));
   assert.ok(js.includes("data.completed_workstreams"));
   assert.ok(js.includes("detail.assets"));
-  assert.ok(js.includes("Run NODUS operating cycle"));
+  assert.ok(js.includes("Run Vishn AI operating cycle"));
   assert.ok(js.includes("Accept draft"));
   assert.ok(js.includes("Conversation history is not saved"));
   assert.ok(js.includes("does not generate customer messages or change external systems"));

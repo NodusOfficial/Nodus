@@ -117,7 +117,7 @@ export async function handleGuestRenewal(request,env){
  if(origin){try{if(new URL(origin).host!==new URL(request.url).host)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
  const db=env.LEADS_DB||env.NODUS_DB;if(!db)return json({error:"Guest intelligence is temporarily unavailable"},503);
  if(request.method==="GET"){try{return await readGuestAsset(request,db)}catch{return json({error:"Guest asset could not be loaded"},503)}}
- if(request.method==="PATCH"){try{return await updateGuestAsset(request,db)}catch(error){console.error("NODUS guest asset update failed",String(error?.message||error).slice(0,180));return json({error:"Guest asset update failed"},503)}}
+ if(request.method==="PATCH"){try{return await updateGuestAsset(request,db)}catch(error){console.error("Vishn AI guest asset update failed",String(error?.message||error).slice(0,180));return json({error:"Guest asset update failed"},503)}}
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return json({error:"Request too large"},413);
  let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}
@@ -154,5 +154,5 @@ export async function handleGuestRenewal(request,env){
    relationships:JSON.parse(saved.relationships_json),operations:JSON.parse(saved.operations_json),history:JSON.parse(saved.history_json),outcomes:JSON.parse(saved.outcomes_json),
    interpretation:JSON.parse(saved.interpretation_json),maintenancePolicyId:saved.maintenance_policy_id,verificationStatus:saved.verification_status,version:saved.version,createdAt:saved.created_at,updatedAt:saved.updated_at,expiresAt:saved.expires_at
   }},201);
- }catch(error){console.error("NODUS guest renewal session failed",String(error?.message||error).slice(0,180));return json({error:"The temporary operational asset could not be saved. No result is being claimed."},503)}
+ }catch(error){console.error("Vishn AI guest renewal session failed",String(error?.message||error).slice(0,180));return json({error:"The temporary operational asset could not be saved. No result is being claimed."},503)}
 }

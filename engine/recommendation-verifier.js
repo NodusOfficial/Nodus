@@ -42,7 +42,7 @@ export function verifySalesProposals({proposals=[],leads=[],activities=[],now=ne
     }else if(active&&proposal.reason==="no_recent_customer_activity"){
       const touch=latestTouch(lead,activities),age=touch?Math.max(0,Math.floor((at.getTime()-touch.at)/86400000)):null;
       condition=age!==null&&age>=Math.max(1,Math.min(90,Number(staleAfterDays)||7));
-      challenge="Could a customer interaction have occurred outside the records supplied to NODUS?";expectedOutcome="Confirm whether contact occurred outside NODUS. If no interaction occurred, verify that the opportunity is still active before deciding on a next step.";
+      challenge="Could a customer interaction have occurred outside the records supplied to Vishn AI?";expectedOutcome="Confirm whether contact occurred outside Vishn AI. If no interaction occurred, verify that the opportunity is still active before deciding on a next step.";
       observed={last_customer_touch:touch?new Date(touch.at).toISOString():null,days_since_touch:age};
       confidence=condition?(touch.source.endsWith("_fallback")?80:95):0;sourceRefs=touch?[touch.source]:[];
       if(touch?.activity_id)sourceRefs.push("customer_sales_activities.id:"+touch.activity_id);

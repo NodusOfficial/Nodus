@@ -6,10 +6,10 @@ const workspace = await readFile(new URL("../workspace.js", import.meta.url), "u
 const build = await readFile(new URL("../scripts/build-worker.mjs", import.meta.url), "utf8");
 const monitor = await readFile(new URL("../.github/workflows/production-monitor.yml", import.meta.url), "utf8");
 
-test("Control & Assurance is presented as an integrated NODUS capability", () => {
-  assert.match(workspace, /NODUS Control &amp; Assurance governs proposals/);
-  assert.match(workspace, /Proposals assessed by NODUS will appear here/);
-  assert.match(workspace, /NODUS policy saved/);
+test("Control & Assurance is presented as an integrated Vishn AI capability", () => {
+  assert.match(workspace, /Vishn AI Control &amp; Assurance governs proposals/);
+  assert.match(workspace, /Proposals assessed by Vishn AI will appear here/);
+  assert.match(workspace, /Vishn AI policy saved/);
   assert.doesNotMatch(workspace, /Aurelis governs proposals|Aurelis evaluates proposals|Proposals assessed by Aurelis/);
 });
 
@@ -21,8 +21,9 @@ test("the authenticated control workspace remains reachable in the Pages Worker"
 
 test("production smoke monitor checks the coordinated intelligence workbench", () => {
   assert.match(monitor, /fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
-  assert.match(monitor, /Run coordinated analysis/);
-  assert.match(monitor, /api\/demo\/specialists/);
+  assert.ok(monitor.includes('fetch_page "/assurance" /tmp/nodus-monitor/assurance.html'));
+  assert.match(monitor, /Commercial assurance/);
+  assert.match(monitor, /api\/health/);
 });
 
 test("governance mutations remain server-authorised and execution remains explicit", () => {

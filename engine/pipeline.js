@@ -1,4 +1,4 @@
-// NODUS unified engine — 12-step reasoning and execution pipeline.
+// Vishn AI unified engine — 12-step reasoning and execution pipeline.
 // Steps: understand, retrieve, gather_evidence, constraints, options, compare, select,
 // decompose, execute, verify, record, update_memory. Every step is traced.
 // Model-agnostic: `llm` is an optional injected adapter used for advisory narrative only.

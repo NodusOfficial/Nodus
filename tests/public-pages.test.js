@@ -7,7 +7,7 @@ import { dirname, resolve } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>readFile(resolve(root,path),"utf8");
 
-test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
+test("the Vishn AI homepage provides a live bounded intelligence entry",async()=>{
  const page=await read("index.html");
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
@@ -30,8 +30,8 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/mailto:dhairytopia@gmail.com/);
  assert.ok(page.includes('href="/assurance"'));
  assert.match(homeJs,/IntersectionObserver/);
- assert.match(build,/sovreth.css/);
- assert.match(build,/sovreth.js/);
+ assert.match(build,/vishn.css/);
+ assert.match(build,/vishn.js/);
  assert.match(founder,/Founder access token/);
  assert.match(founder,/api\/sales\/leads/);
  assert.match(pilot,/10-BUSINESS-DAY ENGAGEMENT/);
@@ -46,8 +46,8 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(customerImport,/export function parseSalesLeadCsv/);
  assert.match(build,/toString\("base64"\)/);
  assert.match(build,/research.html/);
- assert.match(build,/sovreth.css/);
- assert.match(build,/sovreth.js/);
+ assert.match(build,/vishn.css/);
+ assert.match(build,/vishn.js/);
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
@@ -70,7 +70,7 @@ test("the contact page submits to the real lead endpoint",async()=>{
  const page=await read("contact.html");
  const script=await read("nodus-site.js");
  const build=await read("scripts/build-worker.mjs");
- assert.ok(page.includes("<title>NODUS — Business enquiry</title>"));
+ assert.ok(page.includes("<title>Vishn AI — Business enquiry</title>"));
  assert.match(page,/id="lead-form"/);
  assert.match(page,/name="email"/);
  assert.match(page,/name="company"/);
@@ -115,7 +115,7 @@ test("public intelligence endpoint is real, bounded and stateless",async()=>{
  assert.match(js,/No successful result is being claimed/);
 });
 
-test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
+test("the public asset manifest keeps only the pages needed to explain and use Vishn AI",async()=>{
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"customer.html"','"customer-sales.html"','"customer-sales-import.js"','"customer-sales-import-loader.js"','"customer-workspace.css"','"customer-workspace-ui.js"','"customers.html"','"sales.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
  for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
@@ -140,7 +140,7 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
  assert.match(js,/analyzeSalesPipeline/);
 });
 
-test("production monitor checks the NODUS site and separate live workbench",async()=>{
+test("production monitor checks the Vishn AI site and separate live workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
  assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
  assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);

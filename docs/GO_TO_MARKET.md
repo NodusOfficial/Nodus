@@ -1,4 +1,4 @@
-# NODUS go-to-market
+# Vishn AI go-to-market
 
 ## Commercial objective
 
@@ -18,19 +18,19 @@ This profile is a commercial hypothesis, not a claim of validated market demand.
 
 ## The expensive problem
 
-Pipeline records become unreliable when customer interaction dates, next actions, stage changes and business context are fragmented. The cost can include delayed review, unworked records, incomplete qualification information and weak management visibility. NODUS identifies and organises these recorded operational gaps; it does not infer buyer intent or promise revenue recovery.
+Pipeline records become unreliable when customer interaction dates, next actions, stage changes and business context are fragmented. The cost can include delayed review, unworked records, incomplete qualification information and weak management visibility. Vishn AI identifies and organises these recorded operational gaps; it does not infer buyer intent or promise revenue recovery.
 
 ## Initial offer: Sales Operations Pilot
 
 The initial engagement is a bounded software pilot. Onboarding is operator-assisted; recurring value must come from the product's workspace analysis and internal task tracking, not an open-ended consulting service. It includes:
 1. A baseline review of an authorised, minimised pipeline sample.
 2. An evidence-linked register of opportunities with no recent customer interaction recorded, overdue follow-ups and missing next steps.
-3. Missing qualification information and operational review priorities. NODUS does not infer fit or intent from missing fields.
+3. Missing qualification information and operational review priorities. Vishn AI does not infer fit or intent from missing fields.
 4. Internal follow-up tasks and evidence-backed operator action briefs. Customer-facing messages remain the customer's responsibility.
 5. A recurring workspace review of overdue follow-ups, activity gaps and unresolved internal tasks.
 6. A review of completed work, unresolved exceptions and measurable changes.
 
-Clearly label software-generated analysis and human-assisted work. External messages are not sent by NODUS in the current release. No CRM, email, WhatsApp or calendar integration is implied.
+Clearly label software-generated analysis and human-assisted work. External messages are not sent by Vishn AI in the current release. No CRM, email, WhatsApp or calendar integration is implied.
 
 ## Acquisition system
 
@@ -70,7 +70,7 @@ Defer engagements that require unsupported integrations, unapproved access to cu
 
 ## Commercial engagement and access
 
-NODUS publishes no fixed public prices or checkout. Scope and commercial terms are agreed privately. Payment is arranged and independently confirmed outside the website through the agreed channel by an authorised operator. The operator then grants a time-bounded entitlement in `/customers.html`. The system creates a unique, single-use 72-hour invitation tied to the customer's approved business email. The invitation is an activation credential, not proof of payment. The operator can suspend an individual workspace. Payment and renewal verification remain manual. The offer must define scope, deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
+Vishn AI publishes no fixed public prices or checkout. Scope and commercial terms are agreed privately. Payment is arranged and independently confirmed outside the website through the agreed channel by an authorised operator. The operator then grants a time-bounded entitlement in `/customers.html`. The system creates a unique, single-use 72-hour invitation tied to the customer's approved business email. The invitation is an activation credential, not proof of payment. The operator can suspend an individual workspace. Payment and renewal verification remain manual. The offer must define scope, deliverables and a review date; do not promise autonomous external actions or guaranteed revenue outcomes.
 
 
 ## Measurement
@@ -95,4 +95,4 @@ A customer should receive a recurring operating result, not a recurring login pr
 
 ## Competitive distinction
 
-NODUS is not positioned as a replacement CRM or a generic conversational AI. It is a supervised sales-operations layer that turns authorised pipeline records into evidence-linked priorities, internal work and reviewable operating reports. The distinction must be demonstrated in the customer's own workflow, not asserted through marketing language.
+Vishn AI is not positioned as a replacement CRM or a generic conversational AI. It is a supervised sales-operations layer that turns authorised pipeline records into evidence-linked priorities, internal work and reviewable operating reports. The distinction must be demonstrated in the customer's own workflow, not asserted through marketing language.

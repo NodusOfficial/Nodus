@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","research.html","assurance.html","assurance.css","assurance.js","engine/commercial-assurance.js","engine/independent-orchestrator.js","sovreth.css","sovreth.js","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","agent.css","agent.js","research-orchestration.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","research.html","assurance.html","assurance.css","assurance.js","engine/commercial-assurance.js","engine/independent-orchestrator.js","sovreth.css","sovreth.js","vishn.css","vishn.js","assets/vishn-mark.svg","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","agent.css","agent.js","research-orchestration.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
   "desktop-download.html",
@@ -11,11 +11,11 @@ const paths = [
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
 // Use the exact supplied PNG mark everywhere. Do not substitute a recreated SVG or lockup.
-const suppliedLogo = `data:image/png;base64,${(await readFile("assets/nodus-logo.png")).toString("base64")}`;
+const suppliedLogo = `data:image/png;base64,${(await readFile("assets/vishn-mark.svg")).toString("base64")}`;
 for (const [path, content] of Object.entries(assets)) {
   if (/\.(html|css|js)$/.test(path)) {
     assets[path] = content
-      .replaceAll("/assets/nodus-logo.png", suppliedLogo)
+      .replaceAll("/assets/vishn-mark.svg", suppliedLogo)
       .replaceAll("/assets/nodus-mark.svg", suppliedLogo)
       .replaceAll("/nodus-mark.svg", suppliedLogo)
       .replaceAll("/nodus-lockup.svg", suppliedLogo)
@@ -101,4 +101,4 @@ const routeMapPattern = /const routeAssets = \{[^}]*\};/;
 if (!routeMapPattern.test(worker)) throw new Error("Expected routeAssets declaration was not found");
 worker = worker.replace(routeMapPattern, newRoutes);
 await writeFile(workerPath, worker);
-console.log("Embedded " + paths.length + " NODUS static assets into _worker.js");
+console.log("Embedded " + paths.length + " Vishn AI static assets into _worker.js");

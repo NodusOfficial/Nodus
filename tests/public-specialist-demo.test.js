@@ -38,7 +38,7 @@ async function call(env,ip){
  return {response,data};
 }
 
-test("public live demo selects evidence-relevant NODUS workstreams on synthetic data and enforces shared rate limits",async()=>{
+test("public live demo selects evidence-relevant Vishn AI workstreams on synthetic data and enforces shared rate limits",async()=>{
  const setup=await environment();const {sqlite,env}=setup;
  try{
   const first=await call(env,"198.51.100.11");

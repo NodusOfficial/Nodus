@@ -1,4 +1,4 @@
-import { runNodusOperatingCycle, nodusWorkstreamRegistry } from "./specialist-agents.js";
+import { runVishnOperatingCycle, nodusWorkstreamRegistry } from "./specialist-agents.js";
 
 const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const FIELDS = new Set([
@@ -113,7 +113,7 @@ async function runOne({AI,model,step,objective,context,sourceIndex}) {
  */
 export async function runSupervisedAgentTeam({AI,model=DEFAULT_MODEL,objective,workspaceId,leads=[],activities=[],outcomes=[],businessProfile=null,deterministicReview,now=new Date()}={}) {
   if (!AI || typeof AI.run!=="function") throw new Error("A configured inference provider is required for specialist execution");
-  const plan=await runNodusOperatingCycle({objective,workspaceId,leads,activities,outcomes,businessProfile,deterministicReview,now});
+  const plan=await runVishnOperatingCycle({objective,workspaceId,leads,activities,outcomes,businessProfile,deterministicReview,now});
   if (!plan.steps.length) return {...plan,model,engine_mode:"deterministic_no_data",supervisor:{...plan.supervisor,checks:[...(plan.supervisor?.checks||[]),"No model specialist was started because there were no source records."]}};
   const sourceIndex=indexSources(leads,activities,outcomes);
   const context=safeContext(leads,activities,outcomes);

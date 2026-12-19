@@ -1,4 +1,4 @@
-# NODUS public website reconstruction
+# Vishn AI public website reconstruction
 
 Date: 17 December 2026
 Scope: complete public website replacement while preserving the authenticated workspace, access flow, API and business-intelligence runtime. This final branch is based on the latest main commit and retains concurrent intelligence-engine and scheduled-worker changes.
@@ -13,15 +13,15 @@ Adaptation: lead with the business problem and product thesis; make the operatin
 
 ### Claude — https://claude.com/
 Observed: a broad but structured product navigation grouping products, capabilities, extensions, models, enterprise use cases, departments, industries, resources and pricing.
-Adaptation: give NODUS distinct paths for the operating system, intelligence, work products, trust, documentation, customer access and engagement. Avoid a single long landing page that tries to explain everything at once.
+Adaptation: give Vishn AI distinct paths for the operating system, intelligence, work products, trust, documentation, customer access and engagement. Avoid a single long landing page that tries to explain everything at once.
 
 ### Linear — https://linear.app/
 Observed: product UI is used to explain the product itself; the homepage demonstrates work context such as issues, projects, owners, status and documents. Its Intake → Plan → Build → Review sequence makes the operating process legible.
-Adaptation: the NODUS homepage opens with an interactive Commitment Ledger rather than an abstract AI illustration. Rows can be filtered and inspected; each selected record shows why it matters and which source fields support it. The NODUS operating loop is Observe → Interpret → Coordinate → Verify.
+Adaptation: the Vishn AI homepage opens with an interactive Commitment Ledger rather than an abstract AI illustration. Rows can be filtered and inspected; each selected record shows why it matters and which source fields support it. The Vishn AI operating loop is Observe → Interpret → Coordinate → Verify.
 
 ### Emergent — https://emergent.sh/
 Observed: the product story is reduced to a clear progression: Describe → Refine → Launch.
-Adaptation: keep the NODUS operating progression understandable in four explicit stages. Do not force the product into an AI app-builder narrative.
+Adaptation: keep the Vishn AI operating progression understandable in four explicit stages. Do not force the product into an AI app-builder narrative.
 
 ### Spicrawl — https://spicrawl.com/
 Observed: the homepage gives visitors a working entry point, then connects the API, CLI, SDK, MCP, integrations, docs, use cases, examples and pricing. The product is explained through working examples and discoverable capabilities, not only slogans.
@@ -29,13 +29,13 @@ Adaptation: provide a live synthetic specialist run on the homepage, an explicit
 
 ### Grok — https://grok.com/product/grok
 Observed: distinct product surfaces (Chat, Teammates, Code, Calls and API) are demonstrated separately. Agent work is shown with permissions, handoff and approval states.
-Adaptation: separate NODUS Intelligence, specialist workers, work products and customer workspace. State that current external actions remain under human control; do not claim autonomous capabilities that are not enabled.
+Adaptation: separate Vishn AI Intelligence, specialist workers, work products and customer workspace. State that current external actions remain under human control; do not claim autonomous capabilities that are not enabled.
 
 ### Vercel — https://vercel.com/
 Observed: a clear platform taxonomy separates agent stack, core platform, tools, resources, customer paths and developer documentation. Platform capabilities are explained as connected layers.
-Adaptation: explain NODUS as a connected system of business records, deterministic analysis, model interpretation, specialist work, verification, persistence and outcomes. Keep the deployment architecture on Cloudflare.
+Adaptation: explain Vishn AI as a connected system of business records, deterministic analysis, model interpretation, specialist work, verification, persistence and outcomes. Keep the deployment architecture on Cloudflare.
 
-## Design decisions specific to NODUS
+## Design decisions specific to Vishn AI
 
 1. The product object is the Commitment Ledger. The primary visual is a record interface showing obligation, counterparty, owner, deadline and state. This communicates the actual product domain more clearly than a glowing orb, generic AI chat composer or abstract network diagram.
 2. A real interaction comes before decorative motion. Homepage ledger filters and row inspection are functional. The live synthetic run invokes the existing public specialist endpoint. Navigation, mobile menu, page index and contact submission are functional.

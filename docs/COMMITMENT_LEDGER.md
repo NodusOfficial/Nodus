@@ -1,4 +1,4 @@
-# NODUS Commitment Ledger
+# Vishn AI Commitment Ledger
 
 **Status:** Domain foundation implemented; customer API, workspace experience and production migration remain pending.
 

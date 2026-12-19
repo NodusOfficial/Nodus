@@ -3,7 +3,7 @@ const publishableKey = "sb_publishable_KjmhDAZUdx8fBC80kCOo9g_0Iikatth";
 const response = await fetch("https://hyglhbnkzzeizvovtrcd.supabase.co/rest/v1/rpc/get_nodus_demo_payload", { method: "POST", headers: { apikey: publishableKey, "Content-Type": "application/json" }, body: "{}" });
 if (!response.ok) {
   const body = await response.text();
-  throw new Error(`NODUS demo endpoint returned ${response.status}: ${body.slice(0, 500)}`);
+  throw new Error(`Vishn AI demo endpoint returned ${response.status}: ${body.slice(0, 500)}`);
 }
 const data = await response.json();
 if (data.workspace?.synthetic !== true) throw new Error("Demo workspace must be explicitly marked synthetic.");
@@ -20,4 +20,4 @@ for (const item of data.recommendations) {
     throw new Error("A demo recommendation was published without verification.");
   }
 }
-console.log(`NODUS demo integration passed: ${data.clients.length} clients, ${data.projects.length} projects, ${data.tasks.length} tasks, ${data.recommendations.length} evidence-backed recommendations.`);
+console.log(`Vishn AI demo integration passed: ${data.clients.length} clients, ${data.projects.length} projects, ${data.tasks.length} tasks, ${data.recommendations.length} evidence-backed recommendations.`);

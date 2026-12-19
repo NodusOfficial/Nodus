@@ -1,4 +1,4 @@
-# NODUS Commercial Intelligence
+# Vishn AI Commercial Intelligence
 
 ## What it adds
 

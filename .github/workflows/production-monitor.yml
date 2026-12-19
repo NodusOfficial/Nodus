@@ -1,4 +1,4 @@
-name: NODUS public intelligence monitor
+name: Vishn AI public intelligence monitor
 
 on:
   push:
@@ -59,7 +59,10 @@ jobs:
           fetch_page "/agent.css" /tmp/nodus-monitor/agent.css
           fetch_page "/agent.js" /tmp/nodus-monitor/agent.js
           fetch_page "/research.html" /tmp/nodus-monitor/research.html
-          fetch_page "/contact" /tmp/nodus-monitor/contact.html\n          fetch_page "/assurance" /tmp/nodus-monitor/assurance.html\n          fetch_page "/assurance.css" /tmp/nodus-monitor/assurance.css\n          fetch_page "/assurance.js" /tmp/nodus-monitor/assurance.js
+          fetch_page "/contact" /tmp/nodus-monitor/contact.html
+          fetch_page "/assurance" /tmp/nodus-monitor/assurance.html
+          fetch_page "/assurance.css" /tmp/nodus-monitor/assurance.css
+          fetch_page "/assurance.js" /tmp/nodus-monitor/assurance.js
           grep -Fq 'Vishn AI — Business intelligence, grounded in evidence' /tmp/nodus-monitor/home.html
           grep -Fq 'Commercial assurance' /tmp/nodus-monitor/home.html
           grep -Fq 'IMPORTANT LIMIT' /tmp/nodus-monitor/home.html

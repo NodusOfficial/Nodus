@@ -103,7 +103,7 @@ test("scheduled Central Intelligence consumes the workspace Business Memory prof
   assert.ok(report.deterministic_review.proposals[0].decision_intelligence.evidence_confidence_score>0);
 });
 
-test("scheduled agent automatically resolves only obsolete NODUS tasks and verifies the write", async () => {
+test("scheduled agent automatically resolves only obsolete Vishn AI tasks and verifies the write", async () => {
   const { db, calls, persistedTasks } = databaseFixture({
     existingTasks: [{
       id: "task-obsolete", workspace_id: "workspace-a", lead_id: "lead-a",
