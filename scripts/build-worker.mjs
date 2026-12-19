@@ -61,6 +61,16 @@ for (const path of publicPages) {
 const workerPath = "_worker.js";
 let worker = await readFile(workerPath, "utf8");
 const guestImport = 'import { handleGuestRenewal } from "./engine/guest-renewal.js";';
+const websiteImport = 'import { handleWebsiteIntelligence } from "./engine/website-intelligence.js";';
+if (!worker.includes(websiteImport)) {
+  worker = worker.replace(guestImport, guestImport + "\\n" + websiteImport);
+}
+const websiteRoute = '  if(path==="/api/website/intelligence") return handleWebsiteIntelligence(request, env);';
+if (!worker.includes(websiteRoute)) {
+  worker = worker.replace('  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);',
+    '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);\\n' + websiteRoute);
+}
+
 if (!worker.includes(guestImport)) {
   worker = worker.replace('import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";',
     'import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";\n' + guestImport);
