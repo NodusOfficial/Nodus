@@ -105,6 +105,9 @@ function addWebsiteReport(parent, report){
  const sources=addSection(parent,"Retrieved pages");
  for(const page of report.pages||[])sources.append(node("p","quote-ref",safe(page.title,page.url)+" — "+page.url));
  addList(parent,"Research limitations",report.limitations);
+ const refresh=node("button","secondary-button","Refresh public pages ↻");
+ refresh.type="button";refresh.dataset.refreshWebsite="true";refresh.dataset.websiteUrl=report.pages?.[0]?.url||"";
+ parent.append(refresh);
 }
 function renderAsset(asset){
  if(!result)return;
@@ -260,6 +263,21 @@ refine?.addEventListener("submit",async event=>{
 });
 
 
+result?.addEventListener("click",async event=>{
+ const refreshButton=event.target.closest("[data-refresh-website]");
+ if(!refreshButton||!assetId||!sessionToken)return;
+ refreshButton.disabled=true;refreshButton.textContent="Retrieving latest pages…";
+ setState("REFRESHING WEBSITE");setResultState("REFRESHING");
+ try{
+  const response=await request("/api/website/intelligence",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionToken},body:JSON.stringify({asset_id:assetId,url:refreshButton.dataset.websiteUrl})});
+  renderAsset(response.asset);
+  setState("WEBSITE REFRESHED");setResultState("PERSISTED · V"+response.asset.version);
+ }catch(error){
+  refreshButton.disabled=false;refreshButton.textContent="Refresh public pages ↻";
+  if(result)result.append(node("p","asset-error",error.message||"Website refresh failed."));
+  setState("REFRESH FAILED");setResultState("REFRESH FAILED");
+ }
+});
 result?.addEventListener("click",async event=>{
  const operationButton=event.target.closest("[data-operation-decision]");
  const completeButton=event.target.closest("[data-task-complete]");
