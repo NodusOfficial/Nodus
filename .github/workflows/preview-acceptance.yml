@@ -200,7 +200,7 @@ jobs:
           await page.getByText("Completion reported by the user; not independently verified.").waitFor({ state: "visible" });
           page.on("dialog", dialog => dialog.accept());
           await page.locator("[data-delete-asset]").click();
-          await page.locator("#active-asset").waitFor({ state: "hidden" });
+          await page.locator("[data-micro-result]").waitFor({ state: "hidden" });
           console.log("PASS browser form → live intelligence → approved internal task → user-reported completion → deletion.");
           await browser.close();
           console.log("PASS desktop and mobile homepage/workbench layouts; no horizontal overflow; mobile navigation opens.");
