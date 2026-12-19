@@ -148,7 +148,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
   'NODUS / INTELLIGENCE',
   'guestSessionAssetPersistence',
   'publicGuestWorkbench',
-  'public-intelligence-available',
+  'public-workbench-available',
   'businessSystemIntegrations'
  ])assert.ok(workflow.includes(fragment),"monitor missing "+fragment);
 });
