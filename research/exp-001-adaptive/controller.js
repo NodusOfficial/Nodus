@@ -33,6 +33,7 @@ export class AdaptiveStrategySelector {
     }
     return best[Math.floor(this.#random() * best.length) % best.length];
   }
+  freeze() { this.#epsilon = 0; return this; }
   observe({ context = {}, strategy, reward, verified } = {}) {
     if (!STRATEGIES.includes(strategy)) throw new Error("Unknown strategy: " + strategy);
     if (verified !== true) throw new Error("Unverified outcomes cannot update the adaptive policy");
