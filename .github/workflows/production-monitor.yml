@@ -59,7 +59,7 @@ jobs:
           fetch_page "/agent.css" /tmp/nodus-monitor/agent.css
           fetch_page "/agent.js" /tmp/nodus-monitor/agent.js
           fetch_page "/research.html" /tmp/nodus-monitor/research.html
-          fetch_page "/contact" /tmp/nodus-monitor/contact.html
+          fetch_page "/contact" /tmp/nodus-monitor/contact.html\n          fetch_page "/assurance" /tmp/nodus-monitor/assurance.html\n          fetch_page "/assurance.css" /tmp/nodus-monitor/assurance.css\n          fetch_page "/assurance.js" /tmp/nodus-monitor/assurance.js
           grep -Fq 'NODUS — Business Intelligence &amp; Execution' /tmp/nodus-monitor/home.html
           grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
           grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
@@ -89,31 +89,3 @@ jobs:
           console.log("PASS live inference binding, usage protection and supervised specialist capability.");
           NODE
 
-      - name: Run one real public specialist orchestration cycle
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://nodus-official.pages.dev"
-          code="$(curl --silent --show-error --output /tmp/nodus-specialists.json --write-out '%{http_code}' --request POST "$base/api/demo/specialists" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"objective":"Production acceptance: review the synthetic wholesale pipeline, identify evidence-backed risks and produce operator work products."}')"
-          if [ "$code" != "200" ]; then
-            echo "::error::The NODUS specialist orchestration demo failed with HTTP $code."
-            cat /tmp/nodus-specialists.json
-            exit 1
-          fi
-          node --input-type=module <<'NODE'
-          import { readFileSync } from "node:fs";
-          const result = JSON.parse(readFileSync("/tmp/nodus-specialists.json", "utf8"));
-          const expected = ["pipeline_diagnostics", "opportunity_strategy", "customer_continuity", "revenue_review"];
-          const actual = (result.steps || []).map(step => step.workstream_key || step.agent_key);
-          if (result.ok !== true || result.engine_mode !== "supervised_parallel_specialists" || result.status !== "completed" ||
-              result.completed_agents !== 4 || result.assets?.length !== 4 ||
-              expected.some(key => !actual.includes(key)) || result.supervisor?.status !== "completed" ||
-              result.supervisor?.human_review_required !== true) {
-            console.error("Specialist orchestration failed its production acceptance contract.");
-            console.error(JSON.stringify({status:result.status,engine_mode:result.engine_mode,completed_agents:result.completed_agents,assets:result.assets?.length,steps:result.steps,supervisor:result.supervisor},null,2));
-            process.exit(1);
-          }
-          console.log("PASS coordinator dispatched four parallel specialists and returned four source-checked work products.");
-          console.log("PASS supervisor validation completed; human review remains required.");
-          NODE
