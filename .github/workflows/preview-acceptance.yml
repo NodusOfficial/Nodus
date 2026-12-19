@@ -105,6 +105,24 @@ jobs:
           assert(revisedResponse.status === 200 && revised.asset?.version === 2, "Evidence/context correction did not create version 2");
           assert(revised.asset?.history?.length === 2, "Version history was not persisted");
 
+          const proposed = (revised.asset.operations || []).find(operation => operation.status === "proposed" && operation.approval_required);
+          assert(proposed, "No reviewable internal operation was prepared");
+          const approvedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "PATCH", headers,
+            body: JSON.stringify({ asset_id: assetId, decision: { type: "approve", operation_id: proposed.id } })
+          });
+          const approved = await approvedResponse.json();
+          assert(approvedResponse.status === 200 && approved.asset?.tasks?.length === 1, "Approval did not create a persisted internal task");
+          assert(approved.asset.tasks[0].status === "open", "New internal task is not open");
+
+          const completedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "PATCH", headers,
+            body: JSON.stringify({ asset_id: assetId, decision: { type: "complete", task_id: approved.asset.tasks[0].id } })
+          });
+          const completed = await completedResponse.json();
+          assert(completedResponse.status === 200 && completed.asset?.tasks?.[0]?.status === "completed", "User-reported task completion was not persisted");
+          assert(completed.asset.operations.find(operation => operation.id === proposed.id)?.status === "completed_reported_by_user", "Completion provenance was not recorded");
+
           const deletedResponse = await fetch(base + "/api/guest/renewal", {
             method: "DELETE", headers,
             body: JSON.stringify({ asset_id: assetId })
@@ -115,6 +133,6 @@ jobs:
           assert(afterDelete.status === 401, "Deleted guest session remained active");
           console.log("PASS homepage, workbench, CSS and JavaScript are served by the preview.");
           console.log("PASS health confirms isolated D1 guest persistence and Workers AI.");
-          console.log("PASS guest asset create → read → correct/version → delete lifecycle.");
-          console.log("PASS source facts remain unverified and the session is ended after deletion.");
+          console.log("PASS guest asset create → read → correct/version → approve task → complete → delete lifecycle.");
+          console.log("PASS source facts remain unverified; internal task completion is user-reported; the session is revoked after deletion.");
           NODE
