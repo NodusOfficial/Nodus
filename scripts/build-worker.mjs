@@ -71,7 +71,8 @@ const assuranceImport = 'import { runCommercialAssurance } from "./engine/commer
 if (!worker.includes(assuranceImport)) {
   worker = worker.replace(guestImport, guestImport + "\n" + assuranceImport);
 }
-\nconst guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
+
+const guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
 if (!worker.includes(guestRoute)) {
   worker = worker.replace('  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);',
     '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);\n' + guestRoute);
@@ -90,7 +91,7 @@ const assuranceRoute = [
 ].join("\n");
 const briefingRoute = '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);';
 if (!worker.includes(assuranceRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\n" + assuranceRoute);
-\nconst marker = "const STATIC_ASSETS = ";
+const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
 if (firstLineEnd < 0) throw new Error("STATIC_ASSETS declaration must occupy one line");
