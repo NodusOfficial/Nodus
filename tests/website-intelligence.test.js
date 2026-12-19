@@ -1,4 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import { handleWebsiteIntelligence } from "../engine/website-intelligence.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeWebsiteUrl, parseWebsiteHtml, buildWebsiteReport, investigateWebsite } from "../engine/website-intelligence.js";
@@ -90,4 +92,55 @@ test("the public composer and Worker build route the real website investigator",
  assert.match(client,/addWebsiteReport/);
  assert.match(builder,/engine\/website-intelligence\.js/);
  assert.match(builder,/api\/website\/intelligence/);
+});
+
+class WebsiteStatement {
+ constructor(db,sql){this.db=db;this.sql=sql;this.values=[]}
+ bind(...values){this.values=values;return this}
+ async first(){return this.db.prepare(this.sql).get(...this.values)??null}
+ async all(){return{results:this.db.prepare(this.sql).all(...this.values)}}
+ async run(){const result=this.db.prepare(this.sql).run(...this.values);return{meta:{changes:Number(result.changes)}}}
+}
+class WebsiteD1 {
+ constructor(db){this.db=db}
+ prepare(sql){return new WebsiteStatement(this.db,sql)}
+ async batch(items){this.db.exec("BEGIN");try{const out=[];for(const item of items)out.push(await item.run());this.db.exec("COMMIT");return out}catch(error){this.db.exec("ROLLBACK");throw error}}
+}
+
+test("website investigation creates and refreshes a persistent evidence-linked asset without model inference",async()=>{
+ const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
+ const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\\d+_.+\\.sql$/.test(name)).sort();
+ for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
+ const env={LEADS_DB:new WebsiteD1(sqlite),NODUS_GUEST_AI_ENABLED:"true",AI:{async run(){throw new Error("Website research must not call a model.");}}};
+ const html={
+  "https://northstar.example/":`<html><head><title>Northstar Systems</title><meta name="description" content="Distribution operations."><meta name="viewport" content="width=device-width"></head><body><h1>Distribution operations</h1><p>Tools for wholesale teams.</p><a href="/about">About</a><a href="/contact">Contact sales</a></body></html>`,
+  "https://northstar.example/about":`<html><head><title>About Northstar</title></head><body><h1>About Northstar</h1><p>Northstar serves distributors.</p></body></html>`
+ };
+ const fetchImpl=async url=>new Response(html[url]||"not found",{status:html[url]?200:404,headers:{"content-type":"text/html; charset=utf-8"}});
+ const makeRequest=(body,token)=>new Request("https://nodus.test/api/website/intelligence",{method:"POST",headers:{"Content-Type":"application/json","Origin":"https://nodus.test","CF-Connecting-IP":"198.51.100.90",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)});
+ try{
+  const first=await handleWebsiteIntelligence(makeRequest({url:"https://northstar.example/",objective:"Review the public website and identify its offer and conversion gaps."}),env,{fetchImpl});
+  const created=await first.json();
+  assert.equal(first.status,201,JSON.stringify(created));
+  assert.equal(created.asset.version,1);
+  assert.equal(created.asset.interpretation.mode,"deterministic_website_research");
+  assert.equal(created.asset.interpretation.operational_state.evaluation.model_inference_used,false);
+  assert.equal(created.asset.interpretation.website_intelligence.retrieval.pages_retrieved,2);
+  assert.equal(created.asset.evidence[0].sourceType,"retrieved_public_website");
+  assert.equal(created.asset.evidence[0].status,"retrieved_unverified");
+  assert.ok(created.asset.interpretation.website_intelligence.findings.every(item=>item.evidence_status==="supported_by_retrieval"));
+  const stored=sqlite.prepare("SELECT interpretation_json,evidence_json,version FROM guest_operational_assets WHERE id=?").get(created.asset.id);
+  assert.equal(stored.version,1);
+  assert.equal(JSON.parse(stored.interpretation_json).website_intelligence.kind,"website_intelligence");
+  assert.equal(JSON.parse(stored.evidence_json)[0].sourceType,"retrieved_public_website");
+  const refreshedResponse=await handleWebsiteIntelligence(makeRequest({url:"https://northstar.example/",asset_id:created.asset.id},created.session_token),env,{fetchImpl});
+  const refreshed=await refreshedResponse.json();
+  assert.equal(refreshedResponse.status,200,JSON.stringify(refreshed));
+  assert.equal(refreshed.asset.version,2);
+  assert.equal(refreshed.asset.evidence.length,2);
+  assert.match(refreshed.asset.history[1].reason,/Public website refreshed/);
+  const after=sqlite.prepare("SELECT version,history_json FROM guest_operational_assets WHERE id=?").get(created.asset.id);
+  assert.equal(after.version,2);
+  assert.equal(JSON.parse(after.history_json).length,2);
+ }finally{sqlite.close()}
 });
