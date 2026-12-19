@@ -1,4 +1,4 @@
-name: Deploy NODUS scheduled sales agent
+name: Deploy Vishn AI scheduled sales agent
 
 on:
   push:
