@@ -61,7 +61,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(work,/Cloudflare Workers AI/);
  assert.match(work,/Cloudflare Workers AI/);
  assert.match(js,/WORK NOT COMPLETED/);
- assert.match(page,/Independence[\\s\\S]*must be earned/);
+ assert.ok(page.includes("Independence<br>must be earned"));
  assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
