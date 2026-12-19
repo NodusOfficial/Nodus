@@ -34,3 +34,8 @@
 .mini-action.secondary{background:transparent;color:var(--muted);border-color:var(--line)}
 .mini-action.secondary:hover{border-color:var(--rosso);color:var(--rosso)}
 .mini-action:disabled{opacity:.5;cursor:wait}
+
+.model-status{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--bronze);background:#f7f2e9}
+.model-status .eyebrow{display:block;margin-bottom:8px;color:var(--bronze)}
+.model-status p{margin:0;font-size:11px;line-height:1.7;color:var(--ink)}
+.model-status.model-available{border-left-color:#667d65}
