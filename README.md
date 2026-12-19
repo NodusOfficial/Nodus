@@ -17,7 +17,7 @@ A central supervisor resolves source references, discards unsupported findings, 
 
 The public workbench reads imported files locally in the browser. It does not transmit file contents to Vishn AI or an external model provider. The deployment has no Workers AI binding, and legacy model-dependent endpoints return HTTP 410 before inference. It does not mutate records, initiate payments or contact customers. All proposed actions require human review.
 
-See docs/PRODUCT_BOUNDARIES.md for exact limits.
+See docs/PRODUCT_BOUNDARIES.md for exact limits and docs/MODEL_INDEPENDENCE.md for the current intelligence architecture and model-independence boundary.
 
 ## Research
 
