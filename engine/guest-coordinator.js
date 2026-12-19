@@ -12,9 +12,14 @@ function parseModelObject(result) {
     typeof result?.output === "string" ? result.output :
     result?.response && typeof result.response === "object" ? JSON.stringify(result.response) : "";
   if (!raw || raw.length > 18000) throw new Error("Model extraction returned no bounded structured output");
-  const candidate = raw.match(/\\{[\\s\\S]*\\}/)?.[0];
-  if (!candidate) throw new Error("Model extraction did not return a JSON object");
-  const value = JSON.parse(candidate);
+  let value;
+  try {
+    value = JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\\s*/i, "").replace(/\\s*\x60\x60\x60$/, ""));
+  } catch {
+    const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+    if (start < 0 || end <= start) throw new Error("Model extraction did not return a JSON object");
+    value = JSON.parse(raw.slice(start, end + 1));
+  }
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Model extraction must be an object");
   return value;
 }
