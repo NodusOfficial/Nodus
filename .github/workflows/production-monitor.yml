@@ -69,12 +69,12 @@ jobs:
           fetch_page "/micro-work.css" /tmp/nodus-monitor/work.css
           fetch_page "/micro-work.js" /tmp/nodus-monitor/work.js
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
-          grep -Fq 'NODUS — Intelligence for work that matters' /tmp/nodus-monitor/home.html
+          grep -Fq 'NODUS — Website intelligence built on evidence' /tmp/nodus-monitor/home.html
           grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
           grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/home.html
-          grep -Fq 'NODUS / INTELLIGENCE' /tmp/nodus-monitor/work.html
-          grep -Fq 'NODUS / INTELLIGENCE' /tmp/nodus-monitor/use.html
+          grep -Fq 'NODUS / WEBSITE INTELLIGENCE' /tmp/nodus-monitor/work.html
+          grep -Fq 'NODUS / WEBSITE INTELLIGENCE' /tmp/nodus-monitor/use.html
           grep -Fq 'NODUS — Product' /tmp/nodus-monitor/product.html
           grep -Fq 'NODUS — Intelligence' /tmp/nodus-monitor/intelligence-system.html
           grep -Fq 'NODUS — Operational assets' /tmp/nodus-monitor/product-assets.html
