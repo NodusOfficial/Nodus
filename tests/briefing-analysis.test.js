@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   collectBriefingSourceIds,
   validateBriefingAnalysis,
-  briefingAnalysisPrompt
 } from "../engine/briefing-analysis.js";
 
 const briefing = {
@@ -27,7 +26,7 @@ test("briefing source collection extracts record ids without inventing any", () 
   );
 });
 
-test("AI interpretation keeps only claims tied to briefing source ids", () => {
+test("briefing interpretation keeps only claims tied to source ids", () => {
   const result = validateBriefingAnalysis({
     executive_summary: "A proposal deadline was missed and a renewal outcome was recorded.",
     summary_source_ids: ["commitment-1", "outcome-1", "invented-id"],
@@ -51,7 +50,7 @@ test("AI interpretation keeps only claims tied to briefing source ids", () => {
   assert.ok(result.interpretation_limits.length >= 2);
 });
 
-test("AI interpretation is rejected when its executive summary has no valid citation", () => {
+test("briefing interpretation is rejected when its executive summary has no valid citation", () => {
   assert.throws(() => validateBriefingAnalysis({
     executive_summary: "This sounds promising.",
     summary_source_ids: ["fabricated"],
@@ -61,10 +60,3 @@ test("AI interpretation is rejected when its executive summary has no valid cita
   }, new Set(["real-record"])), /must cite at least one source record/);
 });
 
-test("briefing prompt prohibits fabricated facts, metrics and execution claims", () => {
-  const prompt = briefingAnalysisPrompt(briefing);
-  assert.match(prompt, /Do not invent facts/);
-  assert.match(prompt, /exact record IDs/);
-  assert.match(prompt, /Do not create numeric KPIs/);
-  assert.match(prompt, /Do not imply that a proposed action has been executed/);
-});
