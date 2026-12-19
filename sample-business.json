@@ -1,0 +1,75 @@
+{
+  "workspaceId": "sample-business",
+  "now": "2026-12-19T12:00:00.000Z",
+  "invoices": [
+    {
+      "id": "INV-1001",
+      "customer_id": "CUS-001",
+      "number": "INV-1001",
+      "amount": 18500,
+      "currency": "USD",
+      "issued_at": "2026-10-01T00:00:00.000Z",
+      "due_at": "2026-11-01T00:00:00.000Z",
+      "status": "open"
+    },
+    {
+      "id": "INV-1002-A",
+      "customer_id": "CUS-002",
+      "number": "INV-1002",
+      "amount": 7200,
+      "currency": "USD",
+      "issued_at": "2026-11-01T00:00:00.000Z",
+      "due_at": "2026-12-01T00:00:00.000Z",
+      "status": "open"
+    },
+    {
+      "id": "INV-1002-B",
+      "customer_id": "CUS-002",
+      "number": "INV-1002",
+      "amount": 7200,
+      "currency": "USD",
+      "issued_at": "2026-11-02T00:00:00.000Z",
+      "due_at": "2026-12-02T00:00:00.000Z",
+      "status": "open"
+    }
+  ],
+  "payments": [
+    {
+      "id": "PAY-9001",
+      "invoice_id": "INV-1001",
+      "amount": 5000,
+      "currency": "USD",
+      "received_at": "2026-11-20T00:00:00.000Z"
+    },
+    {
+      "id": "PAY-9002",
+      "invoice_id": "INV-MISSING",
+      "amount": 2400,
+      "currency": "USD",
+      "received_at": "2026-12-15T00:00:00.000Z"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CON-77",
+      "customer_id": "CUS-001",
+      "renewal_at": "2027-01-15T00:00:00.000Z",
+      "notice_deadline_at": "2026-12-01T00:00:00.000Z",
+      "annual_value": 48000,
+      "currency": "USD",
+      "status": "active"
+    }
+  ],
+  "commitments": [
+    {
+      "id": "COM-42",
+      "title": "Deliver the monthly operating report",
+      "owner": "Finance operations",
+      "due_at": "2026-12-10T00:00:00.000Z",
+      "status": "active",
+      "value_amount": 0,
+      "currency": "USD",
+      "evidence_ref": "DOC-771"
+    }
+  ]
+}
