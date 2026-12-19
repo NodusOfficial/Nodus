@@ -2,12 +2,13 @@
 
 NODUS is being built as a business operating intelligence system. Its purpose is to connect business objectives, source evidence, candidate commitments, risk signals, specialist analysis, approved internal work and verifiable outcomes.
 
-## Primary entry
+## Public entry
 
 - `/` is the public product front door.
 - `/use` opens the guest intelligence workbench. `/work` remains a compatibility alias.
+- `/product`, `/intelligence-system`, `/product-assets`, `/operating-model`, `/solutions`, `/trust`, `/docs`, `/pricing` and `/company` explain the current release.
 - No account is required to try the guest workbench.
-- A guest session is isolated and expires after two hours.
+- `/assets`, `/operations`, `/intelligence`, `/feed`, `/opportunities`, `/risks`, `/clients`, `/projects`, `/tasks` and `/memory` are authenticated workspace routes, not public marketing pages.
 
 ## Current guest operating loop
 
@@ -35,7 +36,7 @@ NODUS is being built as a business operating intelligence system. Its purpose is
 
 ## Current product boundaries
 
-- Guest assets are short-lived and isolated; they are not persistent organisation-wide business memory.
+- Guest assets are isolated and expire after two hours; they are not persistent organisation-wide business memory.
 - Continuous business monitoring is not available in the guest workbench.
 - CRM, finance, email and calendar integrations are not enabled in the guest workbench.
 - External messages, third-party writes and financial actions are not performed.
