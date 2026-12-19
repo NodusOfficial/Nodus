@@ -129,7 +129,7 @@ function addCommercialAssurance(parent, report){
  section.append(node("p","asset-muted","Deterministic rules and arithmetic · no external language model · raw source records were not retained."));
  section.append(node("p",null,"Assessment: "+safe(report.assessment_status,report.status).replaceAll("_"," ").toUpperCase()));
  const counts=node("div","assurance-counts");
- for(const [label,value] of [["Invoices",summary.invoices_received],["Payments",summary.payments_received],["Contracts",summary.contracts_received],["Commitments",summary.commitments_received],["Findings",report.total_findings??summary.findings],["Invalid records",summary.invalid_record_count]])counts.append(node("div","assurance-count",node("b",null,String(value??0)),node("span",null,label)));
+ for(const [label,value] of [["Invoices",summary.invoices_received],["Payments",summary.payments_received],["Contracts",summary.contracts_received],["Commitments",summary.commitments_received],["Findings",report.total_findings??summary.findings],["Invalid records",summary.invalid_record_count]]){const item=node("div","assurance-count");item.append(node("b",null,String(value??0)),node("span",null,label));counts.append(item);}
  section.append(counts);
  const exposure=summary.financial_exposure_by_currency||{};
  for(const [kind,values] of Object.entries(exposure)){
