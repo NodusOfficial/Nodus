@@ -134,7 +134,7 @@ function renderAsset(asset){
   card.append(node("strong",null,safe(item.title,"Untitled source")),node("span",null,"REPORTED · "+new Date(item.receivedAt).toLocaleString()),node("p",null,safe(item.content,"No source text.")));
   evidenceWrap.append(card);
  }
- const historyWrap=addSection(result,"Version history");
+ const historyWrap=addSection(result,"Version history");historyWrap.id="asset-history";
  for(const item of asset.history||[])historyWrap.append(node("p","history-item","v"+item.version+" · "+item.reason+" · "+new Date(item.changed_at).toLocaleString()));
  const evaluation=operational.evaluation||{};
  addList(result,"Evaluation record",[
