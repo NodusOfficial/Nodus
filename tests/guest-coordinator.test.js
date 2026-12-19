@@ -24,7 +24,7 @@ test("guest coordinator extracts only exact-quoted candidate fields and invokes 
   assetType:"customer_renewal_management",
   evidence:[{id:"ev-1",title:"Renewal notes",content:"Acme Corp has a proposal stage record. Next action: schedule renewal review by 2027-01-15."}]
  });
- assert.equal(result.operational_state.extraction.leads.length,1);
+ assert.equal(result.operational_state.extraction.leads.length,1,JSON.stringify(result.operational_state.extraction));
  assert.equal(calls.length,2);
  assert.equal(result.operational_state.extraction.verification_status,"unverified");
  assert.equal(result.operational_state.extraction.field_provenance["guest-record-1"].company.quote,"Acme Corp");
