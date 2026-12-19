@@ -39,3 +39,9 @@
 .model-status .eyebrow{display:block;margin-bottom:8px;color:var(--bronze)}
 .model-status p{margin:0;font-size:11px;line-height:1.7;color:var(--ink)}
 .model-status.model-available{border-left-color:#667d65}
+
+.website-target{display:grid;gap:8px;padding:15px;background:#eee8de;border:1px solid var(--line);margin:3px 0 8px}
+.website-target label{margin:0}
+.website-target input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:11px 12px;font:12px/1.5 var(--sans)}
+.website-target input:focus{outline:0;border-color:var(--bronze)}
+.website-target .field-help{margin:0;color:var(--muted);font-size:10px;line-height:1.65}
