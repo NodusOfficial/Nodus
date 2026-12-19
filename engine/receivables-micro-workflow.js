@@ -57,8 +57,7 @@ export function createReceivablesAgentRegistry({ createInternalTask } = {}) {
       if (typeof createInternalTask !== "function") {
         throw new Error("No authenticated internal-task adapter is configured");
       }
-      const prepared = getDependencyResult(operation.inputs.sourceOperationId);
-      const task = prepared?.result?.tasks?.[operation.inputs.taskIndex];
+      const task = operation.inputs.task;
       if (!task) throw new Error("Prepared task does not exist");
       return await createInternalTask(task, {
         idempotencyKey: operation.idempotencyKey,
@@ -141,8 +140,7 @@ export async function runReceivablesMicroWorkflow({
       objective: "Create an internal collection task for " + task.title,
       agentId: "operations_agent",
       capability: "create_internal_task",
-      dependencies: [prepareId],
-      inputs: { sourceOperationId: prepareId, taskIndex: index },
+      inputs: { task },
       permission: "write",
       idempotencyKey: workspaceId + ":receivables:" + task.sourceFindingId,
       completionCriteria: ["Internal task ID is returned", "Persisted task is independently verified"]
