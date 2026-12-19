@@ -95,6 +95,17 @@ function renderAsset(asset){
  note.append(node("p",null,safe(interpretation.problem_summary,"No interpretation was returned.")));
  if(interpretation.objective)note.append(node("p","asset-muted",interpretation.objective));
  result.append(note);
+ const inferenceStatus=safe(interpretation.inference_status||operational.inference_status,"unknown").toLowerCase();
+ const inferenceCode=safe(interpretation.inference_error_code||operational.inference_error_code,"provider_error");
+ const statusPanel=node("div","model-status "+(inferenceStatus==="available"?"model-available":"model-unavailable"));
+ statusPanel.append(node("span","eyebrow","MODEL INFERENCE · "+inferenceStatus.replaceAll("_"," ").toUpperCase()));
+ let statusMessage="Model inference availability was not established. No model-driven extraction or specialist work is claimed.";
+ if(inferenceStatus==="available")statusMessage="The model returned a valid interpretation. Extracted business facts still require independent verification.";
+ else if(inferenceStatus==="unavailable"&&inferenceCode==="4006")statusMessage="The provider reports that its daily free allocation is exhausted (error 4006). NODUS ran deterministic checks only; model extraction and specialist inference did not run.";
+ else if(inferenceStatus==="unavailable")statusMessage="Model inference is unavailable (provider error "+inferenceCode+"). NODUS ran deterministic checks only; model extraction and specialist inference did not run.";
+ else if(inferenceStatus==="disabled")statusMessage="Model inference is disabled in this environment. Deterministic checks only.";
+ else if(inferenceStatus==="unconfigured")statusMessage="No model inference provider is configured. Deterministic checks only.";
+ statusPanel.append(node("p",null,statusMessage));result.append(statusPanel);
  if(operational.central_intelligence?.executive_summary){
   const central=node("div","model-note");central.append(node("span","eyebrow","CENTRAL INTELLIGENCE"));
   central.append(node("p",null,operational.central_intelligence.executive_summary));
@@ -160,7 +171,9 @@ function renderAsset(asset){
  for(const item of asset.history||[])historyWrap.append(node("p","history-item","v"+item.version+" · "+item.reason+" · "+new Date(item.changed_at).toLocaleString()));
  const evaluation=operational.evaluation||{};
  addList(result,"Evaluation record",[
-  "Model: "+safe(evaluation.model,"not recorded"),
+  "Model inference: "+safe(evaluation.inference_status,"unknown"),
+  "Model executed: "+(evaluation.inference_available?"yes":"no"),
+  "Configured model: "+safe(evaluation.configured_model,"not configured"),
   "Specialist run: "+safe(evaluation.specialist_status,"not started"),
   "Outcome evidence: "+(evaluation.observed_business_outcome===null?"none recorded":String(evaluation.observed_business_outcome)),
   "Evaluation: "+safe(evaluation.evaluation_status,"not recorded")
