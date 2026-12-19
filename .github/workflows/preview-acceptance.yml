@@ -182,6 +182,26 @@ jobs:
           await workMenu.click();
           assert(await workMenu.getAttribute("aria-expanded") === "true", "Mobile workbench navigation did not open");
           await page.screenshot({ path: "artifacts/workbench-mobile.png", fullPage: true });
+
+          page.setDefaultTimeout(180000);
+          await page.setViewportSize({ width: 1440, height: 1000 });
+          await page.goto(base + "/use", { waitUntil: "networkidle" });
+          await page.locator("#objective").fill("Review the supplied renewal note and identify the next evidence-backed internal action.");
+          await page.locator("#context").fill("Automated browser acceptance only. This is synthetic preview data, not a real customer.");
+          await page.locator("#evidence-title").fill("Browser acceptance renewal note");
+          await page.locator("#evidence-content").fill("Acme North Ltd is in proposal stage. The next action is to schedule a renewal review by 2027-01-15. This is synthetic test data, not a real customer record.");
+          await page.locator("[data-micro-submit]").click();
+          await page.locator("[data-operation-decision='approve']").first().waitFor({ state: "visible", timeout: 180000 });
+          await page.screenshot({ path: "artifacts/workbench-live-output.png", fullPage: true });
+          await page.locator("[data-operation-decision='approve']").first().click();
+          await page.locator("[data-task-complete]").first().waitFor({ state: "visible", timeout: 30000 });
+          await page.screenshot({ path: "artifacts/workbench-approved-task.png", fullPage: true });
+          await page.locator("[data-task-complete]").first().click();
+          await page.getByText("Completion reported by the user; not independently verified.").waitFor({ state: "visible" });
+          page.on("dialog", dialog => dialog.accept());
+          await page.locator("[data-delete-asset]").click();
+          await page.locator("#active-asset").waitFor({ state: "hidden" });
+          console.log("PASS browser form → live intelligence → approved internal task → user-reported completion → deletion.");
           await browser.close();
           console.log("PASS desktop and mobile homepage/workbench layouts; no horizontal overflow; mobile navigation opens.");
           NODE
