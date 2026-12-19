@@ -95,9 +95,9 @@ jobs:
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
           const caps = health.capabilities || {};
-          const required = ["productionDeploymentVerified", "publicUsageProtection", "publicGuestWorkbench", "guestSessionAssetPersistence", "specialistOrchestration"];
+          const required = ["productionDeploymentVerified", "publicUsageProtection", "publicGuestWorkbench", "guestSessionAssetPersistence", "specialistOrchestrationConfigured"];
           const missing = required.filter(key => caps[key] !== true);
-          if (health.status !== "public-intelligence-available" || missing.length) {
+          if (health.status !== "public-workbench-available" || missing.length) {
             console.error(JSON.stringify({status:health.status,missing,capabilities:caps},null,2));
             process.exit(1);
           }
