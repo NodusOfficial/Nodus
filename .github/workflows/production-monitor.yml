@@ -58,9 +58,9 @@ jobs:
           fetch_page "/use" /tmp/nodus-monitor/use.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
           fetch_page "/product" /tmp/nodus-monitor/product.html
-          fetch_page "/intelligence" /tmp/nodus-monitor/intelligence.html
-          fetch_page "/assets" /tmp/nodus-monitor/assets.html
-          fetch_page "/operations" /tmp/nodus-monitor/operations.html
+          fetch_page "/intelligence-system" /tmp/nodus-monitor/intelligence-system.html
+          fetch_page "/product-assets" /tmp/nodus-monitor/product-assets.html
+          fetch_page "/operating-model" /tmp/nodus-monitor/operating-model.html
           fetch_page "/solutions" /tmp/nodus-monitor/solutions.html
           fetch_page "/company" /tmp/nodus-monitor/company.html
           fetch_page "/pricing" /tmp/nodus-monitor/pricing.html
@@ -76,9 +76,9 @@ jobs:
           grep -Fq 'NODUS / INTELLIGENCE' /tmp/nodus-monitor/work.html
           grep -Fq 'NODUS / INTELLIGENCE' /tmp/nodus-monitor/use.html
           grep -Fq 'NODUS — Product' /tmp/nodus-monitor/product.html
-          grep -Fq 'NODUS — Intelligence' /tmp/nodus-monitor/intelligence.html
-          grep -Fq 'NODUS — Operational assets' /tmp/nodus-monitor/assets.html
-          grep -Fq 'NODUS — Operations' /tmp/nodus-monitor/operations.html
+          grep -Fq 'NODUS — Intelligence' /tmp/nodus-monitor/intelligence-system.html
+          grep -Fq 'NODUS — Operational assets' /tmp/nodus-monitor/product-assets.html
+          grep -Fq 'NODUS — Operations' /tmp/nodus-monitor/operating-model.html
           grep -Fq 'NODUS — Supported work' /tmp/nodus-monitor/solutions.html
           grep -Fq 'NODUS — Company' /tmp/nodus-monitor/company.html
           grep -Fq 'NODUS — Commercial access' /tmp/nodus-monitor/pricing.html
