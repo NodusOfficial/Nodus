@@ -142,8 +142,8 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
 
 test("production monitor checks the Vishn AI site and separate live workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
- assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
- assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
+ assert.match(workflow,/fetch_page "\/" \/tmp\/vishn-monitor\/home\.html/);
+ assert.match(workflow,/fetch_page "\/work" \/tmp\/vishn-monitor\/work\.html/);
  assert.match(workflow,/fetch_page "\/agent\.css"/);
  assert.match(workflow,/fetch_page "\/agent\.js"/);
  assert.match(workflow,/fetch_page "\/research\.html"/);
