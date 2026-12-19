@@ -25,8 +25,8 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/source-linked investigation/);
  assert.match(page,/Not an AI summary/);
  assert.match(page,/THE INVESTIGATION/);
- assert.match(page,/Independence must be earned/);
- assert.ok(page.includes('href="/use"'));
+ assert.match(page,/Independence[\s\S]*must be earned/);
+ assert.ok(page.includes('href="#investigate"'));
  assert.doesNotMatch(page,/mailto:/);
  assert.ok(page.includes('href="/use"'));
  assert.match(homeJs,/sessionStorage/);
@@ -119,7 +119,7 @@ test("the public asset manifest keeps only the pages needed to explain and use N
 
 test("the public product site explains its system and trust boundaries",async()=>{
  const page=await read("index.html");
- assert.match(page,/deterministic retrieval/);
+ assert.match(page,/deterministic code/);
  assert.match(page,/evidence/);
  assert.match(page,/Independence must be earned/);
  assert.match(page,/business-system execution/);
