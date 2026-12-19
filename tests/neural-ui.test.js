@@ -41,7 +41,7 @@ test("public task interaction exposes execution status and versioned work contro
  assert.match(html,/data-refine-form/);
  assert.match(html,/Run investigation/);
  assert.match(js,/data-refresh-website/);
- assert.match(js,/aria-live/);
+ assert.match(html,/aria-live="polite"/);
  assert.match(js,/NODUS is working/);
  assert.match(js,/ASSET PERSISTED/);
  assert.match(js,/FAILED/);
