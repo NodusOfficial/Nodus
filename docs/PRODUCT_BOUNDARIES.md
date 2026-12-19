@@ -31,7 +31,7 @@ The current product does not:
 - Provide an audit opinion.
 - Learn new rules or modify its own intelligence from experience.
 
-The public workbench processes imported files locally. It does not send file contents to a model provider or Vishn AI server. The specialist runtime uses deterministic domain logic and makes zero external model calls. All proposed actions require human review.
+The public workbench processes imported files locally. It does not send file contents to a model provider or Vishn AI server. The specialist runtime uses deterministic domain logic and makes zero external model calls. The deployment has no Workers AI binding; legacy model-dependent endpoints return HTTP 410 before inference, even if a model binding is injected. All proposed actions require human review.
 
 ## Evidence boundary
 
