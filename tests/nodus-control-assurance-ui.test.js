@@ -23,7 +23,7 @@ test("production smoke monitor checks the coordinated intelligence workbench", (
   assert.match(monitor, /fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
   assert.ok(monitor.includes('fetch_page "/assurance" /tmp/nodus-monitor/assurance.html'));
   assert.match(monitor, /Commercial assurance/);
-  assert.match(monitor, /api\/demo\/specialists/);
+  assert.match(monitor, /api\/health/);
 });
 
 test("governance mutations remain server-authorised and execution remains explicit", () => {
