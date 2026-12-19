@@ -172,7 +172,7 @@ export async function handleGuestRenewal(request,env){
  if(request.method==="GET"){try{return await readGuestAsset(request,db)}catch{return json({error:"Guest asset could not be loaded"},503)}}
  if(request.method==="PATCH"){try{return await updateGuestAsset(request,db,env)}catch(error){console.error("NODUS guest asset update failed",String(error?.message||error).slice(0,180));return json({error:"Guest asset update failed"},503)}}
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
- const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return json({error:"Request too large"},413);
+ const length=Number(request.headers.get("Content-Length")||0);if(length>18000)return json({error:"Request too large"},413);
  let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}
  if(raw.length>18000)return json({error:"Request too large"},413);
  let body;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}
