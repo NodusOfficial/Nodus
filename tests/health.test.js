@@ -25,7 +25,7 @@ test("the NODUS homepage is public while the live workbench and private workspac
   const homeHtml = await home.text();
   assert.match(homeHtml, /Intelligence for work that matters/);
   assert.match(homeHtml, /central coordinator/);
-  assert.match(homeHtml, /href="\/work"/);
+  assert.match(homeHtml, /href="\/use"/);
   assert.doesNotMatch(homeHtml, /secure sign-in|password recovery/i);
 
   const work = await worker.fetch(new Request("https://nodus.example/work"), {});
