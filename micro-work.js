@@ -1,89 +1,203 @@
 (()=>{"use strict";
-const $=s=>document.querySelector(s);
+const $=selector=>document.querySelector(selector);
 const form=$("[data-micro-form]"),refine=$("[data-refine-form]");
-const input=$("[name=objective]"),context=$("[name=context]"),submit=$("[data-micro-submit]");
-const empty=$("[data-micro-empty]"),result=$("[data-micro-result]"),state=$("[data-run-state]"),resultState=$("[data-result-state]");
+const input=$("[name=objective]"),context=$("[name=context]");
+const submit=$("[data-micro-submit]"),empty=$("[data-micro-empty]"),result=$("[data-micro-result]");
+const state=$("[data-run-state]"),resultState=$("[data-result-state]");
 const mobile=$("[data-mobile-toggle]"),nav=$("[data-mobile-menu]");
 const TOKEN_KEY="nodus.guest.token",ASSET_KEY="nodus.guest.asset";
 let sessionToken="",assetId="";
+const node=(tag,cls,value)=>{const element=document.createElement(tag);if(cls)element.className=cls;if(value!==undefined)element.textContent=String(value);return element};
+const safe=(value,fallback="—")=>typeof value==="string"&&value.trim()?value.trim():fallback;
+const setState=value=>{if(state)state.textContent=value};
+const setResultState=value=>{if(resultState)resultState.textContent=value};
 if(mobile&&nav)mobile.addEventListener("click",()=>{const open=mobile.getAttribute("aria-expanded")!=="true";mobile.setAttribute("aria-expanded",String(open));nav.hidden=!open;mobile.textContent=open?"Close":"Menu"});
-if(input)input.addEventListener("input",()=>{$("[data-objective-count]").textContent=input.value.length.toLocaleString()+" / 2,400"});
-const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n};
-const section=(parent,title,items)=>{const wrap=node("section","asset-block"),heading=node("h4",null,title),list=node("ul");for(const item of items||[])list.append(node("li",null,item));wrap.append(heading,list);parent.append(wrap)};
-const request=async(url,options)=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),110000);try{const response=await fetch(url,{...options,signal:controller.signal});const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("The service returned an unreadable response (HTTP "+response.status+").")};if(!response.ok||!data.ok)throw new Error(data.error||"The operation failed (HTTP "+response.status+").");return data}catch(error){if(error.name==="AbortError")throw new Error("The request timed out. No completion is being claimed.");throw error}finally{clearTimeout(timer)}};
-function showFailure(error){result.hidden=false;empty.hidden=true;result.replaceChildren(node("div","asset-error","WORK NOT COMPLETED"),node("p","asset-muted",error.message||"The request failed."),node("p","asset-muted","No successful asset update is being claimed. Your input remains available for retry."));resultState.textContent="FAILED";state.textContent="FAILED";submit.disabled=false;submit.textContent="Build the operational asset ↗"}
+if(input)input.addEventListener("input",()=>{const count=$("[data-objective-count]");if(count)count.textContent=input.value.length.toLocaleString()+" / 2,400"});
+const request=async(url,options={})=>{
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
+ try{
+  const response=await fetch(url,{...options,signal:controller.signal});
+  const raw=await response.text();let data;
+  try{data=JSON.parse(raw)}catch{throw new Error("The service returned an unreadable response (HTTP "+response.status+").")}
+  if(!response.ok||!data.ok)throw new Error(data.error||"The operation failed (HTTP "+response.status+").");
+  return data;
+ }catch(error){if(error.name==="AbortError")throw new Error("The request timed out. No completion is being claimed.");throw error}
+ finally{clearTimeout(timer)}
+};
+function addSection(parent,title){
+ const wrap=node("section","asset-block");wrap.append(node("h4",null,title));parent.append(wrap);return wrap;
+}
+function addList(parent,title,items,emptyText){
+ const values=Array.isArray(items)?items.filter(Boolean):[];
+ if(!values.length&&!emptyText)return;
+ const wrap=addSection(parent,title);
+ if(!values.length){wrap.append(node("p","asset-muted",emptyText));return}
+ const list=node("ul");
+ for(const item of values)list.append(node("li",null,typeof item==="string"?item:JSON.stringify(item)));
+ wrap.append(list);
+}
+function addWorkerTrace(parent,trace){
+ const wrap=addSection(parent,"Execution trace");
+ if(!Array.isArray(trace)||!trace.length){wrap.append(node("p","asset-muted","No execution trace was returned."));return}
+ for(const step of trace){
+  const card=node("article","worker-card"),header=node("header");
+  header.append(node("b",null,safe(step.worker,"Unnamed stage").replaceAll("_"," ")),node("span",null,safe(step.status,"unknown")));
+  card.append(header,node("p",null,safe(step.detail,"No detail returned.")));
+  if(Number.isFinite(Number(step.records)))card.append(node("p","asset-muted","Candidate records: "+step.records+" · quoted fields: "+(step.quoted_fields||0)));
+  wrap.append(card);
+ }
+}
+function addExtraction(parent,extraction){
+ const wrap=addSection(parent,"Extracted source records");
+ if(!extraction||!Array.isArray(extraction.leads)||!extraction.leads.length){
+  wrap.append(node("p","asset-muted",extraction?.reason||"No candidate business records were extracted."));
+  return;
+ }
+ wrap.append(node("p","asset-muted",extraction.leads.length+" candidate record(s). Every extracted field remains unverified until the source is authenticated."));
+ for(const lead of extraction.leads){
+  const card=node("article","extracted-record"),header=node("header");
+  header.append(node("b",null,safe(lead.company||lead.name,"Unnamed record")),node("span",null,"UNVERIFIED"));
+  card.append(header);
+  const provenance=extraction.field_provenance?.[lead.id]||{};
+  for(const [field,detail] of Object.entries(provenance)){
+   const row=node("p","quote-ref");
+   row.textContent=field.replaceAll("_"," ")+": “"+safe(detail.quote,"No quotation")+"”";
+   card.append(row);
+  }
+  wrap.append(card);
+ }
+}
+function addSpecialistAssets(parent,specialists){
+ const assets=Array.isArray(specialists?.assets)?specialists.assets:[];
+ const wrap=addSection(parent,"Specialist work products");
+ if(!assets.length){wrap.append(node("p","asset-muted",specialists?.job_status==="not_started"?"Specialists were not dispatched because the source records did not justify a workstream.":"No specialist deliverable passed output validation."));return}
+ for(const asset of assets){
+  const card=node("article","specialist-asset"),header=node("header");
+  header.append(node("b",null,safe(asset.title,"Untitled work product")),node("span",null,safe(asset.asset_type,"asset").replaceAll("_"," ")));
+  card.append(header,node("p",null,safe(asset.content_markdown,"No content returned.")));
+  const refs=Array.isArray(asset.provenance?.source_refs)?asset.provenance.source_refs:[];
+  if(refs.length)card.append(node("p","asset-muted","Validated record references: "+refs.map(ref=>ref.lead_id+" / "+ref.field).join(" · ")));
+  card.append(node("p","asset-muted","Source review required. These references do not authenticate the underlying business facts."));
+  wrap.append(card);
+ }
+}
 function renderAsset(asset){
- result.replaceChildren();result.hidden=false;empty.hidden=true;refine.hidden=false;
- resultState.textContent="PERSISTED · VERSION "+asset.version;
- const top=node("div","asset-top"),title=node("h3",null,asset.type.replaceAll("_"," ")),meta=node("div","asset-meta");
- meta.append(node("span",null,"VERSION "+asset.version),node("span",null,"VERIFICATION "+asset.verificationStatus.toUpperCase()),node("span",null,"EXPIRES "+new Date(asset.expiresAt).toLocaleTimeString()));
+ if(!result)return;
+ result.replaceChildren();result.hidden=false;if(empty)empty.hidden=true;if(refine)refine.hidden=false;
+ setResultState("PERSISTED · V"+asset.version);setState("ASSET PERSISTED");
+ const top=node("div","asset-top"),title=node("h3",null,safe(asset.type,"operational asset").replaceAll("_"," ")),meta=node("div","asset-meta");
+ meta.append(node("span",null,"VERSION "+asset.version),node("span",null,"FACTS "+safe(asset.verificationStatus,"unverified").toUpperCase()),node("span",null,"EXPIRES "+new Date(asset.expiresAt).toLocaleTimeString()));
  top.append(title,meta);result.append(top);
- result.append(node("p","asset-purpose",asset.purpose));
- const interpretation=asset.interpretation||{};
- const model=node("div","model-note");
- model.append(node("span","eyebrow","NODUS INTERPRETATION · "+String(interpretation.mode||"NOT REPORTED").replaceAll("_"," ").toUpperCase()));
- model.append(node("p",null,interpretation.problem_summary||"No model interpretation was returned."));
- if(interpretation.objective)model.append(node("p","asset-muted",interpretation.objective));
- result.append(model);
- section(result,"SCOPE",interpretation.scope);
- section(result,"INFORMATION STILL REQUIRED",interpretation.missing_information);
- section(result,"PROPOSED NEXT OPERATIONS",interpretation.initial_operations);
- section(result,"DECISION NOTES",interpretation.decision_notes);
- section(result,"SPECIALIST WORKERS",(interpretation.worker_trace||[]).map(step=>step.worker+" · "+step.status+" · "+step.detail));
- section(result,"QUALITATIVE RISK SIGNALS",(interpretation.operational_state?.risks?.risks||[]).map(risk=>risk.type+" · "+risk.severity+" · "+risk.basis));
- section(result,"COMMITMENT STATE",interpretation.operational_state?.commitments?.verified_commitments?.length?interpretation.operational_state.commitments.verified_commitments.map(item=>item.title||"Verified commitment"):[interpretation.operational_state?.commitments?.reason||"No commitment has been verified or created from this evidence."]);
- const operations=node("section","asset-block"),opTitle=node("h4",null,"OPERATION CONTROL");
- operations.append(opTitle);
- for(const op of asset.operations||[]){const row=node("div","operation-row");row.append(node("strong",null,op.description),node("span",null,String(op.status).replaceAll("_"," ").toUpperCase()),node("small",null,op.approval_required?"APPROVAL REQUIRED":"NO APPROVAL FLAG"));operations.append(row)}
- result.append(operations);
- const evidence=node("section","asset-block");evidence.append(node("h4",null,"ATTACHED EVIDENCE"));
- if(!(asset.evidence||[]).length)evidence.append(node("p","asset-muted","No source material has been attached."));
- for(const item of asset.evidence||[]){const card=node("article","evidence-item");card.append(node("strong",null,item.title),node("span",null,"REPORTED · "+new Date(item.receivedAt).toLocaleString()),node("p",null,item.content));evidence.append(card)}
- result.append(evidence);
- const history=node("section","asset-block");history.append(node("h4",null,"VERSION HISTORY"));
- for(const item of asset.history||[])history.append(node("p","history-item","v"+item.version+" · "+item.reason+" · "+new Date(item.changed_at).toLocaleString()));
- result.append(history);
- result.append(node("p","privacy-note","Stored in an isolated guest session. This asset is not a verified statement about the underlying business."));
+ result.append(node("p","asset-purpose",safe(asset.purpose,"No purpose was recorded.")));
+ const interpretation=asset.interpretation||{},operational=interpretation.operational_state||{};
+ const note=node("div","model-note");
+ note.append(node("span","eyebrow","NODUS INTERPRETATION · "+safe(interpretation.mode,"not reported").replaceAll("_"," ").toUpperCase()));
+ note.append(node("p",null,safe(interpretation.problem_summary,"No interpretation was returned.")));
+ if(interpretation.objective)note.append(node("p","asset-muted",interpretation.objective));
+ result.append(note);
+ if(operational.central_intelligence?.executive_summary){
+  const central=node("div","model-note");central.append(node("span","eyebrow","CENTRAL INTELLIGENCE"));
+  central.append(node("p",null,operational.central_intelligence.executive_summary));
+  result.append(central);
+ }
+ addList(result,"Scope",interpretation.scope);
+ addList(result,"Information still required",interpretation.missing_information);
+ addWorkerTrace(result,interpretation.worker_trace);
+ addExtraction(result,operational.extraction);
+ addSpecialistAssets(result,operational.specialist_execution);
+ const risks=Array.isArray(operational.risks?.risks)?operational.risks.risks:[];
+ addList(result,"Risk and evidence signals",risks.map(item=>item.type.replaceAll("_"," ")+" · "+item.severity+" · "+item.basis),"No risk signals were returned.");
+ const commitments=operational.commitments?.candidate_commitments||[];
+ addList(result,"Candidate commitments",commitments.map(item=>(item.customer||"Unassigned entity")+" · "+item.title+" · "+(item.due_at||"date unknown")+" · "+item.status),"No candidate commitment was extracted. Nothing has been promoted to verified.");
+ const operations=Array.isArray(asset.operations)?asset.operations:[];
+ const ops=addSection(result,"Operation state");
+ if(!operations.length)ops.append(node("p","asset-muted","No operation records were returned."));
+ for(const op of operations){
+  const row=node("div","operation-row");
+  row.append(node("strong",null,safe(op.description,"Internal analysis")),node("span",null,safe(op.status,"unknown").replaceAll("_"," ").toUpperCase()));
+  row.append(node("small",null,op.executed?"Internal analysis completed; no external action was executed.":op.approval_required?"Proposed only · approval required":"No approval flag supplied"));
+  ops.append(row);
+ }
+ const verification=operational.verification||{};
+ addList(result,"Verification boundary",[
+  "Source records: "+(verification.source_records??0),
+  "Quoted fields checked: "+(verification.source_quotes_checked??0),
+  "Model-generated facts independently verified: "+(verification.model_generated_facts_verified??0),
+  "Business facts: "+safe(verification.business_facts,"unverified"),
+  "External actions: "+safe(verification.external_actions,"not available")
+ ]);
+ const evidenceWrap=addSection(result,"Attached evidence");
+ const evidence=Array.isArray(asset.evidence)?asset.evidence:[];
+ if(!evidence.length)evidenceWrap.append(node("p","asset-muted","No source material has been attached."));
+ for(const item of evidence){
+  const card=node("article","evidence-item");
+  card.append(node("strong",null,safe(item.title,"Untitled source")),node("span",null,"REPORTED · "+new Date(item.receivedAt).toLocaleString()),node("p",null,safe(item.content,"No source text.")));
+  evidenceWrap.append(card);
+ }
+ const historyWrap=addSection(result,"Version history");
+ for(const item of asset.history||[])historyWrap.append(node("p","history-item","v"+item.version+" · "+item.reason+" · "+new Date(item.changed_at).toLocaleString()));
+ const evaluation=operational.evaluation||{};
+ addList(result,"Evaluation record",[
+  "Model: "+safe(evaluation.model,"not recorded"),
+  "Specialist run: "+safe(evaluation.specialist_status,"not started"),
+  "Outcome evidence: "+(evaluation.observed_business_outcome===null?"none recorded":String(evaluation.observed_business_outcome)),
+  "Evaluation: "+safe(evaluation.evaluation_status,"not recorded")
+ ]);
+ result.append(node("p","privacy-note","This is a persisted guest asset. Model-extracted records and generated analysis remain unverified until independently checked against authoritative business sources."));
+}
+function showFailure(error){
+ if(result){result.hidden=false;if(empty)empty.hidden=true;result.replaceChildren(node("div","asset-error","WORK NOT COMPLETED"),node("p","asset-muted",error.message||"The request failed."),node("p","asset-muted","No successful asset update is being claimed. Your input remains available for retry."))}
+ setResultState("FAILED");setState("FAILED");
+ if(submit){submit.disabled=false;submit.textContent="Run intelligence ↗"}
 }
 async function updateAsset(data){
  const body={asset_id:assetId};
  if(data.correction_context.trim())body.correction={context:data.correction_context.trim()};
  if(data.update_evidence_title.trim()||data.update_evidence_content.trim())body.evidence={title:data.update_evidence_title.trim(),content:data.update_evidence_content.trim()};
- if(!body.correction&&!body.evidence)throw new Error("Add a correction or provide both a source title and source text.");
+ if(!body.correction&&!body.evidence)throw new Error("Add a correction or provide both a source name and source text.");
  const response=await request("/api/guest/renewal",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionToken},body:JSON.stringify(body)});
  renderAsset(response.asset);return response.asset;
 }
 form?.addEventListener("submit",async event=>{
- event.preventDefault();const objective=input.value.trim();if(objective.length<12){input.focus();return}
+ event.preventDefault();
+ const objective=input?.value.trim()||"";
+ if(objective.length<12){input?.focus();return}
  const evidenceTitle=form.elements.evidence_title.value.trim(),evidenceContent=form.elements.evidence_content.value.trim();
- if((evidenceTitle||evidenceContent)&&(!evidenceTitle||evidenceContent.length<20)){showFailure(new Error("Source material needs a title and at least 20 characters of text."));return}
- submit.disabled=true;submit.textContent="NODUS is analysing…";state.textContent="WORKING";resultState.textContent="PROCESSING";
+ if((evidenceTitle||evidenceContent)&&(!evidenceTitle||evidenceContent.length<20)){showFailure(new Error("Source material needs a name and at least 20 characters of text."));return}
+ if(submit){submit.disabled=true;submit.textContent="NODUS is working…"}
+ setState("PROCESSING");setResultState("PROCESSING");
  try{
-  const data=await request("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({objective,context:context.value.trim(),asset_type:form.elements.asset_type.value})});
+  const body={objective,context:context?.value.trim()||"",asset_type:form.elements.asset_type.value};
+  if(evidenceTitle||evidenceContent)body.evidence={title:evidenceTitle,content:evidenceContent};
+  const data=await request("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   sessionToken=data.session_token;assetId=data.asset.id;
   try{sessionStorage.setItem(TOKEN_KEY,sessionToken);sessionStorage.setItem(ASSET_KEY,assetId)}catch{}
-  let asset=data.asset;
-  if(evidenceTitle||evidenceContent){
-   const patch=await request("/api/guest/renewal",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionToken},body:JSON.stringify({asset_id:assetId,evidence:{title:evidenceTitle,content:evidenceContent}})});
-   asset=patch.asset;
-  }
-  renderAsset(asset);state.textContent="ASSET PERSISTED";submit.disabled=false;submit.textContent="Build another asset ↗";
+  renderAsset(data.asset);
+  if(submit){submit.disabled=false;submit.textContent="Start another objective ↗"}
  }catch(error){showFailure(error)}
 });
 refine?.addEventListener("submit",async event=>{
- event.preventDefault();const button=refine.querySelector("[data-refine-submit]");button.disabled=true;button.textContent="Saving version…";resultState.textContent="UPDATING";
+ event.preventDefault();const button=refine.querySelector("[data-refine-submit]");
+ if(button){button.disabled=true;button.textContent="Reassessing…"}
+ setResultState("UPDATING");
  try{
   const asset=await updateAsset({correction_context:refine.elements.correction_context.value,update_evidence_title:refine.elements.update_evidence_title.value,update_evidence_content:refine.elements.update_evidence_content.value});
-  refine.reset();resultState.textContent="PERSISTED · VERSION "+asset.version;state.textContent="UPDATED";
- }catch(error){result.append(node("p","asset-error",error.message||"The update failed."));resultState.textContent="UPDATE FAILED"}
- finally{button.disabled=false;button.textContent="Save a new asset version"}
+  refine.reset();setResultState("PERSISTED · V"+asset.version);setState("UPDATED");
+ }catch(error){if(result)result.append(node("p","asset-error",error.message||"The update failed."));setResultState("UPDATE FAILED")}
+ finally{if(button){button.disabled=false;button.textContent="Save a new version"}}
 });
 async function restore(){
  try{sessionToken=sessionStorage.getItem(TOKEN_KEY)||"";assetId=sessionStorage.getItem(ASSET_KEY)||""}catch{}
  if(!sessionToken||!assetId)return;
- state.textContent="RESTORING";resultState.textContent="LOADING";
- try{const data=await request("/api/guest/renewal?asset_id="+encodeURIComponent(assetId),{headers:{"Authorization":"Bearer "+sessionToken}});renderAsset(data.asset);state.textContent="SESSION RESTORED"}
- catch(error){try{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(ASSET_KEY)}catch{}state.textContent="SESSION EXPIRED";resultState.textContent="SESSION EXPIRED";result.hidden=false;empty.hidden=true;result.replaceChildren(node("p","asset-muted","This guest session has expired or is unavailable. Create a new asset to continue."))}
+ setState("RESTORING");setResultState("LOADING");
+ try{
+  const data=await request("/api/guest/renewal?asset_id="+encodeURIComponent(assetId),{headers:{"Authorization":"Bearer "+sessionToken}});
+  renderAsset(data.asset);setState("SESSION RESTORED");
+ }catch(error){
+  try{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(ASSET_KEY)}catch{}
+  setState("SESSION EXPIRED");setResultState("SESSION EXPIRED");
+  if(result){result.hidden=false;if(empty)empty.hidden=true;result.replaceChildren(node("p","asset-muted","This guest session has expired or is unavailable. Create a new asset to continue."))}
+ }
 }
 restore();
 })();
