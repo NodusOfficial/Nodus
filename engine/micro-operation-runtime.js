@@ -2,7 +2,7 @@
 // Executes bounded, capability-checked work and treats verification as a separate step.
 // No language model is required by this runtime.
 const STATES = Object.freeze({
-  proposed: ["ready", "cancelled"],
+  proposed: ["ready", "failed", "cancelled"],
   ready: ["running", "blocked", "awaiting_approval", "cancelled"],
   running: ["completed", "failed", "awaiting_approval", "blocked", "escalated"],
   awaiting_approval: ["ready", "cancelled", "escalated"],
@@ -127,7 +127,8 @@ async function executeOne(operation, registry, options, completedKeys) {
     return transitionOperation(operation, "failed", { error: "Duplicate idempotency key; operation was not executed" });
   }
   if (operation.permission !== "read" && !options.approvedOperationIds?.has(operation.id)) {
-    return transitionOperation(operation, "awaiting_approval", { error: "Explicit approval is required before this operation can execute" });
+    const ready = transitionOperation(operation, "ready");
+    return transitionOperation(ready, "awaiting_approval", { error: "Explicit approval is required before this operation can execute" });
   }
 
   let running = transitionOperation(operation, "ready");
