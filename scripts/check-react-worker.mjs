@@ -16,7 +16,7 @@ const routes = JSON.parse(routeSource);
 for (const [path, asset] of Object.entries({"/founder":"founder.html","/pilot":"pilot.html","/customer.html":"customer.html","/customer-sales":"customer-sales.html","/customer-sales.html":"customer-sales.html","/customers.html":"customers.html","/sales.html":"sales.html","/billing.html":"index.html"})) {
   if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
 }
-if (typeof assets["micro-work.html"] !== "string" || !assets["micro-work.html"].includes("nodus-expressive.css")) throw new Error("Material 3 Expressive is missing from the public workbench");
+if (typeof assets["micro-work.html"] !== "string" || !assets["micro-work.html"].includes("vishn-expressive.css")) throw new Error("Material 3 Expressive is missing from the public workbench");
 const html = assets["index.html"];
 if (typeof assets["founder.html"] !== "string" || !worker.includes('"/founder":"founder.html"')) {
   throw new Error("Protected founder console is not published at /founder");
