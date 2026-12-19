@@ -63,7 +63,7 @@ function validatePlan(plan) {
   if (!plan || typeof plan !== "object" || !TYPES.has(plan.asset_type)) throw new Error("Invalid business playbook type.");
   if (!Array.isArray(plan.required_evidence) || !plan.required_evidence.length || !Array.isArray(plan.steps) || plan.steps.length < 3) throw new Error("Business playbook is incomplete.");
   for (const step of plan.steps) {
-    if (!bounded(step.id, 120) || !bounded(step.action, 500) || !bounded(step.verify, 300) || !["awaiting_source_material", "ready_for_source_review"].includes(step.status)) throw new Error("Business playbook step failed validation.");
+    if (!bounded(step.id, 120) || !bounded(step.action, 500) || !bounded(step.verification, 300) || !["awaiting_source_material", "ready_for_source_review"].includes(step.status)) throw new Error("Business playbook step failed validation.");
   }
   return plan;
 }
