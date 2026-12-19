@@ -149,8 +149,8 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/research\.html"/);
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/api\/public\/work|api\/demo\/specialists/);
- assert.match(workflow,/NODUS — Business Intelligence &amp; Execution/);
- assert.match(workflow,/central coordinator/);
+ assert.match(workflow,/Vishn AI — Business intelligence, grounded in evidence/);
+ assert.match(workflow,/Commercial assurance/);\n assert.match(workflow,/assurance\\.css/);
  assert.match(workflow,/productionDeploymentVerified/);
  assert.match(workflow,/specialistOrchestration/);
 });
