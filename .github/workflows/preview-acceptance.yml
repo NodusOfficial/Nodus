@@ -1,0 +1,122 @@
+name: NODUS preview acceptance
+
+on:
+  workflow_run:
+    workflows: ["NODUS checks"]
+    types: [completed]
+    branches: [codex/nodus-uno-implementation-20261218]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait for the matching Cloudflare preview deployment
+        id: preview
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          PREVIEW_URL: https://codex-nodus-uno-implementati.nodus-official.pages.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --fail "$PREVIEW_URL/api/health" -o /tmp/nodus-preview-health.json; then
+              branch="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-preview-health.json","utf8")).deployment?.branch || ""')"
+              commit="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-preview-health.json","utf8")).deployment?.commit || ""')"
+              if [ "$branch" = "codex/nodus-uno-implementation-20261218" ] && [ "$commit" = "$EXPECTED_SHA" ]; then
+                echo "url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
+                echo "PASS preview serves $commit"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::The preview did not serve the expected commit $EXPECTED_SHA."
+          exit 1
+
+      - name: Exercise the deployed public interface and guest asset lifecycle
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const base = process.env.PREVIEW_URL;
+          const assert = (condition, message) => { if (!condition) throw new Error(message); };
+          const get = async path => {
+            const response = await fetch(base + path, { signal: AbortSignal.timeout(30000) });
+            assert(response.ok, path + " returned HTTP " + response.status);
+            return response;
+          };
+          const home = await get("/");
+          const homeHtml = await home.text();
+          assert(homeHtml.includes("NODUS — Intelligence for work that matters"), "New public homepage is not deployed");
+          assert(homeHtml.includes("data-micro-form"), "Public objective composer is missing");
+          const work = await get("/work");
+          const workHtml = await work.text();
+          assert(workHtml.includes("NODUS / INTELLIGENCE"), "New intelligence workbench is not deployed");
+          assert(workHtml.includes("Cloudflare Workers AI"), "Inference disclosure is missing");
+          await get("/micro-work.css");
+          const script = await get("/micro-work.js");
+          assert((await script.text()).includes("Delete this guest asset"), "Guest asset deletion control is missing");
+          const health = await (await get("/api/health")).json();
+          assert(health.status === "public-intelligence-available", "Guest intelligence service is not ready");
+          assert(health.capabilities?.guestSessionAssetPersistence === true, "Guest D1 persistence is not ready");
+          assert(health.capabilities?.specialistOrchestration === true, "Workers AI is not configured");
+
+          const createdResponse = await fetch(base + "/api/guest/renewal", {
+            method: "POST",
+            headers: { "content-type": "application/json", origin: base },
+            body: JSON.stringify({
+              asset_type: "customer_renewal_management",
+              objective: "Review this synthetic renewal record and identify the next evidence-backed internal action.",
+              context: "Automated preview acceptance data only. Not a real customer.",
+              evidence: {
+                title: "Synthetic preview renewal note",
+                content: "Acme North Ltd is in proposal stage. The next action is to schedule a renewal review by 2027-01-15. This is synthetic test data, not a real customer record."
+              }
+            }),
+            signal: AbortSignal.timeout(120000)
+          });
+          const created = await createdResponse.json();
+          assert(createdResponse.status === 201 && created.ok === true, "Guest asset creation failed: " + JSON.stringify(created));
+          assert(created.asset?.version === 1, "Initial guest asset version was not persisted");
+          assert(created.asset?.verificationStatus === "unverified", "Guest facts must remain unverified");
+          assert(created.asset?.evidence?.length === 1, "Source evidence was not persisted");
+          assert(Array.isArray(created.asset?.interpretation?.worker_trace), "Intelligence execution trace is missing");
+          const token = created.session_token;
+          const assetId = created.asset.id;
+          assert(typeof token === "string" && token.length >= 40, "Guest session token is missing");
+
+          const headers = { authorization: "Bearer " + token, origin: base, "content-type": "application/json" };
+          const loadedResponse = await fetch(base + "/api/guest/renewal?asset_id=" + encodeURIComponent(assetId), { headers });
+          const loaded = await loadedResponse.json();
+          assert(loadedResponse.status === 200 && loaded.asset?.id === assetId, "Persisted guest asset could not be read back");
+
+          const revisedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "PATCH", headers,
+            body: JSON.stringify({ asset_id: assetId, correction: { context: "Preview acceptance correction: preserve the source but mark owner assignment as unknown." } }),
+            signal: AbortSignal.timeout(120000)
+          });
+          const revised = await revisedResponse.json();
+          assert(revisedResponse.status === 200 && revised.asset?.version === 2, "Evidence/context correction did not create version 2");
+          assert(revised.asset?.history?.length === 2, "Version history was not persisted");
+
+          const deletedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "DELETE", headers,
+            body: JSON.stringify({ asset_id: assetId })
+          });
+          const deleted = await deletedResponse.json();
+          assert(deletedResponse.status === 200 && deleted.deleted === true, "Guest asset deletion failed");
+          const afterDelete = await fetch(base + "/api/guest/renewal?asset_id=" + encodeURIComponent(assetId), { headers });
+          assert(afterDelete.status === 401, "Deleted guest session remained active");
+          console.log("PASS homepage, workbench, CSS and JavaScript are served by the preview.");
+          console.log("PASS health confirms isolated D1 guest persistence and Workers AI.");
+          console.log("PASS guest asset create → read → correct/version → delete lifecycle.");
+          console.log("PASS source facts remain unverified and the session is ended after deletion.");
+          NODE
