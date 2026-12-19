@@ -113,10 +113,32 @@ function renderAsset(asset){
  const ops=addSection(result,"Operation state");
  if(!operations.length)ops.append(node("p","asset-muted","No operation records were returned."));
  for(const op of operations){
-  const row=node("div","operation-row");
-  row.append(node("strong",null,safe(op.description,"Internal analysis")),node("span",null,safe(op.status,"unknown").replaceAll("_"," ").toUpperCase()));
-  row.append(node("small",null,op.executed?"Internal analysis completed; no external action was executed.":op.approval_required?"Proposed only · approval required":"No approval flag supplied"));
-  ops.append(row);
+  const row=node("div","operation-row"),copy=node("div"),actions=node("div","operation-actions");
+  copy.append(node("strong",null,safe(op.description,"Internal analysis")),node("span","operation-status",safe(op.status,"unknown").replaceAll("_"," ").toUpperCase()));
+  copy.append(node("small",null,op.execution_mode==="analysis_only"?"Specialist analysis only · no external action.":op.status==="task_created"?"Internal task created · no external action.":op.approval_required?"Proposed internal task · approval required.":"No external action was executed."));
+  row.append(copy);
+  if(op.status==="proposed"&&op.approval_required){
+   const approve=node("button","mini-action","Approve task"),reject=node("button","mini-action secondary","Reject");
+   approve.type=reject.type="button";approve.dataset.operationDecision="approve";reject.dataset.operationDecision="reject";
+   approve.dataset.operationId=reject.dataset.operationId=op.id;
+   actions.append(approve,reject);
+  }
+  row.append(actions);ops.append(row);
+ }
+ const tasks=Array.isArray(asset.tasks)?asset.tasks:[];
+ const taskSection=addSection(result,"Internal task ledger");
+ if(!tasks.length)taskSection.append(node("p","asset-muted","No internal tasks have been approved. Approving a proposal creates a task here; it does not send messages or change external systems."));
+ for(const task of tasks){
+  const card=node("article","worker-card"),header=node("header");
+  header.append(node("b",null,safe(task.title,"Internal task")),node("span",null,safe(task.status,"open").toUpperCase()));
+  card.append(header,node("p",null,safe(task.description,"No task detail.")));
+  card.append(node("p","asset-muted","Owner: "+safe(task.owner,"unassigned")+" · Due: "+safe(task.dueAt,"not set")+" · Source: "+(task.sourceRefs?.length||0)+" reference(s)"));
+  if(task.status==="open"){
+   const complete=node("button","mini-action","Mark complete");
+   complete.type="button";complete.dataset.taskComplete=task.id;card.append(complete);
+  }
+  if(task.status==="completed")card.append(node("p","asset-muted","Completion reported by the user; not independently verified."));
+  taskSection.append(card);
  }
  const verification=operational.verification||{};
  addList(result,"Verification boundary",[
@@ -187,6 +209,23 @@ refine?.addEventListener("submit",async event=>{
   refine.reset();setResultState("PERSISTED · V"+asset.version);setState("UPDATED");
  }catch(error){if(result)result.append(node("p","asset-error",error.message||"The update failed."));setResultState("UPDATE FAILED")}
  finally{if(button){button.disabled=false;button.textContent="Save a new version"}}
+});
+
+
+result?.addEventListener("click",async event=>{
+ const operationButton=event.target.closest("[data-operation-decision]");
+ const completeButton=event.target.closest("[data-task-complete]");
+ if(!operationButton&&!completeButton)return;
+ const button=operationButton||completeButton;
+ button.disabled=true;
+ try{
+  const decision=operationButton
+   ? {type:operationButton.dataset.operationDecision,operation_id:operationButton.dataset.operationId}
+   : {type:"complete",task_id:completeButton.dataset.taskComplete};
+  const response=await request("/api/guest/renewal",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionToken},body:JSON.stringify({asset_id:assetId,decision})});
+  renderAsset(response.asset);
+  setState("TASK STATE UPDATED");
+ }catch(error){button.disabled=false;button.textContent="Retry";result.append(node("p","asset-error",error.message||"The task decision failed."))}
 });
 
 result?.addEventListener("click",async event=>{
