@@ -62,12 +62,12 @@ function Header() {
   const links = [["The system", "/product"], ["Experience", "#experience"], ["Intelligence", "/intelligence-system"], ["Trust", "/trust"]];
   return <header className="site-header">
     <div className="site-nav">
-      <a className="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-mark.svg" alt="" /><span>NODUS</span></a>
+      <a className="brand" href="/" aria-label="Vishn AI home"><img src="/assets/vishn-mark.svg" alt="" /><span>Vishn AI</span></a>
       <nav className={`desktop-links ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
         {links.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
       </nav>
       <div className="nav-actions">
-        <a className="button button-primary nav-cta" href="/work">Use NODUS <span>↗</span></a>
+        <a className="button button-primary nav-cta" href="/work">Use Vishn AI <span>↗</span></a>
       </div>
       <button className="mobile-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(v => !v)}>
         <span></span><span></span><span className="sr-only">Toggle navigation</span>
@@ -75,7 +75,7 @@ function Header() {
     </div>
     <div className={`mobile-nav ${menuOpen ? "is-open" : ""}`} id="mobile-nav" aria-hidden={!menuOpen}>
       {links.map(([label, href], i) => <a key={label} href={href} style={{ "--item": i }} onClick={() => setMenuOpen(false)}>{label}<span>↗</span></a>)}
-      <a className="button button-primary" href="/work">Use NODUS ↗</a>
+      <a className="button button-primary" href="/work">Use Vishn AI ↗</a>
     </div>
   </header>;
 }
@@ -84,7 +84,7 @@ function ProductWindow({ active, setActive }) {
   const item = capabilities[active];
   return <div className="product-window">
     <div className="window-top">
-      <div className="window-brand"><span className="window-mark">N</span> NODUS <span className="window-separator">/</span> BUSINESS INTELLIGENCE</div>
+      <div className="window-brand"><span className="window-mark">N</span> Vishn AI <span className="window-separator">/</span> BUSINESS INTELLIGENCE</div>
       <span className="window-status"><i></i> PRODUCT MODEL</span>
     </div>
     <div className="window-content">
@@ -118,7 +118,7 @@ function App() {
             <div className="eyebrow"><span className="eyebrow-line"></span> THE BUSINESS REALITY &amp; EXECUTION SYSTEM</div>
             <h1 className="sr-only">See the business. Move it forward.</h1>
             <div className="hero-title" aria-hidden="true"><BlurText text="See the business." className="hero-title-line" delay={34} stepDuration={0.32} blur={7} distance={22} effect="focus" /><BlurText text="Move it forward." className="hero-title-line hero-title-accent" delay={42} stepDuration={0.34} blur={7} distance={22} effect="focus" /></div>
-            <p className="hero-lede">NODUS connects business reality, commitments, evidence and execution. Understand what matters, identify what is at risk and move the right work forward.</p>
+            <p className="hero-lede">Vishn AI connects business reality, commitments, evidence and execution. Understand what matters, identify what is at risk and move the right work forward.</p>
             <div className="hero-actions"><a className="button button-primary" href="/work">Start with a real task <span>↗</span></a><a className="text-link" href="/product">Explore the system <span>↘</span></a></div>
             <div className="hero-footnote"><span className="status-dot"></span> Intelligence first. Conversation when useful. Execution with control.</div>
           </div>
@@ -131,17 +131,17 @@ function App() {
         <div className="hero-index"><span>01 / BUSINESS CONTEXT</span><span>02 / EVIDENCE</span><span>03 / CONTROLLED EXECUTION</span></div>
       </section>
 
-      <section className="trust-rail" aria-label="NODUS principles">
+      <section className="trust-rail" aria-label="Vishn AI principles">
         <div><span>01</span> One connected business context</div><div><span>02</span> Evidence-linked intelligence</div><div><span>03</span> Human-directed execution</div><div><span>04</span> Explicit operating boundaries</div>
       </section>
 
       <section className="section experience-section" id="experience">
         <div className="section-heading">
-          <AnimatedContent trigger="scroll" distance={24} duration={0.7}><div className="eyebrow">HOW PEOPLE WORK WITH NODUS</div><h2>Not another place<br />to <em>ask questions.</em></h2></AnimatedContent>
-          <AnimatedContent trigger="scroll" distance={18} delay={0.12}><p>People should not have to interrogate their business to discover that something important has happened. NODUS makes the operating picture visible, then gives people direct ways to investigate, decide and act.</p></AnimatedContent>
+          <AnimatedContent trigger="scroll" distance={24} duration={0.7}><div className="eyebrow">HOW PEOPLE WORK WITH Vishn AI</div><h2>Not another place<br />to <em>ask questions.</em></h2></AnimatedContent>
+          <AnimatedContent trigger="scroll" distance={18} delay={0.12}><p>People should not have to interrogate their business to discover that something important has happened. Vishn AI makes the operating picture visible, then gives people direct ways to investigate, decide and act.</p></AnimatedContent>
         </div>
         <div className="capability-explorer">
-          <div className="capability-tabs" role="tablist" aria-label="NODUS capabilities">
+          <div className="capability-tabs" role="tablist" aria-label="Vishn AI capabilities">
             {Object.entries(capabilities).map(([key, value], index) => <button key={key} role="tab" aria-selected={active === key} aria-controls="capability-panel" id={`tab-${key}`} onClick={() => setActive(key)}><span>0{index + 1}</span>{value.eyebrow}</button>)}
           </div>
           <div className="capability-panel" id="capability-panel" role="tabpanel" aria-labelledby={`tab-${active}`} key={active}>
@@ -162,7 +162,7 @@ function App() {
       <section className="section cycle-section">
         <div className="section-heading">
           <AnimatedContent trigger="scroll" distance={24}><div className="eyebrow">THE OPERATING CYCLE</div><h2>From signal<br />to <em>verified reality.</em></h2></AnimatedContent>
-          <AnimatedContent trigger="scroll" distance={18} delay={0.12}><p>NODUS connects intelligence to execution through a repeatable cycle. It does not confuse a generated recommendation with a completed task or a claimed outcome with a verified result.</p></AnimatedContent>
+          <AnimatedContent trigger="scroll" distance={18} delay={0.12}><p>Vishn AI connects intelligence to execution through a repeatable cycle. It does not confuse a generated recommendation with a completed task or a claimed outcome with a verified result.</p></AnimatedContent>
         </div>
         <div className="cycle-track">{cycle.map(([index, title, body], i) => <AnimatedContent key={index} trigger="scroll" distance={20} delay={i * 0.06}><article className="cycle-step"><span>{index}</span><div className="cycle-marker"><i></i></div><h3>{title}</h3><p>{body}</p></article></AnimatedContent>)}</div>
       </section>
@@ -174,17 +174,17 @@ function App() {
         </div>
         <div className="principle-grid">
           <AnimatedContent trigger="scroll" distance={18}><SpotlightCard className="principle-card" theme="dark" spotlightColor="#d2ad67" intensity={0.08} borderGlow={0.2}><span>01 / EVIDENCE</span><h3>Every finding has a basis.</h3><p>Recommendations should show their reason, supporting records and confidence. Missing evidence remains missing.</p></SpotlightCard></AnimatedContent>
-          <AnimatedContent trigger="scroll" distance={18} delay={0.08}><SpotlightCard className="principle-card" theme="dark" spotlightColor="#7392ff" intensity={0.08} borderGlow={0.2}><span>02 / AUTHORITY</span><h3>People keep the final say.</h3><p>NODUS prepares and coordinates permitted internal work. External actions require the appropriate authority and controls.</p></SpotlightCard></AnimatedContent>
+          <AnimatedContent trigger="scroll" distance={18} delay={0.08}><SpotlightCard className="principle-card" theme="dark" spotlightColor="#7392ff" intensity={0.08} borderGlow={0.2}><span>02 / AUTHORITY</span><h3>People keep the final say.</h3><p>Vishn AI prepares and coordinates permitted internal work. External actions require the appropriate authority and controls.</p></SpotlightCard></AnimatedContent>
           <AnimatedContent trigger="scroll" distance={18} delay={0.16}><SpotlightCard className="principle-card" theme="dark" spotlightColor="#7392ff" intensity={0.08} borderGlow={0.2}><span>03 / VERIFICATION</span><h3>Claims must survive checks.</h3><p>Task completion, operator feedback and independently verified business outcomes are separate states.</p></SpotlightCard></AnimatedContent>
         </div>
       </section>
 
       <section className="closing">
-        <div><div className="eyebrow">A CLEARER WAY TO RUN THE BUSINESS</div><h2>Start with the real<br /><em>operating problem.</em></h2><p>We begin by understanding the business context, the commitments that matter and the work that needs better visibility. Start with a real task. Use NODUS without an account or client gate.</p></div>
+        <div><div className="eyebrow">A CLEARER WAY TO RUN THE BUSINESS</div><h2>Start with the real<br /><em>operating problem.</em></h2><p>We begin by understanding the business context, the commitments that matter and the work that needs better visibility. Start with a real task. Use Vishn AI without an account or client gate.</p></div>
         <a className="button button-primary" href="/contact">Discuss your operation <span>↗</span></a>
       </section>
     </main>
-    <footer className="footer"><div className="footer-main"><div className="footer-brand"><a className="brand" href="/"><img src="/assets/nodus-mark.svg" alt="" /><span>NODUS</span></a><p>Business reality, intelligence and accountable execution in one connected operating environment.</p></div><div className="footer-col"><b>THE SYSTEM</b><a href="/product">How it works</a><a href="/intelligence-system">Intelligence</a><a href="/work-products">Work products</a><a href="/work">Public workbench</a></div><div className="footer-col"><b>OPERATE</b><a href="/docs">Documentation</a><a href="/trust">Trust and control</a><a href="/work">Work with NODUS</a></div><div className="footer-col"><b>POLICIES</b><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/pricing">Engagement</a></div></div><div className="footer-bottom"><span>© 2026 NODUS</span><span>BUSINESS INTELLIGENCE / EVIDENCE BEFORE ASSERTION</span><a href="#top">BACK TO TOP ↑</a></div></footer>
+    <footer className="footer"><div className="footer-main"><div className="footer-brand"><a className="brand" href="/"><img src="/assets/vishn-mark.svg" alt="" /><span>Vishn AI</span></a><p>Business reality, intelligence and accountable execution in one connected operating environment.</p></div><div className="footer-col"><b>THE SYSTEM</b><a href="/product">How it works</a><a href="/intelligence-system">Intelligence</a><a href="/work-products">Work products</a><a href="/work">Public workbench</a></div><div className="footer-col"><b>OPERATE</b><a href="/docs">Documentation</a><a href="/trust">Trust and control</a><a href="/work">Work with Vishn AI</a></div><div className="footer-col"><b>POLICIES</b><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/pricing">Engagement</a></div></div><div className="footer-bottom"><span>© 2026 Vishn AI</span><span>BUSINESS INTELLIGENCE / EVIDENCE BEFORE ASSERTION</span><a href="#top">BACK TO TOP ↑</a></div></footer>
   </>;
 }
 
