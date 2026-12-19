@@ -3,76 +3,77 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f1e8">
-<title>NODUS — Intelligence workbench</title>
-<meta name="description" content="Give NODUS a real business problem. Receive a structured, source-conscious operational asset that you can refine and revisit during your guest session.">
+<title>NODUS — Intelligence workspace</title>
+<meta name="description" content="A real workbench for evidence-led business analysis, specialist coordination and maintained operational assets.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/micro-work.css"><script defer src="/micro-work.js"></script>
 </head>
-<body>
-<header class="site-header"><div class="wrap nav">
-<a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
-<nav aria-label="Main navigation"><a href="/product">The system</a><a href="/research.html">Research</a><a href="/trust">Trust</a></nav>
-<a class="nav-cta" href="#work">Use NODUS <span>↗</span></a>
-<button class="mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-nav">Menu</button>
-</div><nav class="mobile-nav" id="mobile-nav" data-mobile-menu hidden><a href="/product">The system</a><a href="/research.html">Research</a><a href="/trust">Trust</a></nav></header>
-<main>
-<section class="hero"><div class="wrap hero-inner">
-<div class="eyebrow"><span class="status-dot"></span> OPEN INTELLIGENCE / NO ACCOUNT REQUIRED / PUBLIC MICRO-WORKBENCH</div>
-<h1>Intelligence that turns<br><em>understanding into real work.</em></h1>
-<p class="hero-copy">NODUS structures a business problem, identifies what is missing, and creates an operational asset you can inspect, correct and maintain within this session.</p><p class="privacy-note">Inference provider: Cloudflare Workers AI. NODUS owns its orchestration and operational rules; this is not a NODUS-trained foundation model. Failures are shown honestly.</p>
-<div class="hero-meta"><span>MODEL-ASSISTED ANALYSIS</span><span>VERSIONED GUEST ASSET</span><span>EVIDENCE BEFORE ASSERTION</span></div>
-</div></section>
-<section class="work-section" id="work"><div class="wrap work-layout">
-<div class="work-intro"><div class="eyebrow">01 / DEFINE THE OBJECTIVE</div><h2>Give the work<br>its real context.</h2><p>Describe the outcome you need. Add source material if you have it. NODUS will keep reported information separate from verified facts.</p>
-<div class="principle"><b>Operating rule</b><p>Missing information stays missing. Model suggestions are labelled as unverified until supported by evidence.</p></div>
+<body class="workbench-page">
+<div class="workbench-shell">
+ <aside class="work-rail">
+  <a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
+  <div class="rail-label">WORKSPACE</div>
+  <a class="rail-link active" href="#intelligence"><span>01</span> Intelligence</a>
+  <a class="rail-link" href="#active-asset"><span>02</span> Current asset</a>
+  <a class="rail-link" href="#source-material"><span>03</span> Evidence</a>
+  <a class="rail-link" href="#asset-history"><span>04</span> History</a>
+  <div class="rail-spacer"></div>
+  <div class="rail-session"><span class="status-dot"></span><div><b>Guest session</b><small>Private · expires in 2 hours</small></div></div>
+  <a class="rail-back" href="/">← NODUS home</a>
+ </aside>
+ <main class="work-main" id="intelligence">
+  <header class="work-topbar"><div><div class="eyebrow">NODUS / INTELLIGENCE</div><h1>Work on what matters.</h1></div><div class="work-top-actions"><span class="session-chip"><i></i> GUEST WORKSPACE</span><a href="/" class="quiet-link">Close workspace</a></div></header>
+  <div class="work-grid">
+   <section class="composer-panel">
+    <div class="panel-kicker"><span>01 / OBJECTIVE</span><span data-run-state>READY</span></div>
+    <h2>What needs to change?</h2>
+    <p class="panel-intro">Give NODUS the outcome, the situation and any source material that can support the work.</p>
+    <form class="work-form" data-micro-form>
+     <label for="asset-type">Work category</label>
+     <select id="asset-type" name="asset_type">
+      <option value="business_work_assessment">Business operations</option>
+      <option value="customer_renewal_management">Customer renewal</option>
+      <option value="proposal_follow_through">Proposal follow-through</option>
+      <option value="delivery_commitment_management">Delivery commitments</option>
+      <option value="operational_process">Operating process</option>
+     </select>
+     <label for="objective">Objective</label>
+     <textarea id="objective" name="objective" maxlength="2400" required placeholder="Example: Identify which customer renewals need attention, what evidence is missing and what the team should do next."></textarea>
+     <div class="field-meta"><span>Natural language is enough.</span><span data-objective-count>0 / 2,400</span></div>
+     <label for="context">Business context <span class="optional">OPTIONAL</span></label>
+     <textarea id="context" name="context" class="short-field" maxlength="1200" placeholder="Relevant team, process, constraints or known details."></textarea>
+     <div class="evidence-fields" id="source-material">
+      <div class="subheading">02 / SOURCE MATERIAL <span class="optional">OPTIONAL</span></div>
+      <label for="evidence-title">Source name</label>
+      <input id="evidence-title" name="evidence_title" maxlength="160" placeholder="Contract extract, CRM note, policy…">
+      <label for="evidence-content">Source text</label>
+      <textarea id="evidence-content" name="evidence_content" class="short-field evidence-text" maxlength="8000" placeholder="Paste the relevant source text. Extracted fields must be supported by exact quotations."></textarea>
+      <p class="field-help">Supplied material is treated as untrusted source data. It is not automatically authenticated.</p>
+     </div>
+     <button class="primary-button" type="submit" data-micro-submit>Run intelligence <span>↗</span></button>
+     <p class="privacy-note">This guest session is isolated and expires after two hours. No external business actions are available here.</p>
+    </form>
+   </section>
+   <section class="output-panel" id="active-asset">
+    <div class="output-head"><div><div class="eyebrow">03 / OPERATIONAL STATE</div><h2>Work product</h2></div><span class="result-state" data-result-state>NO ACTIVE ASSET</span></div>
+    <div class="result-empty" data-micro-empty><div class="empty-orbit">N</div><h3>Waiting for an objective.</h3><p>The output will show what was extracted, which intelligence stages ran, what specialists produced and what still needs human review.</p><div class="empty-checks"><span>Evidence and provenance</span><span>Central business analysis</span><span>Specialist execution</span><span>Versioned asset</span></div></div>
+    <div class="asset-result" data-micro-result hidden aria-live="polite"></div>
+    <form class="refine-form" data-refine-form hidden>
+     <div class="panel-kicker"><span>04 / CORRECTION</span><span>VERSIONED UPDATE</span></div>
+     <h3>Correct or extend the work.</h3>
+     <label for="correction-context">Correction or new context</label>
+     <textarea id="correction-context" name="correction_context" class="short-field" maxlength="1200" placeholder="What did NODUS misunderstand? What changed?"></textarea>
+     <label for="update-evidence-title">New source name</label>
+     <input id="update-evidence-title" name="update_evidence_title" maxlength="160" placeholder="Name the new source">
+     <label for="update-evidence-content">New source text</label>
+     <textarea id="update-evidence-content" name="update_evidence_content" class="short-field" maxlength="8000" placeholder="Paste the relevant excerpt."></textarea>
+     <button class="secondary-button" type="submit" data-refine-submit>Save a new version</button>
+    </form>
+   </section>
+  </div>
+  <footer class="work-footer"><span>Evidence first. No invented business reality.</span><span>NODUS / UNO</span></footer>
+ </main>
 </div>
-<form class="work-form" data-micro-form>
-<div class="form-heading"><span>NEW OPERATION</span><span data-run-state>READY</span></div>
-<label for="asset-type">Work type</label>
-<select id="asset-type" name="asset_type">
-<option value="business_work_assessment">Business work assessment</option>
-<option value="customer_renewal_management">Customer renewal management</option>
-<option value="proposal_follow_through">Proposal follow-through</option>
-<option value="delivery_commitment_management">Delivery commitment management</option>
-<option value="operational_process">Operational process</option>
-</select>
-<label for="objective">What needs to change?</label>
-<textarea id="objective" name="objective" maxlength="2400" required placeholder="Example: We need a dependable way to track customer renewals, identify missing contract information and make sure follow-up has a clear owner."></textarea>
-<div class="field-meta"><span>Describe the business outcome, not a prompt formula.</span><span data-objective-count>0 / 2,400</span></div>
-<label for="context">Additional context <span class="optional">OPTIONAL</span></label>
-<textarea id="context" name="context" class="short-field" maxlength="1200" placeholder="Team, process, constraints or known details. Avoid confidential personal data."></textarea>
-<div class="evidence-fields">
-<div class="subheading">SOURCE MATERIAL <span class="optional">OPTIONAL</span></div>
-<label for="evidence-title">Source title</label>
-<input id="evidence-title" name="evidence_title" maxlength="160" placeholder="e.g. Renewal policy excerpt">
-<label for="evidence-content">Relevant source text</label>
-<textarea id="evidence-content" name="evidence_content" class="short-field" maxlength="8000" placeholder="Paste a relevant excerpt. Attached text is stored as reported evidence, not verified truth."></textarea>
-</div>
-<button class="primary-button" type="submit" data-micro-submit>Build the operational asset <span>↗</span></button>
-<p class="privacy-note">Guest assets are isolated, retained for up to two hours and automatically expire. Do not submit passwords, sensitive personal data or confidential customer records.</p>
-</form>
-</div></section>
-<section class="result-section"><div class="wrap">
-<div class="result-heading"><div><div class="eyebrow">02 / INSPECT THE WORK</div><h2>Operational state, not a chat transcript.</h2></div><span class="result-state" data-result-state>NO ASSET YET</span></div>
-<div class="result-empty" data-micro-empty><span class="empty-mark">N</span><h3>The work appears here.</h3><p>After NODUS completes the analysis and confirms that the asset was stored, you will see its current version, evidence gaps, proposed operations and review status.</p></div>
-<div class="asset-result" data-micro-result hidden aria-live="polite"></div>
-<form class="refine-form" data-refine-form hidden>
-<div class="form-heading"><span>03 / REFINE THE ASSET</span><span>VERSIONED CHANGES</span></div>
-<label for="correction-context">Correct or add context <span class="optional">OPTIONAL</span></label>
-<textarea id="correction-context" name="correction_context" class="short-field" maxlength="1200" placeholder="Add a correction or clarify the operating context."></textarea>
-<label for="update-evidence-title">New evidence title <span class="optional">OPTIONAL</span></label>
-<input id="update-evidence-title" name="update_evidence_title" maxlength="160" placeholder="Name the source">
-<label for="update-evidence-content">New evidence text <span class="optional">OPTIONAL</span></label>
-<textarea id="update-evidence-content" name="update_evidence_content" class="short-field" maxlength="8000" placeholder="Paste a source excerpt. It will remain labelled as reported."></textarea>
-<button class="secondary-button" type="submit" data-refine-submit>Save a new asset version</button>
-<p class="privacy-note">Changes are stored against this guest asset. The asset version increases only after the database confirms the update.</p>
-</form>
-</div></section>
-<section class="boundary-section"><div class="wrap boundary-grid">
-<div><div class="eyebrow">THE RELEASE BOUNDARY</div><h2>Clear about what<br>has happened.</h2></div>
-<div class="boundary-copy"><p>NODUS uses its own asset structure, evidence rules and operational policies. A language model assists with interpretation; it does not establish facts or authorize actions.</p><p>This public session can create and revise a temporary operational asset. It does not provide persistent business memory, continuous monitoring or business-system integrations. It does not connect to a company's systems, send messages or execute external actions. Continuing services should only be offered once NODUS can deliver them consistently and verify the results.</p></div>
-</div></section>
-</main>
-<footer><div class="wrap footer-inner"><span>© 2026 NODUS</span><span>UNDERSTANDING → WORK → EVIDENCE</span><a href="/">NODUS HOME ↑</a></div></footer>
-</body></html>
+</body>
+</html>
