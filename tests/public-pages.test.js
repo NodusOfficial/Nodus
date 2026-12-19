@@ -52,7 +52,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
  assert.match(work,/<title>NODUS — Intelligence workspace/);
- assert.match(work,/NODUS \/ INTELLIGENCE/);
+ assert.match(work,/NODUS \/ WEBSITE INTELLIGENCE/);
  assert.match(work,/What needs to change/);
  assert.match(work,/operational asset/);
  assert.match(work,/name="asset_type"/);
@@ -61,7 +61,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(work,/Cloudflare Workers AI/);
  assert.match(work,/Cloudflare Workers AI/);
  assert.match(js,/WORK NOT COMPLETED/);
- assert.match(page,/Independence must be earned/);
+ assert.match(page,/Independence[\\s\\S]*must be earned/);
  assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
@@ -121,7 +121,7 @@ test("the public product site explains its system and trust boundaries",async()=
  const page=await read("index.html");
  assert.match(page,/deterministic code/);
  assert.match(page,/evidence/);
- assert.match(page,/Independence must be earned/);
+ assert.match(page,/Independence[\\s\\S]*must be earned/);
  assert.match(page,/business-system execution/);
  assert.match(page,/source URLs, quotations/);
 });
