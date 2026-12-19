@@ -41,7 +41,7 @@ The treatment system runs the same detection engine, routes findings to four bou
 ## Falsification criteria
 
 - Any supported category is not mapped to exactly one specialist.
-- An evidence reference to a nonexistent source record is accepted, except an explicitly unresolved invoice reference attached to an existing payment.
+- An evidence reference to a nonexistent supplied source record is accepted as verified; or an external document pointer is marked verified despite the document not being supplied.
 - Repeated runs with identical inputs differ.
 - Any source mutation, payment initiation or outbound communication occurs.
 
