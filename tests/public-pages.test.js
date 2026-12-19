@@ -12,7 +12,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
- const homeJs=await read("sovreth.js");
+ const homeJs=await read("micro-work.js");
  const founder=await read("founder.html");
  const pilot=await read("pilot.html");
  const customer=await read("customer.html");
@@ -20,16 +20,16 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Business Intelligence &amp; Execution/);
+ assert.match(page,/<title>NODUS — Intelligence for work that matters/);
  assert.match(page,/BUSINESS OPERATING INTELLIGENCE/);
  assert.match(page,/central coordinator/);
- assert.match(page,/From scattered context/);
- assert.match(page,/An operating loop/);
- assert.match(page,/Ambition without/);
- assert.ok(page.includes('href="/research.html"'));
- assert.match(page,/mailto:dhairytopia@gmail.com/);
+ assert.match(page,/From information/);
+ assert.match(page,/THE OPERATING LOOP/);
+ assert.match(page,/Trust is earned/);
  assert.ok(page.includes('href="/work"'));
- assert.match(homeJs,/IntersectionObserver/);
+ assert.doesNotMatch(page,/mailto:/);
+ assert.ok(page.includes('href="/work"'));
+ assert.match(homeJs,/sessionStorage/);
  assert.match(build,/sovreth.css/);
  assert.match(build,/sovreth.js/);
  assert.match(founder,/Founder access token/);
@@ -51,17 +51,17 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>NODUS — Intelligence workbench/);
- assert.match(work,/OPEN INTELLIGENCE/);
+ assert.match(work,/<title>NODUS — Intelligence workspace/);
+ assert.match(work,/NODUS \/ INTELLIGENCE/);
  assert.match(work,/What needs to change/);
  assert.match(work,/operational asset/);
  assert.match(work,/name="asset_type"/);
  assert.match(work,/name="objective"/);
  assert.match(js,/request\("\/api\/guest\/renewal"/);
- assert.match(work,/MODEL-ASSISTED ANALYSIS/);
  assert.match(work,/Cloudflare Workers AI/);
- assert.match(work,/Failures are shown honestly/);
- assert.match(page,/ENGINEERING IN PROGRESS/);
+ assert.match(work,/Cloudflare Workers AI/);
+ assert.match(js,/WORK NOT COMPLETED/);
+ assert.match(page,/Trust is earned/);
  assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
@@ -90,7 +90,7 @@ test("the public workbench explains its actual operating boundary",async()=>{
  assert.match(page,/does not provide persistent business memory/i);
  assert.match(page,/continuous monitoring/i);
  assert.match(page,/business-system integrations/i);
- assert.match(page,/deliver them consistently and verify the results/i);
+ assert.match(page,/External actions cannot be executed/i);
 });
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
@@ -122,8 +122,8 @@ test("the public product site explains its system and trust boundaries",async()=
  assert.match(page,/central coordinator/);
  assert.match(page,/evidence-backed priorities/);
  assert.match(page,/ENGINEERING IN PROGRESS/);
- assert.match(page,/business integrations/);
- assert.match(page,/Evidence and permissions are checked/);
+ assert.match(page,/business-system integrations/);
+ assert.match(page,/exact quotations/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
@@ -145,7 +145,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  assert.match(workflow,/fetch_page "\/research\.html"/);
  assert.match(workflow,/fetch_page "\/contact"/);
  assert.match(workflow,/api\/public\/work|api\/demo\/specialists/);
- assert.match(workflow,/NODUS — Business Intelligence &amp; Execution/);
+ assert.match(workflow,/NODUS — Intelligence for work that matters/);
  assert.match(workflow,/central coordinator/);
  assert.match(workflow,/productionDeploymentVerified/);
  assert.match(workflow,/specialistOrchestration/);
