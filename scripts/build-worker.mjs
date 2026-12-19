@@ -82,10 +82,10 @@ if (!worker.includes(websiteRoute)) {
   worker = worker.replace(guestRoute, guestRoute + "\n" + websiteRoute);
 }
 if (!worker.includes(commercialImport)) {
-  worker = worker.replace(websiteImport, websiteImport + "\\n" + commercialImport);
+  worker = worker.replace(websiteImport, websiteImport + "\n" + commercialImport);
 }
 if (!worker.includes(commercialRoute)) {
-  worker = worker.replace(websiteRoute, websiteRoute + "\\n" + commercialRoute);
+  worker = worker.replace(websiteRoute, websiteRoute + "\n" + commercialRoute);
 }
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
