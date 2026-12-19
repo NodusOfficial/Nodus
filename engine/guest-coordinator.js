@@ -146,14 +146,29 @@ export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId 
   if (!text(objective, 2400)) throw new Error("A user-reported objective is required.");
   const timestamp = now instanceof Date ? now : new Date(now);
   if (!Number.isFinite(timestamp.getTime())) throw new Error("A valid coordination timestamp is required.");
+  const inferenceStatus = text(interpretation?.inference_status, 40) || "unknown";
+  const inferenceAvailable = inferenceStatus === "available" && AI && typeof AI.run === "function";
+  const corpus = evidenceCorpus(evidence);
   let extraction;
-  if (AI && typeof AI.run === "function") {
+  if (!corpus.items.length) extraction = { status: "skipped", reason: "No source material was supplied.", leads: [], activities: [], field_provenance: {}, source_count: 0, verification_status: "unverified" };
+  else if (!inferenceAvailable) extraction = {
+    status: "unavailable",
+    reason: inferenceStatus === "unavailable"
+      ? "Model inference unavailable (provider error " + text(interpretation?.inference_error_code, 32) + "). No model extraction was attempted."
+      : inferenceStatus === "disabled"
+        ? "Model inference is disabled. No model extraction was attempted."
+        : inferenceStatus === "unconfigured"
+          ? "No model inference provider is configured. No model extraction was attempted."
+          : "Model inference availability was not established. No model extraction was attempted.",
+    leads: [], activities: [], field_provenance: {}, source_count: corpus.items.length, verification_status: "unverified"
+  };
+  else {
     try {
       extraction = await extractRecords(AI, text(model, 120) || MODEL, objective, context, evidence);
     } catch (error) {
-      extraction = { status: "unavailable", reason: "Evidence extraction failed: " + text(error?.message, 240), leads: [], activities: [], field_provenance: {}, source_count: evidenceCorpus(evidence).items.length, verification_status: "unverified" };
+      extraction = { status: "unavailable", reason: "Evidence extraction failed: " + text(error?.message, 240), leads: [], activities: [], field_provenance: {}, source_count: corpus.items.length, verification_status: "unverified" };
     }
-  } else extraction = { status: "unavailable", reason: "No inference provider is configured; no records were extracted.", leads: [], activities: [], field_provenance: {}, source_count: 0 };
+  }
   let review = null, specialistRun = null;
   if (extraction.leads.length) {
     review = buildCustomerSalesReview({
@@ -201,6 +216,7 @@ export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId 
     }];
   });
   const workerTrace = [
+    { worker: "model_inference", status: inferenceStatus, detail: inferenceAvailable ? "The configured model returned a valid interpretation." : "Model-driven extraction and specialist inference were not run." },
     { worker: "evidence_extraction", status: extraction.status, detail: extraction.reason, records: extraction.leads.length, quoted_fields: extraction.extracted_field_count || 0 },
     { worker: "central_intelligence", status: central ? "completed" : "insufficient_data", detail: central?.executive_summary || "Central Intelligence did not receive enough quoted source records to run a business review." },
     ...specialists.steps.map(step => ({ worker: step.workstream_key || step.agent_key, status: step.status, detail: step.error || step.output?.summary || step.title }))
@@ -215,11 +231,15 @@ export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId 
     specialist_assets: assets.length,
     specialist_outputs_source_reference_validated: Boolean(specialistRun),
     business_facts: "unverified",
-    external_actions: "not_available_in_guest_session"
+    external_actions: "not_available_in_guest_session",
+    model_inference: inferenceStatus
   };
   const evaluation = {
-    model: text(model, 120) || MODEL,
-    inference_available: Boolean(AI && typeof AI.run === "function"),
+    model: inferenceAvailable ? (text(interpretation?.model_name, 120) || text(model, 120) || MODEL) : null,
+    configured_model: text(interpretation?.model_name, 120) || text(model, 120) || MODEL,
+    inference_available: Boolean(inferenceAvailable),
+    inference_status: inferenceStatus,
+    inference_error_code: text(interpretation?.inference_error_code, 32)||null,
     extraction_status: extraction.status,
     specialist_status: specialists.job_status,
     specialist_count: specialists.steps.length,
@@ -234,6 +254,8 @@ export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId 
     operational_state: {
       asset_type: text(assetType, 80),
       verification_status: "unverified",
+      inference_status: inferenceStatus,
+      inference_error_code: text(interpretation?.inference_error_code, 32)||null,
       extraction,
       central_intelligence: central,
       specialist_execution: specialists,
