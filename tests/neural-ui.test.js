@@ -33,13 +33,15 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  assert.doesNotMatch(home,/secure sign-in|password recovery|client access/i);
 });
 
-test("public task interaction exposes execution status and mobile navigation",async()=>{
+test("public task interaction exposes execution status and versioned work controls",async()=>{
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  assert.match(html,/data-run-state/);
  assert.match(html,/aria-live="polite"/);
- assert.match(html,/data-mobile-toggle/);
- assert.match(js,/aria-expanded/);
+ assert.match(html,/data-refine-form/);
+ assert.match(html,/Run investigation/);
+ assert.match(js,/data-refresh-website/);
+ assert.match(js,/aria-live/);
  assert.match(js,/NODUS is working/);
  assert.match(js,/ASSET PERSISTED/);
  assert.match(js,/FAILED/);
