@@ -138,7 +138,6 @@ async function handleApi(request, env) {
     "/api/agent",
     "/api/agent/plan",
     "/api/agent/sales",
-    "/api/agent/analyse-data",
     "/api/customer/sales/agent/run",
     "/api/customer/sales/agent/operate",
     "/api/customer/sales/agent/orchestrate"
@@ -829,23 +828,7 @@ async function handleApi(request, env) {
         return item;
       });
       const summary = { dataset: source.name, row_count: rows.length, column_count: columns.length, profile };
-      let interpretation = null;
-      if (env.AI && typeof env.AI.run === "function") {
-        try {
-          const generated = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
-            messages: [
-              { role: "system", content: "You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Separate observations from hypotheses. Return concise JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps." },
-              { role: "user", content: JSON.stringify(summary) }
-            ],
-            max_tokens: 1000,
-            temperature: 0.15
-          });
-          const raw = typeof generated?.response === "string" ? generated.response : "";
-          try { interpretation = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim()); }
-          catch { interpretation = { text: raw.slice(0,3000) }; }
-        } catch { interpretation = { unavailable: true }; }
-      }
-      return json({ ok: true, ...summary, interpretation, mode: "deterministic-profile-with-optional-ai-synthesis" });
+      return json({ ok: true, ...summary, interpretation: null, mode: "deterministic-profile" });
     } catch { return json({ error: "Dataset analysis failed" }, 503); }
   }
 
