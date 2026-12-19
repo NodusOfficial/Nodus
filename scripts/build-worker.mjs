@@ -69,7 +69,7 @@ if (!worker.includes(guestImport)) {
 
 const assuranceImport = 'import { runCommercialAssurance } from "./engine/commercial-assurance.js";';
 if (!worker.includes(assuranceImport)) {
-  worker = worker.replace(guestImport, guestImport + "\\n" + assuranceImport);
+  worker = worker.replace(guestImport, guestImport + "\n" + assuranceImport);
 }
 \nconst guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
 if (!worker.includes(guestRoute)) {
@@ -87,9 +87,9 @@ const assuranceRoute = [
   '      commitments:[{id:"demo-commitment-001",title:"Deliver the agreed operating review",due_at:iso(-4),status:"in_progress",value_amount:3000,currency:"USD",evidence_ref:"demo-evidence-001"}]});',
   '    return json({...result,demo:{synthetic:true,model_required:false,customer_data:false,human_review_required:true}});',
   '  }'
-].join("\\n");
+].join("\n");
 const briefingRoute = '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);';
-if (!worker.includes(assuranceRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\\n" + assuranceRoute);
+if (!worker.includes(assuranceRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\n" + assuranceRoute);
 \nconst marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
