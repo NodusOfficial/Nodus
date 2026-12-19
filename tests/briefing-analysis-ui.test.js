@@ -14,8 +14,9 @@ test("legacy model-based briefing analysis is disabled while persisted briefings
   assert.ok(ui.includes("External model analysis disabled"));
   assert.ok(ui.includes("HUMAN REVIEW REQUIRED"));
   assert.ok(!ui.includes('fetch("/api/briefings/analyse"'));
-  assert.ok(worker.includes('path==="/api/briefings/analyse"'));
-  assert.ok(worker.includes('validateBriefingAnalysis'));
+  assert.ok(worker.includes('"/api/briefings/analyse"'));
+  assert.ok(worker.includes("EXTERNAL_MODEL_INFERENCE_RETIRED"));
+  assert.ok(!worker.includes("briefingAnalysisPrompt"));
   assert.ok(migration.includes("enable row level security"));
   assert.ok(migration.includes("private.is_org_member(organization_id)"));
   assert.ok(migration.includes("created_by = (select auth.uid())"));
