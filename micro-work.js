@@ -11,7 +11,7 @@ const node=(tag,cls,value)=>{const element=document.createElement(tag);if(cls)el
 const safe=(value,fallback="—")=>typeof value==="string"&&value.trim()?value.trim():fallback;
 const setState=value=>{if(state)state.textContent=value};
 const setResultState=value=>{if(resultState)resultState.textContent=value};
-if(mobile&&nav)mobile.addEventListener("click",()=>{const open=mobile.getAttribute("aria-expanded")!=="true";mobile.setAttribute("aria-expanded",String(open));nav.hidden=!open;mobile.textContent=open?"Close":"Menu"});
+if(mobile&&nav)mobile.addEventListener("click",()=>{const open=mobile.getAttribute("aria-expanded")!=="true";mobile.setAttribute("aria-expanded",String(open));nav.hidden=!open;mobile.textContent=open?"Close menu":"Menu"});
 if(input)input.addEventListener("input",()=>{const count=$("[data-objective-count]");if(count)count.textContent=input.value.length.toLocaleString()+" / 2,400"});
 const request=async(url,options={})=>{
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
