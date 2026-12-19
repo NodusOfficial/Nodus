@@ -27,7 +27,7 @@ for (const [path, content] of Object.entries(assets)) {
 const publicPages = [
   "product.html","intelligence.html","product-assets.html","docs.html",
   "trust.html","architecture.html",
-  "assessment.html","system.html","pipeline-check.html","pilot.html","how-it-works.html",
+  "assessment.html","system.html","pipeline-check.html","how-it-works.html",
   "operating-cycle.html","insights/pipeline-hygiene.html","privacy.html","terms.html"
 ];
 for (const path of publicPages) {
