@@ -13,6 +13,7 @@ Vishn Operations is a model-independent business-operations analysis tool. Its i
 - Identify overdue operational commitments.
 - Route findings to deterministic, task-specific specialist modules.
 - Verify that evidence references point to supplied source records.
+- Import JSON datasets or CSV exports for each record type.
 - Export a structured analysis report.
 
 ## Explicit exclusions
