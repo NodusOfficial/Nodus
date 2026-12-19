@@ -254,7 +254,7 @@ async function handleApi(request, env) {
 
   if (path === "/api/health" && method === "GET") {
     const inferenceReady = Boolean(env.AI && typeof env.AI.run === "function");
-    const publicServiceReady = Boolean(db && inferenceReady);
+    const publicServiceReady = Boolean(db);
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
@@ -266,8 +266,8 @@ async function handleApi(request, env) {
       /^[0-9a-f]{40}$/i.test(String(deployment.commit || "")) &&
       /^https:\/\/(?:[a-z0-9-]+\.)?nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
     return json({
-      service: "nodus-public-intelligence",
-      status: publicServiceReady ? "public-intelligence-available" : "public-service-unavailable",
+      service: "nodus-public-workbench",
+      status: publicServiceReady ? "public-workbench-available" : "public-service-unavailable",
       mode: "public-guest-intelligence",
       capabilities: {
         productionDeploymentVerified,
@@ -285,14 +285,16 @@ async function handleApi(request, env) {
         businessSystemIntegrations: false,
         externalActions: false,
         publicUsageProtection: Boolean(db),
-        specialistOrchestration: inferenceReady,
+        modelInferenceConfigured: inferenceReady && env.NODUS_GUEST_AI_ENABLED !== "false",
+        modelInferenceStatus: "not_probed",
+        specialistOrchestrationConfigured: inferenceReady && env.NODUS_GUEST_AI_ENABLED !== "false",
         specialistWorkstreams: 4,
         specialistModel: env.NODUS_MODEL_NAME || env.NODUS_AGENT_MODEL || "@cf/qwen/qwen3.8-27b"
       },
       deployment,
       message: publicServiceReady
-        ? "The public workbench creates isolated, expiring guest assets. It can interpret objectives, extract candidate records from supplied evidence, run deterministic business review and dispatch bounded specialists when source records justify them. Extracted facts remain unverified. Persistent organisation memory, continuous monitoring, business-system integrations and external execution are not available in this guest session."
-        : "The guest workbench is unavailable until both the D1 database and Workers AI inference binding are configured."
+        ? "The public workbench creates isolated, expiring guest assets and runs deterministic checks. Model-assisted extraction and specialist inference are attempted only when configured; provider availability is reported per asset. Provider quota errors trigger a clearly labelled deterministic fallback. Extracted facts remain unverified. Persistent organisation memory, continuous monitoring, business-system integrations and external execution are not available in this guest session."
+        : "The guest workbench is unavailable until the D1 database is configured."
     });
   }
 
