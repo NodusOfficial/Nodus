@@ -85,6 +85,15 @@ async function rateLimit(request,db,env){
  return {allowed:Number(row?.request_count||0)<=5,retryAfter:Math.max(1,Math.ceil((Number(row?.window_started_at||now)+windowMs-now)/1000))};
 }
 
+
+function buildGuestOperations(interpretation,assetId){
+ const suggestions=Array.isArray(interpretation?.initial_operations)?interpretation.initial_operations:[];
+ const steps=Array.isArray(interpretation?.operational_state?.specialist_execution?.steps)?interpretation.operational_state.specialist_execution.steps:[];
+ const operations=suggestions.map((description,index)=>({id:assetId+":proposal:"+index,kind:"proposed_internal_review",description:boundedText(description,400),status:"proposed",approval_required:true,executed:false,sequence:index+1}));
+ for(const step of steps)operations.push({id:assetId+":analysis:"+String(step.workstream_key||step.agent_key||operations.length),kind:"specialist_analysis",description:boundedText(step.title||step.workstream_key,240),status:step.status==="completed"?"completed":"failed",approval_required:false,executed:true,result:boundedText(step.output?.summary||step.error,1200),asset_count:Array.isArray(step.output?.assets)?step.output.assets.length:0});
+ return operations.slice(0,20);
+}
+
 function guestAsset(saved){
  const parse=(value,fallback)=>{try{return JSON.parse(value||"")}catch{return fallback}};
  return {
@@ -141,12 +150,15 @@ async function updateGuestAsset(request,db,env){
   evidence=[...evidence,added];evidenceIds=[...evidenceIds,added.id];
  }
  const modelInterpretation=await interpret(env,nextObjective,nextContext,saved.asset_type,evidence);
- const interpretation={...modelInterpretation,...coordinateGuestObjective({objective:nextObjective,context:nextContext,assetType:saved.asset_type,evidence,interpretation:modelInterpretation})};
+ const coordinated=await coordinateGuestObjective({AI:env.AI,model:env.NODUS_MODEL_NAME,objective:nextObjective,context:nextContext,assetType:saved.asset_type,evidence,interpretation:modelInterpretation});
+ const interpretation={...modelInterpretation,...coordinated};
+ const operations=buildGuestOperations(interpretation,assetId);
+ const commitments=interpretation.operational_state?.commitments?.candidate_commitments||[];
  const now=new Date().toISOString(),version=Number(saved.version)+1;
  const history=JSON.parse(saved.history_json||"[]");
  history.push({version,changed_at:now,reason:added?"Evidence received; operational interpretation refreshed": "User corrected reported context; operational interpretation refreshed",previous:{reported_objective:saved.reported_objective,reported_context:saved.reported_context},changes:{objective:nextObjective!==saved.reported_objective,context:nextContext!==saved.reported_context,evidence_id:added?.id||null}});
- const result=await db.prepare("UPDATE guest_operational_assets SET reported_objective=?,reported_context=?,evidence_json=?,evidence_ids_json=?,history_json=?,interpretation_json=?,version=?,updated_at=? WHERE id=? AND guest_session_id=? AND version=? AND expires_at>?")
-  .bind(nextObjective,nextContext,JSON.stringify(evidence),JSON.stringify(evidenceIds),JSON.stringify(history),JSON.stringify(interpretation),version,now,assetId,session.id,saved.version,now).run();
+ const result=await db.prepare("UPDATE guest_operational_assets SET reported_objective=?,reported_context=?,evidence_json=?,evidence_ids_json=?,history_json=?,interpretation_json=?,operations_json=?,commitments_json=?,version=?,updated_at=? WHERE id=? AND guest_session_id=? AND version=? AND expires_at>?")
+  .bind(nextObjective,nextContext,JSON.stringify(evidence),JSON.stringify(evidenceIds),JSON.stringify(history),JSON.stringify(interpretation),JSON.stringify(operations),JSON.stringify(commitments),version,now,assetId,session.id,saved.version,now).run();
  if(!result.meta?.changes)return json({error:"Asset changed concurrently. Reload before retrying."},409);
  const refreshed=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id).first();
  return json({ok:true,asset:guestAsset(refreshed),addedEvidenceId:added?.id||null});
@@ -162,9 +174,16 @@ export async function handleGuestRenewal(request,env){
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const length=Number(request.headers.get("Content-Length")||0);if(length>9000)return json({error:"Request too large"},413);
  let raw;try{raw=await request.text()}catch{return json({error:"Invalid JSON"},400)}
- if(raw.length>9000)return json({error:"Request too large"},413);
+ if(raw.length>18000)return json({error:"Request too large"},413);
  let body;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}
  const objective=boundedText(body.objective,MAX_OBJECTIVE),context=boundedText(body.context,MAX_CONTEXT);
+ const evidenceInput=body.evidence&&typeof body.evidence==="object"&&!Array.isArray(body.evidence)?body.evidence:null;
+ const initialEvidence=[];
+ if(evidenceInput){
+  const title=boundedText(evidenceInput.title,160),content=boundedText(evidenceInput.content,8000);
+  if(!title||content.length<20)return json({error:"Evidence needs a title and at least 20 characters of source text"},400);
+  initialEvidence.push({id:id(),title,content,sourceType:"user_supplied_text",status:"reported",receivedAt:new Date().toISOString(),contentHash:await sha(content)});
+ }
  if(objective.length<12)return json({error:"Describe the business work in at least 12 characters."},400);
  const allowedTypes=new Set(["customer_renewal_management","proposal_follow_through","delivery_commitment_management","operational_process","business_work_assessment"]);
  const inferredRenewal=/renew|contract end|subscription/i.test(objective);
@@ -175,9 +194,11 @@ export async function handleGuestRenewal(request,env){
  const now=new Date(),createdAt=now.toISOString(),expiresAt=new Date(now.getTime()+SESSION_TTL_MS).toISOString();
  const sessionId=id(),sessionToken=token(),assetId=id(),ipHash=await sha(String(env.NODUS_RATE_LIMIT_SECRET||env.NODUS_ADMIN_TOKEN||"nodus-guest-session-v1")+":"+request.headers.get("CF-Connecting-IP"));
  const purpose=assetType==="customer_renewal_management"?"Maintain an evidence-backed view of customer renewal obligations and follow-through.":"Establish a bounded operational view from the request and available evidence.";
- const modelInterpretation=await interpret(env,objective,context,assetType);
- const interpretation={...modelInterpretation,...coordinateGuestObjective({objective,context,assetType,evidence:[],interpretation:modelInterpretation})};
- const operations=interpretation.initial_operations.map((description,index)=>({id:id(),kind:"evidence_or_review",description,status:"needs_evidence",approval_required:true,sequence:index+1}));
+ const modelInterpretation=await interpret(env,objective,context,assetType,initialEvidence);
+ const coordinated=await coordinateGuestObjective({AI:env.AI,model:env.NODUS_MODEL_NAME,objective,context,assetType,evidence:initialEvidence,interpretation:modelInterpretation});
+ const interpretation={...modelInterpretation,...coordinated};
+ const operations=buildGuestOperations(interpretation,assetId);
+ const commitments=interpretation.operational_state?.commitments?.candidate_commitments||[];
  const history=[{version:1,changed_at:createdAt,reason:"Initial guest asset created from user-reported context"}];
  const relationships={customer_ids:[],contract_ids:[],commitment_ids:[],risk_ids:[],project_ids:[],outcome_ids:[]};
  try{
@@ -185,7 +206,7 @@ export async function handleGuestRenewal(request,env){
   await db.prepare("DELETE FROM guest_operational_assets WHERE expires_at<=?").bind(createdAt).run();
   await db.batch([
    db.prepare("INSERT INTO guest_intelligence_sessions (id,token_hash,ip_hash,status,created_at,last_seen_at,expires_at) VALUES (?,?,?,'active',?,?,?)").bind(sessionId,await sha(sessionToken),ipHash,createdAt,createdAt,expiresAt),
-   db.prepare("INSERT INTO guest_operational_assets (id,guest_session_id,asset_type,purpose,reported_objective,reported_context,relationships_json,operations_json,history_json,interpretation_json,verification_status,version,created_at,updated_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,'unverified',1,?,?,?)").bind(assetId,sessionId,assetType,purpose,objective,context,JSON.stringify(relationships),JSON.stringify(operations),JSON.stringify(history),JSON.stringify(interpretation),createdAt,createdAt,expiresAt)
+   db.prepare("INSERT INTO guest_operational_assets (id,guest_session_id,asset_type,purpose,reported_objective,reported_context,relationships_json,operations_json,commitments_json,history_json,interpretation_json,verification_status,version,created_at,updated_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,'unverified',1,?,?,?)").bind(assetId,sessionId,assetType,purpose,objective,context,JSON.stringify(relationships),JSON.stringify(operations),JSON.stringify(commitments),JSON.stringify(history),JSON.stringify(interpretation),createdAt,createdAt,expiresAt)
   ]);
   const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,sessionId).first();
   if(!saved)return json({error:"The guest asset could not be verified after creation."},503);
