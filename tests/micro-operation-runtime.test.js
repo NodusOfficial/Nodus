@@ -1,0 +1,120 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  AgentRegistry,
+  createMicroOperation,
+  runMicroOperationPlan,
+  transitionOperation
+} from "../engine/micro-operation-runtime.js";
+
+const verified = async ({ operation, result }) => ({
+  verified: result?.ok === true,
+  evidence: result?.ok === true ? [{ operation_id: operation.id, check: "postcondition" }] : [],
+  reason: "Postcondition was not met"
+});
+
+test("creates typed bounded operations and rejects missing identity", () => {
+  const op = createMicroOperation({
+    id: "inspect-1",
+    objective: "Inspect invoice records",
+    agentId: "finance",
+    capability: "inspect_receivables"
+  });
+  assert.equal(op.status, "proposed");
+  assert.equal(op.permission, "read");
+  assert.throws(() => createMicroOperation({ objective: "missing id" }), /requires id/);
+});
+
+test("state machine rejects illegal transitions", () => {
+  const op = createMicroOperation({
+    id: "inspect-2", objective: "Inspect", agentId: "finance", capability: "inspect"
+  });
+  assert.throws(() => transitionOperation(op, "completed"), /Invalid operation transition/);
+});
+
+test("runs dependent micro-operations and verifies each result", async () => {
+  const registry = new AgentRegistry()
+    .register({
+      id: "finance",
+      capabilities: ["inspect_receivables"],
+      async execute() { return { ok: true, invoice_count: 2 }; }
+    })
+    .register({
+      id: "operations",
+      capabilities: ["prepare_internal_task"],
+      async execute({ getDependencyResult }) {
+        const prior = getDependencyResult("inspect");
+        return { ok: prior?.result?.invoice_count === 2, task: "Review two invoices" };
+      }
+    });
+
+  const result = await runMicroOperationPlan({
+    registry,
+    verify: verified,
+    operations: [
+      createMicroOperation({
+        id: "inspect", objective: "Inspect receivables",
+        agentId: "finance", capability: "inspect_receivables"
+      }),
+      createMicroOperation({
+        id: "prepare", objective: "Prepare internal task",
+        agentId: "operations", capability: "prepare_internal_task",
+        dependencies: ["inspect"]
+      })
+    ]
+  });
+
+  assert.equal(result.status, "completed");
+  assert.equal(result.counts.completed, 2);
+  assert.equal(result.operations[1].result.task, "Review two invoices");
+  assert.equal(result.operations[1].evidence.length, 1);
+});
+
+test("write operations wait for explicit approval", async () => {
+  let executed = false;
+  const registry = new AgentRegistry().register({
+    id: "operations",
+    capabilities: ["create_task"],
+    async execute() { executed = true; return { ok: true }; }
+  });
+  const operation = createMicroOperation({
+    id: "write-1", objective: "Create internal task",
+    agentId: "operations", capability: "create_task", permission: "write"
+  });
+  const result = await runMicroOperationPlan({
+    operations: [operation], registry, verify: verified
+  });
+  assert.equal(result.operations[0].status, "awaiting_approval");
+  assert.equal(executed, false);
+});
+
+test("failed verification blocks dependent operations", async () => {
+  let downstreamRan = false;
+  const registry = new AgentRegistry()
+    .register({ id: "a", capabilities: ["first"], async execute() { return { ok: true }; } })
+    .register({ id: "b", capabilities: ["second"], async execute() { downstreamRan = true; return { ok: true }; } });
+  const result = await runMicroOperationPlan({
+    registry,
+    verify: async () => ({ verified: false, evidence: [], reason: "No authoritative postcondition" }),
+    operations: [
+      createMicroOperation({ id: "first", objective: "First", agentId: "a", capability: "first" }),
+      createMicroOperation({ id: "second", objective: "Second", agentId: "b", capability: "second", dependencies: ["first"] })
+    ]
+  });
+  assert.equal(result.operations[0].status, "failed");
+  assert.equal(result.operations[1].status, "blocked");
+  assert.equal(downstreamRan, false);
+});
+
+test("rejects dependency cycles before executing anything", async () => {
+  const registry = new AgentRegistry().register({
+    id: "a", capabilities: ["work"], async execute() { return { ok: true }; }
+  });
+  await assert.rejects(() => runMicroOperationPlan({
+    registry, verify: verified,
+    operations: [
+      createMicroOperation({ id: "a1", objective: "A", agentId: "a", capability: "work", dependencies: ["b1"] }),
+      createMicroOperation({ id: "b1", objective: "B", agentId: "a", capability: "work", dependencies: ["a1"] })
+    ]
+  }), /cycle/);
+});
