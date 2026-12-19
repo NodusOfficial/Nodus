@@ -214,17 +214,17 @@ export function buildWebsiteReport(pages, failedPages = []) {
   const pricingSignals = includesAny(allText, ["pricing", "plans", "per month", "per user", "subscription", "contact sales"]);
   const internalPages = pages.map(page => ({ url: page.url, title: page.title, h1: page.headings.h1[0] || "", heading_count: page.headings.h1.length + page.headings.h2.length + page.headings.h3.length }));
   const findings = [];
-  const add = (key, severity, statement, evidence) => findings.push({ id: key, severity, statement, evidence });
-  if (!primary.title) add("missing_page_title", "high", "The homepage has no extractable HTML title.", [{ url: primary.url, quote: "No title element was found." }]);
-  if (!primary.description) add("missing_meta_description", "normal", "The homepage has no extractable meta description.", [{ url: primary.url, quote: "No meta description was found." }]);
-  if (!primary.headings.h1.length) add("missing_primary_heading", "high", "The homepage has no extractable H1 heading.", [{ url: primary.url, quote: "No H1 heading was found." }]);
+  const add = (key, severity, statement, evidence, recommended_action) => findings.push({ id: key, severity, statement, evidence, recommended_action });
+  if (!primary.title) add("missing_page_title", "high", "The homepage has no extractable HTML title.", [{ url: primary.url, quote: "No title element was found." }], "Add a concise, page-specific title that states the organisation and its primary offer.");
+  if (!primary.description) add("missing_meta_description", "normal", "The homepage has no extractable meta description.", [{ url: primary.url, quote: "No meta description was found." }], "Write a factual description that explains the offer and intended audience.");
+  if (!primary.headings.h1.length) add("missing_primary_heading", "high", "The homepage has no extractable H1 heading.", [{ url: primary.url, quote: "No H1 heading was found." }], "Add one clear primary heading that communicates the page's purpose.");
   if (primary.headings.h1.length > 1) add("multiple_primary_headings", "review", "The homepage contains multiple H1 headings; review the document hierarchy.", [{ url: primary.url, quote: primary.headings.h1.slice(0, 4).join(" | ") }]);
-  if (!primary.viewport_present) add("missing_viewport_metadata", "normal", "The homepage does not declare a mobile viewport meta tag.", [{ url: primary.url, quote: "No viewport meta tag was found." }]);
-  if (!ctas.length) add("no_detected_primary_cta", "high", "No common conversion or contact action label was detected in the retrieved pages.", [{ url: primary.url, quote: "No contact, trial, demo, purchase or start action label was detected." }]);
-  if (!pages.some(page => /\\/(about|company|who-we-are)(\\/|$)/i.test(new URL(page.url).pathname))) add("company_context_page_not_found", "review", "No clearly labelled company or about page was discovered within the crawl limit.", [{ url: primary.url, quote: "The bounded crawl did not discover an about or company route." }]);
-  if (!pricingSignals.length) add("pricing_information_not_detected", "review", "No pricing or commercial-plan language was detected in the retrieved page text.", [{ url: primary.url, quote: "No pricing, plan or subscription terms were detected." }]);
-  if (!trustTerms.length) add("trust_information_not_detected", "review", "No common privacy, security or data-protection terms were detected in retrieved text.", [{ url: primary.url, quote: "No common privacy or security terms were detected." }]);
-  if (failedPages.length) add("pages_not_retrieved", "review", failedPages.length + " discovered page(s) could not be retrieved.", failedPages.slice(0, 4).map(item => ({ url: item.url, quote: item.error })));
+  if (!primary.viewport_present) add("missing_viewport_metadata", "normal", "The homepage does not declare a mobile viewport meta tag.", [{ url: primary.url, quote: "No viewport meta tag was found." }], "Declare a responsive viewport and verify the layout at mobile widths.");
+  if (!ctas.length) add("no_detected_primary_cta", "high", "No common conversion or contact action label was detected in the retrieved pages.", [{ url: primary.url, quote: "No contact, trial, demo, purchase or start action label was detected." }], "Make the next customer action explicit and accessible from the primary page.");
+  if (!pages.some(page => /\\/(about|company|who-we-are)(\\/|$)/i.test(new URL(page.url).pathname))) add("company_context_page_not_found", "review", "No clearly labelled company or about page was discovered within the crawl limit.", [{ url: primary.url, quote: "The bounded crawl did not discover an about or company route." }], "Expose a clear company or about page with verifiable organisation information.");
+  if (!pricingSignals.length) add("pricing_information_not_detected", "review", "No pricing or commercial-plan language was detected in the retrieved page text.", [{ url: primary.url, quote: "No pricing, plan or subscription terms were detected." }], "Explain the commercial model or state clearly how buyers obtain pricing.");
+  if (!trustTerms.length) add("trust_information_not_detected", "review", "No common privacy, security or data-protection terms were detected in retrieved text.", [{ url: primary.url, quote: "Provide accessible privacy and security information appropriate to the service.");
+  if (failedPages.length) add("pages_not_retrieved", "review", failedPages.length + " discovered page(s) could not be retrieved.", failedPages.slice(0, 4).map(item => ({ url: item.url, quote: item.error })), "Check failed routes and confirm that public pages are accessible to normal visitors.");
   const evidence = [];
   for (const page of pages) {
     const quotes = [...page.headings.h1, ...page.headings.h2.slice(0, 4), ...page.paragraphs.slice(0, 4)].filter(Boolean).slice(0, 8);
@@ -287,6 +287,21 @@ function sourceText(report) {
     for (const quote of page.quotes) lines.push("EXTRACTED TEXT: " + quote);
   }
   return lines.join("\\n").slice(0, 7900);
+}
+
+async function rateLimitWebsiteResearch(request, db, env) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return { allowed: false, unavailable: true };
+  const salt = String(env.NODUS_RATE_LIMIT_SECRET || env.NODUS_ADMIN_TOKEN || "nodus-website-research-v1");
+  const key = await digest(salt + ":website-research:" + ip);
+  const now = Date.now(), windowMs = 60 * 60 * 1000;
+  await db.prepare(`INSERT INTO request_rate_limits (bucket_key,window_started_at,request_count,updated_at)
+    VALUES (?,?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET
+    request_count=CASE WHEN request_rate_limits.window_started_at<=? THEN 1 ELSE request_rate_limits.request_count+1 END,
+    window_started_at=CASE WHEN request_rate_limits.window_started_at<=? THEN ? ELSE request_rate_limits.window_started_at END,
+    updated_at=excluded.updated_at`).bind(key, now, new Date(now).toISOString(), now-windowMs, now-windowMs, now).run();
+  const row = await db.prepare("SELECT window_started_at,request_count FROM request_rate_limits WHERE bucket_key=?").bind(key).first();
+  return { allowed: Number(row?.request_count || 0) <= 3, retryAfter: Math.max(1, Math.ceil((Number(row?.window_started_at || now) + windowMs - now) / 1000)) };
 }
 
 export async function handleWebsiteIntelligence(request, env) {
