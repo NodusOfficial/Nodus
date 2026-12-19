@@ -16,8 +16,8 @@ test("Vishn AI product homepage and live workbench remain separate",async()=>{
  assert.match(home,/BUSINESS INTELLIGENCE SYSTEMS/);
  assert.match(home,/href="\/assurance"/);
  assert.match(home,/href="\/research.html"/);
- assert.match(home,/Ambition without/);
- assert.match(home,/central coordinator/);
+ assert.match(home,/model-independent commercial assurance engine/);
+ assert.match(home,/without uploading your files/);
  assert.ok(home.includes('href="/vishn.css"'));
  assert.match(homeJs,/IntersectionObserver/);
  assert.match(css,/\.feature-grid/);
