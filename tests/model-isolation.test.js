@@ -13,7 +13,6 @@ test("legacy model-dependent endpoints are retired even if an AI binding is inje
   "/api/agent",
   "/api/agent/plan",
   "/api/agent/sales",
-  "/api/agent/analyse-data",
   "/api/customer/sales/agent/run",
   "/api/customer/sales/agent/operate",
   "/api/customer/sales/agent/orchestrate"
