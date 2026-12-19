@@ -253,7 +253,16 @@ async function handleApi(request, env) {
   if(path==="/api/customer/billing"||path==="/api/customer/billing/cancel") return json({error:"Customer billing management is not enabled for manual PayPal.Me access."},410);
 
   if (path === "/api/health" && method === "GET") {
-    const publicServiceReady = Boolean(db && env.AI && typeof env.AI.run === "function");
+    const inferenceReady = Boolean(env.AI && typeof env.AI.run === "function");
+    let guestSchemaReady = false;
+    if (db) {
+      try {
+        const schema = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('guest_intelligence_sessions','guest_operational_assets','guest_asset_tasks','request_rate_limits')").all();
+        const names = new Set((schema.results || []).map(row => row.name));
+        guestSchemaReady = ["guest_intelligence_sessions","guest_operational_assets","guest_asset_tasks","request_rate_limits"].every(name => names.has(name));
+      } catch { guestSchemaReady = false; }
+    }
+    const publicServiceReady = guestSchemaReady;
     const deployment = {
       platform: String(env.CF_PAGES || "") === "1" ? "cloudflare-pages" : null,
       branch: env.CF_PAGES_BRANCH || null,
@@ -265,12 +274,15 @@ async function handleApi(request, env) {
       /^[0-9a-f]{40}$/i.test(String(deployment.commit || "")) &&
       /^https:\/\/(?:[a-z0-9-]+\.)?nodus-official\.pages\.dev$/i.test(String(deployment.url || ""));
     return json({
-      service: "nodus-public-intelligence",
-      status: publicServiceReady ? "public-micro-work-available" : "public-service-unavailable",
-      mode: "open-public-micro-work",
+      service: "nodus-public-workbench",
+      status: publicServiceReady ? "public-workbench-available" : "public-service-unavailable",
+      mode: "public-guest-intelligence",
       capabilities: {
         productionDeploymentVerified,
         publicMicroWork: publicServiceReady,
+        publicGuestWorkbench: publicServiceReady,
+        guestSessionAssetPersistence: guestSchemaReady,
+        guestSessionDurationHours: 2,
         accountRequired: false,
         clientAccessRequired: false,
         statelessTasks: true,
@@ -281,18 +293,26 @@ async function handleApi(request, env) {
         businessSystemIntegrations: false,
         externalActions: false,
         publicUsageProtection: Boolean(db),
-        specialistOrchestration: publicServiceReady,
+        deterministicWebsiteResearch: true,
+        deterministicCommercialAssurance: true,
+        commercialAssurancePersistence: guestSchemaReady,
+        websiteResearchPageLimit: 4,
+        websiteResearchPersistence: guestSchemaReady,
+        modelInferenceConfigured: inferenceReady && env.NODUS_GUEST_AI_ENABLED !== "false",
+        modelInferenceStatus: "not_probed",
+        specialistOrchestrationConfigured: inferenceReady && env.NODUS_GUEST_AI_ENABLED !== "false",
         specialistWorkstreams: 4,
-        specialistModel: env.NODUS_AGENT_MODEL || "@cf/google/gemma-4-26b-a4b-it"
+        specialistModel: env.NODUS_MODEL_NAME || env.NODUS_AGENT_MODEL || "@cf/qwen/qwen3.8-27b"
       },
       deployment,
       message: publicServiceReady
-        ? "NODUS exposes a rate-limited supervised specialist demonstration on synthetic business data. The customer workspace has a separate authenticated orchestration path. The public demo does not read customer records, retain task data or execute external actions."
-        : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
+        ? "The public workbench creates isolated, expiring guest assets and runs deterministic checks. Model-assisted extraction and specialist inference are attempted only when configured; provider availability is reported per asset. Provider quota errors trigger a clearly labelled deterministic fallback. Extracted facts remain unverified. Persistent organisation memory, continuous monitoring, business-system integrations and external execution are not available in this guest session."
+        : "The guest workbench is unavailable until its required D1 tables and rate-limit protection are ready."
     });
   }
 
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
+    if(env.NODUS_DEMO_ENABLED!=="true")return json({error:"Not found"},404);
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
     const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
     if(rate.unavailable)return json({error:"Demo protection is unavailable",...(env.NODUS_TEST_MODE?{diagnostic:rate.diagnostic}: {})},503);

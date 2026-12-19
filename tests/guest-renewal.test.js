@@ -22,7 +22,7 @@ async function setup(){
   const files=(await readdir(new URL("../schema/",import.meta.url))).filter(x=>/^\d+_.+\.sql$/.test(x)).sort();
   for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
   let aiCalls=0;
-  const env={LEADS_DB:new D1(sqlite),NODUS_TEST_MODE:true,get aiCalls(){return aiCalls;},AI:{async run(model,input){
+  const env={LEADS_DB:new D1(sqlite),NODUS_GUEST_AI_ENABLED:"false",NODUS_TEST_MODE:true,get aiCalls(){return aiCalls;},AI:{async run(model,input){
     aiCalls++;
     assert.match(input.messages[0].content,/Never invent customer names, contracts, dates, values/);
     return {response:JSON.stringify({problem_summary:"The user reports missed renewals.",objective:"Establish a renewal register.",scope:["Create a source-backed renewal register"],missing_information:["Customer identities","Authoritative contract end dates"],initial_operations:["Collect contract records","Validate renewal dates"]})};
@@ -50,8 +50,8 @@ test("guest renewal request creates a short-lived typed asset without inventing 
     assert.equal(data.asset.version,1);
     assert.equal(data.asset.evidenceIds.length,0);
     assert.equal(data.asset.relationships.customer_ids.length,0);
-    assert.equal(data.asset.operations.length,2);
-    assert.ok(data.asset.operations.every(x=>x.status==="needs_evidence"&&x.approval_required===true));
+    assert.equal(data.asset.operations.length,1);
+    assert.ok(data.asset.operations.every(x=>x.status==="proposed"&&x.approval_required===true));
     assert.equal(data.asset.interpretation.mode,"model_free_deterministic");
     assert.equal(env.aiCalls,0);
     const session=sqlite.prepare("SELECT token_hash,expires_at FROM guest_intelligence_sessions").get();

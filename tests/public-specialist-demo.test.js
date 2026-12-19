@@ -20,7 +20,7 @@ async function environment(){
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
- const db=new LocalD1(sqlite);let aiCalls=0;const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,AI:{async run(model,request){aiCalls++;
+ const db=new LocalD1(sqlite);let aiCalls=0;const env={LEADS_DB:db,NODUS_DB:db,NODUS_TEST_MODE:true,NODUS_DEMO_ENABLED:"true",AI:{async run(model,request){aiCalls++;
   const workstream=request.messages[0].content.match(/Your workstream: ([^\n]+)/)?.[1]||"";
   const input=JSON.parse(request.messages[1].content);
   const type=workstream.includes("Diagnose operational")?"pipeline_exception_report":workstream.includes("Turn independently verified")?"opportunity_action_brief":workstream.includes("Prepare an internal contact-readiness")?"contact_readiness_brief":"revenue_operations_memo";

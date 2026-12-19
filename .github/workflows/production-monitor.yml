@@ -1,4 +1,4 @@
-name: NODUS public intelligence monitor
+name: NODUS production monitor
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nodus-public-intelligence-monitor
+  group: nodus-production-monitor
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
           echo "::error::Production did not serve expected commit $expected."
           exit 1
 
-      - name: Verify public site and intelligence interface
+      - name: Verify the actual public product and workbench
         shell: bash
         run: |
           set -euo pipefail
@@ -55,65 +55,57 @@ jobs:
             echo "PASS $path HTTP 200"
           }
           fetch_page "/" /tmp/nodus-monitor/home.html
+          fetch_page "/use" /tmp/nodus-monitor/use.html
           fetch_page "/work" /tmp/nodus-monitor/work.html
-          fetch_page "/agent.css" /tmp/nodus-monitor/agent.css
-          fetch_page "/agent.js" /tmp/nodus-monitor/agent.js
-          fetch_page "/research.html" /tmp/nodus-monitor/research.html
+          fetch_page "/product" /tmp/nodus-monitor/product.html
+          fetch_page "/intelligence-system" /tmp/nodus-monitor/intelligence-system.html
+          fetch_page "/product-assets" /tmp/nodus-monitor/product-assets.html
+          fetch_page "/operating-model" /tmp/nodus-monitor/operating-model.html
+          fetch_page "/solutions" /tmp/nodus-monitor/solutions.html
+          fetch_page "/company" /tmp/nodus-monitor/company.html
+          fetch_page "/pricing" /tmp/nodus-monitor/pricing.html
+          fetch_page "/docs" /tmp/nodus-monitor/docs.html
+          fetch_page "/trust" /tmp/nodus-monitor/trust.html
+          fetch_page "/micro-work.css" /tmp/nodus-monitor/work.css
+          fetch_page "/micro-work.js" /tmp/nodus-monitor/work.js
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
-          grep -Fq 'NODUS — Business Intelligence &amp; Execution' /tmp/nodus-monitor/home.html
-          grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
-          grep -Fq 'CENTRAL INTELLIGENCE' /tmp/nodus-monitor/work.html
-          grep -Fq 'Run coordinated analysis' /tmp/nodus-monitor/work.html
-          grep -Fq 'data-agent="pipeline_diagnostics"' /tmp/nodus-monitor/work.html
-          grep -Fq 'data-agent="revenue_review"' /tmp/nodus-monitor/work.html
-          grep -Fq '/api/demo/specialists' /tmp/nodus-monitor/agent.js
-          grep -Fq 'SUPERVISOR / EVIDENCE GATE' /tmp/nodus-monitor/work.html
-          grep -Fq 'mailto:dhairytopia@gmail.com' /tmp/nodus-monitor/contact.html
+          grep -Fq 'NODUS — Website intelligence built on evidence' /tmp/nodus-monitor/home.html
+          grep -Fq 'A website is evidence.' /tmp/nodus-monitor/home.html
+          grep -Fq 'source-linked investigation' /tmp/nodus-monitor/home.html
+          grep -Fq 'data-micro-form' /tmp/nodus-monitor/home.html
+          grep -Fq 'NODUS / WEBSITE INTELLIGENCE' /tmp/nodus-monitor/work.html
+          grep -Fq 'NODUS / WEBSITE INTELLIGENCE' /tmp/nodus-monitor/use.html
+          grep -Fq 'NODUS — Product' /tmp/nodus-monitor/product.html
+          grep -Fq 'NODUS — Intelligence' /tmp/nodus-monitor/intelligence-system.html
+          grep -Fq 'NODUS — Operational assets' /tmp/nodus-monitor/product-assets.html
+          grep -Fq 'NODUS — Operations' /tmp/nodus-monitor/operating-model.html
+          grep -Fq 'NODUS — Supported work' /tmp/nodus-monitor/solutions.html
+          grep -Fq 'NODUS — Company' /tmp/nodus-monitor/company.html
+          grep -Fq 'NODUS — Commercial access' /tmp/nodus-monitor/pricing.html
+          grep -Fq 'NODUS — Documentation' /tmp/nodus-monitor/docs.html
+          grep -Fq 'NODUS — Trust and control' /tmp/nodus-monitor/trust.html
+          grep -Fq 'data-refine-form' /tmp/nodus-monitor/work.html
+          grep -Fq 'Cloudflare Workers AI' /tmp/nodus-monitor/work.html
+          grep -Fq 'not a NODUS-trained foundation model' /tmp/nodus-monitor/work.html
+          grep -Fq 'does not provide persistent business memory' /tmp/nodus-monitor/work.html
+          grep -Fq 'worker_trace' /tmp/nodus-monitor/work.js
+          grep -Fq 'No successful asset update is being claimed' /tmp/nodus-monitor/work.js
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
           const caps = health.capabilities || {};
-          const required = ["productionDeploymentVerified", "publicUsageProtection", "specialistOrchestration"];
+          const required = ["productionDeploymentVerified", "publicUsageProtection", "publicGuestWorkbench", "guestSessionAssetPersistence", "websiteResearchPersistence", "deterministicWebsiteResearch", "commercialAssurancePersistence", "deterministicCommercialAssurance", "specialistOrchestrationConfigured"];
           const missing = required.filter(key => caps[key] !== true);
-          if (health.status !== "public-micro-work-available" || missing.length) {
+          if (health.status !== "public-workbench-available" || missing.length) {
             console.error(JSON.stringify({status:health.status,missing,capabilities:caps},null,2));
             process.exit(1);
           }
           if (caps.persistentBusinessMemory !== false || caps.continuousBusinessMonitoring !== false ||
               caps.businessSystemIntegrations !== false || caps.externalActions !== false) {
-            console.error("The public demo must not claim persistence, monitoring, integrations or external execution.");
+            console.error("The public guest workbench must not claim organisation memory, continuous monitoring, integrations or external execution.");
             process.exit(1);
           }
-          console.log("PASS live inference binding, usage protection and supervised specialist capability.");
+          console.log("PASS isolated guest asset persistence, usage protection and supervised specialist capability.");
           NODE
 
-      - name: Run one real public specialist orchestration cycle
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://nodus-official.pages.dev"
-          code="$(curl --silent --show-error --output /tmp/nodus-specialists.json --write-out '%{http_code}' --request POST "$base/api/demo/specialists" --header 'Content-Type: application/json' --header "Origin: $base" --data '{"objective":"Production acceptance: review the synthetic wholesale pipeline, identify evidence-backed risks and produce operator work products."}')"
-          if [ "$code" != "200" ]; then
-            echo "::error::The NODUS specialist orchestration demo failed with HTTP $code."
-            cat /tmp/nodus-specialists.json
-            exit 1
-          fi
-          node --input-type=module <<'NODE'
-          import { readFileSync } from "node:fs";
-          const result = JSON.parse(readFileSync("/tmp/nodus-specialists.json", "utf8"));
-          const expected = ["pipeline_diagnostics", "opportunity_strategy", "customer_continuity", "revenue_review"];
-          const actual = (result.steps || []).map(step => step.workstream_key || step.agent_key);
-          if (result.ok !== true || result.engine_mode !== "supervised_parallel_specialists" || result.status !== "completed" ||
-              result.completed_agents !== 4 || result.assets?.length !== 4 ||
-              expected.some(key => !actual.includes(key)) || result.supervisor?.status !== "completed" ||
-              result.supervisor?.human_review_required !== true) {
-            console.error("Specialist orchestration failed its production acceptance contract.");
-            console.error(JSON.stringify({status:result.status,engine_mode:result.engine_mode,completed_agents:result.completed_agents,assets:result.assets?.length,steps:result.steps,supervisor:result.supervisor},null,2));
-            process.exit(1);
-          }
-          console.log("PASS coordinator dispatched four parallel specialists and returned four source-checked work products.");
-          console.log("PASS supervisor validation completed; human review remains required.");
-          NODE

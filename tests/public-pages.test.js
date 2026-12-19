@@ -12,7 +12,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const work=await read("micro-work.html");
  const build=await read("scripts/build-worker.mjs");
  const js=await read("micro-work.js");
- const homeJs=await read("sovreth.js");
+ const homeJs=await read("micro-work.js");
  const founder=await read("founder.html");
  const pilot=await read("pilot.html");
  const customer=await read("customer.html");
@@ -20,16 +20,16 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Business Intelligence &amp; Execution/);
- assert.match(page,/BUSINESS OPERATING INTELLIGENCE/);
- assert.match(page,/central coordinator/);
- assert.match(page,/From scattered context/);
- assert.match(page,/An operating loop/);
- assert.match(page,/Ambition without/);
- assert.ok(page.includes('href="/research.html"'));
- assert.match(page,/mailto:dhairytopia@gmail.com/);
- assert.ok(page.includes('href="/work"'));
- assert.match(homeJs,/IntersectionObserver/);
+ assert.match(page,/<title>NODUS — Website intelligence built on evidence/);
+ assert.match(page,/NODUS \/ WEBSITE INTELLIGENCE/);
+ assert.match(page,/source-linked investigation/);
+ assert.match(page,/Not an AI summary/);
+ assert.match(page,/THE INVESTIGATION/);
+ assert.ok(page.includes("Independence<br>must be earned"));
+ assert.ok(page.includes('href="#investigate"'));
+ assert.doesNotMatch(page,/mailto:/);
+ assert.ok(page.includes('href="#investigate"'));
+ assert.match(homeJs,/sessionStorage/);
  assert.match(build,/sovreth.css/);
  assert.match(build,/sovreth.js/);
  assert.match(founder,/Founder access token/);
@@ -51,17 +51,17 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
- assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(work,/Give NODUS/);
- assert.match(work,/something real to work on/);
- assert.match(work,/name="task"/);
- assert.match(work,/name="input"/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(work,/LIVE INFERENCE/);
- assert.match(work,/Qwen 3.8 27B/);
- assert.match(work,/FAILURES SHOWN HONESTLY/);
- assert.match(page,/ENGINEERING IN PROGRESS/);
+ assert.match(work,/<title>NODUS — Intelligence workspace/);
+ assert.match(work,/NODUS \/ WEBSITE INTELLIGENCE/);
+ assert.match(work,/Investigate a website/);
+ assert.match(work,/operational asset/);
+ assert.match(work,/name="asset_type"/);
+ assert.match(work,/name="objective"/);
+ assert.match(js,/request\("\/api\/guest\/renewal"/);
+ assert.match(work,/Cloudflare Workers AI/);
+ assert.match(work,/Cloudflare Workers AI/);
+ assert.match(js,/WORK NOT COMPLETED/);
+ assert.ok(page.includes("Independence<br>must be earned"));
  assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
@@ -85,15 +85,12 @@ test("the contact page submits to the real lead endpoint",async()=>{
 
 test("the public workbench explains its actual operating boundary",async()=>{
  const page=await read("micro-work.html");
- assert.match(page,/Analyze supplied material/);
- assert.match(page,/summarize/);
- assert.match(page,/compare options/);
- assert.match(page,/extract facts/);
- assert.match(page,/small plans/);
+ assert.match(page,/operational asset/i);
+ assert.match(page,/reported evidence/i);
  assert.match(page,/does not provide persistent business memory/i);
  assert.match(page,/continuous monitoring/i);
  assert.match(page,/business-system integrations/i);
- assert.match(page,/consistently and verify the results/i);
+ assert.match(page,/External actions cannot be executed/i);
 });
 
 test("public and authenticated routes are separated without redirecting business work to the homepage",async()=>{
@@ -103,31 +100,30 @@ test("public and authenticated routes are separated without redirecting business
  assert.doesNotMatch(redirects,/^\/(access|access\.html|workspace|workspace\.html|feed|daily-briefings|weekly-reports)\s+\/\s+302/m);
 });
 
-test("public intelligence endpoint is real, bounded and stateless",async()=>{
+test("public intelligence creates and revises an isolated guest asset",async()=>{
  const worker=await read("_worker.js");
  const js=await read("micro-work.js");
- assert.match(worker,/path==="\/api\/public\/work"/);
- assert.match(worker,/public-micro-work-global/);
- assert.match(worker,/persisted:false/);
- assert.match(worker,/external_actions:false/);
- assert.match(js,/fetch\("\/api\/public\/work"/);
- assert.match(js,/TASK NOT COMPLETED/);
- assert.match(js,/No successful result is being claimed/);
+ assert.match(worker,/path==="\/api\/guest\/renewal"/);
+ assert.match(js,/request\("\/api\/guest\/renewal"/);
+ assert.match(js,/sessionStorage/);
+ assert.match(js,/method:"PATCH"/);
+ assert.match(js,/WORK NOT COMPLETED/);
+ assert.match(js,/No successful asset update is being claimed/);
 });
 
 test("the public asset manifest keeps only the pages needed to explain and use NODUS",async()=>{
  const build=await read("scripts/build-worker.mjs");
  for(const asset of ['"micro-work.html"','"micro-work.js"','"micro-work.css"','"experience.css"','"contact.html"','"founder.html"','"customer.html"','"customer-sales.html"','"customer-sales-import.js"','"customer-sales-import-loader.js"','"customer-workspace.css"','"customer-workspace-ui.js"','"customers.html"','"sales.html"','"product.html"','"trust.html"'])assert.ok(build.includes(asset),"missing public asset "+asset);
- for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
+ for(const route of ['"/use":"micro-work.html"','"/work":"micro-work.html"','"/product":"product.html"','"/intelligence":"workspace.html"','"/assets":"workspace.html"','"/operations":"workspace.html"','"/intelligence-system":"intelligence.html"','"/product-assets":"product-assets.html"','"/operating-model":"operations.html"','"/solutions":"solutions.html"','"/company":"company.html"','"/trust":"trust.html"','"/pricing":"pricing.html"','"/docs":"docs.html"','"/contact":"contact.html"','"/demo":"micro-work.html"','"/operating-cycle":"operations.html"','"/pilot":"solutions.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"pricing.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
 test("the public product site explains its system and trust boundaries",async()=>{
  const page=await read("index.html");
- assert.match(page,/central coordinator/);
- assert.match(page,/evidence-backed priorities/);
- assert.match(page,/ENGINEERING IN PROGRESS/);
- assert.match(page,/business integrations/);
- assert.match(page,/Evidence and permissions are checked/);
+ assert.match(page,/deterministic code/);
+ assert.match(page,/evidence/);
+ assert.ok(page.includes("Independence<br>must be earned"));
+ assert.match(page,/business-system execution/);
+ assert.match(page,/source URLs, quotations/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
@@ -142,17 +138,19 @@ test("operating-cycle proof keeps calculations separate from claims",async()=>{
 
 test("production monitor checks the NODUS site and separate live workbench",async()=>{
  const workflow=await read(".github/workflows/production-monitor.yml");
- assert.match(workflow,/fetch_page "\/" \/tmp\/nodus-monitor\/home\.html/);
- assert.match(workflow,/fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
- assert.match(workflow,/fetch_page "\/agent\.css"/);
- assert.match(workflow,/fetch_page "\/agent\.js"/);
- assert.match(workflow,/fetch_page "\/research\.html"/);
- assert.match(workflow,/fetch_page "\/contact"/);
- assert.match(workflow,/api\/public\/work|api\/demo\/specialists/);
- assert.match(workflow,/NODUS — Business Intelligence &amp; Execution/);
- assert.match(workflow,/central coordinator/);
- assert.match(workflow,/productionDeploymentVerified/);
- assert.match(workflow,/specialistOrchestration/);
+ for(const fragment of [
+  'fetch_page "/" /tmp/nodus-monitor/home.html',
+  'fetch_page "/use" /tmp/nodus-monitor/use.html',
+  'fetch_page "/micro-work.css"',
+  'fetch_page "/micro-work.js"',
+  'fetch_page "/contact"',
+  'NODUS — Website intelligence built on evidence',
+  'NODUS / WEBSITE INTELLIGENCE',
+  'guestSessionAssetPersistence',
+  'publicGuestWorkbench',
+  'public-workbench-available',
+  'businessSystemIntegrations'
+ ])assert.ok(workflow.includes(fragment),"monitor missing "+fragment);
 });
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
  for(const file of ["privacy.html","terms.html"]){const html=await read(file);assert.match(html,/DRAFT — NOT LEGALLY REVIEWED/);assert.match(html,/must be reviewed|must be completed|working draft/i);}

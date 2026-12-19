@@ -2,7 +2,7 @@ name: NODUS checks
 
 on:
   push:
-    branches: [main, 'rebuild/**']
+    branches: [main, 'rebuild/**', 'codex/nodus-uno-implementation-20261218']
   pull_request:
     branches: [main]
   schedule:

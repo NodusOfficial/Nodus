@@ -21,8 +21,10 @@ test("the authenticated control workspace remains reachable in the Pages Worker"
 
 test("production smoke monitor checks the coordinated intelligence workbench", () => {
   assert.match(monitor, /fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
-  assert.match(monitor, /Run coordinated analysis/);
-  assert.match(monitor, /api\/demo\/specialists/);
+  assert.match(monitor, /NODUS \/ WEBSITE INTELLIGENCE/);
+  assert.match(monitor, /guestSessionAssetPersistence/);
+  assert.match(monitor, /guestSessionAssetPersistence/);
+  assert.match(monitor, /publicGuestWorkbench/);
 });
 
 test("governance mutations remain server-authorised and execution remains explicit", () => {
