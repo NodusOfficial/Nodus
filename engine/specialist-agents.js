@@ -389,6 +389,7 @@ export async function runNodusOperatingCycle({ objective, workspaceId, leads=[],
     ], human_review_required: true }
   };
 }
+export const runVishnOperatingCycle = runNodusOperatingCycle;
 export const runSpecialistTeam = runNodusOperatingCycle;
 export const nodusWorkstreamRegistry = WORKSTREAMS.map(({key,title,purpose,assetTypes})=>({key,title,purpose,assetTypes}));
 export const specialistAgentRegistry = nodusWorkstreamRegistry;
