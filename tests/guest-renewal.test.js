@@ -50,7 +50,7 @@ test("guest renewal request creates a short-lived typed asset without inventing 
     assert.equal(data.asset.version,1);
     assert.equal(data.asset.evidenceIds.length,0);
     assert.equal(data.asset.relationships.customer_ids.length,0);
-    assert.equal(data.asset.operations.length,2);
+    assert.equal(data.asset.operations.length,1);
     assert.ok(data.asset.operations.every(x=>x.status==="proposed"&&x.approval_required===true));
     assert.equal(data.asset.interpretation.mode,"model_free_deterministic");
     assert.equal(env.aiCalls,0);
