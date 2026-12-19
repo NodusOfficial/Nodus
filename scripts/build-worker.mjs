@@ -6,7 +6,7 @@ const paths = [
   "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
   "desktop-download.html",
   "nodus-desk.css","nodus-desk.js",
-  "how-it-works.html","operating-cycle.html","operating-cycle.js","product.html","intelligence.html","product-assets.html","docs.html",
+  "how-it-works.html","product.html","intelligence.html","product-assets.html","docs.html",
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
@@ -27,7 +27,7 @@ for (const [path, content] of Object.entries(assets)) {
 const publicPages = [
   "research.html","agent.html","architecture.html",
   "assessment.html","system.html","pipeline-check.html","pilot.html","how-it-works.html",
-  "operating-cycle.html","insights/pipeline-hygiene.html","privacy.html","terms.html"
+"insights/pipeline-hygiene.html","privacy.html","terms.html"
 ];
 for (const path of publicPages) {
   const html = assets[path];
