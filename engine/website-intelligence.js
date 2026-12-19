@@ -279,7 +279,13 @@ export function buildWebsiteReport(pages, failedPages = []) {
     commercial_language_signals: pricingSignals,
     trust_language_signals: trustTerms,
     pages: internalPages,
-    findings,
+    findings: checkedFindings,
+    recommendations: checkedFindings.map(item => ({ finding_id: item.id, priority: item.severity, action: item.recommended_action || "Review the finding and decide whether an update is warranted.", evidence: item.evidence, evidence_status: item.evidence_status })),
+    evidence_verification: {
+      supported_findings: checkedFindings.filter(item => item.evidence_status === "supported_by_retrieval").length,
+      findings_needing_review: checkedFindings.filter(item => item.evidence_status !== "supported_by_retrieval").length,
+      scope: "Checks quotations and structural absence conditions against retrieved HTML; does not verify business claims or source authenticity."
+    },
     evidence,
     limitations: [
       "This is a bounded public-page inspection, not a complete crawl or independent verification of the company.",
