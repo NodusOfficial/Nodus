@@ -236,7 +236,7 @@ form?.addEventListener("submit",async event=>{
   let data;
   if(websiteUrl){
    setState("RETRIEVING PUBLIC PAGES");setResultState("RETRIEVING");
-   data=await request("/api/website/intelligence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:websiteUrl})});
+   data=await request("/api/website/intelligence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:websiteUrl,objective,context:context?.value.trim()||""})});
   }else{
    const body={objective,context:context?.value.trim()||"",asset_type:form.elements.asset_type?.value||"business_work_assessment"};
    if(evidenceTitle||evidenceContent)body.evidence={title:evidenceTitle,content:evidenceContent};
