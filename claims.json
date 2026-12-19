@@ -17,11 +17,32 @@
       "test_name": "pipeline does not report a missing executor as completed"
     },
     {
-      "id": "sample-labelled",
-      "claim": "Illustrative pipeline data is labelled as sample data and not represented as customer evidence.",
-      "source": "pipeline-check.html",
+      "id": "operations-local-csv",
+      "claim": "Vishn Operations reads selected CSV files locally and does not transmit file contents.",
+      "source": "assurance.js",
       "test_file": "tests/public-pages.test.js",
-      "test_name": "pipeline check remains browser-only and uses dark styling"
+      "test_name": "Vishn Operations uses local CSV parsing and its model-independent engine"
+    },
+    {
+      "id": "operations-model-independent",
+      "claim": "Vishn Operations uses a deterministic domain engine and does not call an external AI model.",
+      "source": "engine/operations-intelligence.js",
+      "test_file": "tests/operations-intelligence.test.js",
+      "test_name": "declares no external model calls or financial side effects"
+    },
+    {
+      "id": "operations-synthetic-sample",
+      "claim": "The built-in demonstration records are explicitly synthetic and are not customer evidence.",
+      "source": "assurance.js",
+      "test_file": "tests/public-pages.test.js",
+      "test_name": "Vishn Operations uses local CSV parsing and its model-independent engine"
+    },
+    {
+      "id": "operations-evidence-abstention",
+      "claim": "External document references remain pending review when the referenced documents are not supplied.",
+      "source": "engine/operations-intelligence.js",
+      "test_file": "tests/operations-intelligence.test.js",
+      "test_name": "does not claim an external commitment document was verified when it was not supplied"
     }
   ]
 }
