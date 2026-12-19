@@ -16,7 +16,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  assert.match(home,/NODUS \/ WEBSITE INTELLIGENCE/);
  assert.match(home,/href="#investigate"/);
  assert.match(home,/href="#investigate"/);
- assert.match(home,/Independence[\\s\\S]*must be earned/);
+ assert.ok(home.includes("Independence<br>must be earned"));
  assert.match(home,/No model required/);
  assert.ok(home.includes('href="/micro-work.css"'));
  assert.match(homeJs,/sessionStorage/);
