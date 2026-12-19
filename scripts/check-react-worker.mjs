@@ -13,15 +13,25 @@ const routeSource = worker.slice(routeStart + "const routeAssets = ".length, rou
 const routes = JSON.parse(routeSource);
 
 for (const [path, asset] of Object.entries({
+  "/use":"micro-work.html",
   "/work":"micro-work.html",
+  "/product":"product.html",
+  "/intelligence":"intelligence.html",
+  "/assets":"product-assets.html",
+  "/operations":"operations.html",
+  "/solutions":"solutions.html",
+  "/company":"company.html",
+  "/pricing":"pricing.html",
+  "/docs":"docs.html",
+  "/trust":"trust.html",
   "/founder":"founder.html",
-  "/pilot":"pilot.html",
+  "/pilot":"solutions.html",
   "/customer.html":"customer.html",
   "/customer-sales":"customer-sales.html",
   "/customer-sales.html":"customer-sales.html",
   "/customers.html":"customers.html",
   "/sales.html":"sales.html",
-  "/billing.html":"index.html"
+  "/billing.html":"pricing.html"
 })) {
   if (routes[path] !== asset) throw new Error("Incorrect Worker route " + path + ": " + String(routes[path]));
 }
@@ -44,7 +54,7 @@ if (!homepage.includes('href="/micro-work.css"') || !homepage.includes('src="/mi
 if (!workbench.includes('data-refine-form') || !workbench.includes('data-micro-result')) {
   throw new Error("The full workbench is missing asset inspection or correction controls");
 }
-if (!workScript.includes('request("/api/guest/renewal"') || !workScript.includes('method:"PATCH"') || !workScript.includes("sessionStorage")) {
+if (!workScript.includes('request("/api/guest/renewal"') || !workScript.includes('method:"PATCH"') || !workScript.includes('method:"DELETE"') || !workScript.includes("data-operation-decision") || !workScript.includes("sessionStorage")) {
   throw new Error("The public composer is not connected to persistent guest asset creation, updates and session restoration");
 }
 if (!workbench.includes("Cloudflare Workers AI") || !workbench.includes("not a NODUS-trained foundation model")) {
@@ -65,7 +75,7 @@ for (const [asset, phrase] of [
     throw new Error("Missing protected/internal product asset or content: " + asset);
   }
 }
-for (const asset of ["customer-workspace.css","customer-workspace-ui.js","customer-sales-import.js","research.html","trust.html"]) {
+for (const asset of ["customer-workspace.css","customer-workspace-ui.js","customer-sales-import.js","research.html","trust.html","company.html","solutions.html","operations.html","pricing.html"]) {
   if (typeof assets[asset] !== "string" || assets[asset].length === 0) {
     throw new Error("Missing Worker dependency: " + asset);
   }
