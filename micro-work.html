@@ -4,38 +4,34 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f1e8">
 <title>NODUS — Intelligence workspace</title>
-<meta name="description" content="A real workbench for evidence-led business analysis, specialist coordination and maintained operational assets.">
+<meta name="description" content="Investigate a public website or describe a business objective. Inspect the evidence, findings and maintained operational asset.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/micro-work.css"><script defer src="/micro-work.js"></script>
 </head>
 <body class="workbench-page">
-<div class="workbench-shell">
- <aside class="work-rail">
-  <a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
-  <div class="rail-label">WORKSPACE</div>
-  <a class="rail-link active" href="#intelligence"><span>01</span> Intelligence</a>
-  <a class="rail-link" href="#active-asset"><span>02</span> Current asset</a>
-  <a class="rail-link" href="#source-material"><span>03</span> Evidence</a>
-  <a class="rail-link" href="#asset-history"><span>04</span> History</a>
-  <div class="rail-spacer"></div>
-  <div class="rail-session"><span class="status-dot"></span><div><b>Guest session</b><small>Private · expires in 2 hours</small></div></div>
-  <a class="rail-back" href="/">← NODUS home</a>
- </aside>
- <main class="work-main" id="intelligence">
-  <header class="work-topbar"><div><div class="eyebrow">NODUS / INTELLIGENCE</div><h1>Work on what matters.</h1></div><div class="work-top-actions"><button class="mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-menu">Menu</button><span class="session-chip"><i></i> GUEST WORKSPACE</span><a href="/" class="quiet-link">Close workspace</a></div></header>
-  <nav class="mobile-menu" id="mobile-menu" data-mobile-menu hidden><a href="#intelligence">Intelligence</a><a href="#active-asset">Current asset</a><a href="#source-material">Evidence</a><a href="#asset-history">History</a></nav>
-  <div class="work-grid">
-   <section class="composer-panel">
-    <div class="panel-kicker"><span>01 / OBJECTIVE</span><span data-run-state>READY</span></div>
-    <h2>What needs to change?</h2>
-    <p class="panel-intro">Start with a public website or describe a business problem. NODUS will retrieve available source material, expose what it can establish and preserve the result as a working asset.</p>
-    <form class="work-form" data-micro-form>
-     <div class="website-target">
-      <label for="website-url">Investigate a public website <span class="optional">OPTIONAL</span></label>
-      <input id="website-url" name="website_url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com">
-      <p class="field-help">NODUS retrieves up to four public pages and checks their content, structure and conversion signals. No model call is required for this investigation.</p>
-     </div>
+<header class="studio-header">
+ <a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
+ <div class="studio-header-meta"><span class="status-dot"></span><span>GUEST SESSION · TWO HOURS</span><a href="/">Exit workspace ↗</a></div>
+</header>
+<main class="research-studio" id="intelligence">
+ <header class="studio-intro">
+  <div class="eyebrow">NODUS / WEBSITE INTELLIGENCE</div>
+  <h1>Investigate a website.</h1>
+  <p>Retrieve public pages. Extract what they say. Check the evidence. Keep the findings in a working asset you can refresh and correct.</p>
+ </header>
+ <div class="studio-layout">
+  <section class="studio-input">
+   <div class="studio-panel-head"><span>01 / DEFINE THE WORK</span><span data-run-state>READY</span></div>
+   <form class="work-form" data-micro-form>
+    <label for="website-url">Public website URL <span class="optional">PRIMARY INPUT</span></label>
+    <input id="website-url" name="website_url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com">
+    <p class="field-help">NODUS retrieves up to four public HTML pages on the same domain. No model inference is used for this investigation.</p>
+    <label for="objective">What should be established? <span class="optional">OPTIONAL</span></label>
+    <textarea id="objective" name="objective" maxlength="2400" placeholder="Review the offer, intended audience, conversion path and evidence-backed improvements."></textarea>
+    <div class="field-meta"><span>Leave blank for the standard website review.</span><span data-objective-count>0 / 2,400</span></div>
+    <details class="advanced-inputs">
+     <summary>Additional business context and source material</summary>
      <label for="asset-type">Work category</label>
      <select id="asset-type" name="asset_type">
       <option value="business_work_assessment">Business operations</option>
@@ -44,44 +40,36 @@
       <option value="delivery_commitment_management">Delivery commitments</option>
       <option value="operational_process">Operating process</option>
      </select>
-     <label for="objective">Objective</label>
-     <textarea id="objective" name="objective" maxlength="2400" placeholder="Example: Identify which customer renewals need attention, what evidence is missing and what the team should do next."></textarea>
-     <div class="field-meta"><span>Natural language is enough.</span><span data-objective-count>0 / 2,400</span></div>
-     <label for="context">Business context <span class="optional">OPTIONAL</span></label>
+     <label for="context">Business context</label>
      <textarea id="context" name="context" class="short-field" maxlength="1200" placeholder="Relevant team, process, constraints or known details."></textarea>
-     <div class="evidence-fields" id="source-material">
-      <div class="subheading">02 / SOURCE MATERIAL <span class="optional">OPTIONAL</span></div>
-      <label for="evidence-title">Source name</label>
-      <input id="evidence-title" name="evidence_title" maxlength="160" placeholder="Contract extract, CRM note, policy…">
-      <label for="evidence-content">Source text</label>
-      <textarea id="evidence-content" name="evidence_content" class="short-field evidence-text" maxlength="8000" placeholder="Paste the relevant source text. Extracted fields must be supported by exact quotations."></textarea>
-      <p class="field-help">Supplied material is treated as untrusted source data. Reported evidence is not automatically authenticated.</p>
-     </div>
-     <button class="primary-button" type="submit" data-micro-submit>Run intelligence <span>↗</span></button>
-     <p class="privacy-note">This guest session is isolated and expires after two hours. No external business actions are available here.</p>
-    </form>
-   </section>
-   <section class="output-panel" id="active-asset">
-    <div class="output-head"><div><div class="eyebrow">03 / OPERATIONAL STATE</div><h2>Work product</h2></div><span class="result-state" data-result-state>NO ACTIVE ASSET</span></div>
-    <div class="result-empty" data-micro-empty><div class="empty-orbit">N</div><h3>Waiting for an objective.</h3><p>The output will show what was extracted, which intelligence stages ran, what specialists produced and what still needs human review.</p><div class="empty-checks"><span>Evidence and provenance</span><span>Central business analysis</span><span>Specialist execution</span><span>Versioned asset</span></div></div>
-    <div class="asset-result" data-micro-result hidden aria-live="polite"></div>
-    <form class="refine-form" data-refine-form hidden>
-     <div class="panel-kicker"><span>04 / CORRECTION</span><span>VERSIONED UPDATE</span></div>
-     <h3>Correct or extend the work.</h3>
-     <label for="correction-context">Correction or new context</label>
-     <textarea id="correction-context" name="correction_context" class="short-field" maxlength="1200" placeholder="What did NODUS misunderstand? What changed?"></textarea>
-     <label for="update-evidence-title">New source name</label>
-     <input id="update-evidence-title" name="update_evidence_title" maxlength="160" placeholder="Name the new source">
-     <label for="update-evidence-content">New source text</label>
-     <textarea id="update-evidence-content" name="update_evidence_content" class="short-field" maxlength="8000" placeholder="Paste the relevant excerpt."></textarea>
-     <button class="secondary-button" type="submit" data-refine-submit>Save a new version</button>
-    </form>
-   </section>
-  </div>
-  <footer class="work-footer"><span>Evidence first. No invented business reality.</span><span>NODUS / UNO</span></footer>
-  <section class="work-limits"><div class="eyebrow">OPERATING LIMITS</div><p>This guest session does not provide persistent business memory, continuous monitoring or business-system integrations. External actions cannot be executed from this guest session. Those capabilities must be connected and verified in an authorised organisation workspace before they are offered.</p></section>
-  <p class="model-disclosure">Model inference is provided by Cloudflare Workers AI. The foundation model is not a NODUS-trained foundation model; NODUS owns its business logic, evidence validation, orchestration and asset state.</p>
- </main>
-</div>
+     <label for="evidence-title">Source name</label>
+     <input id="evidence-title" name="evidence_title" maxlength="160" placeholder="Contract extract, CRM note, policy…">
+     <label for="evidence-content">Source text</label>
+     <textarea id="evidence-content" name="evidence_content" class="short-field evidence-text" maxlength="8000" placeholder="Paste relevant source text. Each extracted field must be supported by an exact quotation."></textarea>
+     <p class="field-help">Pasted material is untrusted source data. It is not automatically authenticated.</p>
+    </details>
+    <button class="primary-button" type="submit" data-micro-submit>Run investigation <span>↗</span></button>
+    <p class="privacy-note">Public pages only · no authenticated browsing · temporary guest asset · external actions unavailable.</p>
+   </form>
+  </section>
+  <section class="studio-output" id="active-asset">
+   <div class="studio-panel-head"><span>02 / INVESTIGATION ASSET</span><span class="result-state" data-result-state>AWAITING INPUT</span></div>
+   <div class="result-empty" data-micro-empty><div class="empty-orbit">N</div><h2>No investigation yet.</h2><p>Enter a public URL. NODUS will retrieve the pages before reporting any findings.</p><div class="empty-checks"><span>Retrieved source pages</span><span>Extracted page signals</span><span>Evidence-checked findings</span><span>Review recommendations</span></div></div>
+   <div class="asset-result" data-micro-result hidden aria-live="polite"></div>
+   <form class="refine-form" data-refine-form hidden>
+    <div class="studio-panel-head"><span>03 / MAINTAIN THE ASSET</span><span>VERSIONED UPDATE</span></div>
+    <h2>Correct or extend the work.</h2>
+    <label for="correction-context">Correction or new context</label>
+    <textarea id="correction-context" name="correction_context" class="short-field" maxlength="1200" placeholder="What did NODUS misunderstand? What changed?"></textarea>
+    <label for="update-evidence-title">New source name</label>
+    <input id="update-evidence-title" name="update_evidence_title" maxlength="160" placeholder="Name the new source">
+    <label for="update-evidence-content">New source text</label>
+    <textarea id="update-evidence-content" name="update_evidence_content" class="short-field" maxlength="8000" placeholder="Paste the relevant excerpt."></textarea>
+    <button class="secondary-button" type="submit" data-refine-submit>Save a new version</button>
+   </form>
+  </section>
+ </div>
+</main>
+<footer class="studio-footer"><span>Evidence before assertion.</span><span>NODUS / CONTROLLED SCOPE</span><a href="/trust">Method and limits ↗</a></footer>
 </body>
 </html>
