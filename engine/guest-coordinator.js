@@ -1,5 +1,6 @@
 import { buildCustomerSalesReview } from "./customer-sales.js";
 import { runSupervisedAgentTeam } from "./agent-supervisor.js";
+import { buildBusinessPlaybook } from "./business-playbooks.js";
 
 const MAX_EVIDENCE_ITEMS = 3;
 const MAX_EVIDENCE_CHARS = 6000;
@@ -149,6 +150,7 @@ export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId 
   const inferenceStatus = text(interpretation?.inference_status, 40) || "unknown";
   const inferenceAvailable = inferenceStatus === "available" && AI && typeof AI.run === "function";
   const corpus = evidenceCorpus(evidence);
+  const businessPlan = buildBusinessPlaybook(assetType, { evidenceCount: corpus.items.length });
   let extraction;
   if (!corpus.items.length) extraction = { status: "skipped", reason: "No source material was supplied.", leads: [], activities: [], field_provenance: {}, source_count: 0, verification_status: "unverified" };
   else if (!inferenceAvailable) extraction = {
@@ -219,6 +221,7 @@ export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId 
     { worker: "model_inference", status: inferenceStatus, detail: inferenceAvailable ? "The configured model returned a valid interpretation." : "Model-driven extraction and specialist inference were not run." },
     { worker: "evidence_extraction", status: extraction.status, detail: extraction.reason, records: extraction.leads.length, quoted_fields: extraction.extracted_field_count || 0 },
     { worker: "central_intelligence", status: central ? "completed" : "insufficient_data", detail: central?.executive_summary || "Central Intelligence did not receive enough quoted source records to run a business review." },
+    { worker: "planning_worker", status: "completed", detail: "Prepared a " + businessPlan.title + " checklist with source requirements and verification criteria. No business action was executed.", steps: businessPlan.steps.length },
     ...specialists.steps.map(step => ({ worker: step.workstream_key || step.agent_key, status: step.status, detail: step.error || step.output?.summary || step.title }))
   ];
   const assets = specialists.assets || [];
@@ -253,6 +256,7 @@ export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId 
     worker_trace: workerTrace,
     operational_state: {
       asset_type: text(assetType, 80),
+      business_plan: businessPlan,
       verification_status: "unverified",
       inference_status: inferenceStatus,
       inference_error_code: text(interpretation?.inference_error_code, 32)||null,
