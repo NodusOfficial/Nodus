@@ -149,31 +149,32 @@ async function fetchPublicHtml(initialUrl, fetchImpl) {
   for (let redirects = 0; redirects <= 3; redirects++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-    let response;
     try {
-      response = await fetchImpl(current.toString(), {
+      const response = await fetchImpl(current.toString(), {
         method: "GET", redirect: "manual", signal: controller.signal,
         headers: { "accept": "text/html,application/xhtml+xml;q=0.9", "user-agent": USER_AGENT }
       });
+      if ([301, 302, 303, 307, 308].includes(response.status)) {
+        if (redirects === 3) throw new Error("The website exceeded the redirect limit.");
+        const location = response.headers.get("location");
+        if (!location) throw new Error("The website returned an invalid redirect.");
+        await response.body?.cancel();
+        current = normalizeWebsiteUrl(new URL(location, current).toString());
+        continue;
+      }
+      if (!response.ok) throw new Error("The website returned HTTP " + response.status + ".");
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
+        throw new Error("The requested page is not HTML.");
+      }
+      const html = await readBoundedBody(response);
+      return { url: current, html, status: response.status };
     } catch (error) {
       if (error?.name === "AbortError") throw new Error("The website did not respond within the research time limit.");
-      throw new Error("The website could not be reached.");
+      throw error;
     } finally {
       clearTimeout(timer);
     }
-    if ([301, 302, 303, 307, 308].includes(response.status)) {
-      if (redirects === 3) throw new Error("The website exceeded the redirect limit.");
-      const location = response.headers.get("location");
-      if (!location) throw new Error("The website returned an invalid redirect.");
-      current = normalizeWebsiteUrl(new URL(location, current).toString());
-      continue;
-    }
-    if (!response.ok) throw new Error("The website returned HTTP " + response.status + ".");
-    const contentType = (response.headers.get("content-type") || "").toLowerCase();
-    if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
-      throw new Error("The requested page is not HTML.");
-    }
-    return { url: current, html: await readBoundedBody(response), status: response.status };
   }
   throw new Error("The website could not be retrieved.");
 }
