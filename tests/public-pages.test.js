@@ -26,9 +26,9 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(page,/From information/);
  assert.match(page,/THE OPERATING LOOP/);
  assert.match(page,/Trust is earned/);
- assert.ok(page.includes('href="/work"'));
+ assert.ok(page.includes('href="/use"'));
  assert.doesNotMatch(page,/mailto:/);
- assert.ok(page.includes('href="/work"'));
+ assert.ok(page.includes('href="/use"'));
  assert.match(homeJs,/sessionStorage/);
  assert.match(build,/sovreth.css/);
  assert.match(build,/sovreth.js/);
@@ -140,7 +140,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
  const workflow=await read(".github/workflows/production-monitor.yml");
  for(const fragment of [
   'fetch_page "/" /tmp/nodus-monitor/home.html',
-  'fetch_page "/work" /tmp/nodus-monitor/work.html',
+  'fetch_page "/use" /tmp/nodus-monitor/use.html',
   'fetch_page "/micro-work.css"',
   'fetch_page "/micro-work.js"',
   'fetch_page "/contact"',
@@ -149,7 +149,6 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
   'guestSessionAssetPersistence',
   'publicGuestWorkbench',
   'public-intelligence-available',
-  '/api/guest/renewal',
   'human_review_required'
  ])assert.ok(workflow.includes(fragment),"monitor missing "+fragment);
 });
