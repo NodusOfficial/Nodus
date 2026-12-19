@@ -125,6 +125,27 @@ async function readGuestAsset(request,db){
  if(!saved)return json({error:"Asset not found in this guest session"},404);
  return json({ok:true,asset:guestAsset(saved)});
 }
+
+async function deleteGuestAsset(request,db){
+ const session=await guestSession(request,db);
+ if(!session)return json({error:"Guest session is invalid or expired"},401);
+ if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
+ let body;
+ try{const raw=await request.text();if(raw.length>1000)return json({error:"Request too large"},413);body=JSON.parse(raw)}
+ catch{return json({error:"Invalid JSON"},400)}
+ const assetId=boundedText(body.asset_id,80);
+ if(!assetId)return json({error:"Asset id is required"},400);
+ const saved=await db.prepare("SELECT id FROM guest_operational_assets WHERE id=? AND guest_session_id=? AND expires_at>?").bind(assetId,session.id,new Date().toISOString()).first();
+ if(!saved)return json({error:"Asset not found in this guest session"},404);
+ const now=new Date().toISOString();
+ const results=await db.batch([
+  db.prepare("DELETE FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id),
+  db.prepare("UPDATE guest_intelligence_sessions SET status='ended',last_seen_at=? WHERE id=? AND status='active'").bind(now,session.id)
+ ]);
+ if(Number(results?.[0]?.meta?.changes||0)!==1)return json({error:"Guest asset deletion could not be verified"},503);
+ return json({ok:true,deleted:true,asset_id:assetId});
+}
+
 async function updateGuestAsset(request,db,env){
  const session=await guestSession(request,db);if(!session)return json({error:"Guest session is invalid or expired"},401);
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
@@ -165,11 +186,12 @@ async function updateGuestAsset(request,db,env){
 }
 
 export async function handleGuestRenewal(request,env){
- if(!["GET","POST","PATCH"].includes(request.method))return json({error:"Method not allowed"},405);
+ if(!["GET","POST","PATCH","DELETE"].includes(request.method))return json({error:"Method not allowed"},405);
  const origin=request.headers.get("Origin");
  if(origin){try{if(new URL(origin).host!==new URL(request.url).host)return json({error:"Origin not allowed"},403)}catch{return json({error:"Invalid origin"},403)}}
  const db=env.LEADS_DB||env.NODUS_DB;if(!db)return json({error:"Guest intelligence is temporarily unavailable"},503);
  if(request.method==="GET"){try{return await readGuestAsset(request,db)}catch{return json({error:"Guest asset could not be loaded"},503)}}
+ if(request.method==="DELETE"){try{return await deleteGuestAsset(request,db)}catch(error){console.error("NODUS guest asset deletion failed",String(error?.message||error).slice(0,180));return json({error:"Guest asset deletion failed"},503)}}
  if(request.method==="PATCH"){try{return await updateGuestAsset(request,db,env)}catch(error){console.error("NODUS guest asset update failed",String(error?.message||error).slice(0,180));return json({error:"Guest asset update failed"},503)}}
  if(!(request.headers.get("Content-Type")||"").toLowerCase().includes("application/json"))return json({error:"JSON required"},415);
  const length=Number(request.headers.get("Content-Length")||0);if(length>18000)return json({error:"Request too large"},413);
