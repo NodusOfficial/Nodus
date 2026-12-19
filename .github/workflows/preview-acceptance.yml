@@ -55,6 +55,9 @@ jobs:
           const homeHtml = await home.text();
           assert(homeHtml.includes("NODUS — Intelligence for work that matters"), "New public homepage is not deployed");
           assert(homeHtml.includes("data-micro-form"), "Public objective composer is missing");
+          const use = await get("/use");
+          const useHtml = await use.text();
+          assert(useHtml.includes("NODUS / INTELLIGENCE"), "Primary /use workbench route is missing");
           const work = await get("/work");
           const workHtml = await work.text();
           assert(workHtml.includes("NODUS / INTELLIGENCE"), "New intelligence workbench is not deployed");
