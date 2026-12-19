@@ -66,12 +66,31 @@ if (!worker.includes(guestImport)) {
   worker = worker.replace('import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";',
     'import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";\n' + guestImport);
 }
-const guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
+
+const assuranceImport = 'import { runCommercialAssurance } from "./engine/commercial-assurance.js";';
+if (!worker.includes(assuranceImport)) {
+  worker = worker.replace(guestImport, guestImport + "\\n" + assuranceImport);
+}
+\nconst guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
 if (!worker.includes(guestRoute)) {
   worker = worker.replace('  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);',
     '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);\n' + guestRoute);
 }
-const marker = "const STATIC_ASSETS = ";
+
+const assuranceRoute = [
+  '  if(path==="/api/public/assurance-demo"&&method==="GET"){',
+  '    const now=new Date(),day=86400000,iso=offset=>new Date(now.getTime()+offset*day).toISOString();',
+  '    const result=runCommercialAssurance({workspaceId:"public-synthetic-demonstration",now:now.toISOString(),renewalWindowDays:90,',
+  '      invoices:[{id:"demo-invoice-001",number:"DEMO-1042",customer_id:"demo-customer-01",amount:12500,currency:"USD",issued_at:iso(-45),due_at:iso(-20),status:"sent"}],',
+  '      payments:[{id:"demo-payment-001",invoice_id:"demo-invoice-001",amount:2500,currency:"USD",received_at:iso(-12)}],',
+  '      contracts:[{id:"demo-contract-001",renewal_at:iso(18),notice_deadline_at:iso(-6),annual_value:48000,currency:"USD",status:"active"}],',
+  '      commitments:[{id:"demo-commitment-001",title:"Deliver the agreed operating review",due_at:iso(-4),status:"in_progress",value_amount:3000,currency:"USD",evidence_ref:"demo-evidence-001"}]});',
+  '    return json({...result,demo:{synthetic:true,model_required:false,customer_data:false,human_review_required:true}});',
+  '  }'
+].join("\\n");
+const briefingRoute = '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);';
+if (!worker.includes(assuranceRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\\n" + assuranceRoute);
+\nconst marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
 if (firstLineEnd < 0) throw new Error("STATIC_ASSETS declaration must occupy one line");
