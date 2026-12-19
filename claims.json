@@ -50,6 +50,20 @@
       "source": "assurance.js",
       "test_file": "tests/public-pages.test.js",
       "test_name": "Vishn Operations uses local CSV parsing and its model-independent engine"
+    },
+    {
+      "id": "external-model-inference-retired",
+      "claim": "Legacy model-dependent Worker endpoints reject requests before any external model call, even if a model binding is injected.",
+      "source": "_worker.js",
+      "test_file": "tests/model-isolation.test.js",
+      "test_name": "legacy model-dependent endpoints are retired even if an AI binding is injected"
+    },
+    {
+      "id": "external-model-binding-absent",
+      "claim": "The Vishn deployment configuration contains no external Workers AI binding.",
+      "source": "wrangler.toml",
+      "test_file": "tests/model-isolation.test.js",
+      "test_name": "independent orchestration remains available without any model binding"
     }
   ]
 }
