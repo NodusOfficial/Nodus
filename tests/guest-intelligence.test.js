@@ -53,7 +53,8 @@ test("guest intelligence uses the configured model to create a structured, unver
   assert.equal(data.asset.verificationStatus,"unverified");
   assert.equal(data.asset.interpretation.operational_state.verification_status,"unverified");
   assert.equal(data.asset.interpretation.worker_trace.length,2);
-  assert.equal(data.asset.interpretation.worker_trace[0].worker,"evidence_extraction");
+  assert.equal(data.asset.interpretation.worker_trace[0].worker,"model_inference");
+  assert.equal(data.asset.interpretation.worker_trace[1].worker,"evidence_extraction");
   assert.equal(data.asset.interpretation.operational_state.extraction.status,"completed");
   assert.equal(data.asset.interpretation.operational_state.extraction.leads.length,0);
   assert.equal(data.asset.interpretation.operational_state.commitments.verified_commitments.length,0);
