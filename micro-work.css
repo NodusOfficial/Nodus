@@ -25,3 +25,13 @@
 .delete-asset-button{background:transparent;border:1px solid var(--line);padding:8px 12px;color:var(--muted);font:9px var(--mono);letter-spacing:.04em;cursor:pointer}
 .delete-asset-button:hover{border-color:var(--rosso);color:var(--rosso)}
 .delete-asset-button:disabled{opacity:.5;cursor:wait}
+
+.operation-row{align-items:start}
+.operation-row>div:first-child{display:grid;gap:5px}
+.operation-row .operation-status{font:9px var(--mono);color:var(--bronze)}
+.operation-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.mini-action{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:7px 9px;font:9px var(--mono);cursor:pointer;white-space:nowrap}
+.mini-action:hover{background:transparent;color:var(--ink)}
+.mini-action.secondary{background:transparent;color:var(--muted);border-color:var(--line)}
+.mini-action.secondary:hover{border-color:var(--rosso);color:var(--rosso)}
+.mini-action:disabled{opacity:.5;cursor:wait}
