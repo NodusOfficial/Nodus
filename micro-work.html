@@ -40,6 +40,14 @@
       <option value="delivery_commitment_management">Delivery commitments</option>
       <option value="operational_process">Operating process</option>
      </select>
+     <label for="commercial-records">Normalized commercial records <span class="optional">MODEL-FREE ANALYSIS</span></label>
+     <textarea id="commercial-records" name="commercial_records_json" class="short-field evidence-text" maxlength="2000000" spellcheck="false" placeholder='{
+  "invoices": [{"id":"inv-1","number":"A-100","customer_id":"c-1","amount":1200,"currency":"USD","issued_at":"2026-10-01T00:00:00Z","due_at":"2026-11-01T00:00:00Z","status":"sent"}],
+  "payments": [{"id":"pay-1","invoice_id":"inv-1","amount":200,"currency":"USD","received_at":"2026-11-05T00:00:00Z"}],
+  "contracts": [],
+  "commitments": []
+}'></textarea>
+     <p class="field-help">Paste normalized JSON exports. Up to 5,000 total records per run. Raw records are not retained; the asset stores a payload hash, calculations and record references. Findings remain unverified and require human review.</p>
      <label for="context">Business context</label>
      <textarea id="context" name="context" class="short-field" maxlength="1200" placeholder="Relevant team, process, constraints or known details."></textarea>
      <label for="evidence-title">Source name</label>
