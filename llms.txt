@@ -1,30 +1,51 @@
 # NODUS
 
-NODUS is an operational intelligence system. It structures business problems, creates maintained operational assets, coordinates bounded work and keeps evidence and uncertainty visible.
+NODUS is being built as a business operating intelligence system. Its purpose is to connect business objectives, source evidence, candidate commitments, risk signals, specialist analysis, approved internal work and verifiable outcomes.
 
-## Public workbench
+## Primary entry
 
-- `/` and `/work` are open without an account or payment.
-- A visitor can create a temporary operational asset from a business objective and optional source text.
-- The asset is persisted in Cloudflare D1 under an isolated guest session with a two-hour expiry.
-- Corrections and new evidence create versioned updates.
-- Workers AI provides bounded interpretation. NODUS owns the asset structure, evidence labels, session policy and approval boundaries.
-- Model interpretation is advisory and unverified. User-reported material is not automatically treated as verified fact.
-- Proposed operations require evidence and approval. The public guest slice does not execute external actions.
+- `/` is the public product front door.
+- `/use` opens the guest intelligence workbench. `/work` remains a compatibility alias.
+- No account is required to try the guest workbench.
+- A guest session is isolated and expires after two hours.
 
-## Current boundaries
+## Current guest operating loop
 
-- Temporary guest assets are not persistent organisational memory.
-- No CRM, finance, email or calendar integrations are enabled in this public guest slice.
-- No autonomous external messages, third-party writes or financial actions are performed.
-- A generated recommendation is not proof of completion or business impact.
-- Continuous monitoring, recurring reports and paid continuity must not be claimed unless implemented and tested.
-- Failures and unavailable service states must be shown honestly.
+1. A user supplies an objective, context and optional named source text.
+2. NODUS interprets the objective. Model output remains advisory.
+3. The evidence worker extracts candidate business fields only when each field has an exact quotation in supplied source text.
+4. Central Intelligence runs deterministic business analysis on extracted candidate records.
+5. The specialist supervisor dispatches bounded workstreams only when source records justify them.
+6. Specialist outputs are validated against the available source references.
+7. The asset stores evidence, candidate commitments, risk signals, specialist work products, proposed operations and version history.
+8. A user may approve a proposed internal task. Approval creates a persisted task; it does not send messages or write to external systems.
+9. A user may mark an internal task complete. This is recorded as user-reported, not independently verified.
+10. A user may correct the context, add evidence, create a new asset version or permanently delete the guest asset.
+
+## Current evidence and authority rules
+
+- Supplied source text is untrusted input.
+- Exact-quote checks establish that text exists in the supplied source. They do not authenticate the source.
+- Model-extracted business facts remain unverified.
+- Candidate commitments are not confirmed obligations.
+- Proposed operations require explicit approval.
+- Internal task creation is not external execution.
+- User-reported completion is not independently verified.
+- No business outcome is claimed without authoritative outcome evidence.
+
+## Current product boundaries
+
+- Guest assets are short-lived and isolated; they are not persistent organisation-wide business memory.
+- Continuous business monitoring is not available in the guest workbench.
+- CRM, finance, email and calendar integrations are not enabled in the guest workbench.
+- External messages, third-party writes and financial actions are not performed.
+- The foundation model is provided by Cloudflare Workers AI; it is not a NODUS-trained foundation model.
+- No public self-serve checkout or automated recurring billing is offered in this release. Commercial access and any manual payment instructions are arranged directly.
 
 ## Runtime
 
 - Cloudflare Pages Worker serves the public site and API.
-- Cloudflare D1 stores guest sessions and versioned guest operational assets.
-- `/api/guest/renewal` creates, reads and updates the isolated guest asset.
-- `/api/public/work` remains available as a separate stateless bounded inference endpoint.
-- Workers AI is an inference component; NODUS owns orchestration and operational policy.
+- Cloudflare D1 stores guest sessions, versioned operational assets and approval-gated internal tasks.
+- `/api/guest/renewal` supports create, read, correction/evidence update, task approval/rejection/completion and guest deletion.
+- `/api/public/work` remains a separate stateless bounded inference endpoint.
+- Production and preview use separate D1 databases. Preview migrations must never be applied to production automatically.
