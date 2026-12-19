@@ -131,17 +131,22 @@ function buildRiskState(review, extraction) {
   return { assessment: "qualitative", risks, diagnostics_count: diagnostics.length, anomaly_count: anomalies.length };
 }
 
-export async function coordinateGuestObjective({ AI, model = MODEL, objective, context = "", assetType = "business_work_assessment", evidence = [], interpretation = {}, now = new Date() } = {}) {
+export async function coordinateGuestObjective({ AI, model = MODEL, workspaceId = "guest", objective, context = "", assetType = "business_work_assessment", evidence = [], interpretation = {}, now = new Date() } = {}) {
   if (!text(objective, 2400)) throw new Error("A user-reported objective is required.");
   const timestamp = now instanceof Date ? now : new Date(now);
   if (!Number.isFinite(timestamp.getTime())) throw new Error("A valid coordination timestamp is required.");
-  const extraction = AI && typeof AI.run === "function"
-    ? await extractRecords(AI, text(model, 120) || MODEL, objective, context, evidence)
-    : { status: "unavailable", reason: "No inference provider is configured; no records were extracted.", leads: [], activities: [], field_provenance: {}, source_count: 0 };
+  let extraction;
+  if (AI && typeof AI.run === "function") {
+    try {
+      extraction = await extractRecords(AI, text(model, 120) || MODEL, objective, context, evidence);
+    } catch (error) {
+      extraction = { status: "unavailable", reason: "Evidence extraction failed: " + text(error?.message, 240), leads: [], activities: [], field_provenance: {}, source_count: evidenceCorpus(evidence).items.length, verification_status: "unverified" };
+    }
+  } else extraction = { status: "unavailable", reason: "No inference provider is configured; no records were extracted.", leads: [], activities: [], field_provenance: {}, source_count: 0 };
   let review = null, specialistRun = null;
   if (extraction.leads.length) {
     review = buildCustomerSalesReview({
-      workspaceId: "guest:" + text(assetType, 80),
+      workspaceId: "guest:" + text(workspaceId, 120),
       leads: extraction.leads,
       activities: extraction.activities,
       outcomes: [],
@@ -153,7 +158,7 @@ export async function coordinateGuestObjective({ AI, model = MODEL, objective, c
         AI,
         model: text(model, 120) || MODEL,
         objective,
-        workspaceId: "guest:" + text(assetType, 80),
+        workspaceId: "guest:" + text(workspaceId, 120),
         leads: extraction.leads,
         activities: extraction.activities,
         outcomes: [],
