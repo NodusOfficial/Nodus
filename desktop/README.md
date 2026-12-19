@@ -1,14 +1,14 @@
-# NODUS Desktop
+# Vishn AI Desktop
 
-NODUS Desktop is a Tauri 2 desktop shell for the hosted NODUS customer workspace.
+Vishn AI Desktop is a Tauri 2 desktop shell for the hosted Vishn AI customer workspace.
 
 ## Runtime model
 
-- Opens the official NODUS customer workspace in a dedicated native webview.
+- Opens the official Vishn AI customer workspace in a dedicated native webview.
 - Uses the same server-side account, authentication and workspace APIs as the browser.
 - Requires an internet connection.
 - Does not store a separate local CRM database or copy customer records to the device.
-- Navigation is restricted to `nodus-official.pages.dev`.
+- Navigation is restricted to `vishn-ai.pages.dev`.
 
 ## Build
 
