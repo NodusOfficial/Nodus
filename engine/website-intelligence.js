@@ -5,10 +5,10 @@ const MAX_HTML_BYTES = 700_000;
 const MAX_TEXT_CHARS = 5_000;
 const FETCH_TIMEOUT_MS = 12_000;
 const USER_AGENT = "NODUS-Website-Research/1.0 (+https://nodus-official.pages.dev/trust)";
-const text = (value, limit = 1200) => typeof value === "string" ? value.replace(/\\s+/g, " ").trim().slice(0, limit) : "";
+const text = (value, limit = 1200) => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, limit) : "";
 
 function isBlockedHostname(hostname) {
-  const host = hostname.toLowerCase().replace(/\\.$/, "");
+  const host = hostname.toLowerCase().replace(/\.$/, "");
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
       host.endsWith(".internal") || host === "metadata.google.internal" || host === "metadata") return true;
   if (/^[0-9.]+$/.test(host) || host.includes(":")) return true;
@@ -36,7 +36,7 @@ export function normalizeWebsiteUrl(value) {
 }
 
 function decodeEntities(value) {
-  return String(value || "").replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos|nbsp);/gi, (match, entity) => {
+  return String(value || "").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (match, entity) => {
     const key = entity.toLowerCase();
     if (key === "amp") return "&";
     if (key === "lt") return "<";
@@ -51,18 +51,18 @@ function decodeEntities(value) {
 
 function stripMarkup(value) {
   return decodeEntities(String(value || "")
-    .replace(/<!--[\\s\\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|svg|template|iframe|nav|footer|header)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, " ")
-    .replace(/<br\\s*\\/?\\s*>/gi, " ")
-    .replace(/<\\/(p|div|section|article|li|h[1-6]|main)>/gi, ". ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|noscript|svg|template|iframe|nav|footer|header)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<br\s*\/?\s*>/gi, " ")
+    .replace(/<\/(p|div|section|article|li|h[1-6]|main)>/gi, ". ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/\\s+/g, " ")).trim();
+    .replace(/\s+/g, " ")).trim();
 }
 
 function attributes(tag) {
   const result = {};
-  const source = tag.replace(/^<[^\\s>]+|\\/?\\s*>$/g, "");
-  const pattern = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\\s*(?:=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\\x60]+)))?/g;
+  const source = tag.replace(/^<[^\s>]+|\/?\s*>$/g, "");
+  const pattern = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+)))?/g;
   let match;
   while ((match = pattern.exec(source))) result[match[1].toLowerCase()] = decodeEntities(match[2] ?? match[3] ?? match[4] ?? "");
   return result;
@@ -81,27 +81,27 @@ function collectBlocks(html, tagName) {
 
 export function parseWebsiteHtml(html, url) {
   const source = String(html || "");
-  const titleMatch = source.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title\\s*>/i);
-  const metaDescription = [...source.matchAll(/<meta\\b[^>]*>/gi)].map(match => attributes(match[0]))
+  const titleMatch = source.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i);
+  const metaDescription = [...source.matchAll(/<meta\b[^>]*>/gi)].map(match => attributes(match[0]))
     .find(attrs => ["description", "og:description", "twitter:description"].includes((attrs.name || attrs.property || "").toLowerCase()));
   const h1 = collectBlocks(source, "h1");
   const h2 = collectBlocks(source, "h2");
   const h3 = collectBlocks(source, "h3");
   const paragraphs = collectBlocks(source, "p").slice(0, 16);
   const anchors = [];
-  for (const match of source.matchAll(/<a\\b[^>]*>([\\s\\S]*?)<\\/a\\s*>/gi)) {
+  for (const match of source.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi)) {
     const attrs = attributes(match[0]);
     const label = text(stripMarkup(match[1]), 120);
     if (attrs.href && label && anchors.length < 100) anchors.push({ href: attrs.href, label });
   }
   const buttons = [];
-  for (const match of source.matchAll(/<button\\b[^>]*>([\\s\\S]*?)<\\/button\\s*>/gi)) {
+  for (const match of source.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button\s*>/gi)) {
     const label = text(stripMarkup(match[1]), 120);
     if (label && buttons.length < 40) buttons.push(label);
   }
-  const canonicalMatch = [...source.matchAll(/<link\\b[^>]*>/gi)].map(match => attributes(match[0])).find(attrs => (attrs.rel || "").toLowerCase().split(/\\s+/).includes("canonical"));
+  const canonicalMatch = [...source.matchAll(/<link\b[^>]*>/gi)].map(match => attributes(match[0])).find(attrs => (attrs.rel || "").toLowerCase().split(/\s+/).includes("canonical"));
   const bodyText = stripMarkup(source).slice(0, MAX_TEXT_CHARS);
-  const viewport = /<meta\\b[^>]*name\\s*=\\s*["']viewport["']/i.test(source);
+  const viewport = /<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(source);
   return {
     url: String(url),
     title: text(titleMatch ? stripMarkup(titleMatch[1]) : "", 220),
@@ -186,8 +186,8 @@ function candidateLinks(page, origin) {
       const url = new URL(anchor.href, page.url);
       if (url.origin !== origin || !["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
       url.hash = "";
-      if (url.search || url.pathname.length > 100 || /\\.(?:pdf|png|jpe?g|gif|svg|webp|zip|css|js|xml)$/i.test(url.pathname)) return null;
-      const key = url.toString().replace(/\\/$/, "");
+      if (url.search || url.pathname.length > 100 || /\.(?:pdf|png|jpe?g|gif|svg|webp|zip|css|js|xml)$/i.test(url.pathname)) return null;
+      const key = url.toString().replace(/\/$/, "");
       if (seen.has(key)) return null;
       seen.add(key);
       const path = url.pathname.toLowerCase();
@@ -221,7 +221,7 @@ export function buildWebsiteReport(pages, failedPages = []) {
   if (primary.headings.h1.length > 1) add("multiple_primary_headings", "review", "The homepage contains multiple H1 headings; review the document hierarchy.", [{ url: primary.url, quote: primary.headings.h1.slice(0, 4).join(" | ") }]);
   if (!primary.viewport_present) add("missing_viewport_metadata", "normal", "The homepage does not declare a mobile viewport meta tag.", [{ url: primary.url, quote: "No viewport meta tag was found." }], "Declare a responsive viewport and verify the layout at mobile widths.");
   if (!ctas.length) add("no_detected_primary_cta", "high", "No common conversion or contact action label was detected in the retrieved pages.", [{ url: primary.url, quote: "No contact, trial, demo, purchase or start action label was detected." }], "Make the next customer action explicit and accessible from the primary page.");
-  if (!pages.some(page => /\\/(about|company|who-we-are)(\\/|$)/i.test(new URL(page.url).pathname))) add("company_context_page_not_found", "review", "No clearly labelled company or about page was discovered within the crawl limit.", [{ url: primary.url, quote: "The bounded crawl did not discover an about or company route." }], "Expose a clear company or about page with verifiable organisation information.");
+  if (!pages.some(page => /\/(about|company|who-we-are)(\/|$)/i.test(new URL(page.url).pathname))) add("company_context_page_not_found", "review", "No clearly labelled company or about page was discovered within the crawl limit.", [{ url: primary.url, quote: "The bounded crawl did not discover an about or company route." }], "Expose a clear company or about page with verifiable organisation information.");
   if (!pricingSignals.length) add("pricing_information_not_detected", "review", "No pricing or commercial-plan language was detected in the retrieved page text.", [{ url: primary.url, quote: "No pricing, plan or subscription terms were detected." }], "Explain the commercial model or state clearly how buyers obtain pricing.");
   if (!trustTerms.length) add("trust_information_not_detected", "review", "No common privacy, security or data-protection terms were detected in retrieved text.", [{ url: primary.url, quote: "No common privacy or security terms were detected." }], "Provide accessible privacy and security information appropriate to the service.");
   if (failedPages.length) add("pages_not_retrieved", "review", failedPages.length + " discovered page(s) could not be retrieved.", failedPages.slice(0, 4).map(item => ({ url: item.url, quote: item.error })), "Check failed routes and confirm that public pages are accessible to normal visitors.");
@@ -286,7 +286,7 @@ function sourceText(report) {
     lines.push("", "PAGE: " + page.url, "TITLE: " + page.title);
     for (const quote of page.quotes) lines.push("EXTRACTED TEXT: " + quote);
   }
-  return lines.join("\\n").slice(0, 7900);
+  return lines.join("\n").slice(0, 7900);
 }
 
 async function rateLimitWebsiteResearch(request, db, env) {
