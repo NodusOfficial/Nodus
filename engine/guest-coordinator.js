@@ -4,7 +4,7 @@ import { runSupervisedAgentTeam } from "./agent-supervisor.js";
 const MAX_EVIDENCE_ITEMS = 3;
 const MAX_EVIDENCE_CHARS = 6000;
 const MAX_RECORDS = 40;
-const MODEL = "@cf/qwen/qwen3.8-27b";
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const text = (value, limit = 1200) => typeof value === "string" ? value.trim().slice(0, limit) : "";
 
 function parseModelObject(result) {
