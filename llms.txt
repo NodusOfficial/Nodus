@@ -1,42 +1,53 @@
 # NODUS
 
-NODUS is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
+NODUS is being built as a business operating intelligence system. Its purpose is to connect business objectives, source evidence, candidate commitments, risk signals, specialist analysis, approved internal work and verifiable outcomes.
 
-## Public workbench
+## Public entry
 
-The homepage is the working interface. It supports:
-- Analysis of supplied business or operational material.
-- Faithful summarisation.
-- Comparison of options against explicit criteria.
-- Small, ordered action plans.
-- Extraction of information explicitly present in supplied material.
-- Classification with stated criteria and uncertainty.
+- `/` is the public product front door.
+- `/use` opens the guest intelligence workbench. `/work` remains a compatibility alias.
+- `/product`, `/intelligence-system`, `/product-assets`, `/operating-model`, `/solutions`, `/trust`, `/docs`, `/pricing` and `/company` explain the current release.
+- No account is required to try the guest workbench.
+- `/assets`, `/operations`, `/intelligence`, `/feed`, `/opportunities`, `/risks`, `/clients`, `/projects`, `/tasks` and `/memory` are authenticated workspace routes, not public marketing pages.
 
-Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
+## Current guest operating loop
 
-## Current boundaries
+1. A user supplies an objective, context and optional named source text.
+2. NODUS attempts to interpret the objective. Model output remains advisory; if the provider is unavailable, the system records that state and uses deterministic checks only.
+3. When model inference is available, the evidence worker extracts candidate business fields only when each field has an exact quotation in supplied source text. When inference is unavailable, extraction and specialist inference are skipped.
+4. Central Intelligence runs deterministic business analysis on extracted candidate records.
+5. The specialist supervisor dispatches bounded workstreams only when source records justify them.
+6. Specialist outputs are validated against the available source references.
+7. The asset stores evidence, candidate commitments, risk signals, specialist work products, proposed operations and version history.
+8. A user may approve a proposed internal task. Approval creates a persisted task; it does not send messages or write to external systems.
+9. A user may mark an internal task complete. This is recorded as user-reported, not independently verified.
+10. A user may correct the context, add evidence, create a new asset version or permanently delete the guest asset.
 
-- This release is a bounded task service, not continuous autonomous business monitoring.
-- It does not retain business memory between tasks.
-- It does not connect to a user's CRM, finance system, email or other business software.
-- It does not autonomously send messages, change third-party records or make financial decisions.
-- Model conclusions must be reviewed before consequential use.
-- Failures and unavailable service states must be shown as failures, not successful work.
+## Current evidence and authority rules
 
-## Commercial principle
+- Supplied source text is untrusted input.
+- Exact-quote checks establish that text exists in the supplied source. They do not authenticate the source.
+- Model-extracted business facts remain unverified.
+- Candidate commitments are not confirmed obligations.
+- Proposed operations require explicit approval.
+- Internal task creation is not external execution.
+- User-reported completion is not independently verified.
+- No business outcome is claimed without authoritative outcome evidence.
 
-Individual bounded tasks are open to use. Payment is relevant only when NODUS can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
+## Current product boundaries
 
-## Public pages
-
-- / — live public workbench.
-- /work — the same workbench.
-- /product — explanation of the operating model and current boundaries.
-- /trust — evidence, authority and release boundaries.
+- Guest assets are isolated and expire after two hours; they are not persistent organisation-wide business memory.
+- Continuous business monitoring is not available in the guest workbench.
+- CRM, finance, email and calendar integrations are not enabled in the guest workbench.
+- External messages, third-party writes and financial actions are not performed.
+- The foundation model is provided by Cloudflare Workers AI; it is not a NODUS-trained foundation model.
+- The last live preview inference returned provider error 4006 (daily free allocation exhausted). The workbench then ran deterministic checks only. Model-driven extraction and specialist inference must not be claimed until a live call succeeds.
+- No public self-serve checkout or automated recurring billing is offered in this release. Commercial access and any manual payment instructions are arranged directly.
 
 ## Runtime
 
 - Cloudflare Pages Worker serves the public site and API.
-- /api/public/work performs bounded AI tasks.
-- /api/health reports whether the public task service and its protections are available.
-- The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
+- Cloudflare D1 stores guest sessions, versioned operational assets and approval-gated internal tasks.
+- `/api/guest/renewal` supports create, read, correction/evidence update, task approval/rejection/completion and guest deletion.
+- `/api/public/work` remains a separate stateless bounded inference endpoint.
+- Production and preview use separate D1 databases. Preview migrations must never be applied to production automatically.

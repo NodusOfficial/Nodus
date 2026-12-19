@@ -1,0 +1,221 @@
+name: NODUS preview acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait for the matching Cloudflare preview deployment
+        id: preview
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PREVIEW_URL: https://codex-nodus-uno-implementati.nodus-official.pages.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --fail "$PREVIEW_URL/api/health" -o /tmp/nodus-preview-health.json; then
+              branch="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-preview-health.json","utf8")).deployment?.branch || ""')"
+              commit="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-preview-health.json","utf8")).deployment?.commit || ""')"
+              if [ "$branch" = "codex/nodus-uno-implementation-20261218" ] && [ "$commit" = "$EXPECTED_SHA" ]; then
+                echo "url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
+                echo "PASS preview serves $commit"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::The preview did not serve the expected commit $EXPECTED_SHA."
+          exit 1
+
+      - name: Exercise the deployed public interface and guest asset lifecycle
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const base = process.env.PREVIEW_URL;
+          const assert = (condition, message) => { if (!condition) throw new Error(message); };
+          const get = async path => {
+            const response = await fetch(base + path, { signal: AbortSignal.timeout(30000) });
+            assert(response.ok, path + " returned HTTP " + response.status);
+            return response;
+          };
+          const home = await get("/");
+          const homeHtml = await home.text();
+          assert(homeHtml.includes("NODUS — Intelligence for work that matters"), "New public homepage is not deployed");
+          assert(homeHtml.includes("data-micro-form"), "Public objective composer is missing");
+          const use = await get("/use");
+          const useHtml = await use.text();
+          assert(useHtml.includes("NODUS / INTELLIGENCE"), "Primary /use workbench route is missing");
+          const work = await get("/work");
+          const workHtml = await work.text();
+          assert(workHtml.includes("NODUS / INTELLIGENCE"), "New intelligence workbench is not deployed");
+          assert(workHtml.includes("Cloudflare Workers AI"), "Inference disclosure is missing");
+          await get("/micro-work.css");
+          const script = await get("/micro-work.js");
+          assert((await script.text()).includes("Delete this guest asset"), "Guest asset deletion control is missing");
+          const health = await (await get("/api/health")).json();
+          assert(health.status === "public-workbench-available", "Guest intelligence service is not ready");
+          assert(health.capabilities?.guestSessionAssetPersistence === true, "Guest D1 persistence is not ready");
+          assert(health.capabilities?.specialistOrchestrationConfigured === true, "Workers AI binding is not configured");
+          assert(health.capabilities?.modelInferenceStatus === "not_probed", "Health must not claim an untested model is available");
+
+          const createdResponse = await fetch(base + "/api/guest/renewal", {
+            method: "POST",
+            headers: { "content-type": "application/json", origin: base },
+            body: JSON.stringify({
+              asset_type: "customer_renewal_management",
+              objective: "Review this synthetic renewal record and identify the next evidence-backed internal action.",
+              context: "Automated preview acceptance data only. Not a real customer.",
+              evidence: {
+                title: "Synthetic preview renewal note",
+                content: "Acme North Ltd is in proposal stage. The next action is to schedule a renewal review by 2027-01-15. This is synthetic test data, not a real customer record."
+              }
+            }),
+            signal: AbortSignal.timeout(120000)
+          });
+          const created = await createdResponse.json();
+          assert(createdResponse.status === 201 && created.ok === true, "Guest asset creation failed: " + JSON.stringify(created));
+          assert(created.asset?.version === 1, "Initial guest asset version was not persisted");
+          assert(created.asset?.verificationStatus === "unverified", "Guest facts must remain unverified");
+          assert(created.asset?.evidence?.length === 1, "Source evidence was not persisted");
+          assert(Array.isArray(created.asset?.interpretation?.worker_trace), "Intelligence execution trace is missing");
+          const inferenceStatus = created.asset?.interpretation?.inference_status;
+          assert(["available", "unavailable", "disabled", "unconfigured"].includes(inferenceStatus), "Actual model inference status is missing: " + JSON.stringify(created.asset?.interpretation));
+          console.log("Live model inference status:", inferenceStatus, "provider error:", created.asset?.interpretation?.inference_error_code || "none");
+          const token = created.session_token;
+          const assetId = created.asset.id;
+          assert(typeof token === "string" && token.length >= 40, "Guest session token is missing");
+
+          const headers = { authorization: "Bearer " + token, origin: base, "content-type": "application/json" };
+          const loadedResponse = await fetch(base + "/api/guest/renewal?asset_id=" + encodeURIComponent(assetId), { headers });
+          const loaded = await loadedResponse.json();
+          assert(loadedResponse.status === 200 && loaded.asset?.id === assetId, "Persisted guest asset could not be read back");
+
+          const revisedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "PATCH", headers,
+            body: JSON.stringify({ asset_id: assetId, correction: { context: "Preview acceptance correction: preserve the source but mark owner assignment as unknown." } }),
+            signal: AbortSignal.timeout(120000)
+          });
+          const revised = await revisedResponse.json();
+          assert(revisedResponse.status === 200 && revised.asset?.version === 2, "Evidence/context correction did not create version 2");
+          assert(revised.asset?.history?.length === 2, "Version history was not persisted");
+
+          const proposed = (revised.asset.operations || []).find(operation => operation.status === "proposed" && operation.approval_required);
+          assert(proposed, "No reviewable internal operation was prepared");
+          const approvedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "PATCH", headers,
+            body: JSON.stringify({ asset_id: assetId, decision: { type: "approve", operation_id: proposed.id } })
+          });
+          const approved = await approvedResponse.json();
+          assert(approvedResponse.status === 200 && approved.asset?.tasks?.length === 1, "Approval did not create a persisted internal task");
+          assert(approved.asset.tasks[0].status === "open", "New internal task is not open");
+
+          const completedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "PATCH", headers,
+            body: JSON.stringify({ asset_id: assetId, decision: { type: "complete", task_id: approved.asset.tasks[0].id } })
+          });
+          const completed = await completedResponse.json();
+          assert(completedResponse.status === 200 && completed.asset?.tasks?.[0]?.status === "completed", "User-reported task completion was not persisted");
+          assert(completed.asset.operations.find(operation => operation.id === proposed.id)?.status === "completed_reported_by_user", "Completion provenance was not recorded");
+
+          const deletedResponse = await fetch(base + "/api/guest/renewal", {
+            method: "DELETE", headers,
+            body: JSON.stringify({ asset_id: assetId })
+          });
+          const deleted = await deletedResponse.json();
+          assert(deletedResponse.status === 200 && deleted.deleted === true, "Guest asset deletion failed: HTTP " + deletedResponse.status + " " + JSON.stringify(deleted));
+          const afterDelete = await fetch(base + "/api/guest/renewal?asset_id=" + encodeURIComponent(assetId), { headers });
+          assert(afterDelete.status === 401, "Deleted guest session remained active");
+          console.log("PASS homepage, workbench, CSS and JavaScript are served by the preview.");
+          console.log("PASS health confirms isolated D1 guest persistence and Workers AI.");
+          console.log("PASS guest asset create → read → correct/version → approve task → complete → delete lifecycle.");
+          console.log("PASS source facts remain unverified; internal task completion is user-reported; the session is revoked after deletion.");
+          NODE
+
+      - name: Browser acceptance and responsive screenshots
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          mkdir -p artifacts
+          node --input-type=module <<'NODE'
+          import { chromium } from "playwright";
+          const base = process.env.PREVIEW_URL;
+          const browser = await chromium.launch({ headless: true });
+          const assert = (condition, message) => { if (!condition) throw new Error(message); };
+          const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+          await page.goto(base + "/", { waitUntil: "networkidle" });
+          await page.evaluate(() => document.fonts.ready);
+          assert((await page.title()).includes("NODUS"), "Homepage title is missing");
+          assert(await page.locator('a[href="/use"]').first().isVisible(), "Primary /use action is not visible");
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Desktop homepage overflows horizontally");
+          await page.screenshot({ path: "artifacts/home-desktop.png", fullPage: true });
+          await page.goto(base + "/use", { waitUntil: "networkidle" });
+          await page.evaluate(() => document.fonts.ready);
+          assert(await page.locator("[data-micro-form]").isVisible(), "Guest composer is not visible");
+          assert(await page.locator("[data-refine-form]").count() === 1, "Asset correction form is missing");
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Desktop workbench overflows horizontally");
+          await page.screenshot({ path: "artifacts/workbench-desktop.png", fullPage: true });
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.goto(base + "/", { waitUntil: "networkidle" });
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Mobile homepage overflows horizontally");
+          const homeMenu = page.locator("[data-mobile-toggle]");
+          assert(await homeMenu.isVisible(), "Mobile homepage navigation toggle is not visible");
+          await homeMenu.click();
+          assert(await homeMenu.getAttribute("aria-expanded") === "true", "Mobile homepage navigation did not open");
+          await page.screenshot({ path: "artifacts/home-mobile.png", fullPage: true });
+          await page.goto(base + "/use", { waitUntil: "networkidle" });
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Mobile workbench overflows horizontally");
+          const workMenu = page.locator("[data-mobile-toggle]");
+          assert(await workMenu.isVisible(), "Mobile workbench navigation toggle is not visible");
+          await workMenu.click();
+          assert(await workMenu.getAttribute("aria-expanded") === "true", "Mobile workbench navigation did not open");
+          await page.screenshot({ path: "artifacts/workbench-mobile.png", fullPage: true });
+
+          page.setDefaultTimeout(180000);
+          await page.setViewportSize({ width: 1440, height: 1000 });
+          await page.goto(base + "/use", { waitUntil: "networkidle" });
+          await page.locator("#objective").fill("Review the supplied renewal note and identify the next evidence-backed internal action.");
+          await page.locator("#context").fill("Automated browser acceptance only. This is synthetic preview data, not a real customer.");
+          await page.locator("#evidence-title").fill("Browser acceptance renewal note");
+          await page.locator("#evidence-content").fill("Acme North Ltd is in proposal stage. The next action is to schedule a renewal review by 2027-01-15. This is synthetic test data, not a real customer record.");
+          await page.locator("[data-micro-submit]").click();
+          await page.locator(".model-status").waitFor({ state: "visible", timeout: 30000 });
+          const inferenceDisclosure = await page.locator(".model-status").innerText();
+          assert(inferenceDisclosure.includes("MODEL INFERENCE"), "The UI did not disclose actual model inference status");
+          await page.locator("[data-operation-decision='approve']").first().waitFor({ state: "visible", timeout: 180000 });
+          await page.screenshot({ path: "artifacts/workbench-live-output.png", fullPage: true });
+          await page.locator("[data-operation-decision='approve']").first().click();
+          await page.locator("[data-task-complete]").first().waitFor({ state: "visible", timeout: 30000 });
+          await page.screenshot({ path: "artifacts/workbench-approved-task.png", fullPage: true });
+          await page.locator("[data-task-complete]").first().click();
+          await page.getByText("Completion reported by the user; not independently verified.").waitFor({ state: "visible" });
+          page.on("dialog", dialog => dialog.accept());
+          await page.locator("[data-delete-asset]").click();
+          await page.locator("[data-micro-result]").waitFor({ state: "hidden" });
+          console.log("PASS browser form → live intelligence → approved internal task → user-reported completion → deletion.");
+          await browser.close();
+          console.log("PASS desktop and mobile homepage/workbench layouts; no horizontal overflow; mobile navigation opens.");
+          NODE
+
+      - name: Upload browser screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodus-preview-screenshots
+          path: artifacts/*.png
+          retention-days: 3
