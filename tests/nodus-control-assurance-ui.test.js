@@ -22,7 +22,7 @@ test("the authenticated control workspace remains reachable in the Pages Worker"
 test("production smoke monitor checks the coordinated intelligence workbench", () => {
   assert.match(monitor, /fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
   assert.match(monitor, /NODUS \/ INTELLIGENCE/);
-  assert.match(monitor, /api\/demo\/specialists/);
+  assert.match(monitor, /api\/guest\/renewal/);
   assert.match(monitor, /guestSessionAssetPersistence/);
   assert.match(monitor, /publicGuestWorkbench/);
 });
