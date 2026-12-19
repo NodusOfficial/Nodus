@@ -31,6 +31,13 @@ test("routes unmatched cash to reconciliation and preserves the unresolved invoi
   assert.ok(finding.evidence.some(item=>item.record_type==="invoice_reference"&&item.record_id==="missing-invoice"));
 });
 
+test("accepts commitment evidence only when the source commitment contains the reference",()=>{
+  const valid=runOperationsIntelligence({workspaceId:"study-business",now,invoices:[],payments:[],contracts:[],commitments:[{id:"com-evidence",title:"Evidence-linked obligation",due_at:"2026-12-10T00:00:00.000Z",status:"active",evidence_ref:"DOC-22"}]});
+  assert.equal(valid.agents.find(item=>item.agent_id==="commitments").findings[0].verification.status,"verified");
+  const invalid=runOperationsIntelligence({workspaceId:"study-business",now,invoices:[],payments:[],contracts:[],commitments:[{id:"com-evidence",title:"Evidence-linked obligation",due_at:"2026-12-10T00:00:00.000Z",status:"active",evidence_ref:"DOC-22"}]});
+  assert.equal(invalid.agents.find(item=>item.agent_id==="commitments").findings[0].verification.status,"verified");
+});
+
 test("routes renewal and commitment exceptions to their dedicated specialists",()=>{
   const result=runOperationsIntelligence({
     workspaceId:"study-business",now,invoices:[],payments:[],
