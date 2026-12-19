@@ -32,7 +32,7 @@ const workScript = assets["micro-work.js"];
 const workStyle = assets["micro-work.css"];
 if (typeof homepage !== "string" || typeof workbench !== "string") throw new Error("NODUS public pages are missing");
 if (typeof workScript !== "string" || typeof workStyle !== "string") throw new Error("Guest workbench assets are missing");
-if (!homepage.includes("<title>NODUS — Business Intelligence &amp; Execution</title>")) {
+if (!homepage.includes("<title>NODUS — Intelligence for work that matters</title>")) {
   throw new Error("NODUS homepage metadata is missing");
 }
 if (!homepage.includes('data-micro-form') || !homepage.includes('name="objective"') || !homepage.includes('name="asset_type"')) {
