@@ -149,7 +149,7 @@ test("production monitor checks the NODUS site and separate live workbench",asyn
   'guestSessionAssetPersistence',
   'publicGuestWorkbench',
   'public-intelligence-available',
-  'human_review_required'
+  'businessSystemIntegrations'
  ])assert.ok(workflow.includes(fragment),"monitor missing "+fragment);
 });
 test("privacy and terms pages remain clearly marked as unreviewed drafts",async()=>{
