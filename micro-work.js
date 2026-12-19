@@ -81,6 +81,31 @@ function addSpecialistAssets(parent,specialists){
   wrap.append(card);
  }
 }
+function addWebsiteReport(parent, report){
+ if(!report||report.kind!=="website_intelligence")return;
+ const overview=addSection(parent,"Website investigation");
+ overview.append(node("p","asset-muted","Retrieved "+report.retrieval.pages_retrieved+" public page(s); "+report.retrieval.pages_failed+" page(s) failed. This analysis used deterministic retrieval and structural checks, not model inference."));
+ const identity=report.business_identity||{};
+ overview.append(node("p",null,"Page title: "+safe(identity.page_title,"not found")));
+ overview.append(node("p",null,"Primary heading: "+safe(identity.primary_heading,"not found")));
+ if(identity.meta_description)overview.append(node("p",null,"Description: "+identity.meta_description));
+ addList(parent,"Offer and positioning signals",report.offer_signals,"No offer signals were extracted.");
+ addList(parent,"Audience language signals",report.audience_language_signals,"No audience language signals were detected.");
+ addList(parent,"Conversion actions",report.conversion_actions_detected,"No common conversion action was detected.");
+ const findings=addSection(parent,"Findings and recommendations");
+ if(!Array.isArray(report.findings)||!report.findings.length)findings.append(node("p","asset-muted","No structural issue was detected by the bounded checks. This is not a full quality certification."));
+ for(const item of report.findings||[]){
+  const card=node("article","worker-card"),header=node("header");
+  header.append(node("b",null,safe(item.id,"Finding").replaceAll("_"," ")),node("span",null,safe(item.severity,"review").toUpperCase()));
+  card.append(header,node("p",null,safe(item.statement,"No finding detail.")));
+  if(item.recommended_action)card.append(node("p","asset-muted","Recommended review: "+item.recommended_action));
+  for(const source of item.evidence||[])card.append(node("p","quote-ref",safe(source.url,"Source")+" — “"+safe(source.quote,"No extractable quotation")+"”"));
+  findings.append(card);
+ }
+ const sources=addSection(parent,"Retrieved pages");
+ for(const page of report.pages||[])sources.append(node("p","quote-ref",safe(page.title,page.url)+" — "+page.url));
+ addList(parent,"Research limitations",report.limitations);
+}
 function renderAsset(asset){
  if(!result)return;
  result.replaceChildren();result.hidden=false;if(empty)empty.hidden=true;if(refine)refine.hidden=false;
@@ -90,6 +115,7 @@ function renderAsset(asset){
  top.append(title,meta);result.append(top);
  result.append(node("p","asset-purpose",safe(asset.purpose,"No purpose was recorded.")));
  const interpretation=asset.interpretation||{},operational=interpretation.operational_state||{};
+ addWebsiteReport(result,interpretation.website_intelligence||operational.website_intelligence);
  const note=node("div","model-note");
  note.append(node("span","eyebrow","NODUS INTERPRETATION · "+safe(interpretation.mode,"not reported").replaceAll("_"," ").toUpperCase()));
  note.append(node("p",null,safe(interpretation.problem_summary,"No interpretation was returned.")));
@@ -197,16 +223,25 @@ async function updateAsset(data){
 }
 form?.addEventListener("submit",async event=>{
  event.preventDefault();
- const objective=input?.value.trim()||"";
+ const websiteUrl=form.elements.website_url?.value.trim()||"";
+ let objective=input?.value.trim()||"";
+ if(websiteUrl&&objective.length<12){objective="Investigate this website and identify its offer, audience, conversion path and evidence-backed improvements: "+websiteUrl; if(input)input.value=objective;}
  if(objective.length<12){input?.focus();return}
  const evidenceTitle=form.elements.evidence_title.value.trim(),evidenceContent=form.elements.evidence_content.value.trim();
+ if(websiteUrl&&(evidenceTitle||evidenceContent)){showFailure(new Error("Website investigation currently retrieves its own public source pages. Run it separately from pasted source material."));return}
  if((evidenceTitle||evidenceContent)&&(!evidenceTitle||evidenceContent.length<20)){showFailure(new Error("Source material needs a name and at least 20 characters of text."));return}
  if(submit){submit.disabled=true;submit.textContent="NODUS is working…"}
  setState("PROCESSING");setResultState("PROCESSING");
  try{
-  const body={objective,context:context?.value.trim()||"",asset_type:form.elements.asset_type.value};
-  if(evidenceTitle||evidenceContent)body.evidence={title:evidenceTitle,content:evidenceContent};
-  const data=await request("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  let data;
+  if(websiteUrl){
+   setState("RETRIEVING PUBLIC PAGES");setResultState("RETRIEVING");
+   data=await request("/api/website/intelligence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:websiteUrl})});
+  }else{
+   const body={objective,context:context?.value.trim()||"",asset_type:form.elements.asset_type.value};
+   if(evidenceTitle||evidenceContent)body.evidence={title:evidenceTitle,content:evidenceContent};
+   data=await request("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  }
   sessionToken=data.session_token;assetId=data.asset.id;
   try{sessionStorage.setItem(TOKEN_KEY,sessionToken);sessionStorage.setItem(ASSET_KEY,assetId)}catch{}
   renderAsset(data.asset);
