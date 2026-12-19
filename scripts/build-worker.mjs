@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","research.html","assurance.html","assurance.css","assurance.js","engine/commercial-assurance.js","engine/independent-orchestrator.js","sovreth.css","sovreth.js","vishn.css","vishn.js","assets/vishn-mark.svg","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","agent.css","agent.js","research-orchestration.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","research.html","assurance.html","assurance.css","assurance.js","engine/commercial-assurance.js","engine/independent-orchestrator.js","sovreth.css","sovreth.js","vishn.css","vishn.js","vishn-premium.css","vishn-premium.js","vishn-motion.css","vishn-motion.js","vishn-theme.css","vishn-theme.js","vishn-expressive.css","assets/vishn-mark.svg","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","agent.css","agent.js","research-orchestration.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
   "desktop-download.html",
@@ -10,7 +10,7 @@ const paths = [
 ];
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
-// Use the exact supplied PNG mark everywhere. Do not substitute a recreated SVG or lockup.
+// Use the exact supplied Vishn SVG mark everywhere.
 const suppliedLogo = `data:image/svg+xml;base64,${(await readFile("assets/vishn-mark.svg")).toString("base64")}`;
 for (const [path, content] of Object.entries(assets)) {
   if (/\.(html|css|js)$/.test(path)) {
@@ -33,26 +33,26 @@ const publicPages = [
 for (const path of publicPages) {
   const html = assets[path];
   if (!html || !html.includes("</head>")) continue;
-  if (!html.includes("/nodus-premium.css")) {
-    assets[path] = html.replace("</head>", '<link rel="stylesheet" href="/nodus-premium.css">\n</head>');
+  if (!html.includes("/vishn-premium.css")) {
+    assets[path] = html.replace("</head>", '<link rel="stylesheet" href="/vishn-premium.css">\n</head>');
   }
-  if (!assets[path].includes("/nodus-motion.css")) {
-    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/nodus-motion.css">' + String.fromCharCode(10) + '</head>');
+  if (!assets[path].includes("/vishn-motion.css")) {
+    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/vishn-motion.css">' + String.fromCharCode(10) + '</head>');
   }
-  if (!assets[path].includes("/nodus-premium.js")) {
-    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-premium.js"></script>\n</body>');
+  if (!assets[path].includes("/vishn-premium.js")) {
+    assets[path] = assets[path].replace("</body>", '<script defer src="/vishn-premium.js"></script>\n</body>');
   }
-  if (!assets[path].includes("/nodus-motion.js")) {
-    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-motion.js"></script>' + String.fromCharCode(10) + '</body>');
+  if (!assets[path].includes("/vishn-motion.js")) {
+    assets[path] = assets[path].replace("</body>", '<script defer src="/vishn-motion.js"></script>' + String.fromCharCode(10) + '</body>');
   }
-  if (!assets[path].includes("/nodus-theme.css")) {
-    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/nodus-theme.css">' + String.fromCharCode(10) + '</head>');
+  if (!assets[path].includes("/vishn-theme.css")) {
+    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/vishn-theme.css">' + String.fromCharCode(10) + '</head>');
   }
-  if (!assets[path].includes("/nodus-expressive.css")) {
-    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/nodus-expressive.css">' + String.fromCharCode(10) + '</head>');
+  if (!assets[path].includes("/vishn-expressive.css")) {
+    assets[path] = assets[path].replace("</head>", '<link rel="stylesheet" href="/vishn-expressive.css">' + String.fromCharCode(10) + '</head>');
   }
-  if (!assets[path].includes("/nodus-theme.js")) {
-    assets[path] = assets[path].replace("</body>", '<script defer src="/nodus-theme.js"></script>' + String.fromCharCode(10) + '</body>');
+  if (!assets[path].includes("/vishn-theme.js")) {
+    assets[path] = assets[path].replace("</body>", '<script defer src="/vishn-theme.js"></script>' + String.fromCharCode(10) + '</body>');
   }
 }
 
