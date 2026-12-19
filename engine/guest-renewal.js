@@ -90,7 +90,13 @@ async function rateLimit(request,db,env){
 
 
 function buildGuestOperations(interpretation,assetId){
- const suggestions=Array.isArray(interpretation?.initial_operations)?interpretation.initial_operations:[];
+ const inferenceAvailable=interpretation?.inference_status==="available";
+ const evidenceCount=Number(interpretation?.operational_state?.extraction?.source_count||0);
+ const suggestions=inferenceAvailable
+  ? (Array.isArray(interpretation?.initial_operations)?interpretation.initial_operations:[])
+  : [evidenceCount
+    ? "Manually verify the supplied source record and confirm the customer, renewal date and responsible owner before accepting any commitment."
+    : "Provide an authoritative source record before confirming any business commitment."];
  const steps=Array.isArray(interpretation?.operational_state?.specialist_execution?.steps)?interpretation.operational_state.specialist_execution.steps:[];
  const operations=suggestions.map((description,index)=>({id:assetId+":proposal:"+index,kind:"proposed_internal_review",description:boundedText(description,400),status:"proposed",approval_required:true,executed:false,external_action:false,execution_mode:"internal_task",sequence:index+1}));
  if(!operations.length){
