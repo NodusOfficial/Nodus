@@ -136,3 +136,54 @@ test("approval-gated dependency blocks downstream work without stalling the sche
   assert.equal(result.operations[1].status, "blocked");
   assert.equal(downstreamRan, false);
 });
+
+import { runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
+
+const overdueInvoice = {
+  id: "invoice-100",
+  number: "INV-100",
+  customer_id: "customer-1",
+  amount: 1250,
+  currency: "USD",
+  issued_at: "2026-01-01T00:00:00.000Z",
+  due_at: "2026-02-01T00:00:00.000Z",
+  status: "open"
+};
+
+test("finance and operations agents execute and verify an overdue receivables worklist", async () => {
+  const result = await runReceivablesMicroWorkflow({
+    workspaceId: "workspace-test",
+    invoices: [overdueInvoice],
+    payments: [],
+    now: "2026-12-19T00:00:00.000Z"
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(result.counts.completed, 2);
+  assert.equal(result.operations[0].agentId, "finance_agent");
+  assert.equal(result.operations[1].agentId, "operations_agent");
+  assert.equal(result.operations[1].result.tasks.length, 1);
+  assert.equal(result.operations[1].result.tasks[0].sourceFindingId, "overdue-invoice:invoice-100");
+});
+
+test("internal task creation requires explicit approval and post-write verification", async () => {
+  let created = 0;
+  const result = await runReceivablesMicroWorkflow({
+    workspaceId: "workspace-test",
+    invoices: [overdueInvoice],
+    payments: [],
+    now: "2026-12-19T00:00:00.000Z",
+    approvals: ["create-collection-task-0"],
+    createInternalTask: async task => {
+      created++;
+      return { id: "task-verified-1", title: task.title };
+    },
+    verifyInternalTask: async record => ({
+      verified: record?.id === "task-verified-1",
+      taskId: record?.id
+    })
+  });
+  assert.equal(created, 1);
+  assert.equal(result.taskCreation.status, "completed");
+  assert.equal(result.taskCreation.operations[0].status, "completed");
+  assert.equal(result.taskCreation.operations[0].evidence[0].task_id, "task-verified-1");
+});
