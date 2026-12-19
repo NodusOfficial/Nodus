@@ -18,15 +18,7 @@ export async function onRequestPost({request,env}){
    return item;
   });
   const summary={dataset:source.name,row_count:rows.length,column_count:columns.length,profile};
-  let interpretation=null;
-  if(env.AI&&typeof env.AI.run==="function"){
-   try{const generated=await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:[
-    {role:"system",content:"You are NODUS Data Intelligence. Interpret only the supplied aggregate data profile. Identify quality issues, patterns worth investigating and specific next questions. Do not invent values, causal claims or business outcomes. Clearly distinguish observations from hypotheses. Return concise JSON with keys: executive_summary, observations, data_quality_issues, recommended_questions, next_steps."},
-    {role:"user",content:JSON.stringify(summary)}],max_tokens:1000,temperature:0.15});
-    const raw=typeof generated?.response==="string"?generated.response:"";
-    try{interpretation=JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60\s*$/,"").trim())}catch{interpretation={text:raw.slice(0,3000)}}
-   }catch{interpretation={unavailable:true}}
-  }
-  return json({ok:true,...summary,interpretation,mode:"deterministic-profile-with-optional-ai-synthesis"});
+  const interpretation = null;
+  return json({ok:true,...summary,interpretation,mode:"deterministic-profile"});
  }catch{return json({error:"Dataset analysis failed."},503)}
 }
