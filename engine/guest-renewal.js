@@ -150,7 +150,7 @@ async function updateGuestAsset(request,db,env){
   evidence=[...evidence,added];evidenceIds=[...evidenceIds,added.id];
  }
  const modelInterpretation=await interpret(env,nextObjective,nextContext,saved.asset_type,evidence);
- const coordinated=await coordinateGuestObjective({AI:env.AI,model:env.NODUS_MODEL_NAME,workspaceId:session.id,objective:nextObjective,context:nextContext,assetType:saved.asset_type,evidence,interpretation:modelInterpretation});
+ const coordinated=await coordinateGuestObjective({AI:env.NODUS_GUEST_AI_ENABLED==="false"?null:env.AI,model:env.NODUS_MODEL_NAME,workspaceId:session.id,objective:nextObjective,context:nextContext,assetType:saved.asset_type,evidence,interpretation:modelInterpretation});
  const interpretation={...modelInterpretation,...coordinated};
  const operations=buildGuestOperations(interpretation,assetId);
  const commitments=interpretation.operational_state?.commitments?.candidate_commitments||[];
@@ -195,7 +195,7 @@ export async function handleGuestRenewal(request,env){
  const sessionId=id(),sessionToken=token(),assetId=id(),ipHash=await sha(String(env.NODUS_RATE_LIMIT_SECRET||env.NODUS_ADMIN_TOKEN||"nodus-guest-session-v1")+":"+request.headers.get("CF-Connecting-IP"));
  const purpose=assetType==="customer_renewal_management"?"Maintain an evidence-backed view of customer renewal obligations and follow-through.":"Establish a bounded operational view from the request and available evidence.";
  const modelInterpretation=await interpret(env,objective,context,assetType,initialEvidence);
- const coordinated=await coordinateGuestObjective({AI:env.AI,model:env.NODUS_MODEL_NAME,workspaceId:sessionId,objective,context,assetType,evidence:initialEvidence,interpretation:modelInterpretation});
+ const coordinated=await coordinateGuestObjective({AI:env.NODUS_GUEST_AI_ENABLED==="false"?null:env.AI,model:env.NODUS_MODEL_NAME,workspaceId:sessionId,objective,context,assetType,evidence:initialEvidence,interpretation:modelInterpretation});
  const interpretation={...modelInterpretation,...coordinated};
  const operations=buildGuestOperations(interpretation,assetId);
  const commitments=interpretation.operational_state?.commitments?.candidate_commitments||[];
