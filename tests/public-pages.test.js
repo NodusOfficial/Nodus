@@ -121,7 +121,7 @@ test("the public product site explains its system and trust boundaries",async()=
  const page=await read("index.html");
  assert.match(page,/central coordinator/);
  assert.match(page,/evidence-backed priorities/);
- assert.match(page,/ENGINEERING IN PROGRESS/);
+ assert.match(page,/Trust is earned/);
  assert.match(page,/business-system integrations/);
  assert.match(page,/exact quotations/);
 });
