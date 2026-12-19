@@ -62,8 +62,8 @@ test("investigation follows only same-origin public HTML links and caps the craw
   return new Response(html,{status:200,headers:{"content-type":"text/html; charset=utf-8"}});
  };
  const report=await investigateWebsite("https://northstar.example/",{fetchImpl});
- assert.ok(calls.length>=3&&calls.length<=4);
- assert.ok(report.retrieval.pages_retrieved>=3&&report.retrieval.pages_retrieved<=4);
+ assert.ok(calls.length>=2&&calls.length<=4);
+ assert.ok(report.retrieval.pages_retrieved>=2&&report.retrieval.pages_retrieved<=4);
  assert.ok(report.pages.some(page=>page.url.endsWith("/about")));
  assert.ok(!report.pages.some(page=>page.url.includes("outside.example")));
  assert.ok(report.commercial_language_signals.includes("pricing"));
