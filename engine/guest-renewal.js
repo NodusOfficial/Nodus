@@ -250,6 +250,48 @@ async function updateGuestAsset(request,db,env){
  return json({ok:true,asset:guestAsset(refreshed,tasks),addedEvidenceId:added?.id||null});
 }
 
+export async function refreshGuestWebsiteAsset(request,env,assetId,report,sourceUrl,sourceContent){
+ const db=env.LEADS_DB||env.NODUS_DB;
+ if(!db)return json({error:"Guest asset storage is unavailable."},503);
+ const session=await guestSession(request,db);
+ if(!session)return json({error:"Guest session is invalid or expired."},401);
+ if(typeof assetId!=="string"||!assetId||assetId.length>80)return json({error:"A valid asset id is required."},400);
+ const now=new Date().toISOString();
+ const saved=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=? AND expires_at>?").bind(assetId,session.id,now).first();
+ if(!saved)return json({error:"The website asset was not found in this guest session."},404);
+ const parse=(value,fallback)=>{try{return JSON.parse(value||"")}catch{return fallback}};
+ const oldEvidence=parse(saved.evidence_json,[]);
+ const nextEvidence=[...oldEvidence,{
+  id:id(),title:"Website refresh — "+new URL(sourceUrl).hostname,content:boundedText(sourceContent,7900),
+  sourceType:"retrieved_public_website",sourceUrl,status:"retrieved_unverified",receivedAt:now,contentHash:await sha(sourceContent)
+ }].slice(-4);
+ const oldInterpretation=parse(saved.interpretation_json,{});
+ const interpretation={
+  ...oldInterpretation,mode:"deterministic_website_research",inference_status:"not_required",
+  website_intelligence:report,
+  worker_trace:[
+   {worker:"website_retrieval",status:"completed",detail:"Retrieved "+report.retrieval.pages_retrieved+" same-origin public HTML page(s)."},
+   {worker:"page_extraction",status:"completed",detail:"Extracted titles, descriptions, headings, text and navigation links."},
+   {worker:"business_positioning",status:"completed",detail:"Identified offer and audience language signals without treating them as verified business facts."},
+   {worker:"conversion_review",status:"completed",detail:"Checked visible calls to action and commercial-language signals."},
+   {worker:"evidence_review",status:"completed",detail:"Attached page URLs and extracted quotations; findings remain unverified."}
+  ],
+  operational_state:{
+   ...oldInterpretation.operational_state,website_intelligence:report,
+   evaluation:{...oldInterpretation.operational_state?.evaluation,model_mode:"deterministic_website_research",inference_status:"not_required",inference_available:false,model_inference_used:false,observed_outcome:null,evaluation_status:"baseline_recorded_no_outcome_evidence"}
+  }
+ };
+ const history=parse(saved.history_json,[]);
+ const version=Number(saved.version)+1;
+ history.push({version,changed_at:now,reason:"Public website refreshed; findings and source evidence replaced",previous:{version:saved.version,website_url:sourceUrl}});
+ const result=await db.prepare("UPDATE guest_operational_assets SET evidence_json=?,evidence_ids_json=?,history_json=?,interpretation_json=?,version=?,updated_at=? WHERE id=? AND guest_session_id=? AND version=? AND expires_at>?")
+  .bind(JSON.stringify(nextEvidence),JSON.stringify(nextEvidence.map(item=>item.id)),JSON.stringify(history),JSON.stringify(interpretation),version,now,assetId,session.id,saved.version,now).run();
+ if(!result.meta?.changes)return json({error:"The asset changed concurrently. Reload before refreshing."},409);
+ const refreshed=await db.prepare("SELECT * FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id).first();
+ const tasks=await loadGuestTasks(db,assetId,session.id);
+ return json({ok:true,asset:guestAsset(refreshed,tasks)});
+}
+
 export async function handleGuestRenewal(request,env){
  if(!["GET","POST","PATCH","DELETE"].includes(request.method))return json({error:"Method not allowed"},405);
  const origin=request.headers.get("Origin");
