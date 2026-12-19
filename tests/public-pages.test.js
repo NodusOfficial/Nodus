@@ -53,7 +53,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(build,/"\/work":"micro-work.html"/);
  assert.match(work,/<title>NODUS — Intelligence workspace/);
  assert.match(work,/NODUS \/ WEBSITE INTELLIGENCE/);
- assert.match(work,/What needs to change/);
+ assert.match(work,/Investigate a website/);
  assert.match(work,/operational asset/);
  assert.match(work,/name="asset_type"/);
  assert.match(work,/name="objective"/);
