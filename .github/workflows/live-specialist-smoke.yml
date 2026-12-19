@@ -1,8 +1,8 @@
-name: NODUS public micro-work production smoke
+name: Vishn AI independent orchestration production smoke
 
 on:
   workflow_run:
-    workflows: ["NODUS production monitor"]
+    workflows: ["Vishn AI product monitor"]
     types: [completed]
   workflow_dispatch:
 
@@ -10,61 +10,61 @@ permissions:
   contents: read
 
 jobs:
-  public-micro-work:
+  independent-orchestration:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check whether public micro-work runtime changed
+      - name: Check whether the independent runtime changed
         id: scope
         env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: \${{ github.token }}
+          HEAD_SHA: \${{ github.event.workflow_run.head_sha }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          files="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}" --jq '.files[].filename')"
-          if printf '%s\n' "$files" | grep -Eq '^(_worker\.js|micro-work\.(js|html|css)|scripts/build-worker\.mjs|\.github/workflows/(live-specialist-smoke|production-monitor)\.yml)$'; then
+          files="$(gh api "repos/\${GITHUB_REPOSITORY}/commits/\${HEAD_SHA}" --jq '.files[].filename')"
+          if printf '%s\n' "$files" | grep -Eq '^(_worker\.js|engine/independent-orchestrator\.js|scripts/build-worker\.mjs|agent\.(js|html)|assurance\.(js|html)|\.github/workflows/(live-specialist-smoke|production-monitor)\.yml)$'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Run a real anonymous NODUS analysis task in production
+      - name: Run the model-independent specialist demonstration
         if: steps.scope.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          status="$(curl --silent --show-error --max-time 120 -o /tmp/nodus-public-work.json -w "%{http_code}" \
-            -X POST "https://nodus-official.pages.dev/api/public/work" \
+          status="$(curl --silent --show-error --max-time 90 -o /tmp/vishn-independent-demo.json -w "%{http_code}" \
+            -X POST "https://nodus-official.pages.dev/api/demo/independent-orchestration" \
             -H "Content-Type: application/json" \
             -H "Origin: https://nodus-official.pages.dev" \
-            --data '{"task":"analyze","input":"A wholesale supplier promised a revised quotation by Friday. The buyer has not received it. The available note contains no named owner for the follow-up."}')"
+            --data '{"objective":"Review the synthetic wholesale pipeline and identify the highest-priority internal work."}')"
           if [ "$status" != "200" ]; then
-            cat /tmp/nodus-public-work.json
-            echo "Anonymous NODUS analysis returned HTTP $status"
+            cat /tmp/vishn-independent-demo.json
+            echo "Vishn AI independent orchestration returned HTTP $status"
             exit 1
           fi
           node - <<'NODE'
           const fs = require("node:fs");
-          const data = JSON.parse(fs.readFileSync("/tmp/nodus-public-work.json", "utf8"));
-          if (data.ok !== true) throw new Error("NODUS did not report a successful task.");
-          if (data.task !== "analyze") throw new Error("Unexpected task type: " + data.task);
-          if (typeof data.result !== "string" || data.result.trim().length < 40) throw new Error("NODUS returned no substantive analysis.");
-          if (data.execution?.persisted !== false) throw new Error("Public micro-work must not persist task input or output.");
-          if (data.execution?.external_actions !== false) throw new Error("Public micro-work must not execute external actions.");
-          if (data.execution?.model !== "@cf/qwen/qwen3.8-27b") throw new Error("Unexpected model execution metadata.");
-          if (!data.notice || !/not saved/i.test(data.notice)) throw new Error("Stateless execution boundary is not disclosed.");
+          const data = JSON.parse(fs.readFileSync("/tmp/vishn-independent-demo.json", "utf8"));
+          if (data.ok !== true) throw new Error("The independent orchestrator did not report success.");
+          if (data.engine_mode !== "model_free_deterministic" || data.model_calls !== 0) throw new Error("Unexpected model execution metadata.");
+          if (data.completed_agents !== 4 || data.steps?.length !== 4) throw new Error("Not all four specialist agents completed.");
+          if (data.demo !== true || !/Synthetic records only/i.test(data.notice || "")) throw new Error("The demonstration dataset boundary is not disclosed.");
+          if (data.execution_boundary?.external_actions !== false || data.execution_boundary?.records_mutated !== false) throw new Error("The demonstration crossed its execution boundary.");
           console.log(JSON.stringify({
-            task: data.task,
-            result_characters: data.result.length,
-            model: data.execution.model,
-            duration_ms: data.execution.duration_ms,
-            persisted: data.execution.persisted,
-            external_actions: data.execution.external_actions
+            engine_mode: data.engine_mode,
+            model_calls: data.model_calls,
+            completed_agents: data.completed_agents,
+            findings: data.findings?.length ?? 0,
+            work_products: data.assets?.length ?? 0,
+            duration_ms: data.duration_ms,
+            external_actions: data.execution_boundary.external_actions,
+            records_mutated: data.execution_boundary.records_mutated
           }, null, 2));
           NODE
-      - name: Skip when public micro-work runtime is unchanged
+      - name: Skip when independent runtime is unchanged
         if: steps.scope.outputs.run != 'true'
-        run: echo "No public micro-work runtime changes in the deployed commit."
+        run: echo "No independent orchestration runtime changes in the deployed commit."
