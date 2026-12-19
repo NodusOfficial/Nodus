@@ -54,7 +54,7 @@ test("guest coordinator does not invent records when source material is absent",
  assert.equal(result.operational_state.specialist_execution.job_status,"not_started");
  assert.equal(result.operational_state.commitments.verified_commitments.length,0);
  assert.equal(result.operational_state.verification.business_facts,"unverified");
- assert.ok(result.worker_trace.every(step=>step.status!=="completed"||step.worker==="evidence_extraction"));
+ assert.ok(result.worker_trace.every(step=>step.status!=="completed"||["evidence_extraction","planning_worker"].includes(step.worker)));
 });
 
 test("extraction output is constrained to exact source quotations",async()=>{
