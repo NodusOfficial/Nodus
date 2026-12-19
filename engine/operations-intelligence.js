@@ -34,6 +34,11 @@ function verifyFinding(finding, indexes) {
       if (!paymentExists) failures.push("unresolved_reference_without_source_payment");
       continue;
     }
+    if (kind === "evidence") {
+      const evidenceExists = [...indexes.commitments.values()].some(commitment => String(commitment.evidence_ref || "") === recordId);
+      if (!evidenceExists) failures.push("unknown_evidence_reference");
+      continue;
+    }
     const index = indexes[kind === "invoice" ? "invoices" : kind === "payment" ? "payments" : kind === "contract" ? "contracts" : kind === "commitment" ? "commitments" : "unknown"];
     if (!index || !index.has(recordId)) failures.push("unknown_" + kind + "_reference");
   }
