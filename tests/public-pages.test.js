@@ -20,7 +20,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Business Intelligence &amp; Execution/);
+ assert.match(page,/<title>Vishn AI — Business Operations Intelligence/);
  assert.match(page,/BUSINESS OPERATING INTELLIGENCE/);
  assert.match(page,/central coordinator/);
  assert.match(page,/From scattered context/);
@@ -51,9 +51,9 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(build,/replaceAll\("\/assets\/nodus-mark\.svg", suppliedLogo\)/);
  assert.doesNotMatch(build,/"assets\/nodus-mark\.svg","nodus-mark\.svg","nodus-lockup\.svg"/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(work,/<title>NODUS — Public Intelligence Workbench<\/title>/);
+ assert.match(work,/<title>Vishn AI — Public Intelligence Workbench<\/title>/);
  assert.match(work,/A WORKING INTELLIGENCE SERVICE/);
- assert.match(work,/Give NODUS/);
+ assert.match(work,/Give Vishn AI/);
  assert.match(work,/something real to work on/);
  assert.match(work,/name="task"/);
  assert.match(work,/name="input"/);
@@ -62,7 +62,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(work,/Qwen 3.8 27B/);
  assert.match(work,/FAILURES SHOWN HONESTLY/);
  assert.match(page,/ENGINEERING IN PROGRESS/);
- assert.match(work,/not a NODUS-trained foundation model/);
+ assert.match(work,/not a Vishn AI-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
 
