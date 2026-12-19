@@ -20,12 +20,12 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  const customerImport=await read("customer-sales-import.js");
  const customerImportLoader=await read("customer-sales-import-loader.js");
  assert.doesNotMatch(build,/assets\["index\.html"\] = assets\["micro-work\.html"\]/);
- assert.match(page,/<title>NODUS — Intelligence for work that matters/);
- assert.match(page,/BUSINESS OPERATING INTELLIGENCE/);
- assert.match(page,/central coordinator/);
- assert.match(page,/From information/);
- assert.match(page,/THE OPERATING LOOP/);
- assert.match(page,/Trust is earned/);
+ assert.match(page,/<title>NODUS — Website intelligence built on evidence/);
+ assert.match(page,/NODUS \/ WEBSITE INTELLIGENCE/);
+ assert.match(page,/source-linked investigation/);
+ assert.match(page,/Not an AI summary/);
+ assert.match(page,/THE INVESTIGATION/);
+ assert.match(page,/Independence must be earned/);
  assert.ok(page.includes('href="/use"'));
  assert.doesNotMatch(page,/mailto:/);
  assert.ok(page.includes('href="/use"'));
@@ -61,7 +61,7 @@ test("the NODUS homepage provides a live bounded intelligence entry",async()=>{
  assert.match(work,/Cloudflare Workers AI/);
  assert.match(work,/Cloudflare Workers AI/);
  assert.match(js,/WORK NOT COMPLETED/);
- assert.match(page,/Trust is earned/);
+ assert.match(page,/Independence must be earned/);
  assert.match(work,/not a NODUS-trained foundation model/);
  assert.doesNotMatch(page,/secure sign-in|password recovery/i);
 });
@@ -119,11 +119,11 @@ test("the public asset manifest keeps only the pages needed to explain and use N
 
 test("the public product site explains its system and trust boundaries",async()=>{
  const page=await read("index.html");
- assert.match(page,/central coordinator/);
- assert.match(page,/evidence-backed priorities/);
+ assert.match(page,/deterministic retrieval/);
+ assert.match(page,/evidence/);
  assert.match(page,/Trust is earned/);
- assert.match(page,/business-system integrations/);
- assert.match(page,/exact quotations/);
+ assert.match(page,/business-system execution/);
+ assert.match(page,/page URLs and quotations/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
