@@ -11,7 +11,7 @@ const paths = [
 const assets = {};
 for (const path of paths) assets[path] = await readFile(path, "utf8");
 // Use the exact supplied PNG mark everywhere. Do not substitute a recreated SVG or lockup.
-const suppliedLogo = `data:image/png;base64,${(await readFile("assets/vishn-mark.svg")).toString("base64")}`;
+const suppliedLogo = `data:image/svg+xml;base64,${(await readFile("assets/vishn-mark.svg")).toString("base64")}`;
 for (const [path, content] of Object.entries(assets)) {
   if (/\.(html|css|js)$/.test(path)) {
     assets[path] = content
