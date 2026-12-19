@@ -14,7 +14,7 @@ test("Vishn AI product homepage and live workbench remain separate",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.match(home,/<title>Vishn AI — Business intelligence, grounded in evidence/);
  assert.match(home,/BUSINESS INTELLIGENCE SYSTEMS/);
- assert.match(home,/href="\/work"/);
+ assert.match(home,/href="\/assurance"/);
  assert.match(home,/href="\/research.html"/);
  assert.match(home,/Ambition without/);
  assert.match(home,/central coordinator/);
