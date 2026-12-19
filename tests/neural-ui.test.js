@@ -14,7 +14,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.match(home,/<title>NODUS — Intelligence for work that matters/);
  assert.match(home,/BUSINESS OPERATING INTELLIGENCE/);
- assert.match(home,/href="\/work"/);
+ assert.match(home,/href="\/use"/);
  assert.match(home,/href="\/work"/);
  assert.match(home,/Trust is earned/);
  assert.match(home,/central coordinator/);
@@ -26,7 +26,7 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  assert.match(html,/data-micro-result/);
  assert.match(html,/Cloudflare Workers AI/);
  assert.match(build,/"\/work":"micro-work.html"/);
- assert.match(build,/"\/research":"research.html"/);
+ assert.match(build,/"\/research":"intelligence.html"/);
  assert.match(js,/request\("\/api\/guest\/renewal"/);
  assert.match(js,/WORK NOT COMPLETED/);
  assert.match(js,/No successful asset update is being claimed/);
