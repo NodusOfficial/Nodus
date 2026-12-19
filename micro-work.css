@@ -20,3 +20,8 @@
 
 .work-limits{max-width:1240px;margin:0 auto 8px;padding:16px 24px;border-top:1px solid var(--line);color:var(--muted)}
 .work-limits p{max-width:980px;margin:8px 0 0;font-size:10px;line-height:1.75}
+
+.asset-actions{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.delete-asset-button{background:transparent;border:1px solid var(--line);padding:8px 12px;color:var(--muted);font:9px var(--mono);letter-spacing:.04em;cursor:pointer}
+.delete-asset-button:hover{border-color:var(--rosso);color:var(--rosso)}
+.delete-asset-button:disabled{opacity:.5;cursor:wait}
