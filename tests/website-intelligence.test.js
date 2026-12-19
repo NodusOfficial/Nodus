@@ -92,9 +92,9 @@ test("the public composer and Worker build route the real website investigator",
  assert.match(client,/addWebsiteReport/);
  assert.match(builder,/engine\/website-intelligence\.js/);
  assert.match(builder,/api\/website\/intelligence/);
- assert.match(builder,/api\\/commercial-assurance/);
+ assert.ok(builder.includes("/api/commercial-assurance"));
  assert.match(workbench,/name="commercial_records_json"/);
- assert.match(client,/request\\("\/api\/commercial-assurance"/);
+ assert.ok(client.includes("/api/commercial-assurance"));
 });
 
 class WebsiteStatement {
