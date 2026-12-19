@@ -109,6 +109,19 @@ function addWebsiteReport(parent, report){
  refresh.type="button";refresh.dataset.refreshWebsite="true";refresh.dataset.websiteUrl=report.pages?.[0]?.url||"";
  parent.append(refresh);
 }
+function addBusinessPlan(parent,plan){
+ if(!plan||typeof plan!=="object"||!Array.isArray(plan.steps))return;
+ const wrap=addSection(parent,plan.title||"Operational plan");
+ wrap.append(node("p","asset-muted",safe(plan.readiness,"review required").replaceAll("_"," ")+" · proposed plan · no business action executed."));
+ addList(wrap,"Evidence required before review",plan.required_evidence,"No evidence requirements were returned.");
+ for(const step of plan.steps){
+  const card=node("article","worker-card"),header=node("header");
+  header.append(node("b",null,safe(step.sequence," ")+" · "+safe(step.title,"Operational step")),node("span",null,safe(step.status,"proposed").replaceAll("_"," ")));
+  card.append(header,node("p",null,safe(step.action,"No action detail.")),node("p","asset-muted","Verification: "+safe(step.verification,"Requires human review.")));
+  wrap.append(card);
+ }
+ wrap.append(node("p","asset-muted",safe(plan.authorization_boundary,"Guest operations remain approval-gated.")));
+}
 function renderAsset(asset){
  if(!result)return;
  result.replaceChildren();result.hidden=false;if(empty)empty.hidden=true;if(refine)refine.hidden=false;
@@ -141,6 +154,7 @@ function renderAsset(asset){
   result.append(central);
  }
  addList(result,"Scope",interpretation.scope);
+ addBusinessPlan(result,operational.business_plan);
  addList(result,"Information still required",interpretation.missing_information);
  addWorkerTrace(result,interpretation.worker_trace);
  addExtraction(result,operational.extraction);
