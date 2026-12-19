@@ -6,7 +6,7 @@ test("health describes the open public micro-work service and its actual limits"
   const response = await worker.fetch(new Request("https://nodus.example/api/health"), {});
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.equal(body.service, "nodus-public-intelligence");
+  assert.equal(body.service, "nodus-public-workbench");
   assert.equal(body.mode, "public-guest-intelligence");
   assert.equal(body.status, "public-service-unavailable");
   assert.equal(body.capabilities.accountRequired, false);
