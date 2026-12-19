@@ -28,6 +28,7 @@ export function parseCsvRecords(source, options = {}) {
       throw new Error("Unexpected character after a quoted CSV field.");
     }
     if (char === '"' && field.length === 0 && !closedQuote) { quoted = true; continue; }
+    if (char === '"' && !closedQuote) throw new Error("Unexpected quote inside an unquoted CSV field.");
     if (char === ",") { pushField(); continue; }
     if (char === "\n" || char === "\r") {
       if (char === "\r" && input[i + 1] === "\n") i++;
