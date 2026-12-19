@@ -37,7 +37,7 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
 if (html.includes("<title>Vishn AI — Intelligence for business operations</title>")) {
-  for (const path of ["vishn.css", "vishn.js", "research.html", "operations.html", "operations.css", "operations.js", "sample-business.json", "engine/commercial-assurance.js", "engine/operations-intelligence.js"]) {
+  for (const path of ["vishn.css", "vishn.js", "research.html", "operations.html", "operations.css", "operations.js", "sample-business.json", "engine/commercial-assurance.js", "engine/operations-intelligence.js", "engine/csv.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) throw new Error("Vishn AI asset is missing from Worker manifest: " + path);
   }
   if (routes["/operations"] !== "operations.html" || routes["/operations.html"] !== "operations.html" || routes["/work"] !== "operations.html") {
@@ -46,10 +46,10 @@ if (html.includes("<title>Vishn AI — Intelligence for business operations</tit
   const product = assets["operations.html"];
   const productScript = assets["operations.js"];
   const sample = JSON.parse(assets["sample-business.json"]);
-  if (!product.includes('id="dataset-file"') || !product.includes('id="run-analysis"') || !product.includes('id="export-report"')) {
+  if (!product.includes('id="dataset-file"') || !product.includes('id="csv-invoices"') || !product.includes('id="csv-payments"') || !product.includes('id="run-analysis"') || !product.includes('id="export-report"')) {
     throw new Error("Vishn Operations is missing dataset import, analysis or report export controls.");
   }
-  if (!productScript.includes('import { runOperationsIntelligence }') || /Workers AI|env\.AI|api\/chat/i.test(productScript)) {
+  if (!productScript.includes('import { runOperationsIntelligence }') || !productScript.includes('import { parseCsvRecords }') || /Workers AI|env\.AI|api\/chat/i.test(productScript)) {
     throw new Error("Vishn Operations must call its own model-independent engine without a model-provider route.");
   }
   if (!Array.isArray(sample.invoices) || !Array.isArray(sample.payments) || !Array.isArray(sample.contracts) || !Array.isArray(sample.commitments)) {
