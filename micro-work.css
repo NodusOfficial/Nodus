@@ -45,3 +45,56 @@
 .website-target input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:11px 12px;font:12px/1.5 var(--sans)}
 .website-target input:focus{outline:0;border-color:var(--bronze)}
 .website-target .field-help{margin:0;color:var(--muted);font-size:10px;line-height:1.65}
+
+/* Public website-intelligence entry: a focused working surface, not a feature-card landing page. */
+.research-hero{padding:88px 0 82px;background:var(--paper);border-bottom:1px solid var(--line)}
+.research-hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(42px,7vw,104px);align-items:center}
+.research-hero-copy h1{font:500 clamp(58px,7.2vw,94px)/.96 var(--serif);letter-spacing:-.055em;margin:27px 0 24px}
+.research-hero-copy h1 em{font-weight:400;color:var(--bronze)}
+.research-lede{max-width:650px;color:#575148;font-size:16px;line-height:1.85;margin:0}
+.research-points{display:flex;flex-wrap:wrap;gap:9px 22px;margin-top:31px;color:var(--muted);font:10px var(--mono);text-transform:uppercase}
+.research-points span:before{content:"—";color:var(--bronze);margin-right:8px}
+.research-method{padding:26px 29px 22px;background:var(--night);color:var(--paper)}
+.research-method-head{display:flex;justify-content:space-between;padding-bottom:17px;border-bottom:1px solid var(--line-dark);color:var(--gold);font:10px var(--mono);letter-spacing:.1em}
+.research-method ol{list-style:none;margin:0;padding:0}
+.research-method li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:17px 0;border-bottom:1px solid var(--line-dark)}
+.research-method li>span{font:10px var(--mono);color:var(--gold);padding-top:3px}
+.research-method li b{display:block;font-size:13px;font-weight:600}
+.research-method li small{display:block;margin-top:4px;color:#a9a296;font-size:10px}
+.research-method>p{font-size:10px;line-height:1.7;color:#aaa397;margin:17px 0 0}
+.investigate-section{padding:94px 0 104px;background:#eee8de;border-bottom:1px solid var(--line)}
+.investigate-heading{display:grid;grid-template-columns:1fr .7fr;gap:70px;align-items:end;margin-bottom:38px}
+.investigate-heading h2,.difference-grid h2{font:500 clamp(43px,5vw,66px)/1.02 var(--serif);letter-spacing:-.04em;margin:16px 0 0}
+.investigate-heading>p{max-width:470px;margin:0 0 6px;color:var(--muted);font-size:13px;line-height:1.85}
+.investigate-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:18px;align-items:start}
+.research-composer,.research-output{background:var(--white);border:1px solid var(--line);padding:28px}
+.research-composer{display:grid;gap:10px}
+.research-composer>label{margin-top:7px}
+.research-composer>input,.research-composer>textarea{width:100%;border:1px solid var(--line);background:#faf7f1;color:var(--ink);padding:13px;font:12px/1.65 var(--sans);border-radius:0}
+.research-composer>input{min-height:46px}
+.research-composer>textarea{min-height:105px;resize:vertical}
+.research-composer>input:focus,.research-composer>textarea:focus{outline:0;border-color:var(--bronze)}
+.research-composer .primary-button{margin-top:12px}
+.research-output{padding:0;min-height:420px}
+.research-output .asset-result{padding:23px}
+.research-output .result-empty{min-height:365px;justify-content:center}
+.difference-section{padding:100px 0;border-bottom:1px solid var(--line)}
+.difference-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:90px}
+.difference-grid h2 em{color:var(--bronze);font-weight:400}
+.difference-copy{max-width:670px;padding-top:8px}
+.difference-copy p{font-size:13px;line-height:1.95;color:var(--muted);margin:0 0 20px}
+.difference-copy .text-link{margin-top:12px}
+@media(max-width:900px){
+ .research-hero-grid,.investigate-grid{grid-template-columns:1fr;gap:34px}
+ .research-method{max-width:none}
+ .investigate-heading,.difference-grid{grid-template-columns:1fr;gap:24px}
+ .research-hero{padding:68px 0 62px}
+ .investigate-section,.difference-section{padding:70px 0}
+}
+@media(max-width:600px){
+ .research-hero-copy h1{font-size:clamp(48px,13vw,68px)}
+ .research-lede{font-size:14px}
+ .research-method,.research-composer{padding:20px}
+ .research-points{gap:10px 14px;font-size:9px}
+ .investigate-heading h2,.difference-grid h2{font-size:45px}
+}
