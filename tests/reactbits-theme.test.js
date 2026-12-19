@@ -37,8 +37,8 @@ test("Cloudflare build serves the NODUS product site and a separate live workben
   assert.match(build, /nodus-premium\.css/);
   assert.match(build, /nodus-premium\.js/);
   assert.match(build, /"\/work":"micro-work.html"/);
-  assert.match(home, /BUSINESS OPERATING INTELLIGENCE/);
-  assert.match(home, /central coordinator/);
+  assert.match(home, /NODUS \/ WEBSITE INTELLIGENCE/);
+  assert.match(home, /A website is evidence/);
   assert.match(build, /uno-public\.css/);
   assert.match(build, /uno-public\.js/);
 });
