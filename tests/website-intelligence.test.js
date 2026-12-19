@@ -39,6 +39,10 @@ test("website report grounds findings and recommendations in retrieved page evid
  assert.ok(Array.isArray(report.recommendations));
  assert.ok(report.evidence[0].quotes.includes("Distribution operations"));
  assert.ok(report.limitations.some(item=>item.includes("not a complete crawl")));
+ assert.ok(report.findings.every(item=>["supported_by_retrieval","needs_review"].includes(item.evidence_status)));
+ assert.equal(report.evidence_verification.scope.includes("does not verify business claims"),true);
+ assert.equal(report.execution.model_inference_used,false);
+ assert.deepEqual(report.execution.workers,["retrieval","extraction","positioning_signals","conversion_signals","evidence_checks"]);
 });
 
 test("investigation follows only same-origin public HTML links and caps the crawl",async()=>{
