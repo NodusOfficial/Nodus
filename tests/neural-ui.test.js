@@ -12,12 +12,12 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- assert.match(home,/<title>NODUS — Intelligence for work that matters/);
- assert.match(home,/BUSINESS OPERATING INTELLIGENCE/);
+ assert.match(home,/<title>NODUS — Website intelligence built on evidence/);
+ assert.match(home,/NODUS \/ WEBSITE INTELLIGENCE/);
  assert.match(home,/href="\/use"/);
  assert.match(home,/href="\/use"/);
- assert.match(home,/Trust is earned/);
- assert.match(home,/central coordinator/);
+ assert.match(home,/Independence must be earned/);
+ assert.match(home,/No model required/);
  assert.ok(home.includes('href="/micro-work.css"'));
  assert.match(homeJs,/sessionStorage/);
  assert.match(css,/--paper:#f6f1e8/);
