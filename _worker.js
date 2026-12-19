@@ -294,6 +294,8 @@ async function handleApi(request, env) {
         externalActions: false,
         publicUsageProtection: Boolean(db),
         deterministicWebsiteResearch: true,
+        deterministicCommercialAssurance: true,
+        commercialAssurancePersistence: guestSchemaReady,
         websiteResearchPageLimit: 4,
         websiteResearchPersistence: guestSchemaReady,
         modelInferenceConfigured: inferenceReady && env.NODUS_GUEST_AI_ENABLED !== "false",
