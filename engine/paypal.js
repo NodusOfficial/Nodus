@@ -1,4 +1,4 @@
-// NODUS PayPal server adapter. Never expose credentials or trust browser payment state.
+// Vishn AI PayPal server adapter. Never expose credentials or trust browser payment state.
 export function paypalBaseUrl(env = {}) {
   return env.PAYPAL_ENV === "production"
     ? "https://api-m.paypal.com"
@@ -52,7 +52,7 @@ export async function createPayPalOrder(env, { orderId, amount, currency = "USD"
       intent: "CAPTURE",
       purchase_units: [{ reference_id: orderId, custom_id: orderId, amount: { currency_code: currency, value: amount } }],
       application_context: {
-        brand_name: "NODUS",
+        brand_name: "Vishn AI",
         user_action: "PAY_NOW",
         return_url: returnUrl,
         cancel_url: cancelUrl
@@ -93,7 +93,7 @@ export async function createPayPalSubscription(env, { customId, returnUrl, cance
     body: JSON.stringify({
       plan_id: planId,
       custom_id: customId,
-      application_context: { brand_name: "NODUS", user_action: "SUBSCRIBE_NOW", return_url: returnUrl, cancel_url: cancelUrl }
+      application_context: { brand_name: "Vishn AI", user_action: "SUBSCRIBE_NOW", return_url: returnUrl, cancel_url: cancelUrl }
     })
   }, fetchImpl);
   const approvalUrl = result.links?.find(link => link.rel === "approve")?.href;
@@ -114,7 +114,7 @@ export async function cancelPayPalSubscription(env, subscriptionId, reason, fetc
   if (!/^I-[A-Z0-9]{6,40}$/.test(String(subscriptionId || ""))) throw new Error("Invalid PayPal subscription id");
   return paypalRequest(env, "/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId) + "/cancel", {
     method: "POST",
-    body: JSON.stringify({ reason: String(reason || "Subscription cancelled by NODUS account operator").slice(0, 128) })
+    body: JSON.stringify({ reason: String(reason || "Subscription cancelled by Vishn AI account operator").slice(0, 128) })
   }, fetchImpl);
 }
 
