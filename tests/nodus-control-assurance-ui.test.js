@@ -21,7 +21,7 @@ test("the authenticated control workspace remains reachable in the Pages Worker"
 
 test("production smoke monitor checks the coordinated intelligence workbench", () => {
   assert.match(monitor, /fetch_page "\/work" \/tmp\/nodus-monitor\/work\.html/);
-  assert.match(monitor, /Run coordinated analysis/);
+  assert.match(monitor, /fetch_page \\"\/assurance\\"/);\n  assert.match(monitor, /Commercial assurance/);
   assert.match(monitor, /api\/demo\/specialists/);
 });
 
