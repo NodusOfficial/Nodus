@@ -67,7 +67,7 @@ async function interpret(env,objective,context,assetType,evidence=[]){
   return {...safe,inference_status:"available",model_name:modelName,inference_error_code:null};
  }catch(error){
   const message=String(error?.message||error).slice(0,240);
-  const errorCode=String(error?.code||message.match(/\\b\\d{3,5}\\b/)?.[0]||"provider_error");
+  const errorCode=String(error?.code||message.match(/\b\d{3,5}\b/)?.[0]||"provider_error");
   console.error("NODUS guest interpretation fell back to deterministic mode",message.slice(0,140));
   return {...fallback,mode:"deterministic_fallback",model_status:"unavailable",inference_status:"unavailable",model_name:modelName,inference_error_code:errorCode,inference_error_message:errorCode==="4006"?"Provider daily free allocation exhausted.":"Model provider request failed."};
  }
