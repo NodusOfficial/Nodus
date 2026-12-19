@@ -75,6 +75,11 @@ test("guest intelligence uses the configured model to create a structured, unver
   assert.equal(revised.asset.interpretation.operational_state.extraction.leads.length,0);
   assert.equal(revised.asset.interpretation.operational_state.verification.model_generated_facts_verified,0);
   assert.equal(revised.asset.operations.length,data.asset.operations.length);
+  const deleted=await worker.fetch(new Request("https://nodus.test/api/guest/renewal",{method:"DELETE",headers:{"CF-Connecting-IP":"198.51.100.81","Content-Type":"application/json","Origin":"https://nodus.test","Authorization":"Bearer "+data.session_token},body:JSON.stringify({asset_id:data.asset.id})}),env);
+  assert.equal(deleted.status,200,await deleted.clone().text());
+  assert.equal((await deleted.json()).deleted,true);
+  const afterDelete=await worker.fetch(new Request("https://nodus.test/api/guest/renewal?asset_id="+data.asset.id,{headers:{"CF-Connecting-IP":"198.51.100.81","Origin":"https://nodus.test","Authorization":"Bearer "+data.session_token}}),env);
+  assert.equal(afterDelete.status,401);
  }finally{sqlite.close()}
 });
 
