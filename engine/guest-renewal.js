@@ -147,11 +147,15 @@ async function deleteGuestAsset(request,db){
  const saved=await db.prepare("SELECT id FROM guest_operational_assets WHERE id=? AND guest_session_id=? AND expires_at>?").bind(assetId,session.id,new Date().toISOString()).first();
  if(!saved)return json({error:"Asset not found in this guest session"},404);
  const now=new Date().toISOString();
- const results=await db.batch([
+ await db.batch([
   db.prepare("DELETE FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id),
   db.prepare("UPDATE guest_intelligence_sessions SET status='revoked',last_seen_at=? WHERE id=? AND status='active'").bind(now,session.id)
  ]);
- if(Number(results?.[0]?.meta?.changes||0)!==1)return json({error:"Guest asset deletion could not be verified"},503);
+ const [remainingAsset,activeSession]=await Promise.all([
+  db.prepare("SELECT id FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id).first(),
+  db.prepare("SELECT id FROM guest_intelligence_sessions WHERE id=? AND status='active'").bind(session.id).first()
+ ]);
+ if(remainingAsset||activeSession)return json({error:"Guest asset deletion could not be verified"},503);
  return json({ok:true,deleted:true,asset_id:assetId});
 }
 
