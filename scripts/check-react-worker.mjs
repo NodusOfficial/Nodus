@@ -49,6 +49,19 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
     throw new Error("NODUS homepage contains stale brand or synthetic workspace claims");
   }
   console.log("Verified NODUS homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
+} else if (html.includes("<title>Vishn AI — Business Operations Intelligence</title>")) {
+  for (const path of ["sovreth.css", "sovreth.js", "research.html"]) {
+    if (typeof assets[path] !== "string" || assets[path].length === 0) {
+      throw new Error(`Vishn AI public-site asset is missing from Worker manifest: ${path}`);
+    }
+  }
+  if (!html.includes('id="assurance-core"') || !html.includes('id="assurance-run"') || !html.includes("/api/public/assurance-demo")) {
+    throw new Error("Vishn AI homepage is missing the model-independent assurance demonstration");
+  }
+  if (!worker.includes("/api/public/assurance-demo")) {
+    throw new Error("Model-independent assurance demo endpoint is missing from the Worker");
+  }
+  console.log("Verified Vishn AI homepage, research page and model-independent assurance demonstration.");
 } else if (html.includes("<title>NODUS — Business Intelligence &amp; Execution</title>") || html.includes("<title>NODUS — Business Intelligence & Execution</title>")) {
   for (const path of ["sovreth.css", "sovreth.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
