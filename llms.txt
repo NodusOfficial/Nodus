@@ -13,8 +13,8 @@ NODUS is being built as a business operating intelligence system. Its purpose is
 ## Current guest operating loop
 
 1. A user supplies an objective, context and optional named source text.
-2. NODUS interprets the objective. Model output remains advisory.
-3. The evidence worker extracts candidate business fields only when each field has an exact quotation in supplied source text.
+2. NODUS attempts to interpret the objective. Model output remains advisory; if the provider is unavailable, the system records that state and uses deterministic checks only.
+3. When model inference is available, the evidence worker extracts candidate business fields only when each field has an exact quotation in supplied source text. When inference is unavailable, extraction and specialist inference are skipped.
 4. Central Intelligence runs deterministic business analysis on extracted candidate records.
 5. The specialist supervisor dispatches bounded workstreams only when source records justify them.
 6. Specialist outputs are validated against the available source references.
@@ -41,6 +41,7 @@ NODUS is being built as a business operating intelligence system. Its purpose is
 - CRM, finance, email and calendar integrations are not enabled in the guest workbench.
 - External messages, third-party writes and financial actions are not performed.
 - The foundation model is provided by Cloudflare Workers AI; it is not a NODUS-trained foundation model.
+- The last live preview inference returned provider error 4006 (daily free allocation exhausted). The workbench then ran deterministic checks only. Model-driven extraction and specialist inference must not be claimed until a live call succeeds.
 - No public self-serve checkout or automated recurring billing is offered in this release. Commercial access and any manual payment instructions are arranged directly.
 
 ## Runtime
