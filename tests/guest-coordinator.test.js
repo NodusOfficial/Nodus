@@ -79,7 +79,7 @@ test("failed evidence extraction is recorded without claiming completion",async(
   evidence:[{id:"ev-3",title:"Renewal note",content:"The customer review is due next month."}]
  });
  assert.equal(result.operational_state.extraction.status,"unavailable");
- assert.match(result.operational_state.extraction.reason,/model unavailable/);
+ assert.match(result.operational_state.extraction.reason,/availability was not established/i);
  assert.equal(result.operational_state.specialist_execution.job_status,"not_started");
  assert.equal(result.operational_state.evaluation.evaluation_status,"baseline_recorded_no_outcome_evidence");
 });
