@@ -29,6 +29,7 @@ export function runExp001({ trainEpisodes = 600, testEpisodes = 300, budget = 16
     summary: summarize(runPolicy(training, () => strategy, { budget })) }))
     .sort((a, b) => b.summary.meanReward - a.summary.meanReward);
   const selectedFixedStrategy = fixedTrainingScores[0].strategy;
+  selector.freeze();
   const adaptiveTest = runPolicy(testing, task => selector.select(task.context), { budget });
   const fixedTest = runPolicy(testing, () => selectedFixedStrategy, { budget });
   const randomTest = runPolicy(testing, () => AVAILABLE_STRATEGIES[Math.floor(random() * AVAILABLE_STRATEGIES.length)], { budget });
