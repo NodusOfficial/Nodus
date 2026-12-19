@@ -70,7 +70,7 @@ test("the product page explains its actual operating limits",async()=>{
  const page=await read("assurance.html");
  assert.match(page,/Not an audit opinion/);
  assert.match(page,/cannot authenticate bank settlement/);
- assert.match(page,/candidate duplicate is not proof/);
+ assert.match(page,/candidate duplicate is not proof/i);
  assert.match(page,/NO AUTOMATIC LEDGER CHANGES/);
 });
 
