@@ -121,13 +121,13 @@ test("the public asset manifest keeps only the pages needed to explain and use N
  for(const route of ['"/product":"index.html"','"/trust":"index.html"','"/pricing":"index.html"','"/contact":"contact.html"','"/demo":"operating-cycle.html"','"/operating-cycle":"operating-cycle.html"','"/pilot":"pilot.html"','"/customer.html":"customer.html"','"/customer-sales":"customer-sales.html"','"/customer-sales.html":"customer-sales.html"','"/customers.html":"customers.html"','"/sales.html":"sales.html"','"/billing.html":"index.html"'])assert.ok(build.includes(route),"unexpected public route "+route);
 });
 
-test("the public product site explains its system and trust boundaries",async()=>{
+test("the public product site explains its working product and trust boundaries",async()=>{
  const page=await read("index.html");
- assert.match(page,/central coordinator/);
- assert.match(page,/evidence-backed priorities/);
- assert.match(page,/ENGINEERING IN PROGRESS/);
- assert.match(page,/business integrations/);
- assert.match(page,/Evidence and permissions are checked/);
+ assert.match(page,/traceable records/);
+ assert.match(page,/explicit methods/);
+ assert.match(page,/IMPORTANT LIMIT/);
+ assert.match(page,/No invented customer outcomes/);
+ assert.match(page,/without uploading your files/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
