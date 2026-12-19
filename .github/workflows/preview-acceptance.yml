@@ -91,6 +91,9 @@ jobs:
           assert(created.asset?.verificationStatus === "unverified", "Guest facts must remain unverified");
           assert(created.asset?.evidence?.length === 1, "Source evidence was not persisted");
           assert(Array.isArray(created.asset?.interpretation?.worker_trace), "Intelligence execution trace is missing");
+          const inferenceStatus = created.asset?.interpretation?.inference_status;
+          assert(["available", "unavailable", "disabled", "unconfigured"].includes(inferenceStatus), "Actual model inference status is missing: " + JSON.stringify(created.asset?.interpretation));
+          console.log("Live model inference status:", inferenceStatus, "provider error:", created.asset?.interpretation?.inference_error_code || "none");
           const token = created.session_token;
           const assetId = created.asset.id;
           assert(typeof token === "string" && token.length >= 40, "Guest session token is missing");
