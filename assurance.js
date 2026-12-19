@@ -18,6 +18,22 @@ for(const kind of kinds){
   catch(error){byId(kind+"-name").textContent="Could not read file";setStatus(kind+": "+error.message);}
  });
 }
+byId("sample").addEventListener("click",()=>{
+ const ago=days=>new Date(Date.now()+days*86400000).toISOString();
+ selected.invoices=[
+  {id:"sample-invoice-001",number:"INV-1042",customer_id:"sample-customer-01",amount:"12500",currency:"USD",issued_at:ago(-45),due_at:ago(-20),status:"sent"},
+  {id:"sample-invoice-002",number:"INV-1042",customer_id:"sample-customer-01",amount:"10000",currency:"USD",issued_at:ago(-30),due_at:ago(5),status:"sent"}
+ ];
+ selected.payments=[
+  {id:"sample-payment-001",invoice_id:"sample-invoice-001",amount:"2500",currency:"USD",received_at:ago(-12)},
+  {id:"sample-payment-002",invoice_id:"missing-invoice",amount:"750",currency:"USD",received_at:ago(-2)},
+  {id:"sample-payment-003",invoice_id:"sample-invoice-002",amount:"11000",currency:"USD",received_at:ago(-3)}
+ ];
+ selected.contracts=[{id:"sample-contract-001",renewal_at:ago(18),notice_deadline_at:ago(-6),annual_value:"48000",currency:"USD",status:"active"}];
+ selected.commitments=[{id:"sample-commitment-001",title:"Deliver the agreed operating review",due_at:ago(-4),status:"in_progress",value_amount:"3000",currency:"INR",evidence_ref:"sample-evidence-001"}];
+ for(const kind of kinds){byId(kind+"-name").textContent="Synthetic sample · "+selected[kind].length+" records";byId(kind).value=""}
+ setStatus("Synthetic sample loaded locally. No customer information is used. Select Analyse records.");
+});
 byId("analyse").addEventListener("click",()=>{
  const inputs={};for(const kind of kinds)inputs[kind]=selected[kind];
  try{
