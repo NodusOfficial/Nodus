@@ -63,7 +63,7 @@ if (html.includes("<title>Vishn AI — Revenue pipeline integrity") && html.incl
     throw new Error("Model-independent assurance demo endpoint is missing from the Worker");
   }
   console.log("Verified Vishn AI homepage, research page and model-independent assurance demonstration.");
-} else if (html.includes("<title>Vishn AI — Business Intelligence &amp; Execution</title>") || html.includes("<title>Vishn AI — Business Intelligence & Execution</title>")) {
+} else if (html.includes("<title>Vishn AI — Business Intelligence &amp; Execution</title>") || html.includes("<title>Vishn AI — Business Intelligence & Execution</title>") || html.includes("<title>Vishn AI — Business intelligence, grounded in evidence</title>")) {
   for (const path of ["vishn.css", "vishn.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`Vishn AI website asset is missing from Worker manifest: ${path}`);
