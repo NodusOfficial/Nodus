@@ -2,36 +2,46 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../_worker.js";
 
-test("health describes the open public micro-work service and its actual limits", async () => {
+test("health describes model-independent Vishn Operations and its actual limits", async () => {
   const response = await worker.fetch(new Request("https://nodus.example/api/health"), {});
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.equal(body.service, "nodus-public-intelligence");
-  assert.equal(body.mode, "open-public-micro-work");
-  assert.equal(body.status, "public-service-unavailable");
+  assert.equal(body.service, "vishn-operations");
+  assert.equal(body.mode, "model-independent-business-operations");
+  assert.equal(body.status, "public-operations-available");
+  assert.equal(body.capabilities.localCsvAnalysis, true);
+  assert.equal(body.capabilities.independentSpecialistOrchestration, true);
+  assert.equal(body.capabilities.externalModelCalls, false);
+  assert.equal(body.capabilities.localFileProcessing, true);
   assert.equal(body.capabilities.accountRequired, false);
   assert.equal(body.capabilities.clientAccessRequired, false);
-  assert.equal(body.capabilities.statelessTasks, true);
-  assert.equal(body.capabilities.persistentBusinessMemory, false);
+    assert.equal(body.capabilities.persistentBusinessMemory, false);
   assert.equal(body.capabilities.continuousBusinessMonitoring, false);
   assert.equal(body.capabilities.externalActions, false);
 });
 
-test("the NODUS homepage is public while the live workbench and private workspace remain separate", async () => {
+test("Vishn AI homepage and public Operations are open while the private workspace remains separate", async () => {
   const home = await worker.fetch(new Request("https://nodus.example/"), {});
   assert.equal(home.status, 200);
   const homeHtml = await home.text();
-  assert.match(homeHtml, /Vishn AI — Business Operations Intelligence/);
-  assert.match(homeHtml, /central coordinator/);
-  assert.match(homeHtml, /href="\/work"/);
+  assert.match(homeHtml, /Vishn AI — Intelligence for business operations/);
+  assert.match(homeHtml, /href="\/assurance"/);
+  assert.match(homeHtml, /href="\/research"/);
   assert.doesNotMatch(homeHtml, /secure sign-in|password recovery/i);
 
   const work = await worker.fetch(new Request("https://nodus.example/work"), {});
   assert.equal(work.status, 200);
   const workHtml = await work.text();
-  assert.match(workHtml, /Vishn AI — Business Operations Intelligence|PUBLIC MICRO-WORKBENCH/);
-  assert.match(workHtml, /data-micro-form/);
+  assert.match(workHtml, /Vishn Operations — Business Operations Intelligence/);
+  assert.match(workHtml, /NO LANGUAGE MODEL/);
+  assert.match(workHtml, /NO FILE UPLOAD/);
+  assert.match(workHtml, /id="leads"/);
   assert.doesNotMatch(workHtml, /secure sign-in|work email.*send|password recovery/i);
+
+  const research=await worker.fetch(new Request("https://nodus.example/research"),{});
+  assert.equal(research.status,200);assert.match(await research.text(),/Research Note 001/);
+  const agent=await worker.fetch(new Request("https://nodus.example/agent"),{});
+  assert.equal(agent.status,200);assert.match(await agent.text(),/receivables_agent/);
 
   const access=await worker.fetch(new Request("https://nodus.example/access"),{});
   const accessHtml=await access.text();
@@ -43,14 +53,13 @@ test("the NODUS homepage is public while the live workbench and private workspac
   const customerSales=await worker.fetch(new Request("https://nodus.example/customer-sales.html"),{});
   assert.equal(customerSales.status,200);assert.match(await customerSales.text(),/Your sales operation/);
   const sales=await worker.fetch(new Request("https://nodus.example/sales.html"),{});
-  assert.equal(sales.status,200);assert.match(await sales.text(),/NODUS — Sales desk/);
+  assert.equal(sales.status,200);assert.match(await sales.text(),/Vishn AI — Sales desk/);
   const customers=await worker.fetch(new Request("https://nodus.example/customers.html"),{});
-  assert.equal(customers.status,200);assert.match(await customers.text(),/NODUS · Customer operations/);
+  assert.equal(customers.status,200);assert.match(await customers.text(),/Vishn AI · Customer operations/);
   const billing=await worker.fetch(new Request("https://nodus.example/billing.html"),{});
-  assert.equal(billing.status,200);assert.match(await billing.text(),/Vishn AI — Business Operations Intelligence/);
+  assert.equal(billing.status,200);assert.match(await billing.text(),/Vishn AI — Intelligence for business operations/);
   const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
-  assert.equal(founder.status,200);
-  assert.match(await founder.text(),/Founder access token/);
+  assert.equal(founder.status,200);assert.match(await founder.text(),/Founder access token/);
   const protectedLeads=await worker.fetch(new Request("https://nodus.example/api/sales/leads"),{});
   assert.equal(protectedLeads.status,401);
   const protectedCustomerLeads=await worker.fetch(new Request("https://nodus.example/api/customer/sales/leads"),{LEADS_DB:{}});
@@ -59,9 +68,9 @@ test("the NODUS homepage is public while the live workbench and private workspac
     const response=await worker.fetch(new Request("https://nodus.example"+path),{});
     assert.equal(response.status,200,path);
     const html=await response.text();
-    assert.match(html,/NODUS — Intelligence workspace/,path);
+    assert.match(html,/Vishn AI — Intelligence workspace/,path);
     assert.match(html,/workspace\.js/,path);
-    assert.doesNotMatch(html,/Vishn AI — Business Operations Intelligence|PUBLIC MICRO-WORKBENCH/,path);
+    assert.doesNotMatch(html,/Vishn Operations — Business Operations Intelligence|NO LANGUAGE MODEL/,path);
   }
 });
 
@@ -92,7 +101,7 @@ test("legacy billing URLs never expose a checkout or payment form", async () => 
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, /Vishn AI — Business Operations Intelligence|Vishn AI — Business Operations Intelligence|PUBLIC MICRO-WORKBENCH/, path);
+    assert.match(html, /Vishn AI — Intelligence for business operations/, path);
     assert.doesNotMatch(html, /paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"/i, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
@@ -129,8 +138,9 @@ test("health reports public task protection independently of legacy customer sch
   };
   const response = await worker.fetch(new Request("https://nodus.example/api/health"), { LEADS_DB: db });
   const body = await response.json();
-  assert.equal(body.capabilities.publicUsageProtection, true);
-  assert.equal(body.capabilities.publicMicroWork, false);
+  assert.equal(body.capabilities.publicDemoRateLimitProtection, true);
+  assert.equal(body.capabilities.externalModelCalls, false);
+  assert.equal(body.capabilities.localCsvAnalysis, true);
   assert.equal(body.capabilities.persistentBusinessMemory, false);
 });
 
