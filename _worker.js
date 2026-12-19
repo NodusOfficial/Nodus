@@ -7,7 +7,6 @@ import { buildCustomerSalesReview, taskPriority } from "./engine/customer-sales.
 import { normaliseSalesAgentAdvice } from "./engine/sales-agent-output.js";
 import { runNodusOperatingCycle } from "./engine/specialist-agents.js";
 import { runSupervisedAgentTeam } from "./engine/agent-supervisor.js";
-import { collectBriefingSourceIds, validateBriefingAnalysis, briefingAnalysisPrompt } from "./engine/briefing-analysis.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { handleGuestRenewal } from "./engine/guest-renewal.js";
 import { runCommercialAssurance } from "./engine/commercial-assurance.js";
@@ -125,123 +124,6 @@ async function enforceRateLimit(request, db, env, scope, limit, windowMs, identi
 }
 
 
-
-const SUPABASE_PROJECT_URL = "https://hyglhbnkzzeizvovtrcd.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KjmhDAZUdx8fBC80kCOo9g_0Iikatth";
-const BRIEFING_ANALYSIS_VERSION = "1.0.0";
-const BRIEFING_ANALYSIS_MODEL = "@cf/google/gemma-4-26b-a4b-it";
-
-async function handleBriefingAnalysis(request, env) {
-  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, { allow: "POST" });
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "The AI analysis service is unavailable. The evidence-backed deterministic briefing remains available." }, 503);
-  }
-  const authorization = request.headers.get("Authorization") || "";
-  if (!authorization.startsWith("Bearer ") || authorization.length < 20) {
-    return json({ error: "A valid signed-in workspace session is required." }, 401);
-  }
-  const token = authorization.slice(7);
-  const base = String(env.SUPABASE_URL || SUPABASE_PROJECT_URL).replace(/\/$/, "");
-  const apiKey = String(env.SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY);
-  const headers = { apikey: apiKey, Authorization: "Bearer " + token, Accept: "application/json" };
-  try {
-    const identityResponse = await fetch(base + "/auth/v1/user", { headers });
-    if (!identityResponse.ok) return json({ error: "The workspace session is invalid or expired. Sign in again." }, 401);
-    const identity = await identityResponse.json();
-    if (!identity?.id) return json({ error: "The workspace identity could not be verified." }, 401);
-
-    let body;
-    try { body = await readJson(request, 2000); }
-    catch (error) { return json({ error: error.message }, 400); }
-    const briefingId = typeof body.briefing_id === "string" ? body.briefing_id.trim() : "";
-    if (!/^[0-9a-f-]{36}$/i.test(briefingId)) return json({ error: "A valid briefing id is required." }, 400);
-
-    const query = new URLSearchParams({
-      select: "id,organization_id,period_type,period_start,period_end,generated_at,content,source_refs",
-      id: "eq." + briefingId,
-      limit: "1"
-    });
-    const briefingResponse = await fetch(base + "/rest/v1/operational_briefings?" + query.toString(), { headers });
-    if (!briefingResponse.ok) return json({ error: "The briefing could not be read from this workspace." }, 403);
-    const briefings = await briefingResponse.json();
-    const briefing = Array.isArray(briefings) ? briefings[0] : null;
-    if (!briefing?.id || !briefing.organization_id) return json({ error: "Briefing not found in this workspace." }, 404);
-
-    const cachedQuery = new URLSearchParams({
-      select: "id,analysis_version,model,analysis,source_refs,created_at",
-      organization_id: "eq." + briefing.organization_id,
-      briefing_id: "eq." + briefing.id,
-      analysis_version: "eq." + BRIEFING_ANALYSIS_VERSION,
-      limit: "1"
-    });
-    const cachedResponse = await fetch(base + "/rest/v1/operational_briefing_analyses?" + cachedQuery.toString(), { headers });
-    if (!cachedResponse.ok) return json({ error: "Saved analysis could not be checked. No new AI run was started." }, 503);
-    const cachedRows = await cachedResponse.json();
-    if (Array.isArray(cachedRows) && cachedRows[0]) return json({ ok: true, cached: true, analysis_record: cachedRows[0] });
-
-    const contentText = JSON.stringify(briefing.content || {});
-    if (contentText.length > 24000) return json({ error: "This briefing exceeds the safe analysis context limit." }, 413);
-    const sourceIds = collectBriefingSourceIds(briefing.content || {});
-    if (!sourceIds.length) return json({ error: "This briefing contains no attributable source records. AI interpretation was withheld." }, 422);
-
-    const generated = await env.AI.run(BRIEFING_ANALYSIS_MODEL, {
-      messages: [
-        { role: "system", content: "You are NODUS's evidence-constrained business analysis specialist. Follow the system instructions in the supplied analysis contract exactly." },
-        { role: "user", content: briefingAnalysisPrompt(briefing) }
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 1400,
-      temperature: 0.1
-    });
-    const raw = typeof generated?.response === "string" ? generated.response
-      : generated?.response && typeof generated.response === "object" ? JSON.stringify(generated.response)
-      : typeof generated === "string" ? generated : "";
-    if (!raw || raw.length > 18000) return json({ error: "AI returned no usable analysis. The original briefing remains unchanged." }, 502);
-    let parsed;
-    try {
-      parsed = JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim());
-    } catch {
-      return json({ error: "AI output failed structured validation. No analysis was saved." }, 502);
-    }
-    let analysis;
-    try { analysis = validateBriefingAnalysis(parsed, new Set(sourceIds)); }
-    catch (error) { return json({ error: "AI analysis failed evidence validation: " + String(error.message).slice(0, 220) }, 502); }
-
-    const record = {
-      organization_id: briefing.organization_id,
-      briefing_id: briefing.id,
-      analysis_version: BRIEFING_ANALYSIS_VERSION,
-      model: BRIEFING_ANALYSIS_MODEL,
-      analysis,
-      source_refs: [...new Set([
-        ...analysis.summary_source_ids,
-        ...analysis.priorities.flatMap(item => item.source_ids),
-        ...analysis.patterns.flatMap(item => item.source_ids)
-      ])],
-      created_by: identity.id
-    };
-    const insertResponse = await fetch(base + "/rest/v1/operational_briefing_analyses", {
-      method: "POST",
-      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=representation" },
-      body: JSON.stringify(record)
-    });
-    if (insertResponse.status === 409) {
-      const retry = await fetch(base + "/rest/v1/operational_briefing_analyses?" + cachedQuery.toString(), { headers });
-      if (retry.ok) {
-        const rows = await retry.json();
-        if (Array.isArray(rows) && rows[0]) return json({ ok: true, cached: true, analysis_record: rows[0] });
-      }
-    }
-    if (!insertResponse.ok) return json({ error: "AI analysis passed validation but could not be saved to the workspace. The deterministic briefing remains intact." }, 503);
-    const saved = await insertResponse.json();
-    const analysisRecord = Array.isArray(saved) ? saved[0] : saved;
-    if (!analysisRecord?.id) return json({ error: "The analysis save could not be verified. Do not treat it as delivered." }, 503);
-    return json({ ok: true, cached: false, analysis_record: analysisRecord }, 201);
-  } catch (error) {
-    console.error("NODUS briefing analysis failed", String(error?.message || error).slice(0, 160));
-    return json({ error: "AI analysis failed. The original evidence-backed briefing remains available and unchanged." }, 503);
-  }
-}
 
 async function handleApi(request, env) {
   const url = new URL(request.url);
