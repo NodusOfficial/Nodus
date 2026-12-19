@@ -13,7 +13,7 @@ test("Vishn AI product homepage and live workbench remain separate",async()=>{
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
  assert.match(home,/<title>Vishn AI — Business intelligence, grounded in evidence/);
- assert.match(home,/BUSINESS OPERATING INTELLIGENCE/);
+ assert.match(home,/BUSINESS INTELLIGENCE SYSTEMS/);
  assert.match(home,/href="\/work"/);
  assert.match(home,/href="\/research.html"/);
  assert.match(home,/Ambition without/);
