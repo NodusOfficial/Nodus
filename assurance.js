@@ -44,7 +44,7 @@ byId("analyse").addEventListener("click",()=>{
 });
 byId("clear").addEventListener("click",()=>{
  for(const kind of kinds){selected[kind]=[];byId(kind).value="";byId(kind+"-name").textContent="No file selected";}
- lastReport=null;byId("results").hidden=true;byId("finding-list").replaceChildren();byId("diagnostics").replaceChildren();setStatus("Files cleared from this page.");
+ lastReport=null;byId("results").hidden=true;byId("agent-activity").hidden=true;byId("agent-list").replaceChildren();byId("finding-list").replaceChildren();byId("diagnostics").replaceChildren();setStatus("Files cleared from this page.");
 });
 byId("export").addEventListener("click",()=>{
  if(!lastReport)return;const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:"application/json"});
