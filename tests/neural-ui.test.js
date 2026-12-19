@@ -12,15 +12,15 @@ test("NODUS product homepage and live workbench remain separate",async()=>{
  const html=await readFile(resolve(root,"micro-work.html"),"utf8");
  const js=await readFile(resolve(root,"micro-work.js"),"utf8");
  const build=await readFile(resolve(root,"scripts/build-worker.mjs"),"utf8");
- assert.match(home,/<title>NODUS — Business Intelligence &amp; Execution/);
+ assert.match(home,/<title>NODUS — Intelligence for work that matters/);
  assert.match(home,/BUSINESS OPERATING INTELLIGENCE/);
  assert.match(home,/href="\/work"/);
- assert.match(home,/href="\/research.html"/);
- assert.match(home,/Ambition without/);
+ assert.match(home,/href="\/work"/);
+ assert.match(home,/Trust is earned/);
  assert.match(home,/central coordinator/);
  assert.ok(home.includes('href="/micro-work.css"'));
  assert.match(homeJs,/sessionStorage/);
- assert.match(css,/--ivory:#f6f1e8/);
+ assert.match(css,/--paper:#f6f1e8/);
  assert.match(home,/data-micro-form/);
  assert.match(html,/data-micro-form/);
  assert.match(html,/data-micro-result/);
@@ -40,7 +40,7 @@ test("public task interaction exposes execution status and mobile navigation",as
  assert.match(html,/aria-live="polite"/);
  assert.match(html,/data-mobile-toggle/);
  assert.match(js,/aria-expanded/);
- assert.match(js,/NODUS is analysing/);
+ assert.match(js,/NODUS is working/);
  assert.match(js,/ASSET PERSISTED/);
  assert.match(js,/FAILED/);
 });
