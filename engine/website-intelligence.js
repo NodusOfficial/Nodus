@@ -333,11 +333,11 @@ function sourceText(report) {
   return lines.join("\n").slice(0, 7900);
 }
 
-async function rateLimitWebsiteResearch(request, db, env) {
+export async function rateLimitGuestResearch(request, db, env, purpose = "website-research") {
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip) return { allowed: false, unavailable: true };
   const salt = String(env.NODUS_RATE_LIMIT_SECRET || env.NODUS_ADMIN_TOKEN || "nodus-website-research-v1");
-  const key = await digest(salt + ":website-research:" + ip);
+  const key = await digest(salt + ":" + text(purpose, 80) + ":" + ip);
   const now = Date.now(), windowMs = 60 * 60 * 1000;
   await db.prepare(`INSERT INTO request_rate_limits (bucket_key,window_started_at,request_count,updated_at)
     VALUES (?,?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET
@@ -366,7 +366,7 @@ export async function handleWebsiteIntelligence(request, env, dependencies = {})
   let target;
   try { target = normalizeWebsiteUrl(body?.url); } catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
   let limit;
-  try { limit = await rateLimitWebsiteResearch(request, db, env); }
+  try { limit = await rateLimitGuestResearch(request, db, env, "website-research"); }
   catch (error) { return Response.json({ error: "Website research protection is unavailable. No retrieval was started.", diagnostic: env.NODUS_TEST_MODE ? text(error?.message, 240) : undefined }, { status: 503 }); }
   if (!limit.allowed) return Response.json({ error: limit.unavailable ? "A network identity is required for protected website research." : "Website research limit reached. Try again later." }, { status: limit.unavailable ? 503 : 429, headers: limit.retryAfter ? { "retry-after": String(limit.retryAfter) } : {} });
   let report;
