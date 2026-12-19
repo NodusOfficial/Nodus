@@ -90,11 +90,11 @@ test("customer password recovery requires a configured database and admin recove
 });
 
 test("legacy billing URLs never expose a checkout or payment form", async () => {
-  for (const path of ["/billing.html", "/billing/return", "/billing/cancel", "/billing/complete"]) {
+  for (const path of ["/pricing", "/billing/return", "/billing/cancel", "/billing/complete"]) {
     const response = await worker.fetch(new Request("https://nodus.example"+path), {});
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, /NODUS — Intelligence for work that matters|NODUS \/ INTELLIGENCE/, path);
+    assert.match(html, /NODUS — Commercial access/, path);
     assert.doesNotMatch(html, /paypal\\.com|data-payment-form|name="card_number"|name="card_cvc"/i, path);
   }
   const config = await worker.fetch(new Request("https://nodus.example/api/billing/config"), {});
