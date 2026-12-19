@@ -194,7 +194,7 @@ export async function runMicroOperationPlan({
     for (const id of pending) {
       const operation = byId.get(id);
       const deps = operation.dependencies.map(dep => results.get(dep));
-      if (deps.some(dep => dep && ["failed", "blocked", "cancelled", "escalated"].includes(dep.status))) {
+      if (deps.some(dep => dep && ["failed", "blocked", "awaiting_approval", "cancelled", "escalated"].includes(dep.status))) {
         const blocked = transitionOperation(operation, "ready");
         const final = transitionOperation(blocked, "blocked", { error: "A required dependency did not complete" });
         results.set(id, final);
