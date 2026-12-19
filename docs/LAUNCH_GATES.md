@@ -1,4 +1,4 @@
-# NODUS launch gates
+# Vishn AI launch gates
 
 **Status date:** 15 December 2026  
 **Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
@@ -6,7 +6,7 @@
 
 ## Current release definition
 
-NODUS is a Revenue Operations Intelligence System for pipeline integrity, evidence-backed operational review and internal task tracking for one authorised workspace operator.
+Vishn AI is a Revenue Operations Intelligence System for pipeline integrity, evidence-backed operational review and internal task tracking for one authorised workspace operator.
 
 The current release:
 - Reads workspace-scoped sales records and customer-entered activity.
@@ -24,10 +24,10 @@ A launch is complete only when a real customer can safely onboard, receive the p
 
 ## Gate 1 — Public presence
 
-- [x] Cloudflare Pages project connected to NodusOfficial/Nodus, production branch main.
+- [x] Cloudflare Pages project connected to VishnOfficial/Vishn, production branch main.
 - [x] Public company and product site deployed.
 - [x] Interactive product preview clearly labelled illustrative and non-operational.
-- [x] Public live NODUS operating demonstration uses fixed synthetic data, evidence-selected workstreams, source-field validation, per-network throttling and a shared global AI usage budget.
+- [x] Public live Vishn AI operating demonstration uses fixed synthetic data, evidence-selected workstreams, source-field validation, per-network throttling and a shared global AI usage budget.
 - [x] Browser-local CSV pipeline assessment; the CSV remains in the browser.
 - [x] Public pages explain that customer-facing message generation, employee assignment and revenue guarantees are not part of the current release.
 - [x] Public access page explains direct engagement; no fixed public prices or checkout.
@@ -53,11 +53,11 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Operating-cycle jobs, per-workstream execution traces and deliverables are stored under the authenticated workspace; assets can be accepted or rejected by the operator.
 - [x] Empty or incomplete pipeline input returns an explicit insufficient-data state; no work product is fabricated.
 - [x] Public and customer workbenches invoke the same evidence-selected operating-cycle engine; the legacy specialist route remains only as a compatibility alias.
-- [ ] Exercise the live NODUS operating cycle against synthetic tenant data and verify selected workstreams, skipped-workstream reasons and useful source-linked deliverables.
+- [ ] Exercise the live Vishn AI operating cycle against synthetic tenant data and verify selected workstreams, skipped-workstream reasons and useful source-linked deliverables.
 - [ ] Complete adversarial two-tenant testing for operating-cycle job, trace and asset endpoints.
-- [x] Scheduled task lifecycle automation refreshes active NODUS tasks, resolves obsolete NODUS-generated tasks only against complete input windows, and reopens only tasks NODUS previously auto-resolved when the condition returns.
+- [x] Scheduled task lifecycle automation refreshes active Vishn AI tasks, resolves obsolete Vishn AI-generated tasks only against complete input windows, and reopens only tasks Vishn AI previously auto-resolved when the condition returns.
 - [x] Business Memory profile is loaded by both interactive and scheduled Central Intelligence reviews and included in the tenant-scoped Business Twin context graph.
-- [x] Customer workspace exposes a history of NODUS automatic task resolutions; account exports include the resolution timestamp and reason.
+- [x] Customer workspace exposes a history of Vishn AI automatic task resolutions; account exports include the resolution timestamp and reason.
 - [x] Automatic task resolution records timestamp and reason; D1 read-after-write verification is required before a scheduled run is marked complete.
 - [x] SQLite-backed Worker integration test covers invitation activation/replay, login, password reset/session revocation, two-tenant isolation, outcome idempotency/conflict handling, suspension/reactivation, export and account deletion.
 - [ ] Run the equivalent customer lifecycle acceptance against a synthetic workspace in the deployed Cloudflare environment after founder authentication is configured.
@@ -68,7 +68,7 @@ A launch is complete only when a real customer can safely onboard, receive the p
 - [x] Founder console and one-time, email-bound, 72-hour customer invitations are implemented.
 - [x] Time-bounded entitlements and workspace lifecycle foundations are implemented.
 - [x] Customer export, password-recovery and operator-managed deletion foundations are present. Account deletion also purges invitation rows while retaining a non-PII lifecycle audit event and billing records.
-- [x] Configure NODUS_ADMIN_TOKEN in Cloudflare Pages Production secrets.
+- [x] Configure Vishn AI_ADMIN_TOKEN in Cloudflare Pages Production secrets.
 - [ ] Verify founder authentication, unauthorised-request denial, entitlement grants and invitation expiry/replay behaviour.
 - [ ] Verify customer password recovery, account suspension, export and deletion in production.
 
@@ -130,7 +130,7 @@ At the production D1 audit on 15 December 2026, aggregate counts were zero for c
 
 ## Release rule
 
-Do not describe NODUS as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. Do not onboard real customer data until founder authentication, scheduled Worker deployment, data-lifecycle checks, tenant-isolation tests and operational support controls have passed. A successful analysis run is not proof of revenue improvement.
+Do not describe Vishn AI as fully autonomous, production-accepted or revenue-generating until the corresponding evidence exists. Do not onboard real customer data until founder authentication, scheduled Worker deployment, data-lifecycle checks, tenant-isolation tests and operational support controls have passed. A successful analysis run is not proof of revenue improvement.
 
 ## Commitment-led product foundation (15 December 2026)
 

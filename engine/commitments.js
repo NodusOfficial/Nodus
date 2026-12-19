@@ -1,4 +1,4 @@
-// NODUS Commitment Engine.
+// Vishn AI Commitment Engine.
 // Deterministic domain logic only: it never performs external actions or invents evidence.
 export const COMMITMENT_STATUSES = Object.freeze([
   "created","observed","assigned","active","blocked","escalated","completed","verified","cancelled"

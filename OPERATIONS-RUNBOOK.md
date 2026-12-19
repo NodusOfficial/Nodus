@@ -1,4 +1,4 @@
-# NODUS launch and operations runbook
+# Vishn AI launch and operations runbook
 
 **Production target:** Cloudflare Pages, Workers, D1 and Workers AI  
 **Public origin:** https://nodus-official.pages.dev  
@@ -14,7 +14,7 @@ The live database has no customer accounts, workspaces, entitlements, payment su
 
 ## Founder configuration — verified 15 December 2026
 
-The production `NODUS_ADMIN_TOKEN` is configured. The latest live `/api/health` response confirms `founderTokenConfigured: true`, `salesOperations: true`, `agentPlanning: true`, `supervisedInternalExecution: true` and `unifiedEngine: true`. Do not rotate or expose the token during launch testing.
+The production `Vishn AI_ADMIN_TOKEN` is configured. The latest live `/api/health` response confirms `founderTokenConfigured: true`, `salesOperations: true`, `agentPlanning: true`, `supervisedInternalExecution: true` and `unifiedEngine: true`. Do not rotate or expose the token during launch testing.
 
 The latest production Pages deployment is `5abded9d-b616-41ac-8c72-66951351eb0e`, built from commit `ccdff419c4a5f89db2a0721312b1475bbe94f29e`. GitHub check run 2176 and production monitor run 541 completed successfully. These checks establish build, route and health status; they do not replace deployed customer-lifecycle or tenant-isolation acceptance.
 
@@ -32,7 +32,7 @@ A health response is a configuration signal, not proof of a security audit or cu
 
 ## 2. Cloudflare Pages
 
-- Repository: `NodusOfficial/Nodus`
+- Repository: `VishnOfficial/Vishn`
 - Production branch: `main`
 - Build command: `npm run build`
 - Output directory: `.`
@@ -48,7 +48,7 @@ Set the following in Cloudflare Pages → Settings → Variables and Secrets →
 
 | Name | Type | Required | Purpose |
 |---|---|---:|---|
-| `NODUS_ADMIN_TOKEN` | Secret | Yes | Founder operations, entitlement grants, customer administration and protected planning APIs |
+| `Vishn AI_ADMIN_TOKEN` | Secret | Yes | Founder operations, entitlement grants, customer administration and protected planning APIs |
 
 
 Generate a high-entropy founder token and store it in a password manager. Do not place it in GitHub, HTML, JavaScript, source control, a URL, browser local storage or a customer message. Do not send the token in chat. The operator enters it only in the founder/customer-operations interface over HTTPS.
@@ -97,7 +97,7 @@ Use `wrangler.migrations.toml` for migration operations so the reserved future s
 Current flow:
 
 1. An authorised operator agrees the scope, terms, data-handling method and commercial arrangement with the business.
-2. The operator independently confirms payment outside the NODUS website according to the agreed arrangement.
+2. The operator independently confirms payment outside the Vishn AI website according to the agreed arrangement.
 3. In `/customers.html`, the operator grants a time-bounded entitlement to the exact customer business email.
 4. The server creates a unique, single-use invitation linked to that entitlement and email. The invitation expires after 72 hours.
 5. The operator shares the invitation link privately with the verified customer.
@@ -157,7 +157,7 @@ After every release, verify the current GitHub Actions run and the Cloudflare Pa
 
 ## 9. Commercial delivery boundary
 
-Until production acceptance and legal review are complete, keep NODUS founder-operated and limit any pilot to explicitly scoped, non-sensitive or appropriately redacted data. Use written scope, baseline, deliverables, exclusions, acceptance criteria, support ownership and renewal terms. Commercial contracts and payment arrangements must be handled by an authorised adult/operator.
+Until production acceptance and legal review are complete, keep Vishn AI founder-operated and limit any pilot to explicitly scoped, non-sensitive or appropriately redacted data. Use written scope, baseline, deliverables, exclusions, acceptance criteria, support ownership and renewal terms. Commercial contracts and payment arrangements must be handled by an authorised adult/operator.
 
 The public website has no fixed public prices or self-service checkout. Do not claim automated PayPal subscriptions, automatic payment verification or active recurring billing. Do not claim production readiness, independent security certification, guaranteed revenue uplift or fully autonomous operations.
 

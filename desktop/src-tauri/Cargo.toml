@@ -1,8 +1,8 @@
 [package]
-name = "nodus-desktop"
+name = "vishn-desktop"
 version = "0.1.0"
-description = "NODUS supervised sales operations desktop client"
-authors = ["NODUS"]
+description = "Vishn AI supervised sales operations desktop client"
+authors = ["Vishn AI"]
 edition = "2021"
 
 [build-dependencies]

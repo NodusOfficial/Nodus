@@ -233,7 +233,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible
 }
 
 
-/* NODUS public workbench — Material 3 Expressive application layer. */
+/* Vishn AI public workbench — Material 3 Expressive application layer. */
 body { background:var(--md-surface)!important; color:var(--md-on-surface)!important; font-family:var(--md-type)!important; }
 .topline { background:var(--md-surface-low); border-color:var(--md-outline-variant); color:var(--md-on-surface-variant); }
 .topline .wrap > span { color:var(--md-on-surface-variant); }

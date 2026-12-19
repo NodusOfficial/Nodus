@@ -1,4 +1,4 @@
-// NODUS decision intelligence: calibrated uncertainty, explicit causal paths,
+// Vishn AI decision intelligence: calibrated uncertainty, explicit causal paths,
 // constrained portfolio selection, QUBO benchmarking, and a fail-honest quantum adapter.
 // All algorithms in this file run on classical JavaScript unless an external backend is injected.
 

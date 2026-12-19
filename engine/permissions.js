@@ -1,4 +1,4 @@
-// NODUS unified engine — autonomy tier model.
+// Vishn AI unified engine — autonomy tier model.
 // L1 pre_authorized: low-risk, reversible, internal-only. Executes without approval.
 // L2 controlled: consequential but bounded. Executes only when inside explicit limits; otherwise approval.
 // L3 explicit_authorization: sensitive finance, legal, irreversible, or external commitments. Requires

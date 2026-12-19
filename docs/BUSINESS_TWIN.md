@@ -1,4 +1,4 @@
-# NODUS Business Digital Twin
+# Vishn AI Business Digital Twin
 
 ## Purpose
 

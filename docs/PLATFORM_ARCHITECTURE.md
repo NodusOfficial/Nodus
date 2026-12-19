@@ -1,4 +1,4 @@
-# NODUS platform architecture
+# Vishn AI platform architecture
 
 **Document status:** Current architecture and implementation boundary  
 **Last reviewed:** 9 December 2026  
@@ -6,7 +6,7 @@
 
 ## 1. System purpose
 
-NODUS is a business operating intelligence and supervised execution system. It connects structured business context, deterministic operational analysis, bounded AI-assisted interpretation, human-controlled authority and auditable internal work.
+Vishn AI is a business operating intelligence and supervised execution system. It connects structured business context, deterministic operational analysis, bounded AI-assisted interpretation, human-controlled authority and auditable internal work.
 
 The architecture is platform-independent at the product level. The current product slice focuses on business context, sales operations, customer workspaces, internal tasks and evidence-backed recommendations. A universal business operating system is the product direction, not a claim that every business domain or connector is implemented today.
 
@@ -41,9 +41,9 @@ The architecture is platform-independent at the product level. The current produ
 - _worker.js is the advanced-mode Worker entry and API router.
 - LEADS_DB is the D1 binding for operational, customer and billing data.
 - AI is an optional Workers AI binding.
-- NODUS_ADMIN_TOKEN is a server-side secret for founder-controlled operations and related request protection.
-- NODUS_APP_URL identifies the canonical application origin.
-- `NODUS_PAYPAL_ME_URL` is a public HTTPS PayPal.Me destination configured as a Cloudflare Pages variable. The billing page and reference-submission API remain disabled until it is valid. PayPal API checkout is not enabled.
+- Vishn AI_ADMIN_TOKEN is a server-side secret for founder-controlled operations and related request protection.
+- Vishn AI_APP_URL identifies the canonical application origin.
+- `Vishn AI_PAYPAL_ME_URL` is a public HTTPS PayPal.Me destination configured as a Cloudflare Pages variable. The billing page and reference-submission API remain disabled until it is valid. PayPal API checkout is not enabled.
 
 ### 4.2 Scheduled sales Worker
 

@@ -1,6 +1,6 @@
-# NODUS
+# Vishn AI
 
-NODUS is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
+Vishn AI is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
 
 ## Public workbench
 
@@ -25,7 +25,7 @@ Each task is processed independently by the configured Workers AI model. The pub
 
 ## Commercial principle
 
-Individual bounded tasks are open to use. Payment is relevant only when NODUS can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
+Individual bounded tasks are open to use. Payment is relevant only when Vishn AI can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
 
 ## Public pages
 

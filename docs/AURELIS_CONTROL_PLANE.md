@@ -1,12 +1,12 @@
-# NODUS Control & Assurance
+# Vishn AI Control & Assurance
 
-**Architecture:** The former Aurelis control plane is now an internal NODUS subsystem. It is not a separate product, brand, workspace or commercial offer. Database objects retain the `aurelis_*` prefix for migration stability; user-facing product language is NODUS Control & Assurance.
+**Architecture:** The former Aurelis control plane is now an internal Vishn AI subsystem. It is not a separate product, brand, workspace or commercial offer. Database objects retain the `aurelis_*` prefix for migration stability; user-facing product language is Vishn AI Control & Assurance.
 
 ## Unified product
 
-NODUS combines:
+Vishn AI combines:
 - **Business reality:** commitments, customers, opportunities, projects, risks, evidence and outcomes.
-- **NODUS intelligence:** deterministic analysis, specialist interpretation, business memory and prioritisation.
+- **Vishn AI intelligence:** deterministic analysis, specialist interpretation, business memory and prioritisation.
 - **Execution:** proposed work, task orchestration, approvals and verified post-conditions.
 - **Aurelis:** organisation-scoped policy, autonomy tiers, action assessment and audit history.
 

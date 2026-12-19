@@ -14,7 +14,7 @@ const oldIntro=originalChildren.find(node=>node.matches(".intro"));
 const sidebar=create("aside","nodus-sidebar");
 const brand=create("a","nodus-sidebar-brand");brand.href="/customer.html";
 const logo=create("img");logo.src="/nodus-mark.svg";logo.alt="";
-const brandText=create("span");brandText.append(create("strong","","NODUS"),create("small","","REVENUE OPERATIONS"));
+const brandText=create("span");brandText.append(create("strong","","Vishn AI"),create("small","","REVENUE OPERATIONS"));
 brand.append(logo,brandText);
 const newChat=create("button","nodus-new-chat");newChat.type="button";newChat.append(create("span","","+"),document.createTextNode("New conversation"));
 const navLabel=create("div","nodus-sidebar-label","WORKSPACE");
@@ -39,28 +39,28 @@ shell.replaceChildren(sidebar,main);
 shell.classList.add("nodus-app-shell","nodus-app-shell-ready");
 const chat=create("section","nodus-chat");
 const welcome=create("div","nodus-chat-welcome");
-const kicker=create("div","nodus-chat-kicker");kicker.append(create("i"),document.createTextNode("NODUS / OPERATIONS DESK"));
+const kicker=create("div","nodus-chat-kicker");kicker.append(create("i"),document.createTextNode("Vishn AI / OPERATIONS DESK"));
 welcome.append(kicker,create("h1","","What should we examine?"),create("p","","Ask about the records in this workspace, review overdue follow-ups, inspect internal tasks, or run an evidence-based revenue review."));
 const thread=create("div","nodus-chat-thread");thread.setAttribute("aria-live","polite");thread.setAttribute("aria-relevant","additions");
 const composerWrap=create("div","nodus-chat-composer-wrap");
 const composer=create("form","nodus-chat-composer");composer.noValidate=true;
-const input=create("textarea","nodus-chat-input");input.rows=2;input.maxLength=1200;input.placeholder="Ask about your pipeline, follow-ups or internal tasks…";input.setAttribute("aria-label","Ask NODUS about this workspace");input.autocomplete="off";
+const input=create("textarea","nodus-chat-input");input.rows=2;input.maxLength=1200;input.placeholder="Ask about your pipeline, follow-ups or internal tasks…";input.setAttribute("aria-label","Ask Vishn AI about this workspace");input.autocomplete="off";
 const bottom=create("div","nodus-chat-composer-bottom");
 const boundary=create("span","nodus-chat-boundary","Workspace records only · Enter to send · Shift+Enter for a new line");
 const send=create("button","nodus-chat-send","↑");send.type="submit";send.setAttribute("aria-label","Send message");
 bottom.append(boundary,send);composer.append(input,bottom);composerWrap.append(composer);
 const suggestions=create("div","nodus-chat-suggestions");
-const prompts=["Run NODUS operating cycle","Review my pipeline","Prepare opportunity briefs","Show overdue follow-ups"];
+const prompts=["Run Vishn AI operating cycle","Review my pipeline","Prepare opportunity briefs","Show overdue follow-ups"];
 let submitPrompt=()=>{};
 for(const prompt of prompts){const button=create("button","",prompt);button.type="button";button.addEventListener("click",()=>{input.value=prompt;submitPrompt()});suggestions.append(button)}
-const footnote=create("p","nodus-chat-footnote","NODUS reports recorded evidence. It does not infer buyer intent, guarantee revenue, send customer messages or make commercial commitments. Conversation history is not saved.");
+const footnote=create("p","nodus-chat-footnote","Vishn AI reports recorded evidence. It does not infer buyer intent, guarantee revenue, send customer messages or make commercial commitments. Conversation history is not saved.");
 chat.append(welcome,thread,composerWrap,suggestions,footnote);
 content.prepend(chat);
 function addMessage(role,text){
  const row=create("article","nodus-chat-message "+role);
  if(role==="assistant")row.append(create("div","nodus-chat-avatar","N"));
  const body=create("div","nodus-chat-content");
- if(role==="assistant")body.append(create("div","nodus-chat-name","NODUS"));
+ if(role==="assistant")body.append(create("div","nodus-chat-name","Vishn AI"));
  const textNode=create("div","nodus-chat-text",text);body.append(textNode);row.append(body);thread.append(row);
  row.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
  return {row,body,textNode};
@@ -132,13 +132,13 @@ async function pipelineAnswer(){
  for(const lead of active){const amount=Number(lead.deal_value),currency=String(lead.currency||"").trim().toUpperCase();if(Number.isFinite(amount)&&amount>=0&&/^[A-Z]{3}$/.test(currency))byCurrency.set(currency,(byCurrency.get(currency)||0)+amount)}
  const stats=[{label:"Open opportunities",value:active.length},{label:"Qualified stages",value:qualified.length},{label:"Follow-ups due",value:due.length}];
  const items=[...byCurrency.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([currency,value])=>({title:"Recorded open value · "+currency,description:value.toLocaleString(undefined,{maximumFractionDigits:2})+" "+currency+" · values are not converted."}));
- return {text:"Here is the current pipeline snapshot from the records in this workspace.",detail:{description:leads.length+" opportunity records were returned. Won and lost records are excluded from open-pipeline counts. Deal values are grouped by currency; NODUS does not combine unlike currencies.",stats,items,meta:"Source: customer workspace sales records · retrieved "+new Date().toLocaleString()}};
+ return {text:"Here is the current pipeline snapshot from the records in this workspace.",detail:{description:leads.length+" opportunity records were returned. Won and lost records are excluded from open-pipeline counts. Deal values are grouped by currency; Vishn AI does not combine unlike currencies.",stats,items,meta:"Source: customer workspace sales records · retrieved "+new Date().toLocaleString()}};
 }
 async function overdueAnswer(){
  const data=await request("/api/customer/sales/leads");
  const leads=(data.leads||[]).filter(x=>!["won","lost"].includes(String(x.stage||"").toLowerCase())&&x.next_follow_up_at&&Number.isFinite(Date.parse(x.next_follow_up_at))&&Date.parse(x.next_follow_up_at)<=Date.now()).sort((a,b)=>Date.parse(a.next_follow_up_at)-Date.parse(b.next_follow_up_at));
  const items=leads.slice(0,12).map(x=>({title:x.company||x.name||"Unnamed opportunity",description:"Due "+fmtDate(x.next_follow_up_at)+" · "+(x.stage||"stage not recorded")+" · "+(x.name||"contact not recorded")}));
- return {text:leads.length?"These open opportunities have follow-up dates at or before the current date.":"No overdue follow-up dates are recorded in the current workspace data.",detail:{description:"This is a date-based record check. It does not establish whether a customer was contacted outside NODUS or whether they remain interested.",stats:[{label:"Overdue records",value:leads.length}],items,meta:"Source: customer workspace sales records · due dates compared with the current date."}};
+ return {text:leads.length?"These open opportunities have follow-up dates at or before the current date.":"No overdue follow-up dates are recorded in the current workspace data.",detail:{description:"This is a date-based record check. It does not establish whether a customer was contacted outside Vishn AI or whether they remain interested.",stats:[{label:"Overdue records",value:leads.length}],items,meta:"Source: customer workspace sales records · due dates compared with the current date."}};
 }
 async function tasksAnswer(){
  const data=await request("/api/customer/sales/tasks"),tasks=Array.isArray(data.tasks)?data.tasks:[];
@@ -157,9 +157,9 @@ async function reviewAnswer(prompt){
  ];
  const items=(data.steps||[]).map(step=>({title:step.title||step.agent_key,description:step.summary||step.error||step.status}));
  return {
-  text:"NODUS completed "+(data.completed_workstreams??0)+" of "+(data.workstream_count??0)+" evidence-selected workstreams and saved "+assets.length+" source-linked work products.",
+  text:"Vishn AI completed "+(data.completed_workstreams??0)+" of "+(data.workstream_count??0)+" evidence-selected workstreams and saved "+assets.length+" source-linked work products.",
   detail:{
-   description:"Central Intelligence built the canonical state and selected only workstreams warranted by this authenticated workspace. Each work product is tied to recorded source fields. Review every asset before accepting it. NODUS does not generate customer messages or change external systems.",
+   description:"Central Intelligence built the canonical state and selected only workstreams warranted by this authenticated workspace. Each work product is tied to recorded source fields. Review every asset before accepting it. Vishn AI does not generate customer messages or change external systems.",
    stats,items,assets,
    meta:"JOB "+data.job_id+" · "+data.model+" · "+data.status.toUpperCase()+" · HUMAN REVIEW REQUIRED"
   }
@@ -174,13 +174,13 @@ async function searchAnswer(prompt){
 }
 async function answer(prompt){
  const q=prompt.toLowerCase();
- if(/\\b(help|what can you do|capabilit)/.test(q))return {text:"I can run the NODUS operating cycle against the current workspace. Central Intelligence builds the canonical state, selects only workstreams justified by evidence, verifies source fields and produces internal work products for operator review. The workstreams cover pipeline diagnostics, opportunity strategy, customer continuity and revenue review. NODUS does not generate customer-facing messages or execute external actions. I can also inspect overdue follow-ups, open tasks and pipeline values.",detail:{description:"NODUS does not send messages, contact customers, change prices, negotiate, close deals or modify external systems. Every generated asset remains a draft until you review it.",items:[{title:"Run NODUS operating cycle",description:"Evaluate the canonical workspace state and activate only evidence-relevant workstreams."},{title:"Review my pipeline",description:"Analyse current opportunities and produce evidence-backed actions."},{title:"Prepare opportunity briefs",description:"Create internal next-step briefs for active opportunities."},{title:"Show overdue follow-ups",description:"List open records with past follow-up dates."}]}};
+ if(/\\b(help|what can you do|capabilit)/.test(q))return {text:"I can run the Vishn AI operating cycle against the current workspace. Central Intelligence builds the canonical state, selects only workstreams justified by evidence, verifies source fields and produces internal work products for operator review. The workstreams cover pipeline diagnostics, opportunity strategy, customer continuity and revenue review. Vishn AI does not generate customer-facing messages or execute external actions. I can also inspect overdue follow-ups, open tasks and pipeline values.",detail:{description:"Vishn AI does not send messages, contact customers, change prices, negotiate, close deals or modify external systems. Every generated asset remains a draft until you review it.",items:[{title:"Run Vishn AI operating cycle",description:"Evaluate the canonical workspace state and activate only evidence-relevant workstreams."},{title:"Review my pipeline",description:"Analyse current opportunities and produce evidence-backed actions."},{title:"Prepare opportunity briefs",description:"Create internal next-step briefs for active opportunities."},{title:"Show overdue follow-ups",description:"List open records with past follow-up dates."}]}};
  if(/\b(review|analyse|analyze|priorit|revenue review|run nodus|operating cycle|workstream|opportunity briefs|delegate)\b/.test(q))return reviewAnswer(prompt);
  if(/\b(overdue|follow.?ups? due|past due)\b/.test(q))return overdueAnswer();
  if(/\b(tasks?|task queue|work queue)\b/.test(q))return tasksAnswer();
  if(/\b(find|search|look up)\b/.test(q))return searchAnswer(prompt);
  if(/\b(pipeline|opportunit|deal value|revenue value|by currency|snapshot)\b/.test(q))return pipelineAnswer();
- return {text:"I can answer from the current workspace records, but this request is outside the supported operations in this release.",detail:{description:"No action was taken. Try a pipeline review, overdue follow-up check, open-task summary, pipeline value by currency, or an opportunity-record search. NODUS does not perform external customer communications or commercial commitments."}};
+ return {text:"I can answer from the current workspace records, but this request is outside the supported operations in this release.",detail:{description:"No action was taken. Try a pipeline review, overdue follow-up check, open-task summary, pipeline value by currency, or an opportunity-record search. Vishn AI does not perform external customer communications or commercial commitments."}};
 }
 let busy=false;
 submitPrompt=async()=>{

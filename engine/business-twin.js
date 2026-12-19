@@ -1,6 +1,6 @@
 import { isCustomerActivityType } from "./activity-evidence.js";
 
-// NODUS Business Digital Twin — deterministic, tenant-scoped operational snapshot.
+// Vishn AI Business Digital Twin — deterministic, tenant-scoped operational snapshot.
 // This module does not infer missing facts. It preserves provenance, flags data defects,
 // and computes currency-safe operational measures from the supplied workspace records.
 

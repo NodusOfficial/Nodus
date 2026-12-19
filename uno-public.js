@@ -61,7 +61,7 @@ form?.addEventListener("submit",async e=>{
  e.preventDefault();const objective=input.value.trim(),context=$("#task-context").value.trim(),assetType=$("#task-type").value;
  if(objective.length<12){input.setCustomValidity("Describe the work in at least 12 characters.");input.reportValidity();return}input.setCustomValidity("");
  button.disabled=true;button.textContent="Creating assessment…";result.hidden=false;state.textContent="SAVING";
- body.replaceChildren(el("p","result-text","NODUS is creating a temporary operational asset. User statements remain unverified until supported by evidence."));
+ body.replaceChildren(el("p","result-text","Vishn AI is creating a temporary operational asset. User statements remain unverified until supported by evidence."));
  try{
   const response=await fetch("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({objective,context,asset_type:assetType})});
   const data=await response.json();if(!response.ok||!data.ok||!data.asset)throw new Error(data.error||"The operational asset could not be created.");

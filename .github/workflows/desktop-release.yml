@@ -16,15 +16,15 @@ jobs:
         include:
           - platform: windows-latest
             bundle: "nsis msi"
-            artifact: nodus-windows
+            artifact: vishn-windows
             files: desktop/src-tauri/target/release/bundle/**
           - platform: macos-latest
             bundle: dmg
-            artifact: nodus-macos
+            artifact: vishn-macos
             files: desktop/src-tauri/target/release/bundle/**
           - platform: ubuntu-24.04
             bundle: "appimage deb"
-            artifact: nodus-linux
+            artifact: vishn-linux
             files: desktop/src-tauri/target/release/bundle/**
     runs-on: ${{ matrix.platform }}
     steps:

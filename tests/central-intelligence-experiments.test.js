@@ -51,7 +51,7 @@ test("experiment: administrative notes do not masquerade as customer contact", (
   });
   assert.equal(result.metrics.verified_actions, 1);
   assert.equal(result.priority_actions[0].reason, "no_recent_customer_activity");
-  assert.match(result.priority_actions[0].next_step, /Confirm whether contact occurred outside NODUS/);
+  assert.match(result.priority_actions[0].next_step, /Confirm whether contact occurred outside Vishn AI/);
 });
 
 test("experiment: duplicate lead IDs are surfaced as a data-quality anomaly", () => {

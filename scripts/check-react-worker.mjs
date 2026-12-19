@@ -25,7 +25,7 @@ if (typeof assets["customer-sales-import-loader.js"] !== "string" || !assets["cu
   throw new Error("Customer sales CSV parser loader is not published");
 }
 if (typeof assets["pilot.html"] !== "string" || !worker.includes('"/pilot":"pilot.html"')) {
-  throw new Error("NODUS pilot offer is not published at /pilot");
+  throw new Error("Vishn AI pilot offer is not published at /pilot");
 }
 for (const asset of ["customer-workspace.css","customer-workspace-ui.js","customer-sales-import.js"]) {
   if (typeof assets[asset] !== "string") throw new Error("Missing customer sales dependency: " + asset);
@@ -36,19 +36,19 @@ for (const [asset, route] of [["customer.html", '"/customer.html":"customer.html
 
 if (typeof html !== "string") throw new Error("Worker homepage is missing");
 
-if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.includes('id="work-form"')) {
+if (html.includes("<title>Vishn AI — Revenue pipeline integrity") && html.includes('id="work-form"')) {
   for (const path of ["uno-public.css", "uno-public.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
-      throw new Error(`NODUS Uno homepage asset is missing from Worker manifest: ${path}`);
+      throw new Error(`Vishn AI Uno homepage asset is missing from Worker manifest: ${path}`);
     }
   }
   if (!assets["uno-public.js"].includes('fetch("/api/guest/renewal"') || !html.includes('name="task"') || !html.includes('name="input"') || !html.includes('name="context"')) {
-    throw new Error("NODUS homepage composer is not connected to the guest operational asset endpoint");
+    throw new Error("Vishn AI homepage composer is not connected to the guest operational asset endpoint");
   }
-  if (/ILLUSTRATIVE VIEW|NOT A LIVE WORKSPACE|NODUS/i.test(html)) {
-    throw new Error("NODUS homepage contains stale brand or synthetic workspace claims");
+  if (/ILLUSTRATIVE VIEW|NOT A LIVE WORKSPACE|Vishn AI/i.test(html)) {
+    throw new Error("Vishn AI homepage contains stale brand or synthetic workspace claims");
   }
-  console.log("Verified NODUS homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
+  console.log("Verified Vishn AI homepage, guest asset composer and CSS / JS assets in the Worker manifest.");
 } else if (html.includes("<title>Vishn AI — Business Operations Intelligence</title>")) {
   for (const path of ["sovreth.css", "sovreth.js", "research.html", "assurance.html", "assurance.css", "assurance.js", "engine/commercial-assurance.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
@@ -63,16 +63,16 @@ if (html.includes("<title>NODUS — Revenue pipeline integrity") && html.include
     throw new Error("Model-independent assurance demo endpoint is missing from the Worker");
   }
   console.log("Verified Vishn AI homepage, research page and model-independent assurance demonstration.");
-} else if (html.includes("<title>NODUS — Business Intelligence &amp; Execution</title>") || html.includes("<title>NODUS — Business Intelligence & Execution</title>")) {
+} else if (html.includes("<title>Vishn AI — Business Intelligence &amp; Execution</title>") || html.includes("<title>Vishn AI — Business Intelligence & Execution</title>")) {
   for (const path of ["sovreth.css", "sovreth.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
-      throw new Error(`NODUS website asset is missing from Worker manifest: ${path}`);
+      throw new Error(`Vishn AI website asset is missing from Worker manifest: ${path}`);
     }
   }
   if (/data-micro-form|name="task"/i.test(html)) {
     throw new Error("The product homepage must not masquerade as the live workbench.");
   }
-  console.log("Verified the NODUS product homepage and its CSS / JS assets in the Worker manifest.");
+  console.log("Verified the Vishn AI product homepage and its CSS / JS assets in the Worker manifest.");
 } else if (html.includes('data-micro-form')) {
   if (!html.includes('name="task"') || !html.includes('name="input"')) {
     throw new Error("Public workbench is missing its task controls");

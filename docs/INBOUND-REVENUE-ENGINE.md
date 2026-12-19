@@ -1,4 +1,4 @@
-# NODUS inbound revenue engine
+# Vishn AI inbound revenue engine
 
 **Operating principle:** acquire customers through discoverable product value. Do not depend on unsolicited cold outreach.
 
@@ -14,7 +14,7 @@ Start with English-speaking B2B distributors and wholesalers that have:
 
 Secondary segments are professional services firms and founder-led B2B teams. These are hypotheses, not validated customer segments. The first paid pilots should determine which segment has the strongest pain, fastest onboarding and highest retention.
 
-Do not target every small business. NODUS is not a general-purpose chatbot, marketing agency or replacement CRM.
+Do not target every small business. Vishn AI is not a general-purpose chatbot, marketing agency or replacement CRM.
 
 ## 2. The offer
 
@@ -33,7 +33,7 @@ The current agent can analyse entitled workspaces, create internal follow-up tas
 
 ## 3. Commercial engagement and access
 
-NODUS publishes no fixed public prices or checkout. Scope and commercial terms are agreed privately. The customer pays manually through the agreed channel; the operator independently verifies payment, then grants a time-bounded entitlement in `/customers.html`. The system returns a unique, single-use 72-hour invitation tied to the approved business email. Renewal remains manual.
+Vishn AI publishes no fixed public prices or checkout. Scope and commercial terms are agreed privately. The customer pays manually through the agreed channel; the operator independently verifies payment, then grants a time-bounded entitlement in `/customers.html`. The system returns a unique, single-use 72-hour invitation tied to the approved business email. Renewal remains manual.
 
 The code is a bearer credential, not proof of payment. Distribution must remain limited to confirmed clients. Rotate the Cloudflare secret if it is exposed. The founder can suspend or close a customer's workspace. Service period, deliverables, renewal and support terms are agreed in writing outside the application.
 
@@ -65,7 +65,7 @@ Next content assets should be evidence-led guides for distributor pipeline revie
 ### Distribution without cold outreach
 
 - Publish useful material on the company site and make it easy to share.
-- Repurpose each guide into short educational posts from the NODUS company account.
+- Repurpose each guide into short educational posts from the Vishn AI company account.
 - Participate in relevant business communities by answering questions and linking only when the resource directly helps.
 - Seek opt-in directory listings, integrations and partner referrals.
 - Encourage satisfied pilot customers to refer peers; request permission before publishing any testimonial or case study.

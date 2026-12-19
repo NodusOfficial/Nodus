@@ -17,7 +17,7 @@ test("health describes the open public micro-work service and its actual limits"
   assert.equal(body.capabilities.externalActions, false);
 });
 
-test("the NODUS homepage is public while the live workbench and private workspace remain separate", async () => {
+test("the Vishn AI homepage is public while the live workbench and private workspace remain separate", async () => {
   const home = await worker.fetch(new Request("https://nodus.example/"), {});
   assert.equal(home.status, 200);
   const homeHtml = await home.text();
@@ -43,9 +43,9 @@ test("the NODUS homepage is public while the live workbench and private workspac
   const customerSales=await worker.fetch(new Request("https://nodus.example/customer-sales.html"),{});
   assert.equal(customerSales.status,200);assert.match(await customerSales.text(),/Your sales operation/);
   const sales=await worker.fetch(new Request("https://nodus.example/sales.html"),{});
-  assert.equal(sales.status,200);assert.match(await sales.text(),/NODUS — Sales desk/);
+  assert.equal(sales.status,200);assert.match(await sales.text(),/Vishn AI — Sales desk/);
   const customers=await worker.fetch(new Request("https://nodus.example/customers.html"),{});
-  assert.equal(customers.status,200);assert.match(await customers.text(),/NODUS · Customer operations/);
+  assert.equal(customers.status,200);assert.match(await customers.text(),/Vishn AI · Customer operations/);
   const billing=await worker.fetch(new Request("https://nodus.example/billing.html"),{});
   assert.equal(billing.status,200);assert.match(await billing.text(),/Vishn AI — Business Operations Intelligence/);
   const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
@@ -59,7 +59,7 @@ test("the NODUS homepage is public while the live workbench and private workspac
     const response=await worker.fetch(new Request("https://nodus.example"+path),{});
     assert.equal(response.status,200,path);
     const html=await response.text();
-    assert.match(html,/NODUS — Intelligence workspace/,path);
+    assert.match(html,/Vishn AI — Intelligence workspace/,path);
     assert.match(html,/workspace\.js/,path);
     assert.doesNotMatch(html,/Vishn AI — Business Operations Intelligence|PUBLIC MICRO-WORKBENCH/,path);
   }

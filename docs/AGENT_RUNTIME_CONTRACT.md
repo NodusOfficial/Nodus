@@ -1,8 +1,8 @@
-# NODUS Supervised Sales Operations — Runtime Contract
+# Vishn AI Supervised Sales Operations — Runtime Contract
 
 ## Product contract
 
-The NODUS sales agent is a bounded, scheduled sales-operations worker designed to process one authenticated customer workspace at a time. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It maintains a workspace-scoped internal task queue and refreshes sales-operations analysis across scheduled runs. It does not assign tasks to individual employees or execute external actions.
+The Vishn AI sales agent is a bounded, scheduled sales-operations worker designed to process one authenticated customer workspace at a time. It is not a chatbot, a founder-only assistant, a dashboard, or an unbounded browser agent. It maintains a workspace-scoped internal task queue and refreshes sales-operations analysis across scheduled runs. It does not assign tasks to individual employees or execute external actions.
 
 ## Current implementation boundary
 
@@ -40,7 +40,7 @@ The runtime is not considered operationally accepted until the production AI cal
 6. **Decision loop:** load tenant policies and relevant business memory; calculate deterministic pipeline health; call the model only for bounded interpretation; customer-facing message generation is disabled; validate model output against a strict schema; attach evidence references; reject unsupported values, fabricated facts and cross-tenant references.
 7. **Action boundary:** L1 may perform explicitly allowlisted, reversible internal actions. L2 requires a customer-configured policy and limits. L3 requires a specific, unexpired grant and a per-action human approval. Unknown action types default to L3. Kill switch, spend limits, rate limits and entitlement checks apply before every execution.
 8. **Connectors:** implement provider adapters behind a common interface for CRM read/write, email and calendar. Start with read-only sync. Store OAuth tokens encrypted at rest, request least-privilege scopes, support revocation and refresh, and never expose credentials to model context or browser code.
-9. **Communications:** customer-facing message generation and outbound sending are disabled in the current release. NODUS creates internal action briefs and tasks only. A user-entered activity is not proof of provider-delivered communication. Any future messaging integration requires provider-verified delivery receipts, tenant consent and suppression state, least-privilege scopes, explicit customer policy, per-message human approval and provider-specific compliance acceptance.
+9. **Communications:** customer-facing message generation and outbound sending are disabled in the current release. Vishn AI creates internal action briefs and tasks only. A user-entered activity is not proof of provider-delivered communication. Any future messaging integration requires provider-verified delivery receipts, tenant consent and suppression state, least-privilege scopes, explicit customer policy, per-message human approval and provider-specific compliance acceptance.
 10. **Verification:** after every action, fetch the provider's authoritative state and verify the expected post-condition. A model response, HTTP 2xx, queued job or local DB write alone is not proof that the business outcome occurred. Record provider IDs and verification evidence.
 11. **Memory:** separate verified facts, assumptions, forecasts and recommendations. Store provenance, confidence, validity horizon and supersession links. Never convert model-generated text into verified fact without deterministic/source verification.
 12. **Observability:** tenant-scoped run history, traces, queue depth, latency, retries, connector health, action outcomes, approval latency, cost and alerting. Redact PII and secrets from logs. Include a tenant-visible audit trail and export/deletion controls.
@@ -102,4 +102,4 @@ A green unit test suite is necessary, not sufficient. A successful deployment is
 
 After inserting proposed internal tasks, the scheduled runtime performs an independent D1 read-after-write check in the same workspace. It retrieves the exact idempotency keys and compares every persisted row against the deterministic proposal: workspace-scoped lookup, lead ID, title, description, priority, approval flag and a valid task status. Missing, duplicate-count or mismatched rows cause the run to be persisted as `failed`; the model cannot override this result. A successful D1 batch alone is not treated as proof that the requested tasks exist.
 
-This check verifies the internal task record, not customer communication, CRM state outside NODUS, revenue impact or buyer response. Those outcomes remain unclaimed until an authoritative integration and post-condition check exist.
+This check verifies the internal task record, not customer communication, CRM state outside Vishn AI, revenue impact or buyer response. Those outcomes remain unclaimed until an authoritative integration and post-condition check exist.

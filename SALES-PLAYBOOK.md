@@ -1,8 +1,8 @@
-# NODUS — first-customer sales operating plan
+# Vishn AI — first-customer sales operating plan
 
 ## Commercial truth
 
-NODUS is currently a founder-operated sales-operations preview, not a production multi-tenant SaaS. Sell a **scoped, human-led sales-operations pilot**: pipeline review, qualification gaps, overdue follow-up analysis, prioritised next actions and a weekly intelligence brief. Do not sell autonomous company management, outbound messaging or unverified integrations. Do not accept confidential customer datasets, credentials or payment until the relevant security, access, delivery and legal controls have been reviewed.
+Vishn AI is currently a founder-operated sales-operations preview, not a production multi-tenant SaaS. Sell a **scoped, human-led sales-operations pilot**: pipeline review, qualification gaps, overdue follow-up analysis, prioritised next actions and a weekly intelligence brief. Do not sell autonomous company management, outbound messaging or unverified integrations. Do not accept confidential customer datasets, credentials or payment until the relevant security, access, delivery and legal controls have been reviewed.
 
 ## Initial customer profile
 
@@ -13,7 +13,7 @@ Do not assume an industry. Qualify businesses that can name:
 - source evidence that can be shared safely;
 - a repeatable need that would justify ongoing service.
 
-Disqualify vague curiosity, one-off problems with no measurable value, buyers without authority, and requests requiring integrations or guarantees NODUS has not verified.
+Disqualify vague curiosity, one-off problems with no measurable value, buyers without authority, and requests requiring integrations or guarantees Vishn AI has not verified.
 
 ## Inbound qualification
 

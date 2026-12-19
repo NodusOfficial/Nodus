@@ -1,6 +1,6 @@
 import { isCustomerActivityType } from "./activity-evidence.js";
 
-// NODUS Commercial Intelligence — deterministic portfolio diagnosis.
+// Vishn AI Commercial Intelligence — deterministic portfolio diagnosis.
 // Scores operational exposure from tenant-provided evidence. It does not predict revenue,
 // infer conversion probability, or treat missing data as a negative customer signal.
 const ACTIVE = new Set(["new","qualified","contacted","pilot","proposal","negotiation"]);

@@ -1,4 +1,4 @@
-# NODUS — 90-day go-to-market operating plan
+# Vishn AI — 90-day go-to-market operating plan
 
 **Status:** Working commercial plan, 12 December 2026  
 **Offer status:** Founder-operated, scoped sales-operations pilot  
@@ -8,7 +8,7 @@ This is an execution plan, not a revenue forecast. No demand, conversion rate, c
 
 ## 1. Positioning
 
-NODUS is a Revenue Operations Intelligence System. It connects leads, opportunities, activities and commercial outcomes so a business can see what deserves attention, why it matters and what should happen next.
+Vishn AI is a Revenue Operations Intelligence System. It connects leads, opportunities, activities and commercial outcomes so a business can see what deserves attention, why it matters and what should happen next.
 
 **Commercial promise:** Make pipeline risk, ownership gaps and overdue follow-through visible; turn verified findings into prioritised internal work.
 
@@ -70,9 +70,9 @@ Price only after scope, delivery effort, buyer value and support capacity are un
 Use website-led inbound and permission-based distribution. Do not buy lists, scrape personal contact details, mass-message prospects or manufacture urgency.
 
 ### Conversion path
-1. Visitor reaches the NODUS homepage.
+1. Visitor reaches the Vishn AI homepage.
 2. Visitor runs the free browser-local pipeline assessment or submits a commercial brief.
-3. NODUS reviews the enquiry and checks fit.
+3. Vishn AI reviews the enquiry and checks fit.
 4. A discovery conversation identifies one measurable problem.
 5. Buyer receives a written pilot scope, exclusions, baseline and acceptance criteria.
 6. An authorised adult/operator confirms the commercial arrangement and payment outside the website.
@@ -88,7 +88,7 @@ Use website-led inbound and permission-based distribution. Do not buy lists, scr
 
 ## 5. Website conversion requirements
 
-The public site must state who NODUS serves, which problem it addresses, what works now versus future integrations, that sample data is illustrative, what the free assessment does, how a pilot works, its exclusions, how access is granted, how customer data is handled and how to make contact.
+The public site must state who Vishn AI serves, which problem it addresses, what works now versus future integrations, that sample data is illustrative, what the free assessment does, how a pilot works, its exclusions, how access is granted, how customer data is handled and how to make contact.
 
 Do not present synthetic metrics as customer results. Do not publish testimonials, logos, customer names or ROI figures without permission and evidence.
 
@@ -180,7 +180,7 @@ Every metric needs a definition, source and reporting period. Never combine synt
 
 ## 11. Immediate actions
 
-1. An authorised operator sets a strong NODUS_ADMIN_TOKEN as a Cloudflare Pages production secret. Never put it in GitHub, HTML, chat messages or browser storage.
+1. An authorised operator sets a strong Vishn AI_ADMIN_TOKEN as a Cloudflare Pages production secret. Never put it in GitHub, HTML, chat messages or browser storage.
 2. Verify /api/health reports founder operations and agent planning as configured.
 3. Run invitation, login, suspension, export and two-tenant isolation acceptance tests.
 4. Run one synthetic demonstration from CSV import to verified internal tasks and review.

@@ -1,4 +1,4 @@
-// NODUS workspace sales operations — deterministic validation, metrics and reporting.
+// Vishn AI workspace sales operations — deterministic validation, metrics and reporting.
 // Pure functions only: no I/O, no clocks (timestamps are injected), no Cloudflare APIs.
 // Tenant identity is never an input here; callers pass rows already scoped to a workspace.
 

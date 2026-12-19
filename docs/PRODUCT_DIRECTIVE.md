@@ -1,21 +1,21 @@
-# NODUS Product Directive
+# Vishn AI Product Directive
 
 **Effective:** 15 December 2026  
 **Product:** Business Intelligence, Execution & Assurance Infrastructure
 
 ## Product definition
 
-NODUS maintains a verified picture of business reality and drives business-critical commitments toward completion. A commitment is an obligation or expected outcome whose failure has material business consequences: opportunity follow-up, proposal delivery, renewal, invoice collection, project milestone, service obligation or contractual requirement. The unified product combines business intelligence and supervised execution with the Aurelis governance and assurance control plane: organisation-scoped identity, policy evaluation, autonomy boundaries, evidence references and auditability. Its intended operating loop is observe → understand → decide → govern → execute → verify → learn. Each capability must be implemented and tested before it is represented as available.
+Vishn AI maintains a verified picture of business reality and drives business-critical commitments toward completion. A commitment is an obligation or expected outcome whose failure has material business consequences: opportunity follow-up, proposal delivery, renewal, invoice collection, project milestone, service obligation or contractual requirement. The unified product combines business intelligence and supervised execution with the Aurelis governance and assurance control plane: organisation-scoped identity, policy evaluation, autonomy boundaries, evidence references and auditability. Its intended operating loop is observe → understand → decide → govern → execute → verify → learn. Each capability must be implemented and tested before it is represented as available.
 
-NODUS is not sold as a chatbot, CRM, generic agent framework or dashboard. The customer buys operational continuity: fewer consequential commitments forgotten, earlier visibility into risk, clearer ownership, evidence-backed priorities and verified outcomes.
+Vishn AI is not sold as a chatbot, CRM, generic agent framework or dashboard. The customer buys operational continuity: fewer consequential commitments forgotten, earlier visibility into risk, clearer ownership, evidence-backed priorities and verified outcomes.
 
 ## Initial commercial focus
 
-The first target is a B2B agency or managed-service provider managing recurring client relationships and multiple concurrent deliverables. Its buyer is the founder, operations lead or delivery lead who owns client retention and execution quality. The paid problem is fragmented accountability across proposals, renewals, client promises, project milestones and follow-through. NODUS should expose revenue- and trust-critical commitments before they are missed, show the evidence and owner, and move approved internal work toward a verified outcome. This is the initial wedge, not a claim that every agency or enterprise workflow is already supported.
+The first target is a B2B agency or managed-service provider managing recurring client relationships and multiple concurrent deliverables. Its buyer is the founder, operations lead or delivery lead who owns client retention and execution quality. The paid problem is fragmented accountability across proposals, renewals, client promises, project milestones and follow-through. Vishn AI should expose revenue- and trust-critical commitments before they are missed, show the evidence and owner, and move approved internal work toward a verified outcome. This is the initial wedge, not a claim that every agency or enterprise workflow is already supported.
 
 ## Aurelis governance and assurance
 
-Aurelis is an integrated NODUS subsystem, not a second product. It evaluates action proposals through organisation-scoped policies and L1/L2/L3 autonomy tiers, records policy decisions and audit events, and preserves evidence references. Policy assessment is separate from execution. An L1 internal task can be created only after explicit owner/admin approval and a fresh policy check. Unknown actions remain L3; external actions remain non-executable until an authorised connector, approval state machine, provider receipt and post-condition verifier are implemented and tested.
+Aurelis is an integrated Vishn AI subsystem, not a second product. It evaluates action proposals through organisation-scoped policies and L1/L2/L3 autonomy tiers, records policy decisions and audit events, and preserves evidence references. Policy assessment is separate from execution. An L1 internal task can be created only after explicit owner/admin approval and a fresh policy check. Unknown actions remain L3; external actions remain non-executable until an authorised connector, approval state machine, provider receipt and post-condition verifier are implemented and tested.
 
 See [AURELIS_CONTROL_PLANE.md](./AURELIS_CONTROL_PLANE.md) for the integrated control-plane implementation and its release boundary.
 
@@ -34,7 +34,7 @@ If the workspace cannot answer a question from current evidence, it must say **u
 
 ## Event-driven intelligence and operational assets
 
-NODUS is not a prompt-to-answer system. User prompts are one input source alongside business records, events, evidence, connected communications and scheduled analysis. The organization's persisted business state is authoritative.
+Vishn AI is not a prompt-to-answer system. User prompts are one input source alongside business records, events, evidence, connected communications and scheduled analysis. The organization's persisted business state is authoritative.
 
 The processing path is:
 
@@ -49,7 +49,7 @@ The current MVP persists five organization-scoped assets in `public.operational_
 - Outcome Ledger
 - Operational Memory
 
-The current deterministic cycle assigns Memory, Opportunity, Risk, Recommendation and Verification workers. User statements remain unassessed unless corroborated by source records. Asset confidence remains null when there is no defensible confidence basis. See `docs/NODUS_INTELLIGENCE_ARCHITECTURE.md` for the implemented boundary and acceptance tests.
+The current deterministic cycle assigns Memory, Opportunity, Risk, Recommendation and Verification workers. User statements remain unassessed unless corroborated by source records. Asset confidence remains null when there is no defensible confidence basis. See `docs/Vishn AI_INTELLIGENCE_ARCHITECTURE.md` for the implemented boundary and acceptance tests.
 
 ## Product acceptance rule
 
@@ -98,7 +98,7 @@ Transitions must be explicit and auditable. Completion records an outcome. Verif
 Every material belief must expose:
 
 - What is claimed.
-- Why NODUS believes it.
+- Why Vishn AI believes it.
 - Supporting evidence and source.
 - Contradicting evidence.
 - When the evidence was observed.
@@ -145,7 +145,7 @@ Internal recommendations may be created from evidence. External actions—messag
 
 ## First-version scope
 
-Prioritize the vertical that can produce a measurable customer outcome with the existing NODUS foundation: revenue-related commitments and sales follow-through. Expand to project, service, invoice and contractual commitments only after the same capture, evidence, execution and verification guarantees exist.
+Prioritize the vertical that can produce a measurable customer outcome with the existing Vishn AI foundation: revenue-related commitments and sales follow-through. Expand to project, service, invoice and contractual commitments only after the same capture, evidence, execution and verification guarantees exist.
 
 Do not claim email, CRM, meeting, calendar or document ingestion until each connector is implemented, authorized, tested and visible as a source in the ledger.
 
@@ -166,4 +166,4 @@ A first-version release is not accepted until:
 
 ## Commercial test
 
-A buyer pays when NODUS measurably reduces missed commitments, shortens time-to-action, improves follow-through, or makes material revenue/operational exposure visible early enough to act. A feature without a credible path to one of these outcomes does not ship.
+A buyer pays when Vishn AI measurably reduces missed commitments, shortens time-to-action, improves follow-through, or makes material revenue/operational exposure visible early enough to act. A feature without a credible path to one of these outcomes does not ship.

@@ -62,20 +62,20 @@ export function buildCentralIntelligenceReview({
   const rejectedCount = verification.rejected.length;
 
   let status = "review_ready";
-  let executiveSummary = "NODUS completed the operating review. No recommendation passed independent verification.";
+  let executiveSummary = "Vishn AI completed the operating review. No recommendation passed independent verification.";
   if (leads.length === 0) {
     status = "insufficient_data";
-    executiveSummary = "No opportunities are recorded in this workspace. Import or add authorised pipeline records before NODUS can identify revenue-operation priorities.";
+    executiveSummary = "No opportunities are recorded in this workspace. Import or add authorised pipeline records before Vishn AI can identify revenue-operation priorities.";
   } else if (verifiedCount > 0) {
-    executiveSummary = "NODUS reviewed " + activeCount + " active opportunities and independently verified " +
+    executiveSummary = "Vishn AI reviewed " + activeCount + " active opportunities and independently verified " +
       verifiedCount + " operational recommendation(s). Highest priority: " + verification.verified[0].title +
       ". Review the source evidence before approving an internal task.";
   } else if (sales.proposals.length > 0) {
     status = "no_verified_actions";
-    executiveSummary = "NODUS identified " + sales.proposals.length +
+    executiveSummary = "Vishn AI identified " + sales.proposals.length +
       " candidate issue(s), but none passed independent verification. No action was promoted.";
   } else {
-    executiveSummary = "NODUS reviewed " + activeCount +
+    executiveSummary = "Vishn AI reviewed " + activeCount +
       " active opportunities. No operational exception met the current deterministic rules.";
   }
 

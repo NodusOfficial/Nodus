@@ -23,7 +23,7 @@ if(guestForm){
  const section=(parent,title,items)=>{const box=node("section","guest-result-section");box.append(node("h3",null,title));const ul=node("ul");for(const item of items)ul.append(node("li",null,item));box.append(ul);parent.append(box)};
  guestForm.addEventListener("submit",async event=>{
   event.preventDefault();const request=objective.value.trim();if(!request)return;
-  const submit=guestForm.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="NODUS is preparing the asset…"}
+  const submit=guestForm.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="Vishn AI is preparing the asset…"}
   result.hidden=false;result.replaceChildren(node("p","guest-result-lede","Creating a temporary, evidence-constrained operational asset…"));
   const selected=kind.value,renewal=selected==="renewals"||(selected==="auto"&&/renew|contract end|subscription/i.test(request));
   const type=renewal?"customer_renewal_management":selected==="proposals"?"proposal_follow_through":selected==="delivery"?"delivery_commitment_management":selected==="operations"?"operational_process":"business_work_assessment";
@@ -33,11 +33,11 @@ if(guestForm){
   try{
    const response=await fetch("/api/guest/renewal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({objective:request,context:context.value.trim(),asset_type:type})});
    let data={};try{data=await response.json()}catch{}
-   if(!response.ok||!data.ok||!data.asset)throw new Error(data.error||"NODUS could not create the temporary asset. No result was saved.");
+   if(!response.ok||!data.ok||!data.asset)throw new Error(data.error||"Vishn AI could not create the temporary asset. No result was saved.");
    const asset=data.asset;asset.localAttachments={files:attached.map(x=>x.name),rows:uploadedRows,notes:sourceNotes};asset.guestSessionExpiresAt=data.session_expires_at;asset.retention="Server-side guest session expires after two hours. Local attachments remain in this browser only and are not uploaded.";
    window.__nodusGuestDraft=asset;window.__nodusGuestSessionToken=data.session_token;
    const interpretation=asset.interpretation||{};
-   result.replaceChildren();result.append(node("div","guest-result-header","NODUS / INITIAL OPERATIONAL ASSET"),node("h2",null,asset.type==="customer_renewal_management"?"Customer Renewal Management":"Operational Work Assessment"),node("p","guest-result-lede",interpretation.problem_summary||"A structured starting point based on your reported problem. No business facts have been independently verified."));
+   result.replaceChildren();result.append(node("div","guest-result-header","Vishn AI / INITIAL OPERATIONAL ASSET"),node("h2",null,asset.type==="customer_renewal_management"?"Customer Renewal Management":"Operational Work Assessment"),node("p","guest-result-lede",interpretation.problem_summary||"A structured starting point based on your reported problem. No business facts have been independently verified."));
    const state=node("div","guest-asset-state");state.append(node("span",null,asset.verificationStatus.toUpperCase()),node("span",null,"VERSION "+asset.version),node("span",null,interpretation.mode==="workers_ai"?"AI INTERPRETATION":"DETERMINISTIC FALLBACK"),node("span",null,"EXPIRES "+new Date(data.session_expires_at).toLocaleTimeString()));result.append(state);
    section(result,"What has been established",["Reported by you: "+request,...(context.value.trim()?["Additional context supplied: "+context.value.trim()]:[]),...(attached.length?["Files read locally, not uploaded: "+attached.map(x=>x.name).join(", ")]:["No source records attached."])]);
    section(result,"What remains unknown",interpretation.missing_information?.length?interpretation.missing_information:["Customer identities and account ownership","Authoritative source records","Owners, deadlines and existing commitments","Business value and actual outcomes"]);
@@ -48,7 +48,7 @@ if(guestForm){
    result.append(node("p","guest-result-boundary","No customer account or private integration was accessed. No message was sent. No external record was changed. The server stores this temporary asset for up to two hours; attached files remain in this browser and are not uploaded."));
    const actions=node("div","guest-result-actions");const exportButton=node("button","button button-gold button-large","Export draft ↓");exportButton.type="button";exportButton.addEventListener("click",()=>{const blob=new Blob([JSON.stringify(asset,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=node("a");link.href=url;link.download="nodus-"+asset.type+"-draft.json";link.click();URL.revokeObjectURL(url)});actions.append(exportButton);const access=node("a","button button-secondary","Request secure workspace access ↗");access.href="/signup";actions.append(access);const revise=node("button","button button-secondary","Revise request");revise.type="button";revise.addEventListener("click",()=>{objective.focus();result.scrollIntoView({behavior:"smooth",block:"start"})});actions.append(revise);result.append(actions);result.scrollIntoView({behavior:"smooth",block:"start"});
   }catch(error){result.replaceChildren(node("p","guest-result-boundary",error.message+" Your input remains in this browser. Try again later."))}
-  finally{if(submit){submit.disabled=false;submit.textContent="Use Nodus ↗"}}
+  finally{if(submit){submit.disabled=false;submit.textContent="Use Vishn ↗"}}
  });
 }
 })();

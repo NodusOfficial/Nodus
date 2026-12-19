@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runNodusOperatingCycle, nodusWorkstreamRegistry } from "../engine/specialist-agents.js";
+import { runVishnOperatingCycle, nodusWorkstreamRegistry } from "../engine/specialist-agents.js";
 
 function fullEvidence() {
   return {
@@ -16,10 +16,10 @@ function fullEvidence() {
   };
 }
 
-test("NODUS operating cycle is model-free and returns source-linked specialist work products",async()=>{
+test("Vishn AI operating cycle is model-free and returns source-linked specialist work products",async()=>{
  let aiCalls=0;
  const input=fullEvidence();
- const result=await runNodusOperatingCycle({AI:{async run(){aiCalls++;throw new Error("must not call a model");}},workspaceId:"workspace-a",objective:"Improve revenue operations",...input,businessProfile:{company:"Northstar",industry:"Wholesale"},now:"2026-12-14T00:00:00.000Z"});
+ const result=await runVishnOperatingCycle({AI:{async run(){aiCalls++;throw new Error("must not call a model");}},workspaceId:"workspace-a",objective:"Improve revenue operations",...input,businessProfile:{company:"Northstar",industry:"Wholesale"},now:"2026-12-14T00:00:00.000Z"});
  assert.equal(aiCalls,0);
  assert.equal(nodusWorkstreamRegistry.length,4);
  assert.equal(result.job_status,"completed");
@@ -36,7 +36,7 @@ test("NODUS operating cycle is model-free and returns source-linked specialist w
 
 test("only pipeline diagnostics run when no verified actions or continuity signals exist",async()=>{
  let aiCalls=0;
- const result=await runNodusOperatingCycle({
+ const result=await runVishnOperatingCycle({
   AI:{async run(){aiCalls++;}},workspaceId:"workspace-a",objective:"Check pipeline integrity",
   leads:[{id:"lead-a",name:"Buyer A",stage:"qualified"}],activities:[],outcomes:[],
   deterministicReview:{proposals:[]},now:"2026-12-14T00:00:00.000Z"
@@ -50,7 +50,7 @@ test("only pipeline diagnostics run when no verified actions or continuity signa
 });
 
 test("cross-tenant proposal identifiers cannot produce assets or source references",async()=>{
- const result=await runNodusOperatingCycle({
+ const result=await runVishnOperatingCycle({
   workspaceId:"workspace-a",objective:"Review pipeline",
   leads:[{id:"lead-a",name:"Buyer A",stage:"proposal"}],
   deterministicReview:{proposals:[{lead_id:"other-tenant-lead",reason:"overdue_follow_up",title:"Unsupported"}]},
@@ -62,7 +62,7 @@ test("cross-tenant proposal identifiers cannot produce assets or source referenc
 
 test("no pipeline records returns an explicit insufficient-data result without model calls",async()=>{
  let calls=0;
- const result=await runNodusOperatingCycle({AI:{async run(){calls++;}},workspaceId:"workspace-a",objective:"Review",leads:[]});
+ const result=await runVishnOperatingCycle({AI:{async run(){calls++;}},workspaceId:"workspace-a",objective:"Review",leads:[]});
  assert.equal(calls,0);
  assert.equal(result.job_status,"completed");
  assert.equal(result.readiness,"insufficient_data");
@@ -72,7 +72,7 @@ test("no pipeline records returns an explicit insufficient-data result without m
 });
 
 test("customer continuity briefs use recorded activity and never generate outreach copy",async()=>{
- const result=await runNodusOperatingCycle({
+ const result=await runVishnOperatingCycle({
   workspaceId:"workspace-a",objective:"Review customer continuity",
   leads:[{id:"lead-a",company:"Northstar",stage:"qualified",next_action:"Confirm revised quantity"}],
   activities:[{lead_id:"lead-a",activity_type:"call",body:"Buyer requested a revised quantity.",created_at:"2026-12-12T10:00:00.000Z"}],
@@ -85,7 +85,7 @@ test("customer continuity briefs use recorded activity and never generate outrea
 });
 
 test("revenue review compiles a deterministic memo from recorded outcomes",async()=>{
- const result=await runNodusOperatingCycle({
+ const result=await runVishnOperatingCycle({
   workspaceId:"workspace-a",objective:"Review recorded revenue outcomes",
   leads:[{id:"lead-a",company:"A"},{id:"lead-b",company:"B"}],
   outcomes:[

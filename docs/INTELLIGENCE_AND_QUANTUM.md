@@ -1,4 +1,4 @@
-# NODUS decision intelligence and quantum-compute boundary
+# Vishn AI decision intelligence and quantum-compute boundary
 
 ## Implemented in source
 

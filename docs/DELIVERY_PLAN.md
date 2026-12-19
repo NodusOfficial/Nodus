@@ -1,10 +1,10 @@
-# NODUS — Build and Release State
+# Vishn AI — Build and Release State
 
 ## Product definition
 
-NODUS is a Business Operating Intelligence System. It observes business signals, maintains memory, infers opportunities and risks, verifies findings, ranks actions and learns from recorded outcomes.
+Vishn AI is a Business Operating Intelligence System. It observes business signals, maintains memory, infers opportunities and risks, verifies findings, ranks actions and learns from recorded outcomes.
 
-NODUS is not a chatbot, CRM, project manager or generic collection of agents. Those are implementation details, not the product.
+Vishn AI is not a chatbot, CRM, project manager or generic collection of agents. Those are implementation details, not the product.
 
 ## Implemented product surface
 
@@ -30,7 +30,7 @@ Migrations are maintained in `database/migrations`. Tenant-owned tables use `org
 
 ## Access and commercial operation
 
-Evaluation workspaces have limited manual operating capacity. Private access is approved and activated by the NODUS operator. The activation code is a server-side secret. No public fixed-price checkout or payment-provider integration is part of this access model.
+Evaluation workspaces have limited manual operating capacity. Private access is approved and activated by the Vishn AI operator. The activation code is a server-side secret. No public fixed-price checkout or payment-provider integration is part of this access model.
 
 ## Release gates
 

@@ -1,12 +1,12 @@
-# NODUS — commercial product and release contract
+# Vishn AI — commercial product and release contract
 
 **Status:** Product scope and implementation acceptance contract  
-**Product:** NODUS Business Execution & Assurance System  
+**Product:** Vishn AI Business Execution & Assurance System  
 **Initial market:** B2B agencies and managed-service providers
 
-## 1. What NODUS sells
+## 1. What Vishn AI sells
 
-NODUS sells operational continuity for businesses with recurring client obligations and valuable work in flight.
+Vishn AI sells operational continuity for businesses with recurring client obligations and valuable work in flight.
 
 It gives an owner or operations lead a reliable, evidence-linked view of:
 - What the business has promised clients.
@@ -51,11 +51,11 @@ The buyer is not paying for another place to store tasks. The buyer is paying to
 | Layer | Customer-facing job | Existing foundation |
 |---|---|---|
 | Business Reality | Clients, opportunities, projects, commitments, risks and outcomes | Supabase workspace data model and commitment lifecycle |
-| NODUS Intelligence | Deterministic prioritisation, business memory, operational assets and briefings | Intelligence cycle, evidence-linked assets, operational briefings |
+| Vishn AI Intelligence | Deterministic prioritisation, business memory, operational assets and briefings | Intelligence cycle, evidence-linked assets, operational briefings |
 | Execution | Internal work queue, proposals, approval and outcome capture | Tasks, recommendation outcomes and bounded L1 executor |
 | Control & Assurance | Identity, policy, autonomy limits, action assessment and audit history | Former Aurelis control plane and /control workspace |
 
-Control & Assurance is a subsystem of NODUS. Do not market, navigate or bill it as a second product.
+Control & Assurance is a subsystem of Vishn AI. Do not market, navigate or bill it as a second product.
 
 ## 5. Authority and execution policy
 
@@ -87,7 +87,7 @@ Measure these from customer records, with a stated period and denominator:
 - **Owner coverage:** open commitments with an accountable owner / all open commitments.
 - **Next-action coverage:** open commitments with a recorded next action / all open commitments.
 - **Evidence coverage:** material commitments with at least one attributable evidence record / all material commitments.
-- **Time to detect:** elapsed time between a qualifying source event and NODUS surfacing the corresponding exception.
+- **Time to detect:** elapsed time between a qualifying source event and Vishn AI surfacing the corresponding exception.
 - **Time to resolve:** elapsed time from exception creation to a recorded and verified resolution.
 - **Verified outcome rate:** commitments verified in the period / commitments completed in the period.
 
@@ -99,7 +99,7 @@ Run a bounded, operator-assisted pilot with one team and one agreed workflow. St
 
 A pilot is successful only if:
 1. The customer can identify a real recurring failure mode.
-2. NODUS detects it from supplied records with traceable evidence.
+2. Vishn AI detects it from supplied records with traceable evidence.
 3. The responsible person uses the queue to advance work.
 4. Outcomes are recorded and verified under the agreed rules.
 5. The buyer confirms that the measured improvement is worth paying to retain.
@@ -146,4 +146,4 @@ Do not delete or migrate the legacy D1 data path until parity, export, rollback 
 - [ ] A real pilot measures baseline and post-activation outcomes.
 - [ ] At least one customer pays and chooses to continue based on delivered value.
 
-A passing unit-test suite, a successful deployment or an applied migration is necessary evidence, but none alone makes NODUS ready to sell.
+A passing unit-test suite, a successful deployment or an applied migration is necessary evidence, but none alone makes Vishn AI ready to sell.

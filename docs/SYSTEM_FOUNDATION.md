@@ -1,11 +1,11 @@
-# NODUS system foundation
+# Vishn AI system foundation
 
 **Last reviewed:** 6 December 2026  
 **Status:** Engineering reference for the current repository
 
 ## Product foundation
 
-NODUS is built around a single operating principle: business decisions should be grounded in shared context, evidence and explicit authority. It is not a chatbot with unrestricted tools, a CRM clone or a collection of disconnected dashboards.
+Vishn AI is built around a single operating principle: business decisions should be grounded in shared context, evidence and explicit authority. It is not a chatbot with unrestricted tools, a CRM clone or a collection of disconnected dashboards.
 
 The current product slice is sales and business operations. The wider product direction includes customer delivery, internal workflows, planning and reporting, but each domain must be implemented and accepted independently.
 

@@ -1,4 +1,4 @@
-// NODUS unified engine — typed persistent business memory.
+// Vishn AI unified engine — typed persistent business memory.
 // Kinds: fact (verified, sourced), assumption (unverified belief), forecast (projection),
 // recommendation (advice incl. all AI output). Every entry carries source_kind, source_ref,
 // confidence and timestamps. No-fabrication rules are enforced in code, not by prompt.

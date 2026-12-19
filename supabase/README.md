@@ -1,6 +1,6 @@
-# NODUS Supabase deployment
+# Vishn AI Supabase deployment
 
-This additive migration extends the existing NODUS Supabase foundation. It expects the existing organization, membership, client, project, task, opportunity, event, recommendation, evidence, feed, orchestration and agent tables, plus `private.is_org_member(uuid)`.
+This additive migration extends the existing Vishn AI Supabase foundation. It expects the existing organization, membership, client, project, task, opportunity, event, recommendation, evidence, feed, orchestration and agent tables, plus `private.is_org_member(uuid)`.
 
 ## Database
 
@@ -35,7 +35,7 @@ Set these Edge Function secrets in Supabase:
 - `PAYPAL_PLAN_GROWTH_ID` — PayPal plan configured at USD 299/month
 - `PAYPAL_WEBHOOK_ID`
 - `PAYPAL_MODE` — `sandbox` or `live`
-- `NODUS_APP_URL` — `https://nodus-official.pages.dev`
+- `Vishn AI_APP_URL` — `https://nodus-official.pages.dev`
 
 Configure the PayPal webhook URL as:
 
