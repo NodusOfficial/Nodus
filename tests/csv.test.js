@@ -24,6 +24,7 @@ test("rejects duplicate and empty headers",()=>{
 
 test("rejects malformed quoted fields and inconsistent column counts",()=>{
   assert.throws(()=>parseCsvRecords('id,name\n1,"Acme'),/unclosed quoted field/);
+  assert.throws(()=>parseCsvRecords('id,name\n1,Ac"me'),/Unexpected quote/);
   assert.throws(()=>parseCsvRecords("id,name\n1,Acme,extra"),/expected 2/);
 });
 
