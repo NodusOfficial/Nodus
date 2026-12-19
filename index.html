@@ -1,91 +1,126 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f1e8">
-<title>NODUS — Business Intelligence &amp; Execution</title>
-<meta name="description" content="NODUS turns business context into structured operational assets, evidence-led decisions and controlled execution. Start with a real business problem.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>NODUS — Intelligence for work that matters</title>
+<meta name="description" content="Give NODUS a real business problem. It reads supplied evidence, builds an operational view and coordinates bounded specialist analysis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/micro-work.css"><script defer src="/micro-work.js"></script>
+<link rel="stylesheet" href="/micro-work.css">
+<script defer src="/micro-work.js"></script>
 </head>
-<body id="top">
-<header class="site-header"><div class="wrap nav">
-<a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
-<nav aria-label="Main navigation"><a href="#system">The system</a><a href="#method">Method</a><a href="/research.html">Research</a><a href="/trust">Trust</a><a href="/work">Full workbench</a></nav>
-<a class="nav-cta" href="#work">Use NODUS <span>↗</span></a>
-<button class="mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-nav">Menu</button>
-</div><nav class="mobile-nav" id="mobile-nav" data-mobile-menu hidden><a href="#system">The system</a><a href="#method">Method</a><a href="/research.html">Research</a><a href="/trust">Trust</a></nav></header>
+<body class="home-page" id="top">
+<a class="skip-link" href="#work">Skip to the workbench</a>
+<header class="site-header">
+ <div class="wrap nav">
+  <a class="brand" href="/" aria-label="NODUS home"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a href="#system">System</a><a href="#method">Method</a><a href="#boundaries">Boundaries</a></nav>
+  <a class="nav-cta" href="/work">Open intelligence <span>↗</span></a>
+  <button class="mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+ </div>
+ <nav class="mobile-menu" id="mobile-menu" data-mobile-menu hidden><a href="#system">System</a><a href="#method">Method</a><a href="#boundaries">Boundaries</a><a href="/work">Open intelligence</a></nav>
+</header>
 <main>
-<section class="hero"><div class="wrap hero-inner">
-<div class="eyebrow"><span class="status-dot"></span> BUSINESS OPERATING INTELLIGENCE / BUSINESS REALITY &amp; EXECUTION SYSTEM</div>
-<h1>Intelligence that turns<br><em>understanding into real work.</em></h1>
-<p class="hero-copy">NODUS understands business context, develops maintained operational assets, coordinates specialised work and improves through evidence and observed outcomes.</p>
-<div class="hero-meta"><span>REAL BUSINESS INPUT</span><span>STRUCTURED ASSETS</span><span>EVIDENCE BEFORE ASSERTION</span><span>CONTROLLED EXECUTION</span></div>
-</div></section>
-<section class="work-section" id="work"><div class="wrap work-layout">
-<div class="work-intro"><div class="eyebrow">01 / PUT IT TO WORK</div><h2>Start with the<br>work itself.</h2><p>Describe a real business problem. NODUS will create a structured operational asset, identify missing information and show what should happen next.</p>
-<div class="principle"><b>What makes this different</b><p>The output is stored as a versioned asset. It can be corrected and supported with evidence. A generated answer is not treated as proof.</p></div>
-</div>
-<form class="work-form" data-micro-form>
-<div class="form-heading"><span>NEW OPERATION</span><span data-run-state>READY</span></div>
-<label for="asset-type">Work type</label>
-<select id="asset-type" name="asset_type">
-<option value="business_work_assessment">Business work assessment</option>
-<option value="customer_renewal_management">Customer renewal management</option>
-<option value="proposal_follow_through">Proposal follow-through</option>
-<option value="delivery_commitment_management">Delivery commitment management</option>
-<option value="operational_process">Operational process</option>
-</select>
-<label for="objective">What needs to change?</label>
-<textarea id="objective" name="objective" maxlength="2400" required placeholder="Describe the business problem, the outcome you need and what is currently getting in the way."></textarea>
-<div class="field-meta"><span>Use ordinary language. No prompt formula required.</span><span data-objective-count>0 / 2,400</span></div>
-<label for="context">Additional context <span class="optional">OPTIONAL</span></label>
-<textarea id="context" name="context" class="short-field" maxlength="1200" placeholder="Team, process, constraints or known details. Avoid confidential personal data."></textarea>
-<div class="evidence-fields">
-<div class="subheading">SOURCE MATERIAL <span class="optional">OPTIONAL</span></div>
-<label for="evidence-title">Source title</label>
-<input id="evidence-title" name="evidence_title" maxlength="160" placeholder="e.g. Renewal policy excerpt">
-<label for="evidence-content">Relevant source text</label>
-<textarea id="evidence-content" name="evidence_content" class="short-field" maxlength="8000" placeholder="Paste a relevant excerpt. It will be recorded as reported evidence, not verified truth."></textarea>
-</div>
-<button class="primary-button" type="submit" data-micro-submit>Build the operational asset <span>↗</span></button>
-<p class="privacy-note">No account required. Guest assets are isolated, retained for up to two hours and automatically expire. Do not submit passwords, sensitive personal data or confidential customer records.</p>
-</form>
-</div></section>
-<section class="result-section"><div class="wrap">
-<div class="result-heading"><div><div class="eyebrow">02 / THE WORK PRODUCT</div><h2>Operational state, not a chat transcript.</h2></div><span class="result-state" data-result-state>NO ASSET YET</span></div>
-<div class="result-empty" data-micro-empty><span class="empty-mark">N</span><h3>The work appears here.</h3><p>After NODUS completes the analysis and confirms that the asset was stored, you will see its current version, evidence gaps, proposed operations and review status.</p></div>
-<div class="asset-result" data-micro-result hidden aria-live="polite"></div>
-<form class="refine-form" data-refine-form hidden>
-<div class="form-heading"><span>03 / REFINE THE ASSET</span><span>VERSIONED CHANGES</span></div>
-<label for="correction-context">Correct or add context <span class="optional">OPTIONAL</span></label>
-<textarea id="correction-context" name="correction_context" class="short-field" maxlength="1200" placeholder="Add a correction or clarify the operating context."></textarea>
-<label for="update-evidence-title">New evidence title <span class="optional">OPTIONAL</span></label>
-<input id="update-evidence-title" name="update_evidence_title" maxlength="160" placeholder="Name the source">
-<label for="update-evidence-content">New evidence text <span class="optional">OPTIONAL</span></label>
-<textarea id="update-evidence-content" name="update_evidence_content" class="short-field" maxlength="8000" placeholder="Paste a source excerpt. It will remain labelled as reported."></textarea>
-<button class="secondary-button" type="submit" data-refine-submit>Save a new asset version</button>
-<p class="privacy-note">Changes are stored against this guest asset. The version increases only after the database confirms the update.</p>
-</form>
-</div></section>
-<section class="work-section" id="system"><div class="wrap boundary-grid" style="grid-template-columns:.8fr 1.2fr">
-<div><div class="eyebrow">04 / ONE OPERATING SYSTEM</div><h2>From scattered context<br>to accountable work.</h2></div>
-<div class="boundary-copy"><p>Business information becomes useful when relationships, obligations, evidence and ownership can be understood together. A central coordinator turns evidence-backed priorities into bounded specialist work and checks the resulting asset before delivery.</p><p>Commitments, customers, opportunities, risks and operating plans belong to one connected business picture—not separate tools with separate truths.</p></div>
-</div></section>
-<section class="result-section" id="method"><div class="wrap">
-<div class="eyebrow">05 / THE OPERATING METHOD</div><div class="result-heading"><h2>An operating loop.<br>Not a prompt trick.</h2><span class="result-state">OBSERVE → VERIFY</span></div>
-<div class="asset-result">
-<div class="asset-block"><h4>01 / OBSERVE</h4><p>Read authorised business information, events and source material.</p></div>
-<div class="asset-block"><h4>02 / UNDERSTAND</h4><p>Resolve the objective, identify relevant context and keep uncertainty visible.</p></div>
-<div class="asset-block"><h4>03 / COORDINATE</h4><p>Assign specialist work with explicit inputs, dependencies and permissions.</p></div>
-<div class="asset-block"><h4>04 / DELIVER</h4><p>Create a maintained operational asset, report or proposed action.</p></div>
-<div class="asset-block"><h4>05 / VERIFY AND LEARN</h4><p>Check evidence, record corrections and compare recommendations with observed outcomes.</p></div>
-</div></div></section>
-<section class="boundary-section"><div class="wrap boundary-grid">
-<div><div class="eyebrow">06 / ENGINEERING STANDARD</div><h2>Ambition without<br>fiction.</h2></div>
-<div class="boundary-copy"><p>NODUS owns its orchestration, asset contracts, evidence rules, permissions and operational state. Foundation models are replaceable inference components, not proof that NODUS trained its own foundation model.</p><p>Evidence and permissions are checked before delivery. A proposed operation is not an executed operation. An email is not proof of renewal. Persistent monitoring, business integrations and external execution are only claimed when implemented and tested.</p><p><strong>ENGINEERING IN PROGRESS:</strong> expanding durable organisational memory, recurring operations and authorised integrations. The public guest workbench is temporary and does not provide those continuous services.</p><p><a href="/research.html">Read the engineering research ↗</a> · <a href="/trust">Trust and operating limits ↗</a> · <a href="mailto:dhairytopia@gmail.com">Founder contact ↗</a></p></div>
-</div></section>
+ <section class="home-hero">
+  <div class="wrap hero-grid">
+   <div class="hero-copy">
+    <div class="eyebrow"><span class="status-dot"></span> BUSINESS OPERATING INTELLIGENCE</div>
+    <h1>Understand the business.<br><em>Move the work.</em></h1>
+    <p class="hero-lede">NODUS turns business information into structured operational understanding, specialist analysis and reviewable next steps.</p>
+    <div class="hero-qualities"><span>Evidence before assertion</span><span>One connected operating view</span><span>Human control over consequential actions</span></div>
+    <a class="text-link" href="#work">Give NODUS something real to work on <span>↓</span></a>
+   </div>
+   <div class="hero-aside">
+    <div class="aside-index">N / 001 <span>THE OPERATING SYSTEM</span></div>
+    <div class="aside-statement">Not another place to ask questions. A system for understanding what is happening, what is missing and what should happen next.</div>
+    <div class="aside-rule"></div>
+    <div class="aside-meta"><span>01 — INTERPRET</span><span>02 — INVESTIGATE</span><span>03 — COORDINATE</span><span>04 — VERIFY</span></div>
+   </div>
+  </div>
+ </section>
+ <section class="home-work" id="work">
+  <div class="wrap">
+   <div class="section-heading">
+    <div><div class="eyebrow">START WITH THE WORK</div><h2>Put a real problem<br>on the table.</h2></div>
+    <p>No account is needed for this bounded session. Give NODUS a business objective and, where possible, source material. It will show what it could establish, what remains unknown and which specialist analyses actually ran.</p>
+   </div>
+   <div class="home-work-grid">
+    <form class="work-form home-composer" data-micro-form>
+     <div class="form-heading"><span>NEW OBJECTIVE</span><span data-run-state>READY</span></div>
+     <label for="asset-type">Work category</label>
+     <select id="asset-type" name="asset_type">
+      <option value="business_work_assessment">Business operations</option>
+      <option value="customer_renewal_management">Customer renewal</option>
+      <option value="proposal_follow_through">Proposal follow-through</option>
+      <option value="delivery_commitment_management">Delivery commitments</option>
+      <option value="operational_process">Operating process</option>
+     </select>
+     <label for="objective">What needs to change?</label>
+     <textarea id="objective" name="objective" maxlength="2400" required placeholder="Describe the situation, the outcome you need and what is getting in the way."></textarea>
+     <div class="field-meta"><span>Write naturally. State what you know; leave gaps open.</span><span data-objective-count>0 / 2,400</span></div>
+     <label for="context">Business context <span class="optional">OPTIONAL</span></label>
+     <textarea id="context" name="context" class="short-field" maxlength="1200" placeholder="Team, process, constraints, known owners or relevant background."></textarea>
+     <div class="evidence-fields">
+      <div class="subheading">SOURCE MATERIAL <span class="optional">OPTIONAL</span></div>
+      <label for="evidence-title">Source name</label>
+      <input id="evidence-title" name="evidence_title" maxlength="160" placeholder="Contract extract, CRM note, operating policy…">
+      <label for="evidence-content">Paste a relevant excerpt</label>
+      <textarea id="evidence-content" name="evidence_content" class="short-field" maxlength="8000" placeholder="Paste text that supports the work. NODUS checks extracted fields against exact quotations; supplied material is not automatically authenticated."></textarea>
+     </div>
+     <button class="primary-button" type="submit" data-micro-submit>Work with NODUS <span>↗</span></button>
+     <p class="privacy-note">Guest session · up to two hours · isolated from customer workspaces. Do not submit credentials or sensitive personal data.</p>
+    </form>
+    <div class="home-output">
+     <div class="output-head"><span>WORK PRODUCT</span><span class="result-state" data-result-state>AWAITING INPUT</span></div>
+     <div class="result-empty" data-micro-empty><div class="empty-orbit">N</div><h3>Your work will appear here.</h3><p>NODUS will persist the asset first, then show the interpretation, source checks, specialist execution and remaining uncertainties.</p><a href="/work" class="text-link">Open the full workbench ↗</a></div>
+     <div class="asset-result" data-micro-result hidden aria-live="polite"></div>
+     <form class="refine-form" data-refine-form hidden>
+      <div class="form-heading"><span>REFINE THE ASSET</span><span>NEW VERSION</span></div>
+      <label for="correction-context">Correct the context</label>
+      <textarea id="correction-context" name="correction_context" class="short-field" maxlength="1200" placeholder="What should NODUS change or reconsider?"></textarea>
+      <label for="update-evidence-title">New source name</label>
+      <input id="update-evidence-title" name="update_evidence_title" maxlength="160" placeholder="Name the new source">
+      <label for="update-evidence-content">New source excerpt</label>
+      <textarea id="update-evidence-content" name="update_evidence_content" class="short-field" maxlength="8000" placeholder="Paste the relevant source text."></textarea>
+      <button class="secondary-button" type="submit" data-refine-submit>Save revised asset</button>
+     </form>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="system-section" id="system">
+  <div class="wrap">
+   <div class="section-heading compact"><div><div class="eyebrow">ONE INTELLIGENCE / CONNECTED RESPONSIBILITIES</div><h2>Understanding is only<br>the beginning.</h2></div><p>The system connects evidence, business context, decisions and work products. It does not treat a generated answer as an executed operation.</p></div>
+   <div class="system-grid">
+    <article><span>01</span><h3>Establish reality</h3><p>Extract candidate records from supplied sources. Keep quotations, provenance and uncertainty attached to each field.</p></article>
+    <article><span>02</span><h3>Reason over context</h3><p>Apply deterministic business rules to identify exceptions, missing information and possible commitments.</p></article>
+    <article><span>03</span><h3>Coordinate specialists</h3><p>Dispatch bounded analysis to specialist workers when the source data supports it. Validate their references before delivery.</p></article>
+    <article><span>04</span><h3>Maintain the work</h3><p>Persist versioned assets, accept corrections and rerun affected analysis. Consequential external actions remain approval-gated.</p></article>
+   </div>
+  </div>
+ </section>
+ <section class="method-section" id="method">
+  <div class="wrap method-grid">
+   <div><div class="eyebrow">THE OPERATING LOOP</div><h2>From information<br>to accountable work.</h2></div>
+   <ol class="method-list">
+    <li><span>01</span><div><b>Observe</b><p>Receive a request, source or authorised event.</p></div></li>
+    <li><span>02</span><div><b>Understand</b><p>Resolve the objective and load the relevant business context.</p></div></li>
+    <li><span>03</span><div><b>Investigate</b><p>Extract candidate facts, test evidence and identify gaps.</p></div></li>
+    <li><span>04</span><div><b>Coordinate</b><p>Assign only the specialist work justified by the available records.</p></div></li>
+    <li><span>05</span><div><b>Verify and correct</b><p>Validate outputs, persist changes and preserve the review history.</p></div></li>
+   </ol>
+  </div>
+ </section>
+ <section class="boundary-section" id="boundaries">
+  <div class="wrap boundary-grid">
+   <div><div class="eyebrow">ENGINEERING STANDARD</div><h2>Trust is earned<br>by what is not claimed.</h2></div>
+   <div class="boundary-copy"><p>Model-extracted records remain unverified until their sources are authenticated. A candidate commitment is not a confirmed obligation. A prepared action is not an executed action. An email is not proof of a commercial outcome.</p><p>The public workbench is a short-lived, isolated session. Persistent organisation-wide memory, scheduled monitoring and external integrations are not represented as available in this guest experience.</p><a class="text-link" href="/trust">Read the operating boundaries ↗</a></div>
+  </div>
+ </section>
 </main>
-<footer><div class="wrap footer-inner"><span>© 2026 NODUS</span><span>UNDERSTANDING → WORK → EVIDENCE</span><a href="#top">BACK TO TOP ↑</a></div></footer>
-</body></html>
+<footer class="site-footer"><div class="wrap footer-top"><a class="brand" href="/"><img src="/assets/nodus-logo.png" alt=""><span>NODUS</span></a><div>BUSINESS OPERATING INTELLIGENCE</div><a href="/work">Open intelligence ↗</a></div><div class="wrap footer-bottom"><span>Built around evidence, accountability and real work.</span><span>© NODUS</span></div></footer>
+</body>
+</html>
