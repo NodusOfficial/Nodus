@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const paths = [
   "index.html","research.html","research-assurance.html","assurance.html","assurance.css","assurance.js","engine/commercial-assurance.js","engine/independent-orchestrator.js","engine/csv.js","vishn.css","vishn.js","sovreth.css","sovreth.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","agent.css","agent.js","research-orchestration.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
-  "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
+  "robots.txt","sitemap.xml","llms.txt","platform.html",
   "desktop-download.html",
   "nodus-desk.css","nodus-desk.js",
   "how-it-works.html","operating-cycle.html","operating-cycle.js","product.html","intelligence.html","product-assets.html","docs.html",
