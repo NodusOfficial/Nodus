@@ -89,8 +89,11 @@ export class AgentRegistry {
 function validatePlan(operations) {
   if (!Array.isArray(operations) || !operations.length) throw new Error("A non-empty operation plan is required");
   const byId = new Map();
+  const idempotencyKeys = new Set();
   for (const operation of operations) {
     if (byId.has(operation.id)) throw new Error("Duplicate operation id: " + operation.id);
+    if (idempotencyKeys.has(operation.idempotencyKey)) throw new Error("Duplicate idempotency key: " + operation.idempotencyKey);
+    idempotencyKeys.add(operation.idempotencyKey);
     byId.set(operation.id, operation);
   }
   for (const operation of operations) {
