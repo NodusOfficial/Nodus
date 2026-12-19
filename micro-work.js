@@ -144,6 +144,8 @@ function renderAsset(asset){
   "Evaluation: "+safe(evaluation.evaluation_status,"not recorded")
  ]);
  result.append(node("p","privacy-note","This is a persisted guest asset. Model-extracted records and generated analysis remain unverified until independently checked against authoritative business sources."));
+ const actions=node("div","asset-actions"),deleteButton=node("button","delete-asset-button","Delete this guest asset");
+ deleteButton.type="button";deleteButton.dataset.deleteAsset="true";actions.append(deleteButton);result.append(actions);
 }
 function showFailure(error){
  if(result){result.hidden=false;if(empty)empty.hidden=true;result.replaceChildren(node("div","asset-error","WORK NOT COMPLETED"),node("p","asset-muted",error.message||"The request failed."),node("p","asset-muted","No successful asset update is being claimed. Your input remains available for retry."))}
@@ -186,6 +188,22 @@ refine?.addEventListener("submit",async event=>{
  }catch(error){if(result)result.append(node("p","asset-error",error.message||"The update failed."));setResultState("UPDATE FAILED")}
  finally{if(button){button.disabled=false;button.textContent="Save a new version"}}
 });
+
+result?.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-delete-asset]");
+ if(!button||!assetId||!sessionToken)return;
+ if(!window.confirm("Permanently delete this guest asset and end its session?"))return;
+ button.disabled=true;button.textContent="Deleting…";
+ try{
+  await request("/api/guest/renewal",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionToken},body:JSON.stringify({asset_id:assetId})});
+  sessionToken="";assetId="";
+  try{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(ASSET_KEY)}catch{}
+  result.replaceChildren();result.hidden=true;if(empty)empty.hidden=false;if(refine)refine.hidden=true;
+  setResultState("ASSET DELETED");setState("READY");
+  if(submit){submit.disabled=false;submit.textContent="Work with NODUS ↗"}
+ }catch(error){button.disabled=false;button.textContent="Delete this guest asset";const failure=node("p","asset-error",error.message||"Deletion failed.");result.append(failure)}
+});
+
 async function restore(){
  try{sessionToken=sessionStorage.getItem(TOKEN_KEY)||"";assetId=sessionStorage.getItem(ASSET_KEY)||""}catch{}
  if(!sessionToken||!assetId)return;
