@@ -1,11 +1,11 @@
-# NODUS Intelligence Architecture
+# Vishn AI Intelligence Architecture
 
 **Effective:** 15 December 2026  
 **Status:** MVP implementation contract
 
 ## Product rule
 
-NODUS is an event-driven business intelligence and operational asset system. It is not a prompt-to-answer interface. A user message is one event source among CRM records, business events, communications, documents, meetings, evidence and scheduled analysis.
+Vishn AI is an event-driven business intelligence and operational asset system. It is not a prompt-to-answer interface. A user message is one event source among CRM records, business events, communications, documents, meetings, evidence and scheduled analysis.
 
 The organization's persisted business state is authoritative. Incoming signals may challenge or update that state; they do not automatically become verified facts.
 
