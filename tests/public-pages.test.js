@@ -121,9 +121,9 @@ test("the public product site explains its system and trust boundaries",async()=
  const page=await read("index.html");
  assert.match(page,/deterministic retrieval/);
  assert.match(page,/evidence/);
- assert.match(page,/Trust is earned/);
+ assert.match(page,/Independence must be earned/);
  assert.match(page,/business-system execution/);
- assert.match(page,/page URLs and quotations/);
+ assert.match(page,/source URLs, quotations/);
 });
 
 test("operating-cycle proof keeps calculations separate from claims",async()=>{
