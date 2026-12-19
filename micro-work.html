@@ -29,8 +29,13 @@
    <section class="composer-panel">
     <div class="panel-kicker"><span>01 / OBJECTIVE</span><span data-run-state>READY</span></div>
     <h2>What needs to change?</h2>
-    <p class="panel-intro">Give NODUS the outcome, the situation and any source material that can support the work.</p>
+    <p class="panel-intro">Start with a public website or describe a business problem. NODUS will retrieve available source material, expose what it can establish and preserve the result as a working asset.</p>
     <form class="work-form" data-micro-form>
+     <div class="website-target">
+      <label for="website-url">Investigate a public website <span class="optional">OPTIONAL</span></label>
+      <input id="website-url" name="website_url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com">
+      <p class="field-help">NODUS retrieves up to four public pages and checks their content, structure and conversion signals. No model call is required for this investigation.</p>
+     </div>
      <label for="asset-type">Work category</label>
      <select id="asset-type" name="asset_type">
       <option value="business_work_assessment">Business operations</option>
