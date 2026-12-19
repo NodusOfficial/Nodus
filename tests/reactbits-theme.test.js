@@ -17,7 +17,7 @@ test("React experience uses official React Bits components and a single dark the
   assert.match(style, /prefers-reduced-motion/);
 });
 
-test("React homepage preserves existing NODUS destinations and key product boundaries", async () => {
+test("React prototype preserves compatibility destinations and key product boundaries", async () => {
   const app = await read("react-site/src/App.jsx");
   for (const route of ["/work", "/product", "/intelligence-system", "/trust", "/work-products", "/docs", "/contact"]) {
     assert.ok(app.includes(route), "missing route " + route);
