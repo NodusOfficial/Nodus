@@ -45,10 +45,10 @@ const workScript = assets["micro-work.js"];
 const workStyle = assets["micro-work.css"];
 if (typeof homepage !== "string" || typeof workbench !== "string") throw new Error("NODUS public pages are missing");
 if (typeof workScript !== "string" || typeof workStyle !== "string") throw new Error("Guest workbench assets are missing");
-if (!homepage.includes("<title>NODUS — Intelligence for work that matters</title>")) {
+if (!homepage.includes("<title>NODUS — Website intelligence built on evidence</title>")) {
   throw new Error("NODUS homepage metadata is missing");
 }
-if (!homepage.includes('data-micro-form') || !homepage.includes('name="objective"') || !homepage.includes('name="asset_type"')) {
+if (!homepage.includes('data-micro-form') || !homepage.includes('name="objective"') || !homepage.includes('name="website_url"')) {
   throw new Error("The homepage does not provide the real guest operational composer");
 }
 if (!homepage.includes('href="/micro-work.css"') || !homepage.includes('src="/micro-work.js"')) {
@@ -57,7 +57,7 @@ if (!homepage.includes('href="/micro-work.css"') || !homepage.includes('src="/mi
 if (!workbench.includes('data-refine-form') || !workbench.includes('data-micro-result')) {
   throw new Error("The full workbench is missing asset inspection or correction controls");
 }
-if (!workScript.includes('request("/api/guest/renewal"') || !workScript.includes('method:"PATCH"') || !workScript.includes('method:"DELETE"') || !workScript.includes("data-operation-decision") || !workScript.includes("sessionStorage")) {
+if (!workScript.includes('request("/api/guest/renewal"') || !workScript.includes('request("/api/website/intelligence"') || !workScript.includes('data-refresh-website') || !workScript.includes('method:"PATCH"') || !workScript.includes('method:"DELETE"') || !workScript.includes("data-operation-decision") || !workScript.includes("sessionStorage")) {
   throw new Error("The public composer is not connected to persistent guest asset creation, updates and session restoration");
 }
 if (!workbench.includes("Cloudflare Workers AI") || !workbench.includes("not a NODUS-trained foundation model")) {
@@ -83,4 +83,5 @@ for (const asset of ["customer-workspace.css","customer-workspace-ui.js","custom
     throw new Error("Missing Worker dependency: " + asset);
   }
 }
-console.log("Verified the NODUS homepage composer, persistent guest workbench, model disclosure and protected application assets.");
+if (!worker.includes('handleWebsiteIntelligence') || !worker.includes('/api/website/intelligence')) throw new Error("The real website intelligence endpoint is not included in the Worker.");
+console.log("Verified the website investigation composer, persisted guest asset workbench, website refresh, model disclosure and protected application assets.");
