@@ -63,6 +63,8 @@ let worker = await readFile(workerPath, "utf8");
 const guestImport = 'import { handleGuestRenewal } from "./engine/guest-renewal.js";';
 const websiteImport = 'import { handleWebsiteIntelligence } from "./engine/website-intelligence.js";';
 const websiteRoute = '  if(path==="/api/website/intelligence") return handleWebsiteIntelligence(request, env);';
+const commercialImport = 'import { handleCommercialAssurance } from "./engine/commercial-assurance-api.js";';
+const commercialRoute = '  if(path==="/api/commercial-assurance") return handleCommercialAssurance(request, env);';
 
 if (!worker.includes(guestImport)) {
   worker = worker.replace('import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";',
@@ -78,6 +80,12 @@ if (!worker.includes(websiteImport)) {
 }
 if (!worker.includes(websiteRoute)) {
   worker = worker.replace(guestRoute, guestRoute + "\n" + websiteRoute);
+}
+if (!worker.includes(commercialImport)) {
+  worker = worker.replace(websiteImport, websiteImport + "\\n" + commercialImport);
+}
+if (!worker.includes(commercialRoute)) {
+  worker = worker.replace(websiteRoute, websiteRoute + "\\n" + commercialRoute);
 }
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
