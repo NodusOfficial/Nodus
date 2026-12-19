@@ -89,8 +89,12 @@ async function rateLimit(request,db,env){
 function buildGuestOperations(interpretation,assetId){
  const suggestions=Array.isArray(interpretation?.initial_operations)?interpretation.initial_operations:[];
  const steps=Array.isArray(interpretation?.operational_state?.specialist_execution?.steps)?interpretation.operational_state.specialist_execution.steps:[];
- const operations=suggestions.map((description,index)=>({id:assetId+":proposal:"+index,kind:"proposed_internal_review",description:boundedText(description,400),status:"proposed",approval_required:true,executed:false,sequence:index+1}));
- for(const step of steps)operations.push({id:assetId+":analysis:"+String(step.workstream_key||step.agent_key||operations.length),kind:"specialist_analysis",description:boundedText(step.title||step.workstream_key,240),status:step.status==="completed"?"completed":"failed",approval_required:false,executed:true,result:boundedText(step.output?.summary||step.error,1200),asset_count:Array.isArray(step.output?.assets)?step.output.assets.length:0});
+ const operations=suggestions.map((description,index)=>({id:assetId+":proposal:"+index,kind:"proposed_internal_review",description:boundedText(description,400),status:"proposed",approval_required:true,executed:false,external_action:false,execution_mode:"internal_task",sequence:index+1}));
+ if(!operations.length){
+  const hasEvidence=Number(interpretation?.operational_state?.extraction?.source_count||0)>0;
+  operations.push({id:assetId+":proposal:evidence-review",kind:"evidence_review",description:hasEvidence?"Verify the extracted customer, renewal date and responsible owner against an authoritative source before accepting any commitment.":"Provide an authoritative source record before confirming business commitments.",status:"proposed",approval_required:true,executed:false,external_action:false,execution_mode:"internal_task",sequence:1});
+ }
+ for(const step of steps)operations.push({id:assetId+":analysis:"+String(step.workstream_key||step.agent_key||operations.length),kind:"specialist_analysis",description:boundedText(step.title||step.workstream_key,240),status:step.status==="completed"?"analysis_completed":"failed",approval_required:false,executed:false,external_action:false,execution_mode:"analysis_only",result:boundedText(step.output?.summary||step.error,1200),asset_count:Array.isArray(step.output?.assets)?step.output.assets.length:0});
  return operations.slice(0,20);
 }
 
