@@ -131,7 +131,7 @@ jobs:
             body: JSON.stringify({ asset_id: assetId })
           });
           const deleted = await deletedResponse.json();
-          assert(deletedResponse.status === 200 && deleted.deleted === true, "Guest asset deletion failed");
+          assert(deletedResponse.status === 200 && deleted.deleted === true, "Guest asset deletion failed: HTTP " + deletedResponse.status + " " + JSON.stringify(deleted));
           const afterDelete = await fetch(base + "/api/guest/renewal?asset_id=" + encodeURIComponent(assetId), { headers });
           assert(afterDelete.status === 401, "Deleted guest session remained active");
           console.log("PASS homepage, workbench, CSS and JavaScript are served by the preview.");
