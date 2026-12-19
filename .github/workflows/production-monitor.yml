@@ -1,4 +1,4 @@
-name: NODUS public intelligence monitor
+name: Vishn AI product monitor
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nodus-public-intelligence-monitor
+  group: vishn-ai-product-monitor
   cancel-in-progress: true
 
 jobs:
@@ -25,9 +25,9 @@ jobs:
           base="https://nodus-official.pages.dev"
           expected="$GITHUB_SHA"
           for attempt in $(seq 1 60); do
-            if curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-health.json; then
-              deployed_branch="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health.json","utf8")).deployment?.branch || ""')"
-              deployed_commit="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/nodus-health.json","utf8")).deployment?.commit || ""')"
+            if curl --silent --show-error --fail "$base/api/health" -o /tmp/vishn-health.json; then
+              deployed_branch="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/vishn-health.json","utf8")).deployment?.branch || ""')"
+              deployed_commit="$(node -p 'JSON.parse(require("node:fs").readFileSync("/tmp/vishn-health.json","utf8")).deployment?.commit || ""')"
               if [ "$deployed_branch" = "main" ] && [ "$deployed_commit" = "$expected" ]; then
                 echo "PASS production serves $expected"
                 exit 0
@@ -38,12 +38,12 @@ jobs:
           echo "::error::Production did not serve expected commit $expected."
           exit 1
 
-      - name: Verify public site and intelligence interface
+      - name: Verify Vishn AI research and Operations product
         shell: bash
         run: |
           set -euo pipefail
           base="https://nodus-official.pages.dev"
-          mkdir -p /tmp/nodus-monitor
+          mkdir -p /tmp/vishn-monitor
           fetch_page() {
             local path="$1" output="$2"
             local code
@@ -54,38 +54,41 @@ jobs:
             fi
             echo "PASS $path HTTP 200"
           }
-          fetch_page "/" /tmp/nodus-monitor/home.html
-          fetch_page "/work" /tmp/nodus-monitor/work.html
-          fetch_page "/agent.css" /tmp/nodus-monitor/agent.css
-          fetch_page "/agent.js" /tmp/nodus-monitor/agent.js
-          fetch_page "/research.html" /tmp/nodus-monitor/research.html
-          fetch_page "/contact" /tmp/nodus-monitor/contact.html\n          fetch_page "/assurance" /tmp/nodus-monitor/assurance.html\n          fetch_page "/assurance.css" /tmp/nodus-monitor/assurance.css\n          fetch_page "/assurance.js" /tmp/nodus-monitor/assurance.js
-          grep -Fq 'Vishn AI — Business intelligence, grounded in evidence' /tmp/nodus-monitor/home.html
-          grep -Fq 'Commercial assurance' /tmp/nodus-monitor/home.html
-          grep -Fq 'IMPORTANT LIMIT' /tmp/nodus-monitor/home.html
-          grep -Fq 'Find the exceptions.' /tmp/nodus-monitor/assurance.html
-          grep -Fq 'Commercial assurance' /tmp/nodus-monitor/assurance.html
-          grep -Fq 'type="module"' /tmp/nodus-monitor/assurance.html
-          grep -Fq 'runCommercialAssurance' /tmp/nodus-monitor/assurance.js
-          grep -Fq 'engine/commercial-assurance.js' /tmp/nodus-monitor/assurance.js
-          grep -Fq 'Browser-local' /tmp/nodus-monitor/home.html
-          grep -Fq 'mailto:dhairytopia@gmail.com' /tmp/nodus-monitor/contact.html
-          curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
+          fetch_page "/" /tmp/vishn-monitor/home.html
+          fetch_page "/assurance" /tmp/vishn-monitor/assurance.html
+          fetch_page "/operations" /tmp/vishn-monitor/operations.html
+          fetch_page "/agent" /tmp/vishn-monitor/agent.html
+          fetch_page "/research" /tmp/vishn-monitor/research.html
+          fetch_page "/research/assurance" /tmp/vishn-monitor/research-assurance.html
+          fetch_page "/research/orchestration" /tmp/vishn-monitor/research-orchestration.html
+          fetch_page "/contact" /tmp/vishn-monitor/contact.html
+          fetch_page "/assurance.js" /tmp/vishn-monitor/assurance.js
+          fetch_page "/engine/independent-orchestrator.js" /tmp/vishn-monitor/orchestrator.js
+          fetch_page "/engine/csv.js" /tmp/vishn-monitor/csv.js
+          grep -Fq 'Vishn AI — Intelligence for business operations' /tmp/vishn-monitor/home.html
+          grep -Fq 'Vishn Operations' /tmp/vishn-monitor/home.html
+          grep -Fq 'NO LANGUAGE MODEL' /tmp/vishn-monitor/assurance.html
+          grep -Fq 'NO FILE UPLOAD' /tmp/vishn-monitor/assurance.html
+          grep -Fq 'id="agent-list"' /tmp/vishn-monitor/assurance.html
+          grep -Fq 'runIndependentOrchestration' /tmp/vishn-monitor/assurance.js
+          grep -Fq 'parseCsvRecords' /tmp/vishn-monitor/assurance.js
+          grep -Fq 'model_calls:0' /tmp/vishn-monitor/orchestrator.js
+          grep -Fq 'Promise.allSettled' /tmp/vishn-monitor/orchestrator.js
+          grep -Fq 'parseCsvRecords' /tmp/vishn-monitor/csv.js
+          grep -Fq 'ENGINEERING RESEARCH NOTE 001' /tmp/vishn-monitor/research-assurance.html
+          grep -Fq 'ENGINEERING RESEARCH NOTE 002' /tmp/vishn-monitor/research-orchestration.html
+          grep -Fq 'github.com/Vishn-AI/VishnAI/issues' /tmp/vishn-monitor/contact.html
+          if grep -Eiq 'Workers AI|env\.AI|Qwen|Llama|Claude' /tmp/vishn-monitor/assurance.js /tmp/vishn-monitor/orchestrator.js; then
+            echo "::error::The Operations product must not depend on an external model."
+            exit 1
+          fi
+          curl --silent --show-error --fail "$base/api/health" -o /tmp/vishn-monitor/health.json
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
-          const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
-          const caps = health.capabilities || {};
-          const required = ["productionDeploymentVerified", "publicUsageProtection", "specialistOrchestration"];
-          const missing = required.filter(key => caps[key] !== true);
-          if (health.status !== "public-micro-work-available" || missing.length) {
-            console.error(JSON.stringify({status:health.status,missing,capabilities:caps},null,2));
+          const health = JSON.parse(readFileSync("/tmp/vishn-monitor/health.json", "utf8"));
+          if (!health.deployment?.commit || health.deployment.branch !== "main" || health.status !== "public-operations-available" || health.capabilities?.externalModelCalls !== false || health.capabilities?.localCsvAnalysis !== true) {
+            console.error("Deployment health metadata is incomplete.", health);
             process.exit(1);
           }
-          if (caps.persistentBusinessMemory !== false || caps.continuousBusinessMonitoring !== false ||
-              caps.businessSystemIntegrations !== false || caps.externalActions !== false) {
-            console.error("The public demo must not claim persistence, monitoring, integrations or external execution.");
-            process.exit(1);
-          }
-          console.log("PASS live inference binding, usage protection and supervised specialist capability.");
+          console.log("PASS deployment health metadata is available.");
           NODE
-
