@@ -297,6 +297,7 @@ async function handleApi(request, env) {
   }
 
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
+    if(env.NODUS_DEMO_ENABLED!=="true")return json({error:"Not found"},404);
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"Live specialist demonstration is temporarily unavailable"},503);
     const rate=await enforceRateLimit(request,db,env,"public-specialist-demo",1,60*60*1000);
     if(rate.unavailable)return json({error:"Demo protection is unavailable",...(env.NODUS_TEST_MODE?{diagnostic:rate.diagnostic}: {})},503);
