@@ -22,6 +22,7 @@ test("guest coordinator extracts only exact-quoted candidate fields and invokes 
   AI,model:"@cf/qwen/qwen3.8-27b",workspaceId:"guest-session-1",
   objective:"Review the customer renewal follow-through and identify the next internal action.",
   assetType:"customer_renewal_management",
+  interpretation:{inference_status:"available"},
   evidence:[{id:"ev-1",title:"Renewal notes",content:"Acme Corp has a proposal stage record. Next action: schedule renewal review by 2027-01-15."}]
  });
  assert.equal(result.operational_state.extraction.leads.length,1,JSON.stringify(result.operational_state.extraction));
