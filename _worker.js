@@ -10,7 +10,8 @@ import { runSupervisedAgentTeam } from "./engine/agent-supervisor.js";
 import { collectBriefingSourceIds, validateBriefingAnalysis, briefingAnalysisPrompt } from "./engine/briefing-analysis.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { handleGuestRenewal } from "./engine/guest-renewal.js";
-import { runCommercialAssurance } from "./engine/commercial-assurance.js";\nimport { runIndependentOrchestration } from "./engine/independent-orchestrator.js";
+import { runCommercialAssurance } from "./engine/commercial-assurance.js";
+import { runIndependentOrchestration } from "./engine/independent-orchestrator.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
   status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
