@@ -64,7 +64,7 @@ if (html.includes("<title>Vishn AI — Revenue pipeline integrity") && html.incl
   }
   console.log("Verified Vishn AI homepage, research page and model-independent assurance demonstration.");
 } else if (html.includes("<title>Vishn AI — Business Intelligence &amp; Execution</title>") || html.includes("<title>Vishn AI — Business Intelligence & Execution</title>")) {
-  for (const path of ["sovreth.css", "sovreth.js"]) {
+  for (const path of ["vishn.css", "vishn.js"]) {
     if (typeof assets[path] !== "string" || assets[path].length === 0) {
       throw new Error(`Vishn AI website asset is missing from Worker manifest: ${path}`);
     }
