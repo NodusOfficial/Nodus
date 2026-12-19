@@ -11,8 +11,8 @@ The public entry is `/`; the primary workbench is `/use` (`/work` is a compatibi
 The current guest loop is:
 
 1. Accept a business objective, context and optional named source excerpts.
-2. Run model-assisted interpretation. The model output remains advisory.
-3. Extract candidate fields only when each field has an exact quotation in supplied source text.
+2. Attempt model-assisted interpretation. The model output remains advisory; when the provider is unavailable, NODUS records that state and runs deterministic checks only.
+3. When inference is available, extract candidate fields only when each field has an exact quotation in supplied source text. If inference is unavailable, skip model extraction and specialist inference rather than pretending they ran.
 4. Run central business analysis over the extracted candidate records.
 5. Dispatch bounded specialist workstreams only when the source records justify them.
 6. Validate specialist output against the available source references.
@@ -30,7 +30,8 @@ Guest sessions are isolated, bearer tokens are stored as hashes, and sessions ex
 - No connected CRM, finance, email or calendar systems in the public guest workbench.
 - No external messages, third-party writes or financial actions.
 - No independently verified business outcomes from user-reported completion.
-- No NODUS-trained foundation model. Model inference is provided by Cloudflare Workers AI.
+- No NODUS-trained foundation model. Model inference is provided by Cloudflare Workers AI and depends on provider quota.
+- At the last live preview run, Workers AI returned error 4006 because the daily free allocation was exhausted. That run used deterministic fallback only; no model-driven extraction or specialist inference was completed. Do not describe model inference as currently available until a successful live inference is observed.
 - No public self-serve checkout or automated recurring billing. Commercial access and any manual payment instructions are arranged directly.
 
 The synthetic operating-cycle and specialist demo endpoints are disabled unless explicitly enabled for isolated tests. They are not presented as live customer activity.
