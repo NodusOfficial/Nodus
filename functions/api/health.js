@@ -3,7 +3,9 @@ export async function onRequestGet({ env }) {
   const configured = {
     leadIntake: Boolean(db),
     salesOperations: Boolean(db && env.NODUS_ADMIN_TOKEN),
-    agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN && env.AI),
+    agentPlanning: Boolean(db && env.NODUS_ADMIN_TOKEN),
+    modelIndependentOrchestration: Boolean(db),
+    externalModelCalls: false,
     persistentBusinessMemory: Boolean(db && env.NODUS_ADMIN_TOKEN),
     customerAuth: false,
     billing: false,
@@ -14,10 +16,10 @@ export async function onRequestGet({ env }) {
   };
   const coreConfigured = configured.leadIntake && configured.salesOperations && configured.agentPlanning;
   return Response.json({
-    service: "nodus-platform",
+    service: "vishn-operations",
     status: coreConfigured ? "controlled-preview" : "not-configured",
-    mode: "founder-controlled-preview",
+    mode: "model-independent-business-operations",
     capabilities: configured,
-    message: "This endpoint reports configured bindings, not end-to-end launch certification. External execution, customer identity, tenant isolation and live payment processing are not certified. PayPal.Me references require operator verification."
+    message: "This endpoint reports configured bindings, not end-to-end launch certification. External execution, customer identity, tenant isolation and live payment processing are not certified. The current operational intelligence runtime does not require an external model. PayPal.Me references require operator verification."
   }, { headers: { "cache-control": "no-store" } });
 }
