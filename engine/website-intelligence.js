@@ -366,7 +366,7 @@ export async function handleWebsiteIntelligence(request, env, dependencies = {})
   try { target = normalizeWebsiteUrl(body?.url); } catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
   let limit;
   try { limit = await rateLimitWebsiteResearch(request, db, env); }
-  catch { return Response.json({ error: "Website research protection is unavailable. No retrieval was started." }, { status: 503 }); }
+  catch (error) { return Response.json({ error: "Website research protection is unavailable. No retrieval was started.", diagnostic: env.NODUS_TEST_MODE ? text(error?.message, 240) : undefined }, { status: 503 }); }
   if (!limit.allowed) return Response.json({ error: limit.unavailable ? "A network identity is required for protected website research." : "Website research limit reached. Try again later." }, { status: limit.unavailable ? 503 : 429, headers: limit.retryAfter ? { "retry-after": String(limit.retryAfter) } : {} });
   let report;
   try { report = await investigateWebsite(target.toString(), { fetchImpl: dependencies.fetchImpl || fetch }); }
