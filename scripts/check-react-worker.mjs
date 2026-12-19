@@ -84,4 +84,5 @@ for (const asset of ["customer-workspace.css","customer-workspace-ui.js","custom
   }
 }
 if (!worker.includes('handleWebsiteIntelligence') || !worker.includes('/api/website/intelligence')) throw new Error("The real website intelligence endpoint is not included in the Worker.");
+if (!worker.includes('handleCommercialAssurance') || !worker.includes('/api/commercial-assurance')) throw new Error("The independent commercial assurance endpoint is not included in the Worker.");
 console.log("Verified the website investigation composer, persisted guest asset workbench, website refresh, model disclosure and protected application assets.");
