@@ -309,7 +309,7 @@ function buildDeterministicWorkstream(workstream, context) {
   return { summary: "No deterministic implementation is registered for this workstream.", findings: [], assets: [] };
 }
 
-export async function runVishnOperatingCycle({ objective, workspaceId, leads=[], activities=[], outcomes=[], deterministicReview, now=new Date()}={}) {
+export async function runNodusOperatingCycle({ objective, workspaceId, leads=[], activities=[], outcomes=[], deterministicReview, now=new Date()}={}) {
   if (!workspaceId) throw new Error("Authenticated workspace is required");
   if (!Array.isArray(leads) || !Array.isArray(activities) || !Array.isArray(outcomes)) throw new Error("Invalid operating-cycle input");
   const timestamp = now instanceof Date ? now : new Date(now);
@@ -389,6 +389,6 @@ export async function runVishnOperatingCycle({ objective, workspaceId, leads=[],
     ], human_review_required: true }
   };
 }
-export const runSpecialistTeam = runVishnOperatingCycle;
+export const runSpecialistTeam = runNodusOperatingCycle;
 export const nodusWorkstreamRegistry = WORKSTREAMS.map(({key,title,purpose,assetTypes})=>({key,title,purpose,assetTypes}));
 export const specialistAgentRegistry = nodusWorkstreamRegistry;
