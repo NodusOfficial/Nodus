@@ -56,7 +56,7 @@ for (const path of publicPages) {
   }
 }
 
-// Keep the product website at /; expose the real bounded task runner separately at /work.
+// Keep the product website at /; expose the model-assisted task runner at /work and the browser-local, model-independent assurance workbench at /assurance.
 
 // The public live synthetic demonstration is handled by the Worker API route /api/demo/operating-cycle.
 const workerPath = "_worker.js";
