@@ -257,8 +257,8 @@ export function buildWebsiteReport(pages, failedPages = []) {
 
 export async function investigateWebsite(value, { fetchImpl = fetch } = {}) {
   const start = normalizeWebsiteUrl(value);
-  const origin = start.origin;
   const fetched = await fetchPublicHtml(start.toString(), fetchImpl);
+  const origin = fetched.url.origin;
   const pages = [parseWebsiteHtml(fetched.html, fetched.url.toString())];
   const failedPages = [];
   const candidates = candidateLinks(pages[0], origin);
@@ -367,6 +367,8 @@ export async function handleWebsiteIntelligence(request, env) {
       evaluation: {
         ...created.asset.interpretation.operational_state?.evaluation,
         model_mode: "deterministic_website_research",
+        inference_status: "not_required",
+        inference_available: false,
         model_inference_used: false,
         observed_outcome: null,
         evaluation_status: "baseline_recorded_no_outcome_evidence"
