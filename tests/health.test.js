@@ -23,7 +23,7 @@ test("the Vishn AI homepage is public while the live workbench and private works
   const homeHtml = await home.text();
   assert.match(homeHtml, /Vishn AI — Business intelligence, grounded in evidence/);
   assert.match(homeHtml, /model-independent commercial assurance engine/);
-  assert.match(homeHtml, /href="\/work"/);
+  assert.match(homeHtml, /href="\/assurance"/);
   assert.doesNotMatch(homeHtml, /secure sign-in|password recovery/i);
 
   const work = await worker.fetch(new Request("https://nodus.example/work"), {});
@@ -47,7 +47,7 @@ test("the Vishn AI homepage is public while the live workbench and private works
   const customers=await worker.fetch(new Request("https://nodus.example/customers.html"),{});
   assert.equal(customers.status,200);assert.match(await customers.text(),/Vishn AI · Customer operations/);
   const billing=await worker.fetch(new Request("https://nodus.example/billing.html"),{});
-  assert.equal(billing.status,200);assert.match(await billing.text(),/Workspace access &amp; pricing — Vishn AI/);
+  assert.equal(billing.status,200);assert.match(await billing.text(),/Workspace access & pricing — Vishn AI/);
   const founder=await worker.fetch(new Request("https://nodus.example/founder"),{});
   assert.equal(founder.status,200);
   assert.match(await founder.text(),/Founder access token/);
