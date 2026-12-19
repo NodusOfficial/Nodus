@@ -2,8 +2,8 @@
  * EXP-001 synthetic combinatorial search environment.
  *
  * Each task is a planted goal path in an implicit branching tree.
- * Search agents receive only the root, branching factor, depth limit and a
- * noisy heuristic. The verifier retains the planted goal path.
+ * Search policies receive only public dimensions and an opaque noisy heuristic
+ * and goal predicate. The planted path remains inside the environment closure.
  */
 
 function mulberry32(seed) {
@@ -43,12 +43,23 @@ export function createSearchTask(seed, overrides = {}) {
     throw new Error("heuristicNoise must be an integer from 0 to 10");
   }
 
-  const goalPath = Array.from({ length: depth }, () => Math.floor(random() * branching));
+  const goalPath = Object.freeze(Array.from({ length: depth }, () => Math.floor(random() * branching)));
   const heuristicBand = heuristicNoise <= 2 ? "reliable" : heuristicNoise <= 5 ? "noisy" : "unreliable";
-  const context = {
+  const context = Object.freeze({
     branchingBand: branching <= 2 ? "narrow" : branching <= 3 ? "medium" : "wide",
     depthBand: depth <= 5 ? "shallow" : "deep",
     heuristicBand
+  });
+
+  const estimate = path => {
+    let mismatch = 0;
+    for (let index = 0; index < path.length; index += 1) {
+      if (path[index] !== goalPath[index]) mismatch += 1;
+    }
+    const remaining = depth - path.length;
+    const noiseSeed = hashPath(path, seed ^ 0x9e3779b9);
+    const noise = (noiseSeed % (heuristicNoise * 2 + 1)) - heuristicNoise;
+    return remaining + mismatch * 2 + noise;
   };
 
   return Object.freeze({
@@ -56,20 +67,11 @@ export function createSearchTask(seed, overrides = {}) {
     branching,
     depth,
     heuristicNoise,
-    context: Object.freeze(context),
-    goalPath: Object.freeze(goalPath)
+    context,
+    estimate,
+    isGoal: path => samePath(path, goalPath),
+    verifyPath: path => samePath(path, goalPath)
   });
-}
-
-function heuristic(path, task) {
-  let mismatch = 0;
-  for (let index = 0; index < path.length; index += 1) {
-    if (path[index] !== task.goalPath[index]) mismatch += 1;
-  }
-  const remaining = task.depth - path.length;
-  const noiseSeed = hashPath(path, task.seed ^ 0x9e3779b9);
-  const noise = (noiseSeed % (task.heuristicNoise * 2 + 1)) - task.heuristicNoise;
-  return remaining + mismatch * 2 + noise;
 }
 
 export function runSearch(task, strategy, budget = 160) {
@@ -78,7 +80,7 @@ export function runSearch(task, strategy, budget = 160) {
   }
   if (!Number.isInteger(budget) || budget < 1) throw new Error("budget must be a positive integer");
 
-  const frontier = [{ path: [], priority: heuristic([], task) }];
+  const frontier = [{ path: [], priority: task.estimate([]) }];
   let expanded = 0;
 
   while (frontier.length && expanded < budget) {
@@ -91,7 +93,7 @@ export function runSearch(task, strategy, budget = 160) {
     }
 
     const current = frontier.shift();
-    if (samePath(current.path, task.goalPath)) {
+    if (task.isGoal(current.path)) {
       return { found: true, path: current.path, expanded, strategy };
     }
     if (current.path.length >= task.depth) continue;
@@ -99,10 +101,9 @@ export function runSearch(task, strategy, budget = 160) {
     expanded += 1;
     const children = Array.from({ length: task.branching }, (_, branch) => {
       const path = [...current.path, branch];
-      return { path, priority: heuristic(path, task) };
+      return { path, priority: task.estimate(path) };
     });
 
-    // Deterministic child ordering makes runs reproducible.
     if (strategy === "depth_first") children.reverse();
     frontier.push(...children);
   }
@@ -114,8 +115,8 @@ export function verifySearchResult(task, result, budget) {
   if (!result || !Number.isInteger(result.expanded) || result.expanded > budget) return false;
   if (result.found !== true || !Array.isArray(result.path)) return result.found === false;
   return result.path.length === task.depth
-    && result.path.every((branch, index) => Number.isInteger(branch) && branch >= 0 && branch < task.branching)
-    && samePath(result.path, task.goalPath);
+    && result.path.every(branch => Number.isInteger(branch) && branch >= 0 && branch < task.branching)
+    && task.verifyPath(result.path);
 }
 
 export function scoreSearchResult(result, budget) {
