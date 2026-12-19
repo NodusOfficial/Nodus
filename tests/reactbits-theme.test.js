@@ -37,7 +37,7 @@ test("Cloudflare build serves the Vishn AI product site and a separate live work
   assert.match(build, /nodus-premium\.css/);
   assert.match(build, /nodus-premium\.js/);
   assert.match(build, /"\/work":"micro-work.html"/);
-  assert.match(home, /BUSINESS OPERATING INTELLIGENCE/);
+  assert.match(home, /BUSINESS INTELLIGENCE SYSTEMS/);
   assert.match(home, /central coordinator/);
   assert.match(build, /uno-public\.css/);
   assert.match(build, /uno-public\.js/);
