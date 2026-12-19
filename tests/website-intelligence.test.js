@@ -109,7 +109,7 @@ class WebsiteD1 {
 
 test("website investigation creates and refreshes a persistent evidence-linked asset without model inference",async()=>{
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
- const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\\d+_.+\\.sql$/.test(name)).sort();
+ const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\d+_.+\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
  const env={LEADS_DB:new WebsiteD1(sqlite),NODUS_GUEST_AI_ENABLED:"true",NODUS_TEST_MODE:true,AI:{async run(){throw new Error("Website research must not call a model.");}}};
  const html={
