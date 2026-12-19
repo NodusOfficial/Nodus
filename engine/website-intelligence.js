@@ -202,6 +202,35 @@ function includesAny(value, terms) {
   return terms.filter(term => lower.includes(term));
 }
 
+function verifyFindingEvidence(finding, pages, failedPages, signals) {
+  const sources = (finding.evidence || []).map(source => {
+    const failed = failedPages.find(item => item.url === source.url);
+    if (failed) return { ...source, evidence_status: "retrieval_failure_recorded" };
+    const page = pages.find(item => item.url === source.url);
+    if (!page) return { ...source, evidence_status: "source_not_in_retrieved_set" };
+    const corpus = [page.title, page.description, ...page.headings.h1, ...page.headings.h2, ...page.headings.h3, ...page.paragraphs, page.body_text].join(" ");
+    if (source.quote && corpus.includes(source.quote)) return { ...source, evidence_status: "quotation_present_in_retrieved_page" };
+    const absenceChecks = {
+      missing_page_title: !page.title,
+      missing_meta_description: !page.description,
+      missing_primary_heading: page.headings.h1.length === 0,
+      missing_viewport_metadata: !page.viewport_present,
+      no_detected_primary_cta: signals.ctas.length === 0,
+      company_context_page_not_found: !pages.some(item => /\\/(about|company|who-we-are)(\\/|$)/i.test(new URL(item.url).pathname)),
+      pricing_information_not_detected: signals.pricing.length === 0,
+      trust_information_not_detected: signals.trust.length === 0
+    };
+    if (absenceChecks[finding.id] === true) return { ...source, evidence_status: "absence_check_passed" };
+    return { ...source, evidence_status: "not_supported_by_extracted_text" };
+  });
+  const supported = sources.length > 0 && sources.every(source =>
+    source.evidence_status === "quotation_present_in_retrieved_page" ||
+    source.evidence_status === "absence_check_passed" ||
+    source.evidence_status === "retrieval_failure_recorded"
+  );
+  return { ...finding, evidence: sources, evidence_status: supported ? "supported_by_retrieval" : "needs_review" };
+}
+
 export function buildWebsiteReport(pages, failedPages = []) {
   const primary = pages[0];
   if (!primary) throw new Error("No website page was retrieved.");
@@ -225,6 +254,7 @@ export function buildWebsiteReport(pages, failedPages = []) {
   if (!pricingSignals.length) add("pricing_information_not_detected", "review", "No pricing or commercial-plan language was detected in the retrieved page text.", [{ url: primary.url, quote: "No pricing, plan or subscription terms were detected." }], "Explain the commercial model or state clearly how buyers obtain pricing.");
   if (!trustTerms.length) add("trust_information_not_detected", "review", "No common privacy, security or data-protection terms were detected in retrieved text.", [{ url: primary.url, quote: "No common privacy or security terms were detected." }], "Provide accessible privacy and security information appropriate to the service.");
   if (failedPages.length) add("pages_not_retrieved", "review", failedPages.length + " discovered page(s) could not be retrieved.", failedPages.slice(0, 4).map(item => ({ url: item.url, quote: item.error })), "Check failed routes and confirm that public pages are accessible to normal visitors.");
+  const checkedFindings = findings.map(item => verifyFindingEvidence(item, pages, failedPages, { ctas, pricing: pricingSignals, trust: trustTerms }));
   const evidence = [];
   for (const page of pages) {
     const quotes = [...page.headings.h1, ...page.headings.h2.slice(0, 4), ...page.paragraphs.slice(0, 4)].filter(Boolean).slice(0, 8);
@@ -251,7 +281,8 @@ export function buildWebsiteReport(pages, failedPages = []) {
       "A missing signal means it was not found within the retrieved pages and crawl limit; it does not prove the company lacks it.",
       "Website content can be incomplete, misleading or out of date. Findings require human review."
     ],
-    execution: { mode: "deterministic_website_research", model_required: false, model_inference_used: false, worker_count: 5 }
+    execution: { mode: "deterministic_website_research", model_required: false, model_inference_used: false, worker_count: 5,
+      workers: ["retrieval","extraction","positioning_signals","conversion_signals","evidence_checks"] }
   };
 }
 
