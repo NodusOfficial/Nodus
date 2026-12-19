@@ -1,10 +1,9 @@
 name: NODUS preview acceptance
 
 on:
-  workflow_run:
-    workflows: ["NODUS checks"]
-    types: [completed]
-    branches: [codex/nodus-uno-implementation-20261218]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +11,6 @@ permissions:
 
 jobs:
   preview:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -20,7 +18,7 @@ jobs:
         id: preview
         shell: bash
         env:
-          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PREVIEW_URL: https://codex-nodus-uno-implementati.nodus-official.pages.dev
         run: |
           set -euo pipefail
