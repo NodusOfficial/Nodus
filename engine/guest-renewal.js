@@ -140,7 +140,7 @@ async function deleteGuestAsset(request,db){
  const now=new Date().toISOString();
  const results=await db.batch([
   db.prepare("DELETE FROM guest_operational_assets WHERE id=? AND guest_session_id=?").bind(assetId,session.id),
-  db.prepare("UPDATE guest_intelligence_sessions SET status='ended',last_seen_at=? WHERE id=? AND status='active'").bind(now,session.id)
+  db.prepare("UPDATE guest_intelligence_sessions SET status='revoked',last_seen_at=? WHERE id=? AND status='active'").bind(now,session.id)
  ]);
  if(Number(results?.[0]?.meta?.changes||0)!==1)return json({error:"Guest asset deletion could not be verified"},503);
  return json({ok:true,deleted:true,asset_id:assetId});
