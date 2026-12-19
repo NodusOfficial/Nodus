@@ -10,7 +10,7 @@ import { runSupervisedAgentTeam } from "./engine/agent-supervisor.js";
 import { collectBriefingSourceIds, validateBriefingAnalysis, briefingAnalysisPrompt } from "./engine/briefing-analysis.js";
 import { validateRevenueOutcome } from "./engine/revenue-outcomes.js";
 import { handleGuestRenewal } from "./engine/guest-renewal.js";
-import { runCommercialAssurance } from "./engine/commercial-assurance.js";
+import { runCommercialAssurance } from "./engine/commercial-assurance.js";\nimport { runIndependentOrchestration } from "./engine/independent-orchestrator.js";
 import { paypalConfig, createPayPalOrder, capturePayPalOrder, createPayPalSubscription, refundPayPalCapture, cancelPayPalSubscription, paypalRequest, verifyPayPalWebhook } from "./engine/paypal.js";
 const json = (body, status = 200, extraHeaders = {}) => Response.json(body, {
   status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", ...extraHeaders }
@@ -300,6 +300,31 @@ async function handleApi(request, env) {
         ? "NODUS exposes a rate-limited supervised specialist demonstration on synthetic business data. The customer workspace has a separate authenticated orchestration path. The public demo does not read customer records, retain task data or execute external actions."
         : "The public micro-work service is not ready. Both the database-backed usage protection and Workers AI service must be available."
     });
+  }
+
+  if(path==="/api/demo/independent-orchestration"&&method==="POST"){
+    const rate=await enforceRateLimit(request,db,env,"public-independent-orchestration",3,60*60*1000);
+    if(rate.unavailable)return json({error:"Demonstration protection is unavailable. No run was started."},503);
+    if(!rate.allowed)return json({error:"The independent demonstration allowance is used for this hour. Try again later."},429,{"retry-after":String(rate.retryAfter)});
+    const globalRate=await enforceRateLimit(request,db,env,"public-independent-orchestration-global",100,24*60*60*1000,"global-independent-demo-budget");
+    if(globalRate.unavailable)return json({error:"Demonstration budget protection is unavailable. No run was started."},503);
+    if(!globalRate.allowed)return json({error:"The daily independent demonstration budget has been reached. Try again tomorrow."},429,{"retry-after":String(globalRate.retryAfter)});
+    let objective="Review this wholesale business, identify revenue and delivery exceptions, and coordinate the highest-value internal work.";
+    try{const body=await readJson(request,4000);if(typeof body?.objective==="string"&&body.objective.trim())objective=body.objective.trim().slice(0,1200);}catch(error){return json({error:error.message},400)}
+    const now=new Date(),day=86400000,iso=offset=>new Date(now.getTime()+offset*day).toISOString();
+    const leads=[
+      {id:"demo-lead-northstar",company:"Northstar Retail",stage:"proposal",deal_value:18000,currency:"USD",next_follow_up_at:iso(-9),last_contacted_at:iso(-18),next_action:"Confirm revised order quantity"},
+      {id:"demo-lead-meridian",company:"Meridian Stores",stage:"qualified",deal_value:9000,currency:"USD",next_follow_up_at:"",last_contacted_at:"",next_action:""},
+      {id:"demo-lead-harbor",company:"Harbor Foods",stage:"won",deal_value:12000,currency:"USD",next_follow_up_at:"",last_contacted_at:iso(-4),next_action:"Record fulfilment confirmation"}
+    ];
+    const invoices=[{id:"demo-invoice-1042",number:"INV-1042",customer_id:"demo-customer-northstar",amount:12500,currency:"USD",issued_at:iso(-45),due_at:iso(-20)}];
+    const payments=[{id:"demo-payment-501",invoice_id:"demo-invoice-1042",amount:2500,currency:"USD",received_at:iso(-12)}];
+    const contracts=[{id:"demo-contract-77",renewal_at:iso(18),notice_deadline_at:iso(-6),annual_value:48000,currency:"USD"}];
+    const commitments=[{id:"demo-commitment-21",title:"Deliver the agreed operating review",due_at:iso(-4),status:"in_progress",value_amount:3000,currency:"USD"}];
+    try{
+      const result=await runIndependentOrchestration({workspaceId:"public-synthetic-demo",objective,leads,invoices,payments,contracts,commitments,now});
+      return json({...result,demo:true,notice:"Synthetic records only. Four model-independent specialists run in parallel. The supervisor checks source references and ranks findings. No customer data is read, no records are changed and no external action is executed."});
+    }catch(error){return json({error:"Independent orchestration failed: "+String(error?.message||"unknown failure").slice(0,240),ok:false},503)}
   }
 
   if((path==="/api/demo/operating-cycle"||path==="/api/demo/specialists")&&method==="POST"){
