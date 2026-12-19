@@ -313,15 +313,23 @@ export async function handleWebsiteIntelligence(request, env) {
   }
   const db = env.LEADS_DB || env.NODUS_DB;
   if (!db) return Response.json({ error: "Website research persistence is unavailable." }, { status: 503 });
-  let body;
-  try { body = await request.json(); } catch { return Response.json({ error: "A JSON request is required." }, { status: 400 }); }
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return Response.json({ error: "JSON required." }, { status: 415 });
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > 3000) return Response.json({ error: "Request too large." }, { status: 413 });
+  let raw, body;
+  try { raw = await request.text(); if (raw.length > 3000) return Response.json({ error: "Request too large." }, { status: 413 }); body = JSON.parse(raw); }
+  catch { return Response.json({ error: "A bounded JSON request is required." }, { status: 400 }); }
   let target;
   try { target = normalizeWebsiteUrl(body?.url); } catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
+  let limit;
+  try { limit = await rateLimitWebsiteResearch(request, db, env); }
+  catch { return Response.json({ error: "Website research protection is unavailable. No retrieval was started." }, { status: 503 }); }
+  if (!limit.allowed) return Response.json({ error: limit.unavailable ? "A network identity is required for protected website research." : "Website research limit reached. Try again later." }, { status: limit.unavailable ? 503 : 429, headers: limit.retryAfter ? { "retry-after": String(limit.retryAfter) } : {} });
   let report;
   try { report = await investigateWebsite(target.toString()); }
   catch (error) { return Response.json({ error: text(error?.message, 220) || "Website retrieval failed. No asset was created." }, { status: 422 }); }
 
-  const objective = "Investigate " + target.hostname + ": establish what the public website says the company offers, identify its audience and conversion signals, inspect its information structure, and recommend evidence-backed improvements.";
+  const objective = text(body.objective, 1200) || "Investigate " + target.hostname + ": establish what the public website says the company offers, identify its audience and conversion signals, inspect its information structure, and recommend evidence-backed improvements.";
   const content = sourceText(report);
   const internalRequest = new Request(new URL("/api/guest/renewal", request.url), {
     method: "POST",
@@ -333,7 +341,7 @@ export async function handleWebsiteIntelligence(request, env) {
     body: JSON.stringify({
       asset_type: "business_work_assessment",
       objective,
-      context: "NODUS retrieved public website pages. Findings are based only on the captured page text and structural signals.",
+      context: text(body.context, 1000) || "NODUS retrieved public website pages. Findings are based only on the captured page text and structural signals.",
       evidence: { title: "Public website retrieval — " + target.hostname, content }
     })
   });
