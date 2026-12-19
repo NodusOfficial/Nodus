@@ -30,6 +30,7 @@ test("Vishn Operations uses local CSV parsing and its model-independent engine",
  assert.match(script,/import \{ runOperationsIntelligence \}/);
  assert.match(script,/import \{ parseCsvRecords \}/);
  assert.doesNotMatch(script,/env\.AI|Workers AI|\/api\/chat|fetch\s*\(/i);
+ assert.match(script,/Synthetic sample loaded locally\. No customer information is used\./);
  assert.match(engine,/external_model_calls:0/);
 });
 
@@ -48,7 +49,7 @@ test("research section publishes a protocol without presenting pending work as a
  assert.match(page,/Synthetic fixtures only/);
  assert.match(protocol,/Falsification criteria/);
  assert.match(protocol,/results pending/i);
- assert.match(protocol,/not evidence of real-world precision/i);
+ assert.match(protocol,/not for estimating real-world precision/i);
 });
 
 test("the contact page directs enquiries to the public repository without exposing private contact details",async()=>{
