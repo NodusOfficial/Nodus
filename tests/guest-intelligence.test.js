@@ -74,7 +74,7 @@ test("guest intelligence uses the configured model to create a structured, unver
   assert.equal(revised.asset.evidence.length,2);
   assert.match(revised.asset.history[1].reason,/interpretation refreshed/);
   assert.equal(revised.asset.verificationStatus,"unverified");
-  assert.equal(revised.asset.interpretation.operational_state.extraction.source_count,1);
+  assert.equal(revised.asset.interpretation.operational_state.extraction.source_count,2);
   assert.equal(revised.asset.interpretation.operational_state.extraction.leads.length,0);
   assert.equal(revised.asset.interpretation.operational_state.verification.model_generated_facts_verified,0);
   assert.equal(revised.asset.operations.length,data.asset.operations.length);
