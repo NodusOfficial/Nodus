@@ -70,13 +70,18 @@ async function extractRecords(AI, model, objective, context, evidence) {
     temperature: 0
   });
   const parsed = parseModelObject(result);
-  const leads = [], fieldProvenance = {};
+  const leads = [], fieldProvenance = {}, rejectedFields = [];
   for (const candidate of (Array.isArray(parsed.leads) ? parsed.leads : []).slice(0, MAX_RECORDS)) {
     const fields = {};
     const provenance = {};
     for (const key of ["company","name","need","stage","currency","next_action","next_follow_up_at","last_contacted_at","deal_value"]) {
       const item = candidate?.[key];
       const found = extractField(item, key, corpus, key === "next_action" ? 300 : 240);
+      if (!found && item && typeof item === "object") {
+        const value = text(item.value, 300), quote = text(item.source_quote, 400);
+        rejectedFields.push({ field: key, value_present: !!value, quote_present: !!quote, quote_in_source: exactQuote(quote, corpus), value_in_quote: !!value && quote.toLocaleLowerCase().includes(value.toLocaleLowerCase()) });
+        continue;
+      }
       if (!found) continue;
       if (key === "deal_value") {
         const numeric = Number(found.value.replace(/[, ]/g, ""));
