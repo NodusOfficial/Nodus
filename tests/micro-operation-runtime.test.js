@@ -118,3 +118,21 @@ test("rejects dependency cycles before executing anything", async () => {
     ]
   }), /cycle/);
 });
+
+test("approval-gated dependency blocks downstream work without stalling the scheduler", async () => {
+  let downstreamRan = false;
+  const registry = new AgentRegistry()
+    .register({ id: "a", capabilities: ["write"], async execute() { return { ok: true }; } })
+    .register({ id: "b", capabilities: ["read"], async execute() { downstreamRan = true; return { ok: true }; } });
+  const result = await runMicroOperationPlan({
+    registry,
+    verify: verified,
+    operations: [
+      createMicroOperation({ id: "approval", objective: "Approved write", agentId: "a", capability: "write", permission: "write" }),
+      createMicroOperation({ id: "dependent", objective: "Read after write", agentId: "b", capability: "read", dependencies: ["approval"] })
+    ]
+  });
+  assert.equal(result.operations[0].status, "awaiting_approval");
+  assert.equal(result.operations[1].status, "blocked");
+  assert.equal(downstreamRan, false);
+});
