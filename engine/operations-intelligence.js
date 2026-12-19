@@ -24,6 +24,7 @@ function indexRecords(records) {
 
 function verifyFinding(finding, indexes) {
   const failures = [];
+  const unresolved = [];
   if (!Array.isArray(finding.evidence) || finding.evidence.length === 0) failures.push("missing_evidence");
   for (const ref of finding.evidence || []) {
     const kind = String(ref.record_type || "");
@@ -35,8 +36,7 @@ function verifyFinding(finding, indexes) {
       continue;
     }
     if (kind === "evidence") {
-      const evidenceExists = [...indexes.commitments.values()].some(commitment => String(commitment.evidence_ref || "") === recordId);
-      if (!evidenceExists) failures.push("unknown_evidence_reference");
+      unresolved.push("external_evidence_not_supplied:" + recordId);
       continue;
     }
     const index = indexes[kind === "invoice" ? "invoices" : kind === "payment" ? "payments" : kind === "contract" ? "contracts" : kind === "commitment" ? "commitments" : "unknown"];
@@ -47,7 +47,7 @@ function verifyFinding(finding, indexes) {
     if (!Number.isFinite(Number(finding.financial_exposure)) || Number(finding.financial_exposure) < 0) failures.push("invalid_financial_exposure");
     if (!/^[A-Z]{3}$/.test(String(finding.currency || ""))) failures.push("missing_exposure_currency");
   }
-  return { status: failures.length ? "rejected" : "verified", failures, evidence_references_checked:(finding.evidence || []).length };
+  return { status: failures.length ? "rejected" : unresolved.length ? "needs_review" : "verified", failures, unresolved, evidence_references_checked:(finding.evidence || []).length };
 }
 
 /**
@@ -92,12 +92,13 @@ export function runOperationsIntelligence(input = {}) {
     .sort((a,b) => b.priority_score-a.priority_score || a.id.localeCompare(b.id));
   const rejected = findings.filter(item => item.verification.status === "rejected");
   const accepted = findings.filter(item => item.verification.status === "verified");
+  const pending = findings.filter(item => item.verification.status === "needs_review");
   return {
     version:"1.0.0",
     system:"vishn_operations",
     generated_at:assurance.generated_at,
     workspace_id:assurance.workspace_id,
-    status:rejected.length ? "review_required" : assurance.status,
+    status:rejected.length || pending.length ? "review_required" : assurance.status,
     summary:{
       ...assurance.summary,
       agents_available:AGENTS.length,
@@ -105,6 +106,7 @@ export function runOperationsIntelligence(input = {}) {
       findings_routed:findings.length,
       findings_verified:accepted.length,
       findings_rejected:rejected.length,
+      findings_pending_review:pending.length,
       unassigned_findings:unassigned.length
     },
     agents:agentRuns,
