@@ -70,8 +70,8 @@ jobs:
           fetch_page "/micro-work.js" /tmp/nodus-monitor/work.js
           fetch_page "/contact" /tmp/nodus-monitor/contact.html
           grep -Fq 'NODUS — Website intelligence built on evidence' /tmp/nodus-monitor/home.html
-          grep -Fq 'Work with NODUS' /tmp/nodus-monitor/home.html
-          grep -Fq 'central coordinator' /tmp/nodus-monitor/home.html
+          grep -Fq 'A website is evidence.' /tmp/nodus-monitor/home.html
+          grep -Fq 'source-linked investigation' /tmp/nodus-monitor/home.html
           grep -Fq 'data-micro-form' /tmp/nodus-monitor/home.html
           grep -Fq 'NODUS / WEBSITE INTELLIGENCE' /tmp/nodus-monitor/work.html
           grep -Fq 'NODUS / WEBSITE INTELLIGENCE' /tmp/nodus-monitor/use.html
@@ -95,7 +95,7 @@ jobs:
           import { readFileSync } from "node:fs";
           const health = JSON.parse(readFileSync("/tmp/nodus-monitor/health.json", "utf8"));
           const caps = health.capabilities || {};
-          const required = ["productionDeploymentVerified", "publicUsageProtection", "publicGuestWorkbench", "guestSessionAssetPersistence", "specialistOrchestrationConfigured"];
+          const required = ["productionDeploymentVerified", "publicUsageProtection", "publicGuestWorkbench", "guestSessionAssetPersistence", "websiteResearchPersistence", "deterministicWebsiteResearch", "specialistOrchestrationConfigured"];
           const missing = required.filter(key => caps[key] !== true);
           if (health.status !== "public-workbench-available" || missing.length) {
             console.error(JSON.stringify({status:health.status,missing,capabilities:caps},null,2));
