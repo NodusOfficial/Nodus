@@ -96,7 +96,7 @@ function addWebsiteReport(parent, report){
  if(!Array.isArray(report.findings)||!report.findings.length)findings.append(node("p","asset-muted","No structural issue was detected by the bounded checks. This is not a full quality certification."));
  for(const item of report.findings||[]){
   const card=node("article","worker-card"),header=node("header");
-  header.append(node("b",null,safe(item.id,"Finding").replaceAll("_"," ")),node("span",null,safe(item.severity,"review").toUpperCase()));
+  header.append(node("b",null,safe(item.id,"Finding").replaceAll("_"," ")),node("span",null,safe(item.severity,"review").toUpperCase()+" · "+safe(item.evidence_status,"needs review").replaceAll("_"," ")));
   card.append(header,node("p",null,safe(item.statement,"No finding detail.")));
   if(item.recommended_action)card.append(node("p","asset-muted","Recommended review: "+item.recommended_action));
   for(const source of item.evidence||[])card.append(node("p","quote-ref",safe(source.url,"Source")+" — “"+safe(source.quote,"No extractable quotation")+"”"));
