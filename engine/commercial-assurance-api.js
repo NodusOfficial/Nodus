@@ -2,7 +2,7 @@ import { runCommercialAssurance } from "./commercial-assurance.js";
 import { handleGuestRenewal } from "./guest-renewal.js";
 import { rateLimitGuestResearch } from "./website-intelligence.js";
 
-const text = (value, limit = 1200) => typeof value === "string" ? value.replace(/\\s+/g, " ").trim().slice(0, limit) : "";
+const text = (value, limit = 1200) => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, limit) : "";
 const RECORD_LIMIT = 5000;
 const BODY_LIMIT = 2_000_000;
 const FINDING_LIMIT = 2000;
@@ -92,7 +92,7 @@ export async function handleCommercialAssurance(request, env) {
     "Commitments: " + counts.commitments,
     "Payload SHA-256: " + payloadHash,
     "Raw source records were not retained. The analysis preserves supplied record identifiers, findings and calculations."
-  ].join("\\n");
+  ].join("\n");
   const internalRequest = new Request(new URL("/api/guest/renewal", request.url), {
     method: "POST",
     headers: { "content-type": "application/json", "origin": new URL(request.url).origin, "cf-connecting-ip": request.headers.get("CF-Connecting-IP") || "" },
