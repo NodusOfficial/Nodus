@@ -139,3 +139,56 @@ jobs:
           console.log("PASS guest asset create → read → correct/version → approve task → complete → delete lifecycle.");
           console.log("PASS source facts remain unverified; internal task completion is user-reported; the session is revoked after deletion.");
           NODE
+
+      - name: Browser acceptance and responsive screenshots
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          mkdir -p artifacts
+          node --input-type=module <<'NODE'
+          import { chromium } from "playwright";
+          const base = process.env.PREVIEW_URL;
+          const browser = await chromium.launch({ headless: true });
+          const assert = (condition, message) => { if (!condition) throw new Error(message); };
+          const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+          await page.goto(base + "/", { waitUntil: "networkidle" });
+          await page.evaluate(() => document.fonts.ready);
+          assert((await page.title()).includes("NODUS"), "Homepage title is missing");
+          assert(await page.locator('a[href="/use"]').first().isVisible(), "Primary /use action is not visible");
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Desktop homepage overflows horizontally");
+          await page.screenshot({ path: "artifacts/home-desktop.png", fullPage: true });
+          await page.goto(base + "/use", { waitUntil: "networkidle" });
+          await page.evaluate(() => document.fonts.ready);
+          assert(await page.locator("[data-micro-form]").isVisible(), "Guest composer is not visible");
+          assert(await page.locator("[data-refine-form]").count() === 1, "Asset correction form is missing");
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Desktop workbench overflows horizontally");
+          await page.screenshot({ path: "artifacts/workbench-desktop.png", fullPage: true });
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.goto(base + "/", { waitUntil: "networkidle" });
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Mobile homepage overflows horizontally");
+          const homeMenu = page.locator("[data-mobile-toggle]");
+          assert(await homeMenu.isVisible(), "Mobile homepage navigation toggle is not visible");
+          await homeMenu.click();
+          assert(await homeMenu.getAttribute("aria-expanded") === "true", "Mobile homepage navigation did not open");
+          await page.screenshot({ path: "artifacts/home-mobile.png", fullPage: true });
+          await page.goto(base + "/use", { waitUntil: "networkidle" });
+          assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Mobile workbench overflows horizontally");
+          const workMenu = page.locator("[data-mobile-toggle]");
+          assert(await workMenu.isVisible(), "Mobile workbench navigation toggle is not visible");
+          await workMenu.click();
+          assert(await workMenu.getAttribute("aria-expanded") === "true", "Mobile workbench navigation did not open");
+          await page.screenshot({ path: "artifacts/workbench-mobile.png", fullPage: true });
+          await browser.close();
+          console.log("PASS desktop and mobile homepage/workbench layouts; no horizontal overflow; mobile navigation opens.");
+          NODE
+
+      - name: Upload browser screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodus-preview-screenshots
+          path: artifacts/*.png
+          retention-days: 3
