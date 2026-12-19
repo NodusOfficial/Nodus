@@ -111,7 +111,7 @@ test("website investigation creates and refreshes a persistent evidence-linked a
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
  const files=(await readdir(new URL("../schema/",import.meta.url))).filter(name=>/^\\d+_.+\\.sql$/.test(name)).sort();
  for(const file of files)sqlite.exec(await readFile(new URL("../schema/"+file,import.meta.url),"utf8"));
- const env={LEADS_DB:new WebsiteD1(sqlite),NODUS_GUEST_AI_ENABLED:"true",AI:{async run(){throw new Error("Website research must not call a model.");}}};
+ const env={LEADS_DB:new WebsiteD1(sqlite),NODUS_GUEST_AI_ENABLED:"true",NODUS_TEST_MODE:true,AI:{async run(){throw new Error("Website research must not call a model.");}}};
  const html={
   "https://northstar.example/":`<html><head><title>Northstar Systems</title><meta name="description" content="Distribution operations."><meta name="viewport" content="width=device-width"></head><body><h1>Distribution operations</h1><p>Tools for wholesale teams.</p><a href="/about">About</a><a href="/contact">Contact sales</a></body></html>`,
   "https://northstar.example/about":`<html><head><title>About Northstar</title></head><body><h1>About Northstar</h1><p>Northstar serves distributors.</p></body></html>`
