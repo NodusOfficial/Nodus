@@ -88,7 +88,7 @@ jobs:
           grep -Fq 'Cloudflare Workers AI' /tmp/nodus-monitor/work.html
           grep -Fq 'not a NODUS-trained foundation model' /tmp/nodus-monitor/work.html
           grep -Fq 'does not provide persistent business memory' /tmp/nodus-monitor/work.html
-          grep -Fq 'runSupervisedAgentTeam' /tmp/nodus-monitor/work.js
+          grep -Fq 'worker_trace' /tmp/nodus-monitor/work.js
           grep -Fq 'No successful asset update is being claimed' /tmp/nodus-monitor/work.js
           curl --silent --show-error --fail "$base/api/health" -o /tmp/nodus-monitor/health.json
           node --input-type=module <<'NODE'
