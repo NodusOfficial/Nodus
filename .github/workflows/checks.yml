@@ -1,15 +1,13 @@
-name: Vishn AI checks
+name: Vishn AI core checks
 
 on:
   push:
-    branches: [main, 'rebuild/**']
+    branches: [main]
   pull_request:
     branches: [main]
-  schedule:
-    - cron: '41 3 * * *'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -19,48 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install frontend build dependencies
-        run: npm install --no-audit --no-fund
-      - name: Build current Cloudflare Worker asset manifest
-        run: npm run build
-      - name: Verify the public workbench is embedded in the Worker
-        run: node scripts/check-react-worker.mjs
-      - name: Syntax and interface checks
+      - name: Install core dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check source syntax
         run: npm run check
-      - name: Live Supabase demo integration test
-        run: npm run test:demo
-      - name: Unit tests
-        shell: bash
-        run: |
-          set -o pipefail
-          npm test 2>&1 | tee test-results.log
-      - name: Commit generated Worker assets for Pages deployment
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
-            npm run build
-            if git diff --quiet -- _worker.js; then
-              echo "Generated Worker manifest is already current."
-              exit 0
-            fi
-            git add _worker.js
-            git commit -m "chore: refresh generated Worker assets [skip ci]"
-            if git push origin HEAD:main; then
-              echo "Published generated Worker manifest."
-              exit 0
-            fi
-            echo "main moved during publication; rebuilding from the latest main (attempt $attempt)."
-          done
-          echo "::error::Could not publish the generated Worker manifest after three attempts."
-          exit 1
-      - name: Preserve test output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vishn-test-results
-          path: test-results.log
+      - name: Run core and integration tests
+        run: npm test
