@@ -1,199 +1,114 @@
-import { runOperationalIntelligence } from "/engine/operational-kernel.js";
-import { compareMonitorRuns, createMonitorBriefing } from "/engine/monitor-state.js";
-
-const $ = selector => document.querySelector(selector);
-const state = {
-  directory: null, timer: null, previous: [], latest: null, events: [],
-  busy: false, running: false, scanCount: 0
-};
-const names = ["invoices.csv", "payments.csv", "contracts.csv", "commitments.csv"];
-const setStatus = value => { $("#status").textContent = value; };
-const database = () => new Promise((resolve, reject) => {
-  const request = indexedDB.open("vishn-operational-monitor", 1);
-  request.onupgradeneeded = () => request.result.createObjectStore("handles");
-  request.onsuccess = () => resolve(request.result);
-  request.onerror = () => reject(request.error);
-});
-async function saveDirectory(handle) {
-  const db = await database();
-  await new Promise((resolve, reject) => {
-    const tx = db.transaction("handles", "readwrite");
-    tx.objectStore("handles").put(handle, "business-data-folder");
-    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
-  });
-  db.close();
+(()=>{"use strict";
+const cfg=window.NODUS_SUPABASE_CONFIG;
+const $=s=>document.querySelector(s);
+const state={sb:null,user:null,orgs:[],orgId:null,role:null,rows:[],findings:[],runs:[],timer:null,busy:false};
+const types=["invoices","payments","contracts","commitments"];
+const kindOf={invoices:"invoice",payments:"payment",contracts:"contract",commitments:"commitment"};
+const say=m=>{$("#status").textContent=m;};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function parseCSV(source){
+ const rows=[];let row=[],cell="",quoted=false;
+ source=String(source).replace(/^\uFEFF/,"");
+ for(let i=0;i<source.length;i++){const ch=source[i],next=source[i+1];
+  if(ch==='"'&&quoted&&next==='"'){cell+='"';i++;}
+  else if(ch==='"')quoted=!quoted;
+  else if(ch===","&&!quoted){row.push(cell);cell="";}
+  else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&next==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";}
+  else cell+=ch;
+ }
+ if(quoted)throw new Error("CSV contains an unclosed quoted field.");
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
+ if(!rows.length)return [];
+ const headers=rows.shift().map(v=>v.trim().toLowerCase().replace(/[ -]+/g,"_"));
+ if(new Set(headers).size!==headers.length)throw new Error("CSV contains duplicate headers.");
+ if(!headers.includes("id"))throw new Error("Each CSV needs an id column.");
+ return rows.map(values=>Object.fromEntries(headers.map((key,i)=>[key,(values[i]??"").trim()])));
 }
-async function loadDirectory() {
-  const db = await database();
-  const handle = await new Promise((resolve, reject) => {
-    const tx = db.transaction("handles", "readonly"), request = tx.objectStore("handles").get("business-data-folder");
-    request.onsuccess = () => resolve(request.result || null); request.onerror = () => reject(request.error);
-  });
-  db.close(); return handle;
+function validateRows(kind,rows){
+ const required={invoice:["id","amount","currency","issued_at","due_at"],payment:["id","amount","currency","received_at"],contract:["id","renewal_at"],commitment:["id","due_at","status"]}[kind];
+ for(const [i,row] of rows.entries()){
+  for(const field of required)if(!row[field])throw new Error(kind+" row "+(i+2)+" is missing "+field+".");
+  if(kind==="invoice"||kind==="payment"){const amount=Number(row.amount);if(!Number.isFinite(amount)||amount<0||(kind==="payment"&&amount===0))throw new Error(kind+" row "+(i+2)+" has an invalid amount.");if(!/^[A-Z]{3}$/i.test(row.currency))throw new Error(kind+" row "+(i+2)+" has an invalid currency code.");}
+  if(kind==="invoice"&&(!Number.isFinite(Date.parse(row.issued_at))||!Number.isFinite(Date.parse(row.due_at))))throw new Error("Invoice row "+(i+2)+" has an invalid date.");
+  if(kind==="payment"&&!Number.isFinite(Date.parse(row.received_at)))throw new Error("Payment row "+(i+2)+" has an invalid received_at date.");
+  if(kind==="contract"&&!Number.isFinite(Date.parse(row.renewal_at)))throw new Error("Contract row "+(i+2)+" has an invalid renewal_at date.");
+  if(kind==="commitment"&&!Number.isFinite(Date.parse(row.due_at)))throw new Error("Commitment row "+(i+2)+" has an invalid due_at date.");
+ }
+ const ids=rows.map(r=>r.id);if(new Set(ids).size!==ids.length)throw new Error(kind+" CSV contains duplicate ids.");
+ if(rows.length>20000)throw new Error(kind+" CSV exceeds 20,000 records.");
 }
-async function permission(handle, request = false) {
-  const options = { mode: "read" };
-  let result = await handle.queryPermission(options);
-  if (result !== "granted" && request) result = await handle.requestPermission(options);
-  return result;
+async function db(q){const {data,error}=await q;if(error)throw error;return data;}
+function setReady(ready){$("#csv-files").disabled=!ready;$("#import").disabled=!ready;$("#scan").disabled=!ready;$("#refresh").disabled=!ready;$("#org-select").disabled=!ready;}
+async function loadWorkspaces(){
+ const memberships=await db(state.sb.from("organization_members").select("organization_id,role").eq("user_id",state.user.id).order("created_at",{ascending:true}));
+ if(!memberships.length){$("#account-state").textContent="No workspace is attached to this account.";$("#auth-copy").textContent="Create or join a workspace before importing records.";$(" #signin").hidden=true;return;}
+ const ids=[...new Set(memberships.map(m=>m.organization_id))];
+ const orgs=await db(state.sb.from("organizations").select("id,name,industry").in("id",ids));
+ state.orgs=orgs.map(org=>({...org,role:memberships.find(m=>m.organization_id===org.id)?.role||"member"}));
+ const select=$("#org-select");select.replaceChildren(...state.orgs.map(org=>{const o=document.createElement("option");o.value=org.id;o.textContent=org.name+" · "+org.role;return o;}));
+ state.orgId=state.orgs[0].id;state.role=state.orgs[0].role;select.value=state.orgId;
+ $("#org-name").textContent=state.orgs[0].name;$("#account-state").textContent=state.user.email+" · "+state.role;
+ $("#auth-copy").textContent="Authenticated. Data access is scoped to your workspace.";
+ $("#signin").hidden=true;setReady(true);await refresh();
 }
-function parseCSV(source) {
-  const rows = []; let row = [], cell = "", quoted = false;
-  source = String(source).replace(/^\uFEFF/, "");
-  for (let i = 0; i < source.length; i++) {
-    const ch = source[i], next = source[i + 1];
-    if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
-    else if (ch === '"') quoted = !quoted;
-    else if (ch === "," && !quoted) { row.push(cell); cell = ""; }
-    else if ((ch === "\n" || ch === "\r") && !quoted) {
-      if (ch === "\r" && next === "\n") i++;
-      row.push(cell); if (row.some(value => value.trim())) rows.push(row);
-      row = []; cell = "";
-    } else cell += ch;
-  }
-  if (quoted) throw new Error("CSV contains an unclosed quoted field.");
-  row.push(cell); if (row.some(value => value.trim())) rows.push(row);
-  if (!rows.length) return [];
-  const headers = rows.shift().map(value => value.trim().toLowerCase().replace(/[ -]+/g, "_"));
-  if (new Set(headers).size !== headers.length) throw new Error("CSV has duplicate column names.");
-  return rows.map(values => Object.fromEntries(headers.map((key, index) => [key, (values[index] ?? "").trim()])));
+async function refresh(){
+ if(!state.orgId||state.busy)return;
+ try{
+  const [findings,runs]=await Promise.all([
+   db(state.sb.from("operational_findings").select("id,finding_key,category,severity,priority_score,title,summary,evidence,calculation,recommended_resolution,detection_state,workflow_status,first_seen_at,last_seen_at,occurrence_count,resolution_verified").eq("organization_id",state.orgId).order("priority_score",{ascending:false}).limit(500)),
+   db(state.sb.from("operational_monitor_runs").select("id,status,source_counts,finding_counts,started_at,completed_at,error").eq("organization_id",state.orgId).order("started_at",{ascending:false}).limit(12))
+  ]);
+  state.findings=findings||[];state.runs=runs||[];render();
+ }catch(e){say("Could not refresh workspace records: "+e.message);}
 }
-async function readDataset(directory) {
-  const data = { invoices: [], payments: [], contracts: [], commitments: [] }, present = [];
-  for (const name of names) {
-    try {
-      const handle = await directory.getFileHandle(name);
-      const file = await handle.getFile();
-      const text = await file.text();
-      const key = name.slice(0, -4);
-      data[key] = parseCSV(text);
-      present.push({ name, size: file.size, modified: file.lastModified, count: data[key].length });
-    } catch (error) {
-      if (error.name !== "NotFoundError") throw new Error("Cannot read " + name + ": " + error.message);
-    }
-  }
-  if (!present.length) throw new Error("No supported CSV files found. Add at least one of: " + names.join(", "));
-  return { data, present };
+function metric(label,value){const d=document.createElement("div"),s=document.createElement("strong"),t=document.createElement("span");s.textContent=String(value);t.textContent=label;d.append(s,t);return d;}
+function render(){
+ const active=state.findings.filter(f=>f.detection_state==="active");
+ $("#metrics").replaceChildren(metric("ACTIVE FINDINGS",active.length),metric("CRITICAL",active.filter(f=>f.severity==="critical").length),metric("HIGH PRIORITY",active.filter(f=>f.severity==="high").length),metric("NO LONGER DETECTED",state.findings.filter(f=>f.detection_state==="no_longer_detected").length));
+ $("#queue-state").textContent=active.length+" ACTIVE · "+state.findings.filter(f=>f.detection_state==="no_longer_detected").length+" NOT DETECTED";
+ const root=$("#operations");root.replaceChildren();
+ if(!active.length){const p=document.createElement("p");p.className="empty";p.textContent=state.runs.length?"No configured exceptions were detected in the latest stored run. This is not proof that no other business risks exist.":"No server scan has completed for this workspace.";root.append(p);}
+ for(const f of active){const card=document.createElement("article");card.className="operation";const head=document.createElement("div");head.className="operation-head";const tag=document.createElement("span");tag.className="tag";tag.textContent=f.severity+" / "+f.category.replaceAll("_"," ");const status=document.createElement("small");status.textContent=f.workflow_status.replaceAll("_"," ").toUpperCase();head.append(tag,status);const title=document.createElement("h4");title.textContent=f.title;const summary=document.createElement("p");summary.textContent=f.summary;const calc=document.createElement("p");calc.textContent="CALCULATION · "+JSON.stringify(f.calculation);const evidence=document.createElement("p");evidence.textContent="EVIDENCE · "+(f.evidence||[]).map(e=>e.record_type+":"+e.record_id).join(" · ");const action=document.createElement("p");action.textContent="NEXT STEP · "+f.recommended_resolution;const meta=document.createElement("small");meta.textContent="FIRST SEEN "+new Date(f.first_seen_at).toLocaleString()+" · LAST SEEN "+new Date(f.last_seen_at).toLocaleString()+" · DETECTED "+f.occurrence_count+" SCAN(S)";card.append(head,title,summary,calc,evidence,action,meta);root.append(card);}
+ const ev=$("#events");ev.replaceChildren();
+ if(!state.runs.length){const p=document.createElement("p");p.className="empty";p.textContent="No monitoring history yet.";ev.append(p);}
+ for(const run of state.runs){const card=document.createElement("article");card.className="event";const head=document.createElement("div");head.className="event-head";const tag=document.createElement("span");tag.className="tag";tag.textContent=run.status.toUpperCase()+" / "+run.id.slice(0,8);const time=document.createElement("small");time.textContent=new Date(run.started_at).toLocaleString();head.append(tag,time);const p=document.createElement("p");p.textContent="Sources "+JSON.stringify(run.source_counts)+" · Findings "+JSON.stringify(run.finding_counts);card.append(head,p);if(run.error){const err=document.createElement("p");err.textContent="Error: "+run.error;card.append(err);}ev.append(card);}
+ if(state.runs[0]){$("#last-scan").textContent="Last server scan "+new Date(state.runs[0].started_at).toLocaleString();$("#schedule-state").textContent="SERVER SCHEDULE: EVERY 5 MINUTES · "+state.runs[0].status.toUpperCase();}
+ $("#export").disabled=!state.runs.length;
 }
-function renderMetrics(report, events) {
-  const values = [
-    [report.operations.length, "ACTIVE OPERATIONS"],
-    [report.operations.filter(item => item.severity === "critical").length, "CRITICAL"],
-    [report.operations.filter(item => item.severity === "high").length, "HIGH PRIORITY"],
-    [events.filter(item => item.type === "new_operation").length, "NEW THIS SCAN"]
-  ];
-  $("#metrics").replaceChildren(...values.map(([value, label]) => {
-    const box = document.createElement("div"), strong = document.createElement("strong"), span = document.createElement("span");
-    strong.textContent = String(value); span.textContent = label; box.append(strong, span); return box;
-  }));
+async function runNow(){
+ if(!state.orgId||state.busy)return;state.busy=true;$("#scan").disabled=true;say("Running the workspace-scoped operational analysis…");
+ try{const result=await db(state.sb.rpc("run_operational_monitor_now",{p_organization_id:state.orgId}));say("Analysis completed. Findings are persisted in your workspace.");await refresh();}
+ catch(e){say("Analysis failed: "+e.message);}
+ finally{state.busy=false;$("#scan").disabled=false;}
 }
-function renderOperations(operations) {
-  const root = $("#operations"); root.replaceChildren();
-  if (!operations.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = "No configured operational exceptions were detected in the current files. This does not prove that the business has no risks."; root.append(p); return; }
-  for (const operation of operations) {
-    const card = document.createElement("article"); card.className = "operation";
-    const head = document.createElement("div"); head.className = "operation-head";
-    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = operation.severity + " / " + operation.category.replaceAll("_", " ");
-    const status = document.createElement("small"); status.textContent = "AWAITING HUMAN REVIEW";
-    head.append(tag, status);
-    const title = document.createElement("h4"); title.textContent = operation.finding_title;
-    const summary = document.createElement("p"); summary.textContent = operation.finding_summary;
-    const owner = document.createElement("small"); owner.textContent = "WORKER · " + operation.assigned_worker.replaceAll("_", " ") + " · PRIORITY " + operation.priority_score;
-    const steps = document.createElement("ol"); steps.className = "steps";
-    for (const step of operation.work_steps) { const li = document.createElement("li"); li.textContent = step; steps.append(li); }
-    const evidence = document.createElement("p"); evidence.textContent = "EVIDENCE · " + operation.inputs.map(item => item.record_type + ":" + item.record_id + " (" + item.resolution + ")").join(" · ");
-    const boundary = document.createElement("p"); boundary.textContent = "AUTHORITY · " + operation.authority_boundary;
-    card.append(head, title, summary, owner, steps, evidence, boundary); root.append(card);
-  }
+async function importFiles(){
+ if(!state.orgId||state.busy)return;const files=[...$("#csv-files").files];if(!files.length){say("Choose at least one CSV file.");return;}
+ state.busy=true;$("#import").disabled=true;
+ try{
+  const parsed=[];
+  for(const file of files){const name=file.name.toLowerCase();const key=types.find(t=>name===t+".csv");if(!key)throw new Error("Unsupported filename: "+file.name+". Use invoices.csv, payments.csv, contracts.csv or commitments.csv.");const kind=kindOf[key];const rows=parseCSV(await file.text());validateRows(kind,rows);parsed.push({key,kind,rows});}
+  for(const item of parsed){const result=await db(state.sb.rpc("replace_operational_source_records",{p_organization_id:state.orgId,p_record_type:item.kind,p_rows:item.rows}));say("Imported "+result.records_replaced+" "+item.kind+" records.");}
+  await runNow();
+ }catch(e){say("Import stopped: "+e.message);}
+ finally{state.busy=false;$("#import").disabled=false;}
 }
-function renderEvents(events) {
-  const root = $("#events"); root.replaceChildren();
-  if (!events.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = "No new changes detected in this scan."; root.append(p); return; }
-  for (const event of events) {
-    const card = document.createElement("article"); card.className = "event";
-    const head = document.createElement("div"); head.className = "event-head";
-    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = event.type.replaceAll("_", " ");
-    const id = document.createElement("small"); id.textContent = event.operation_id;
-    const title = document.createElement("p"); title.textContent = event.title || event.operation_id;
-    head.append(tag, id); card.append(head, title);
-    if (event.note) { const note = document.createElement("p"); note.textContent = event.note; card.append(note); }
-    root.append(card);
-  }
+function exportReport(){
+ const payload={workspace_id:state.orgId,generated_at:new Date().toISOString(),latest_run:state.runs[0]||null,findings:state.findings,history:state.runs,interpretation_limit:"This report contains deterministic checks over imported records only. A finding disappearing from a later scan is not proof of resolution. No external action was executed."};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="vishn-operational-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-async function scan() {
-  if (!state.directory || state.busy) return;
-  state.busy = true; $("#scan").disabled = true;
-  try {
-    const { data, present } = await readDataset(state.directory);
-    const report = runOperationalIntelligence({
-      workspaceId: "local-folder-monitor",
-      objective: "Continuously detect and prepare evidence-backed financial and contractual operations.",
-      ...data, now: new Date().toISOString()
-    });
-    const events = state.scanCount ? compareMonitorRuns(state.previous, report.operations) :
-      report.operations.map(item => ({ type: "new_operation", operation_id: item.id, title: item.finding_title, severity: item.severity }));
-    state.previous = report.operations; state.latest = report; state.events = events; state.scanCount++;
-    const briefing = createMonitorBriefing(report, events);
-    renderMetrics(report, events); renderOperations(report.operations); renderEvents(events);
-    $("#last-scan").textContent = "Last checked " + new Date(briefing.generated_at).toLocaleString() + " · " + present.map(item => item.name + " (" + item.count + ")").join(" · ");
-    $("#queue-state").textContent = report.operations.length + " PLANS · " + report.operation_summary.unsupported_findings + " UNSUPPORTED FINDINGS WITHHELD";
-    $("#export").disabled = false;
-    setStatus("Scan " + state.scanCount + " complete. " + report.operations.length + " operation plan(s) are awaiting human review. No external actions were executed.");
-  } catch (error) {
-    setStatus("Scan failed: " + error.message + ". Previous results have not been overwritten.");
-  } finally {
-    state.busy = false; $("#scan").disabled = !state.directory;
-  }
+async function init(){
+ if(!cfg||!window.supabase){say("Supabase client configuration is unavailable.");return;}
+ state.sb=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+ const {data,error}=await state.sb.auth.getSession();if(error)throw error;
+ if(!data.session){$("#auth-copy").textContent="Sign in to access persistent monitoring.";$("#account-state").textContent="Not authenticated.";$(" #signin").hidden=false;say("Sign in through the Vishn workspace, then return here.");return;}
+ state.user=data.session.user;await loadWorkspaces();
+ state.timer=setInterval(refresh,60000);
 }
-function start() {
-  if (!state.directory || state.running) return;
-  state.running = true;
-  const interval = Math.max(60000, Number($("#interval").value) || 300000);
-  state.timer = setInterval(() => { if (!document.hidden) scan(); }, interval);
-  $("#start").disabled = true; $("#stop").disabled = false;
-  setStatus("Monitoring active. The folder is checked every " + Math.round(interval / 60000) + " minute(s) while this page remains open.");
-  scan();
-}
-function stop() {
-  if (state.timer) clearInterval(state.timer);
-  state.timer = null; state.running = false;
-  $("#start").disabled = !state.directory; $("#stop").disabled = true;
-  setStatus("Monitoring paused. Existing results remain visible.");
-}
-$("#connect").addEventListener("click", async () => {
-  try {
-    if (!window.showDirectoryPicker || !window.indexedDB) throw new Error("This browser does not support persistent local folder access. Use a recent Chromium-based browser over HTTPS.");
-    const directory = await window.showDirectoryPicker({ mode: "read" });
-    const access = await permission(directory, true);
-    if (access !== "granted") throw new Error("Read permission was not granted.");
-    state.directory = directory; await saveDirectory(directory);
-    $("#folder-name").textContent = directory.name;
-    $("#source-health").textContent = "Read-only folder access granted. Source contents stay on this device.";
-    $("#start").disabled = false; $("#scan").disabled = false;
-    setStatus("Folder connected. Starting the first operational scan.");
-    start();
-  } catch (error) { if (error.name !== "AbortError") setStatus(error.message); }
-});
-$("#start").addEventListener("click", start);
-$("#stop").addEventListener("click", stop);
-$("#scan").addEventListener("click", scan);
-$("#interval").addEventListener("change", () => { if (state.running) { stop(); start(); } });
-$("#export").addEventListener("click", () => {
-  if (!state.latest) return;
-  const payload = { report: state.latest, monitor_events: state.events, exported_at: new Date().toISOString() };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-  const link = document.createElement("a"); link.href = url; link.download = "vishn-operational-monitor-report.json"; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-window.addEventListener("beforeunload", stop);
-(async () => {
-  try {
-    const saved = await loadDirectory();
-    if (!saved) return;
-    if (await permission(saved) === "granted") {
-      state.directory = saved; $("#folder-name").textContent = saved.name;
-      $("#source-health").textContent = "Previously connected folder. Read permission is still active.";
-      $("#start").disabled = false; $("#scan").disabled = false; start();
-    } else setStatus("A previously connected folder was found. Reconnect it to renew read permission.");
-  } catch (error) { setStatus("Could not restore the saved folder connection: " + error.message); }
+$("#org-select").addEventListener("change",async e=>{const org=state.orgs.find(o=>o.id===e.target.value);if(!org)return;state.orgId=org.id;state.role=org.role;$("#org-name").textContent=org.name;$("#account-state").textContent=state.user.email+" · "+org.role;await refresh();});
+$("#import").addEventListener("click",importFiles);
+$("#scan").addEventListener("click",runNow);
+$("#refresh").addEventListener("click",refresh);
+$("#export").addEventListener("click",exportReport);
+window.addEventListener("beforeunload",()=>{if(state.timer)clearInterval(state.timer);});
+init().catch(e=>say("Initialization failed: "+e.message));
 })();
