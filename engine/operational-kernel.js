@@ -173,12 +173,17 @@ export function runOperationalIntelligence(input = {}) {
   const workspaceId = text(input.workspaceId, 160);
   if (!workspaceId) throw new Error("workspaceId is required");
   const generatedAt = isoTime(input.now ?? new Date());
+  const rows = (value, key) => {
+    if (value === undefined) return [];
+    if (!Array.isArray(value)) throw new Error(key + " must be an array");
+    return value;
+  };
   const records = {
     workspaceId,
-    invoices: Array.isArray(input.invoices) ? input.invoices : [],
-    payments: Array.isArray(input.payments) ? input.payments : [],
-    contracts: Array.isArray(input.contracts) ? input.contracts : [],
-    commitments: Array.isArray(input.commitments) ? input.commitments : []
+    invoices: rows(input.invoices, "invoices"),
+    payments: rows(input.payments, "payments"),
+    contracts: rows(input.contracts, "contracts"),
+    commitments: rows(input.commitments, "commitments")
   };
   const inventory = sourceInventory(records);
   const assurance = runCommercialAssurance({ ...records, now: generatedAt });
