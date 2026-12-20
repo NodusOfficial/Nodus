@@ -52,7 +52,7 @@ async function loadWorkspaces(){
  $("#workspace-setup").hidden=true;$("#auth-panel").hidden=true;$("#signout").hidden=false;$("#signout").onclick=async()=>{await state.sb.auth.signOut();location.reload();};setReady(true);await refresh();
 }
 async function refresh(){
- if(!state.orgId||state.busy)return;
+ if(!state.orgId)return;
  try{
   const [findings,runs]=await Promise.all([
    db(state.sb.from("operational_findings").select("id,finding_key,category,severity,priority_score,title,summary,evidence,calculation,recommended_resolution,detection_state,workflow_status,first_seen_at,last_seen_at,occurrence_count,resolution_verified").eq("organization_id",state.orgId).order("priority_score",{ascending:false}).limit(500)),
@@ -88,6 +88,7 @@ async function importFiles(){
   const parsed=[];
   for(const file of files){if(file.size>800000)throw new Error(file.name+" exceeds the 800 KB per-file limit.");const name=file.name.toLowerCase();const key=types.find(t=>name===t+".csv");if(!key)throw new Error("Unsupported filename: "+file.name+". Use invoices.csv, payments.csv, contracts.csv or commitments.csv.");const kind=kindOf[key];const rows=parseCSV(await file.text());if(!rows.length)throw new Error(file.name+" contains no records; empty imports are not accepted.");validateRows(kind,rows);parsed.push({key,kind,rows});}
   for(const item of parsed){const result=await db(state.sb.rpc("replace_operational_source_records",{p_organization_id:state.orgId,p_record_type:item.kind,p_rows:item.rows}));say("Imported "+result.records_replaced+" "+item.kind+" records.");}
+  state.busy=false;
   await runNow();
  }catch(e){say("Import stopped: "+e.message);}
  finally{state.busy=false;$("#import").disabled=false;}
@@ -99,11 +100,23 @@ function exportReport(){
 async function init(){
  if(!cfg||!window.supabase){say("Supabase client configuration is unavailable.");return;}
  state.sb=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+ $("#login-form").addEventListener("submit",async e=>{
+  e.preventDefault();const email=$("#login-email").value.trim();say("Sending a secure sign-in link…");
+  const {error}=await state.sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true,data:{}}});
+  say(error?"Sign-in request failed: "+error.message:"Sign-in link sent. Open it in this browser to continue.");
+ });
  const {data,error}=await state.sb.auth.getSession();if(error)throw error;
- if(!data.session){$("#auth-copy").textContent="Sign in to access persistent monitoring.";$("#account-state").textContent="Not authenticated.";$(" #signin").hidden=false;say("Sign in through the Vishn workspace, then return here.");return;}
+ if(!data.session){$("#auth-copy").textContent="Sign in to access persistent monitoring." ;$("#account-state").textContent="Not authenticated.";$("#auth-panel").hidden=false;say("Sign in to access your secure workspace.");return;}
  state.user=data.session.user;
- $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const email=$("#login-email").value.trim();say("Sending a secure sign-in link…");const {error}=await state.sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true,data:{}}});say(error?"Sign-in request failed: "+error.message:"Sign-in link sent. Open it in this browser to continue.");});
- $("#workspace-form").addEventListener("submit",async e=>{e.preventDefault();const name=$("#business-name").value.trim(),industry=$("#business-industry").value;if(name.length<2){say("Enter a valid business name.");return;}say("Creating your workspace…");const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)+"-"+Math.random().toString(36).slice(2,6);const {error}=await state.sb.rpc("create_organization",{p_name:name,p_slug:slug,p_industry:industry});if(error){say("Workspace creation failed: "+error.message);return;}$("#workspace-setup").hidden=true;await loadWorkspaces();say("Workspace created. Import your operational records.");});
+ $("#workspace-form").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("#business-name").value.trim(),industry=$("#business-industry").value;
+  if(name.length<2){say("Enter a valid business name.");return;}
+  say("Creating your workspace…");
+  const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)+"-"+Math.random().toString(36).slice(2,6);
+  const {error}=await state.sb.rpc("create_organization",{p_name:name,p_slug:slug,p_industry:industry});
+  if(error){say("Workspace creation failed: "+error.message);return;}
+  $("#workspace-setup").hidden=true;await loadWorkspaces();say("Workspace created. Import your operational records.");
+ });
  await loadWorkspaces();
  state.timer=setInterval(refresh,60000);
 }
