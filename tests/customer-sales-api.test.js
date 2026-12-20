@@ -38,6 +38,7 @@ function customerDatabase() {
             return { results: [{ id: "lead-a", name: "Buyer A" }] };
           }
           if (this.sql.includes("FROM customer_sales_tasks WHERE workspace_id=? AND auto_resolved_at<>''")) return { results: [{ id:"task-resolved-a", title:"Review overdue follow-up", auto_resolved_at:"2026-12-14T00:00:00.000Z", auto_resolution_reason:"condition_no_longer_detected" }] };
+          if (this.sql.includes("completion_source='operator_reported'")) return { results: [{ id:"task-completed-a", title:"Review overdue follow-up", completion_result:"resolved", completion_note:"Operator confirmed the follow-up was completed and the next action was recorded.", completed_at:"2026-12-14T12:00:00.000Z", completion_source:"operator_reported" }] };
           if (this.sql.includes("FROM customer_sales_outcomes WHERE workspace_id=?")) return { results: [] };
           if (this.sql.includes("FROM customer_sales_tasks WHERE workspace_id=?")) {
             return { results: [] };
@@ -126,6 +127,32 @@ test("customer Central Intelligence rejects objectives over the configured limit
 test("outcome writes are bound to the authenticated workspace and a tenant-owned lead",async()=>{const{db,queries}=customerDatabase();const r=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-a",outcome_type:"won",recorded_value:12500,currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-001"})}),{LEADS_DB:db});assert.equal(r.status,201);assert.equal((await r.json()).outcome.lead_id,"lead-a");assert.deepEqual(queries.find(x=>x.sql.includes("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?")).values,["lead-a","workspace-a"]);assert.equal(queries.find(x=>x.sql.includes("INSERT OR IGNORE INTO customer_sales_outcomes")).values[1],"workspace-a")});
 test("outcome writes reject foreign lead IDs and invalid amounts",async()=>{const{db,queries}=customerDatabase();const r=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-b",outcome_type:"won",currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-002"})}),{LEADS_DB:db});assert.equal(r.status,404);assert.deepEqual(queries.find(x=>x.sql.includes("SELECT id FROM customer_sales_leads WHERE id=? AND workspace_id=?")).values,["lead-b","workspace-a"]);const bad=await worker.fetch(request("/api/customer/sales/outcomes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead_id:"lead-a",outcome_type:"won",currency:"USD",occurred_at:"2026-12-13T12:00:00Z",idempotency_key:"outcome-tenant-a-003",recorded_value:-2})}),{LEADS_DB:db});assert.equal(bad.status,400)});
 
+
+test("task completion requires a structured operator-reported outcome and evidence note",async()=>{
+ const{db,queries}=customerDatabase();
+ const missing=await worker.fetch(request("/api/customer/sales/tasks",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({id:"task-a",status:"done"})}),{LEADS_DB:db});
+ assert.equal(missing.status,400);
+ const saved=await worker.fetch(request("/api/customer/sales/tasks",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({id:"task-a",status:"done",completion_result:"resolved",completion_note:"Operator confirmed the customer follow-up and recorded the agreed next step."})}),{LEADS_DB:db});
+ assert.equal(saved.status,200);
+ const body=await saved.json();
+ assert.equal(body.completion.source,"operator_reported");
+ assert.equal(body.completion.result,"resolved");
+ const write=queries.find(x=>x.sql.includes("completion_result=?,completion_note=?,completed_at=?,completion_source=?"));
+ assert.ok(write);
+ assert.equal(write.values[0],"done");
+ assert.equal(write.values[2],"resolved");
+ assert.equal(write.values[6],"task-a");
+ assert.equal(write.values[7],"workspace-a");
+});
+test("task completion history is workspace-scoped and labels outcomes as operator-reported",async()=>{
+ const{db,queries}=customerDatabase();
+ const r=await worker.fetch(request("/api/customer/sales/tasks"),{LEADS_DB:db});
+ assert.equal(r.status,200);
+ const body=await r.json();
+ assert.equal(body.completed_tasks[0].id,"task-completed-a");
+ assert.equal(body.completed_tasks[0].completion_source,"operator_reported");
+ assert.ok(queries.some(x=>x.sql.includes("completion_source='operator_reported'")&&x.values[0]==="workspace-a"));
+});
 test("customer task history exposes only workspace-scoped automatic resolutions",async()=>{const{db,queries}=customerDatabase();const r=await worker.fetch(request("/api/customer/sales/tasks"),{LEADS_DB:db});assert.equal(r.status,200);const body=await r.json();assert.equal(body.auto_resolved_tasks[0].id,"task-resolved-a");assert.ok(queries.some(q=>q.sql.includes("auto_resolved_at<>''")&&q.values[0]==="workspace-a"))});
 
 test("NODUS operating cycle persists evidence-selected work in the authenticated tenant",async()=>{
