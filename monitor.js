@@ -38,7 +38,7 @@ function validateRows(kind,rows){
  if(rows.length>20000)throw new Error(kind+" CSV exceeds 20,000 records.");
 }
 async function db(q){const {data,error}=await q;if(error)throw error;return data;}
-function setReady(ready){const canEdit=ready&&["owner","admin","editor"].includes(state.role);$("#csv-files").disabled=!canEdit;$("#import").disabled=!canEdit;$("#scan").disabled=!ready;$("#refresh").disabled=!ready;$("#org-select").disabled=!ready;if(ready&&!canEdit)say("Read access is active. Ask a workspace administrator or editor to import records.");}
+function setReady(ready){const canEdit=ready&&["owner","admin","member"].includes(state.role);$("#csv-files").disabled=!canEdit;$("#import").disabled=!canEdit;$("#scan").disabled=!ready;$("#refresh").disabled=!ready;$("#org-select").disabled=!ready;if(ready&&!canEdit)say("Read access is active. Ask a workspace administrator or editor to import records.");}
 async function loadWorkspaces(){
  const memberships=await db(state.sb.from("organization_members").select("organization_id,role").eq("user_id",state.user.id).order("created_at",{ascending:true}));
  if(!memberships.length){$("#account-state").textContent="No workspace is attached to this account.";$("#auth-copy").textContent="Create a workspace to begin.";$("#workspace-setup").hidden=false;return;}
