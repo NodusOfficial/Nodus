@@ -40,7 +40,8 @@ test("assigns specialist workers by required capability rather than fixed conver
   const result = runOperationalIntelligence(base);
   const assigned = new Set(result.operations.map(item => item.assigned_worker));
   assert.ok(assigned.has("receivables_reconciler"));
-  assert.ok(assigned.has("cash_allocation_review") === false);
+  const cash = runOperationalIntelligence(base).operations.find(item => item.category === "unallocated_cash");
+  assert.equal(cash.assigned_worker, "receivables_reconciler");
   assert.ok(assigned.has("contract_monitor"));
   assert.ok(assigned.has("commitment_monitor"));
   assert.ok(operationalWorkerRegistry.every(worker => worker.capabilities.length > 0));
@@ -69,8 +70,9 @@ test("returns no invented operations for clean empty input", () => {
   assert.equal(result.operation_summary.unsupported_findings, 0);
 });
 
-test("rejects duplicate source identifiers and missing workspace", () => {
+test("rejects duplicate source identifiers, malformed collections and missing workspace", () => {
   assert.throws(() => runOperationalIntelligence({ ...base, workspaceId: "" }), /workspaceId/);
+  assert.throws(() => runOperationalIntelligence({ ...base, invoices: "not-an-array" }), /invoices must be an array/);
   assert.throws(() => runOperationalIntelligence({ ...base, invoices: [base.invoices[0], base.invoices[0]] }), /Duplicate source identifier/);
 });
 
