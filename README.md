@@ -1,87 +1,50 @@
-# VISHN AI
+# Vishn AI — Core Intelligence
 
-**Vishn AI is an independent AI systems and intelligence research organisation.** We investigate how intelligent systems can understand complex environments, form and revise models of reality, coordinate specialised processes, and complete consequential work with verifiable results.
+This repository is reserved for the core intelligence system: mechanisms that represent operational reality, maintain state and memory, reason over evidence, coordinate specialised work, enforce authority boundaries, verify results and learn from outcomes.
 
-Our work has two connected tracks:
+**Vishn has one product domain: business operations.** Its core is not a generic chatbot and is not defined by a collection of model prompts. Language models may provide bounded interpretation or development-time assistance; they do not replace the system's control logic, state, policies, memory, coordination or verification.
 
-1. **Research** — foundations, architectures, evaluation methods and experiments for more capable, reliable and general intelligent systems. Research claims must be supported by methods, evidence, reproducible results and explicit limitations. Open questions remain open; prototypes are not presented as scientific breakthroughs.
-2. **Systems** — working AI systems applied to real operational problems. The current software foundation focuses on business operations: commitments, customers, opportunities, projects, risks, evidence, decisions and outcomes.
+## Core responsibilities
 
-## The systems thesis
+1. **Reality representation** — typed entities, events, commitments, evidence, provenance, uncertainty and temporal state.
+2. **Memory and revision** — durable, tenant-scoped state; corrections; superseding evidence; traceable history.
+3. **Reasoning and prioritisation** — deterministic domain logic plus bounded, inspectable interpretation where justified.
+4. **Orchestration** — task decomposition, specialist selection, scheduling, state transitions, retries, budgets and failure recovery.
+5. **Authority and execution** — explicit permissions, approval gates, idempotency, action receipts and kill switches.
+6. **Verification** — independent precondition and postcondition checks; read-after-write confirmation; outcome records.
+7. **Evaluation** — repeatable tests, baselines, failure injection, calibration and regression tracking.
 
-Useful intelligence is not a fluent answer. It is a disciplined process that builds and updates a model of the situation, identifies what matters, chooses bounded work, checks its own outputs and records what actually happened.
+## Repository boundary
 
-The intended operating loop is:
+- [VishnAI](https://github.com/Vishn-AI/VishnAI): core intelligence and runtime interfaces.
+- [research](https://github.com/Vishn-AI/research): research questions, experiments, methods, results and publications.
+- [website](https://github.com/Vishn-AI/website): public identity, research presentation and product website.
 
-`Signals + Events + Evidence + Context + Intent
-→ Reality Construction
-→ Reasoning and Prioritisation
-→ Specialist Work
-→ Verification
-→ Delivery
-→ Feedback and Model Revision`
+The core repository must not become the home for public marketing pages, brand experiments, sales collateral or standalone website assets. Dedicated product/service repositories may be created when a separate deployment or lifecycle is justified.
 
-The system must distinguish observed facts, inferred conclusions, proposals, approved actions, completed work and verified outcomes. Missing evidence remains missing. Confidence is meaningful only when its basis can be explained.
+## Current repository state
 
-## Current software foundation
+The existing codebase contains valuable intelligence modules, deterministic business analysis, specialist orchestration, verification and persistent-data integrations. It also contains legacy public-site assets, customer interface pages, commercial workflows and deployment files from the earlier combined application.
 
-The repository contains a Cloudflare Workers/Pages application, a Supabase-backed business intelligence and commitment-execution system, specialist task workflows, a public bounded workbench, and a Tauri desktop shell.
+Those legacy surfaces are not part of the intended core boundary. They are retained during a controlled extraction so that existing behaviour is not silently broken. The extraction inventory and migration rules are documented in [CORE-BOUNDARY.md](CORE-BOUNDARY.md).
 
-Implemented components include:
+## Current evidence and limitations
 
-- A deterministic commercial-assurance and business-analysis engine.
-- Tenant-scoped business records, commitments, events and operational assets.
-- An event-driven orchestration cycle with Memory, Opportunity, Risk, Recommendation and Verification workers.
-- Evidence-linked recommendations and persistent operational snapshots.
-- A commitment lifecycle with explicit states and outcome records.
-- A public micro-work inference endpoint with rate limits and bounded input.
-- Human approval boundaries for consequential internal work.
-- Research and system documentation describing architecture, contracts and known limitations.
+The repository includes deterministic operational analysis, typed memory validation, evidence-linked recommendations, bounded specialist execution, and persistence/tenant-scoping mechanisms. Some model-assisted work is bounded by schema and provenance checks.
 
-These components do **not** establish general intelligence or fully autonomous business operations. The current system has meaningful deterministic capabilities and bounded model-assisted interpretation. Persistent integrations, broad autonomous execution and independently verified business outcomes must not be claimed unless they are implemented and tested.
-
-## Research integrity
-
-Vishn AI does not treat product documentation, design hypotheses, generated text or unvalidated experiments as research findings. A research publication should state:
-
-- The question and prior assumptions.
-- The method, implementation and experimental conditions.
-- Data provenance and evaluation criteria.
-- Results, uncertainty and failure cases.
-- Reproducibility information where possible.
-- What the evidence does—and does not—support.
-
-The research section is a record of actual work, not a catalogue of invented breakthroughs.
-
-## Runtime overview
-
-- **Cloudflare Pages advanced-mode Worker:** `_worker.js` serves static assets and routes application APIs.
-- **Supabase:** organisation-scoped application data, authentication, row-level security, orchestration functions and scheduled database work.
-- **Workers AI:** optional bounded interpretation and specialist inference. It is an inference dependency, not the source of the system's domain logic.
-- **Tauri 2:** desktop shell for the hosted workspace. It requires network access and does not claim offline data storage.
+This does not establish general intelligence, self-awareness, autonomous external execution or independently verified business impact. Current model-assisted components depend on configured inference providers. External communications and consequential third-party writes remain disabled or approval-gated. Read the runtime contracts and tests before making capability claims.
 
 ## Development
 
-Requirements: Node.js 20 or later and npm.
+The legacy integrated application currently uses Node.js 20+ and npm:
 
-```bash
-npm install
-npm run check
-npm test
-npm run build
-```
+    npm install
+    npm run check
+    npm test
+    npm run build
 
-The React site can be built separately with `npm run build:react`.
+These commands validate the current combined codebase; they are not proof that all legacy UI and deployment code has been extracted. Core changes must add focused unit tests and preserve tenant isolation, provenance and fail-closed permission behaviour.
 
-## Security and deployment
+## Engineering rule
 
-Never commit credentials, service-role keys, private tokens or customer data. Configure secrets and bindings in the relevant Cloudflare and Supabase environments. Review migrations and access policies before applying them to production. A successful build is not proof of production readiness; deployment, authentication, tenant isolation and critical workflows require live verification.
-
-## Project status
-
-This repository is an evolving engineering system. Consult the architecture, product, security and deployment documents for component-level status. Treat explicit limitations and test results as authoritative over aspirational descriptions.
-
----
-
-**Vishn AI**  
-Intelligence research. Systems engineering. Verifiable work.
+A component is not complete because it returns plausible output. It is complete only when its inputs, state transitions, permissions, failure behaviour, persistence, verification and tests are explicit.
