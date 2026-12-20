@@ -13,7 +13,7 @@ The operational kernel is the first executable core for Vishn's business-operati
 
 ## What it does not do
 
-This version does not connect to accounting systems, contact customers, post journal entries, issue refunds, amend contracts or claim that an issue has been resolved. It produces review-ready operation plans. External execution requires separately implemented adapters, tenant authorization, approval checks, idempotency and post-action verification.
+The kernel itself does not connect to accounting systems, contact customers, post journal entries, issue refunds, amend contracts or claim that an issue has been resolved. The persistent monitor now accepts authenticated workspace-scoped CSV imports, stores source rows and findings in Supabase, runs a five-minute server-side SQL monitoring cycle, supports manual workspace-scoped scans and retains scan history. It produces review-ready findings and operation plans; the monitoring runtime is not an accounting API connector.
 
 ## Model independence
 
@@ -32,3 +32,4 @@ node --test tests/operational-kernel.test.js
 - Verify resulting state against authoritative source systems.
 - Measure resolution rate, false-positive rate, time-to-resolution and cost per verified outcome.
 - Add new operational domains only with explicit data contracts and acceptance tests.
+\n\n## Persistent monitoring runtime\n\nThe `/monitor` workbench requires an authenticated Vishn workspace. It imports `invoices.csv`, `payments.csv`, `contracts.csv` and `commitments.csv` into `operational_source_records` through an RLS-protected replacement RPC. `pg_cron` invokes `private.run_operational_monitor_cycle()` every five minutes. Findings and run history are retained in `operational_findings` and `operational_monitor_runs`. A workspace member can request an immediate scan through `run_operational_monitor_now`; source replacement requires editor access. Missing findings are marked `no_longer_detected`; the database constraint prevents marking an item resolved unless resolution evidence has been verified.\n\nThe runtime is persistent after the browser closes, but source data is only as current as the last CSV import. There is no direct accounting-provider sync or external action executor yet.\n
