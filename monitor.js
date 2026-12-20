@@ -38,10 +38,10 @@ function validateRows(kind,rows){
  if(rows.length>20000)throw new Error(kind+" CSV exceeds 20,000 records.");
 }
 async function db(q){const {data,error}=await q;if(error)throw error;return data;}
-function setReady(ready){const canEdit=ready&&state.role!=="member";$("#csv-files").disabled=!canEdit;$("#import").disabled=!canEdit;$("#scan").disabled=!ready;$("#refresh").disabled=!ready;$("#org-select").disabled=!ready;if(ready&&!canEdit)say("Read access is active. Ask a workspace administrator or editor to import records.");}
+function setReady(ready){const canEdit=ready&&["owner","admin","editor"].includes(state.role);$("#csv-files").disabled=!canEdit;$("#import").disabled=!canEdit;$("#scan").disabled=!ready;$("#refresh").disabled=!ready;$("#org-select").disabled=!ready;if(ready&&!canEdit)say("Read access is active. Ask a workspace administrator or editor to import records.");}
 async function loadWorkspaces(){
  const memberships=await db(state.sb.from("organization_members").select("organization_id,role").eq("user_id",state.user.id).order("created_at",{ascending:true}));
- if(!memberships.length){$("#account-state").textContent="No workspace is attached to this account." ;$("#auth-copy").textContent="Create or join a workspace before importing records.";$("#signin").href="/workspace";$("#signin").textContent="Set up workspace ↗";$("#signin").hidden=false;return;}
+ if(!memberships.length){$("#account-state").textContent="No workspace is attached to this account.";$("#auth-copy").textContent="Create a workspace to begin.";$("#workspace-setup").hidden=false;return;}
  const ids=[...new Set(memberships.map(m=>m.organization_id))];
  const orgs=await db(state.sb.from("organizations").select("id,name,industry").in("id",ids));
  state.orgs=orgs.map(org=>({...org,role:memberships.find(m=>m.organization_id===org.id)?.role||"member"}));
@@ -49,7 +49,7 @@ async function loadWorkspaces(){
  state.orgId=state.orgs[0].id;state.role=state.orgs[0].role;select.value=state.orgId;
  $("#org-name").textContent=state.orgs[0].name;$("#account-state").textContent=state.user.email+" · "+state.role;
  $("#auth-copy").textContent="Authenticated. Data access is scoped to your workspace.";
- $("#signin").hidden=true;setReady(true);await refresh();
+ $("#workspace-setup").hidden=true;$("#auth-panel").hidden=true;$("#signout").hidden=false;$("#signout").onclick=async()=>{await state.sb.auth.signOut();location.reload();};setReady(true);await refresh();
 }
 async function refresh(){
  if(!state.orgId||state.busy)return;
@@ -101,7 +101,10 @@ async function init(){
  state.sb=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const {data,error}=await state.sb.auth.getSession();if(error)throw error;
  if(!data.session){$("#auth-copy").textContent="Sign in to access persistent monitoring.";$("#account-state").textContent="Not authenticated.";$(" #signin").hidden=false;say("Sign in through the Vishn workspace, then return here.");return;}
- state.user=data.session.user;await loadWorkspaces();
+ state.user=data.session.user;
+ $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const email=$("#login-email").value.trim();say("Sending a secure sign-in link…");const {error}=await state.sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true,data:{}}});say(error?"Sign-in request failed: "+error.message:"Sign-in link sent. Open it in this browser to continue.");});
+ $("#workspace-form").addEventListener("submit",async e=>{e.preventDefault();const name=$("#business-name").value.trim(),industry=$("#business-industry").value;if(name.length<2){say("Enter a valid business name.");return;}say("Creating your workspace…");const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)+"-"+Math.random().toString(36).slice(2,6);const {error}=await state.sb.rpc("create_organization",{p_name:name,p_slug:slug,p_industry:industry});if(error){say("Workspace creation failed: "+error.message);return;}$("#workspace-setup").hidden=true;await loadWorkspaces();say("Workspace created. Import your operational records.");});
+ await loadWorkspaces();
  state.timer=setInterval(refresh,60000);
 }
 $("#org-select").addEventListener("change",async e=>{const org=state.orgs.find(o=>o.id===e.target.value);if(!org)return;state.orgId=org.id;state.role=org.role;$("#org-name").textContent=org.name;$("#account-state").textContent=state.user.email+" · "+org.role;await refresh();});
