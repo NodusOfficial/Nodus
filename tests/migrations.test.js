@@ -46,6 +46,14 @@ test("specialist runtime stores tenant-scoped jobs, steps and reviewable assets"
  assert.match(sql,/customer_agent_assets_workspace_idx/);
 });
 
+test("task completion evidence is stored separately from automatic rule resolution",async()=>{
+ const sql=await readFile(new URL("../schema/0025_customer_task_outcome_evidence.sql",import.meta.url),"utf8");
+ assert.match(sql,/completion_result TEXT NOT NULL DEFAULT ''/);
+ assert.match(sql,/completion_note TEXT NOT NULL DEFAULT ''/);
+ assert.match(sql,/completed_at TEXT NOT NULL DEFAULT ''/);
+ assert.match(sql,/completion_source TEXT NOT NULL DEFAULT ''/);
+ assert.match(sql,/customer_sales_tasks_completion_idx/);
+});
 test("guest intelligence asset migration is isolated, typed and expiring",async()=>{
  const sql=await readFile(new URL("../schema/0022_guest_intelligence_assets.sql",import.meta.url),"utf8");
  assert.match(sql,/guest_intelligence_sessions/);
