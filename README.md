@@ -89,3 +89,8 @@ This repository is an evolving engineering system. Consult the architecture, pro
 
 **Vishn AI**  
 Intelligence research. Systems engineering. Verifiable work.
+
+
+### Database smoke test
+
+After applying the Supabase migrations, run `tests/operational-monitor-db-smoke.sql` against a development database with at least one test user. The script exercises authenticated CSV replacement, a workspace-scoped scan, specialist work-plan generation and cross-tenant denial inside a transaction, then rolls back all test records.
