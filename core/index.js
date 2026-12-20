@@ -4,6 +4,7 @@
  */
 export { runIndependentOrchestration } from "../engine/independent-orchestrator.js";
 export { proposeControlAdjustment, evaluateControlOutcome } from "../engine/cybernetics.js";
+export { evaluateOperationalControls } from "../engine/operational-control.js";
 export { buildCentralIntelligenceReview } from "../engine/central-intelligence.js";
 export { runPipeline, STEPS } from "../engine/pipeline.js";
 export { validateMemoryEntry, memoryInsertStatement, buildMemoryQuery } from "../engine/memory.js";
