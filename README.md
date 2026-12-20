@@ -43,7 +43,7 @@ node --input-type=module
 ```
 
 ```js
-import { runIndependentOrchestration } from "./core/index.js";
+import { runIndependentOrchestration, evaluateOperationalControls } from "./core/index.js";
 
 const result = await runIndependentOrchestration({
   workspaceId: "example-workspace",
@@ -55,19 +55,35 @@ const result = await runIndependentOrchestration({
   commitments: []
 });
 
+const control = evaluateOperationalControls({
+  metrics: [
+    { id: "overdue_receivables", target: 100, observed: 62, direction: "at_least",
+      impact: 2, confidence: 0.9, effort: 1, gain: 0.35, max_step: 20 }
+  ]
+});
+
 console.log(result.status, result.findings, result.assets);
+console.log(control.proposals);
 ```
+
+## Cybernetic operational control
+
+`engine/operational-control.js` evaluates measured business signals against target states and tolerances. It applies bounded proportional corrections and ranks deviations using an explicit attention score:
+
+`priority = 100 × impact × confidence × normalized_deviation ÷ effort`
+
+The output is a proposal, not an executed intervention. Inputs must be measured and appropriately normalised by the caller; the score is an explainable ranking heuristic, not a probability or causal estimate. Every proposal remains subject to human approval.
 
 ## Evidence discipline
 
 A deterministic result is not proof of general intelligence. A specialist is not autonomous merely because it has an agent name. A proposal is not an executed action. A generated asset is not verified business impact.
 
-The current independent orchestrator runs four deterministic specialists in parallel, resolves their evidence references through a supervisor and returns internal recommendations. It does not call a language model, mutate records or perform external actions. Other modules support bounded model interpretation and separate runtime integrations; their actual limits are documented in source and tests.
+The independent orchestrator currently runs four deterministic specialists in parallel, resolves their evidence references through a supervisor and returns internal recommendations. It does not call a language model, mutate records or perform external actions. The operational control kernel proposes bounded corrections from supplied metrics; it does not connect to live business systems or execute those corrections.
+
+Other modules support bounded model interpretation and separate runtime integrations; their actual limits are documented in source and tests.
 
 ## Repository separation
 
 - [Core intelligence](https://github.com/Vishn-AI/VishnAI): this repository.
 - [Research](https://github.com/Vishn-AI/research): hypotheses, methods, experiments and results.
 - [Website](https://github.com/Vishn-AI/website): public identity and product website.
-
-The core has no public-site assets or presentation-layer dependency.
