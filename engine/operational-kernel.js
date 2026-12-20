@@ -111,6 +111,8 @@ function operationFor(finding, evidence) {
     id,
     source_finding_id: finding.id,
     category: finding.category,
+    finding_title: finding.title,
+    finding_summary: finding.summary,
     objective: template.objective,
     priority_score: finding.priority_score,
     severity: finding.severity,
