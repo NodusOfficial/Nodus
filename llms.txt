@@ -1,42 +1,39 @@
-# Vishn AI
+# Vishn
 
-Vishn AI is an open business and analytical intelligence service. The public release lets anyone submit bounded work and inspect the result produced by the live service.
+Vishn is developing operational intelligence systems for business operations. Its research and engineering programme focuses on business context, operational state, specialized coordination, bounded execution and verification.
 
-## Public workbench
+## Public website
 
-The homepage is the working interface. It supports:
-- Analysis of supplied business or operational material.
-- Faithful summarisation.
-- Comparison of options against explicit criteria.
-- Small, ordered action plans.
-- Extraction of information explicitly present in supplied material.
-- Classification with stated criteria and uncertainty.
+- / — company overview and operating principles.
+- /intelligence.html — proposed intelligence architecture and its development boundaries.
+- /operations.html — current commercial assurance workbench and operational product direction.
+- /research.html — research programme and publication index.
+- /research-commercial-assurance.html — Engineering Research Note 001.
+- /research-orchestration.html — Engineering Research Note 002.
+- /company.html — company purpose and principles.
+- /docs.html — documentation for the current commercial assurance workbench.
+- /trust.html — current data-handling and authority boundaries.
+- /contact.html — contact information.
 
-Each task is processed independently by the configured Workers AI model. The public handler does not save task inputs or outputs to a personal workspace, claim external system access, or execute external actions. Public usage is rate-limited.
+## Current working product
 
-## Current boundaries
+The commercial assurance workbench runs deterministic checks over supported invoice, payment, contract and commitment records. It identifies selected exceptions, preserves supporting calculations and source references, and supports review and export.
 
-- This release is a bounded task service, not continuous autonomous business monitoring.
-- It does not retain business memory between tasks.
-- It does not connect to a user's CRM, finance system, email or other business software.
-- It does not autonomously send messages, change third-party records or make financial decisions.
-- Model conclusions must be reviewed before consequential use.
-- Failures and unavailable service states must be shown as failures, not successful work.
+The core workbench is designed to process selected CSV inputs locally in the browser. It does not autonomously make payments, contact customers, change commercial terms or update third-party business systems.
 
-## Commercial principle
+A rule-based finding is a candidate for review, not proof of fraud, loss, breach or accounting error. Users must verify findings against authoritative records.
 
-Individual bounded tasks are open to use. Payment is relevant only when Vishn AI can reliably provide continuity: persistent authorised business context, recurring observation, integrations, accountable operating cadence, controlled execution and verified outcomes. These capabilities must be implemented, tested and consistently delivered before they are offered commercially. No public checkout or payment is required for public tasks.
+## Research direction
 
-## Public pages
+Vishn is investigating cybernetics and feedback, distributed coordination, persistent operational state, decision-making under constraints, evaluation and verification, and organizational systems.
 
-- / — live public workbench.
-- /work — the same workbench.
-- /product — explanation of the operating model and current boundaries.
-- /trust — evidence, authority and release boundaries.
+The broader operational intelligence architecture is under development. Proposed architecture and research directions must not be represented as deployed capabilities. No unsupported performance, accuracy, revenue or customer outcome claims should be made.
 
-## Runtime
+## Engineering principles
 
-- Cloudflare Pages Worker serves the public site and API.
-- /api/public/work performs bounded AI tasks.
-- /api/health reports whether the public task service and its protections are available.
-- The service must not claim persistence, monitoring, integrations or external execution unless those capabilities are implemented and verified.
+- Evidence before assertion.
+- Explicit boundaries and permissions.
+- Verification separate from execution.
+- Reproducible methods and baselines.
+- Visible uncertainty, failures and limitations.
+- Human review for consequential decisions.
