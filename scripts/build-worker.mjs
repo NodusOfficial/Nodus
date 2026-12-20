@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const paths = [
-  "index.html","research.html","assurance.html","assurance.css","assurance.js","engine/commercial-assurance.js","engine/independent-orchestrator.js","sovreth.css","sovreth.js","vishn.css","vishn.js","vishn-premium.css","vishn-premium.js","vishn-motion.css","vishn-motion.js","vishn-theme.css","vishn-theme.js","vishn-expressive.css","assets/vishn-mark.svg","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","agent.css","agent.js","research-orchestration.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
+  "index.html","research.html","assurance.html","assurance.css","assurance.js","engine/commercial-assurance.js","engine/operational-kernel.js","engine/independent-orchestrator.js","sovreth.css","sovreth.js","vishn.css","vishn.js","vishn-premium.css","vishn-premium.js","vishn-motion.css","vishn-motion.js","vishn-theme.css","vishn-theme.js","vishn-expressive.css","assets/vishn-mark.svg","uno-public.css","uno-public.js","contact.html","access.html","access.css","access.js","founder.html","customer.html","customer-sales.html","customer-sales-import.js","customer-sales-import-loader.js","customer-workspace.css","customer-workspace-ui.js","customers.html","sales.html","workspace.html","workspace.css","workspace.js","supabase-config.js","nodus-theme.css","nodus-theme.js","nodus-expressive.css","nodus-premium.css","nodus-premium.js","micro-work.html","micro-work.js","micro-work.css","experience.css","experience.js","nodus-site.css","nodus-site.js","nodus-redesign.css","nodus-redesign.js","nodus-home.css","nodus-experience.css","nodus-home.js","nodus-spicrawl.css","nodus-reference.css","nodus-motion.css","nodus-motion.js","nodus-reference.js","nodus-system.css","nodus-system.js","sales-engine.js","agent.html","agent.css","agent.js","research-orchestration.html","architecture.html","assessment.html","trust.html","privacy.html","terms.html",
   "system.html","pipeline-check.html","pipeline-check.js","site.css","site.js","insights/pipeline-hygiene.html",
   "robots.txt","sitemap.xml","llms.txt","platform.html","pilot.html",
   "desktop-download.html",
@@ -72,6 +72,11 @@ if (!worker.includes(assuranceImport)) {
   worker = worker.replace(guestImport, guestImport + "\n" + assuranceImport);
 }
 
+const operationalImport = 'import { runOperationalIntelligence } from "./engine/operational-kernel.js";';
+if (!worker.includes(operationalImport)) {
+  worker = worker.replace(assuranceImport, assuranceImport + "\n" + operationalImport);
+}
+
 const guestRoute = '  if(path==="/api/guest/renewal") return handleGuestRenewal(request, env);';
 if (!worker.includes(guestRoute)) {
   worker = worker.replace('  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);',
@@ -91,6 +96,19 @@ const assuranceRoute = [
 ].join("\n");
 const briefingRoute = '  if(path==="/api/briefings/analyse") return handleBriefingAnalysis(request, env);';
 if (!worker.includes(assuranceRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\n" + assuranceRoute);
+
+const operationalRoute = [
+  '  if(path==="/api/public/operational-intelligence-demo"&&method==="GET"){',
+  '    const now=new Date(),day=86400000,iso=offset=>new Date(now.getTime()+offset*day).toISOString();',
+  '    const result=runOperationalIntelligence({workspaceId:"public-synthetic-operational-demo",objective:"Investigate financial and contractual exceptions and prepare evidence-backed work.",now:now.toISOString(),',
+  '      invoices:[{id:"demo-invoice-001",number:"DEMO-1042",customer_id:"demo-customer-01",amount:12500,currency:"USD",issued_at:iso(-45),due_at:iso(-20),status:"sent"}],',
+  '      payments:[{id:"demo-payment-001",invoice_id:"demo-invoice-001",amount:2500,currency:"USD",received_at:iso(-12)},{id:"demo-payment-002",invoice_id:"missing-demo-invoice",amount:750,currency:"USD",received_at:iso(-3)}],',
+  '      contracts:[{id:"demo-contract-001",customer_id:"demo-customer-01",renewal_at:iso(18),notice_deadline_at:iso(-6),annual_value:48000,currency:"USD",status:"active"}],',
+  '      commitments:[{id:"demo-commitment-001",title:"Deliver the agreed operating review",due_at:iso(-4),status:"in_progress",value_amount:3000,currency:"USD",evidence_ref:"demo-evidence-001"}]});',
+  '    return json({...result,demo:{synthetic:true,model_required:false,customer_data:false,human_review_required:true}});',
+  '  }'
+].join("\\n");
+if (!worker.includes(operationalRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\\n" + operationalRoute);
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
