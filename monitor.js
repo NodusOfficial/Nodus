@@ -86,7 +86,7 @@ async function importFiles(){
  state.busy=true;$("#import").disabled=true;
  try{
   const parsed=[];
-  for(const file of files){const name=file.name.toLowerCase();const key=types.find(t=>name===t+".csv");if(!key)throw new Error("Unsupported filename: "+file.name+". Use invoices.csv, payments.csv, contracts.csv or commitments.csv.");const kind=kindOf[key];const rows=parseCSV(await file.text());validateRows(kind,rows);parsed.push({key,kind,rows});}
+  for(const file of files){if(file.size>800000)throw new Error(file.name+" exceeds the 800 KB per-file limit.");const name=file.name.toLowerCase();const key=types.find(t=>name===t+".csv");if(!key)throw new Error("Unsupported filename: "+file.name+". Use invoices.csv, payments.csv, contracts.csv or commitments.csv.");const kind=kindOf[key];const rows=parseCSV(await file.text());if(!rows.length)throw new Error(file.name+" contains no records; empty imports are not accepted.");validateRows(kind,rows);parsed.push({key,kind,rows});}
   for(const item of parsed){const result=await db(state.sb.rpc("replace_operational_source_records",{p_organization_id:state.orgId,p_record_type:item.kind,p_rows:item.rows}));say("Imported "+result.records_replaced+" "+item.kind+" records.");}
   await runNow();
  }catch(e){say("Import stopped: "+e.message);}
