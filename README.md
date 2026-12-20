@@ -31,7 +31,7 @@ Implemented components include:
 
 - A deterministic commercial-assurance and business-analysis engine.
 - A model-free operational kernel that converts supported financial and contractual findings into evidence-backed operation contracts, assigns capability-matched specialist workers and verifies plan structure.
-- A local operational monitor that reads authorised CSV exports from a selected folder, rechecks them on a schedule while the browser is open, compares snapshots, surfaces new or changed exceptions and exports an operational report.
+- A persistent operational monitor backed by Supabase: authenticated workspace-scoped CSV imports, row-level security, retained source records and findings, manual analysis, a five-minute server-side schedule and retained scan history.
 - Tenant-scoped business records, commitments, events and operational assets.
 - An event-driven orchestration cycle with Memory, Opportunity, Risk, Recommendation and Verification workers.
 - Evidence-linked recommendations and persistent operational snapshots.
@@ -40,9 +40,9 @@ Implemented components include:
 - Human approval boundaries for consequential internal work.
 - Research and system documentation describing architecture, contracts and known limitations.
 
-The operational kernel currently plans and structurally verifies bounded work; it does not execute customer contact, accounting mutations or other external actions. It makes zero language-model calls. The local monitor can re-read four named CSV exports (`invoices.csv`, `payments.csv`, `contracts.csv`, `commitments.csv`) while its browser page remains open. It is not yet a cloud-resident scheduler or a direct accounting integration. When an exception disappears from a later snapshot, the monitor labels it no longer detected—not resolved.
+The operational kernel currently plans and structurally verifies bounded work; it does not execute customer contact, accounting mutations or other external actions. It makes zero language-model calls. The persistent monitor stores imported invoice, payment, contract and commitment records in tenant-scoped tables, runs deterministic checks on a five-minute Supabase database schedule, retains findings and run history, and supports authenticated manual scans. CSV imports replace one selected record type atomically. A finding absent from a later scan is marked no longer detected—not resolved. The current source connector is CSV import; direct accounting OAuth/API synchronisation is not implemented.
 
-These components do **not** establish general intelligence or fully autonomous business operations. The current system has meaningful deterministic capabilities and bounded model-assisted interpretation. Persistent integrations, broad autonomous execution and independently verified business outcomes must not be claimed unless they are implemented and tested.
+These components do **not** establish general intelligence or fully autonomous business operations. The current system has meaningful deterministic capabilities and bounded model-assisted interpretation. Direct accounting integrations, customer communications, ledger mutations, broad autonomous execution and independently verified business outcomes must not be claimed unless they are implemented and tested.
 
 ## Research integrity
 
@@ -60,7 +60,7 @@ The research section is a record of actual work, not a catalogue of invented bre
 ## Runtime overview
 
 - **Cloudflare Pages advanced-mode Worker:** `_worker.js` serves static assets and routes application APIs.
-- **Supabase:** organisation-scoped application data, authentication, row-level security, orchestration functions and scheduled database work.
+- **Supabase:** organisation-scoped application data, authentication, row-level security, orchestration functions and a five-minute `pg_cron` operational monitoring cycle.
 - **Workers AI:** optional bounded interpretation and specialist inference. It is an inference dependency, not the source of the system's domain logic.
 - **Tauri 2:** desktop shell for the hosted workspace. It requires network access and does not claim offline data storage.
 
