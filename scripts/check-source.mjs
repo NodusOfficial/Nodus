@@ -13,7 +13,7 @@ async function files(dir) {
 }
 
 const paths = [
-  resolve("_worker.js"),
+  ...(await files("core")),
   ...(await files("engine")),
   ...(await files("functions")),
   ...(await files("scripts")),
