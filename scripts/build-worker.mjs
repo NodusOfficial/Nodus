@@ -98,9 +98,12 @@ const briefingRoute = '  if(path==="/api/briefings/analyse") return handleBriefi
 if (!worker.includes(assuranceRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\n" + assuranceRoute);
 
 const operationalRoute = [
-  '  if(path==="/api/public/operational-intelligence-demo"&&method==="GET"){',
+  '  if(path==="/api/public/operational-intelligence-demo"&&method==="POST"){',
+  '    let body;try{body=await request.json()}catch{return json({error:"A valid JSON request body is required"},400)}',
+  '    const objective=typeof body.objective==="string"?body.objective.trim().slice(0,1200):"";',
+  '    if(!objective)return json({error:"A non-empty objective is required"},400);',
   '    const now=new Date(),day=86400000,iso=offset=>new Date(now.getTime()+offset*day).toISOString();',
-  '    const result=runOperationalIntelligence({workspaceId:"public-synthetic-operational-demo",objective:"Investigate financial and contractual exceptions and prepare evidence-backed work.",now:now.toISOString(),',
+  '    const result=runOperationalIntelligence({workspaceId:"public-synthetic-operational-demo",objective,now:now.toISOString(),',
   '      invoices:[{id:"demo-invoice-001",number:"DEMO-1042",customer_id:"demo-customer-01",amount:12500,currency:"USD",issued_at:iso(-45),due_at:iso(-20),status:"sent"}],',
   '      payments:[{id:"demo-payment-001",invoice_id:"demo-invoice-001",amount:2500,currency:"USD",received_at:iso(-12)},{id:"demo-payment-002",invoice_id:"missing-demo-invoice",amount:750,currency:"USD",received_at:iso(-3)}],',
   '      contracts:[{id:"demo-contract-001",customer_id:"demo-customer-01",renewal_at:iso(18),notice_deadline_at:iso(-6),annual_value:48000,currency:"USD",status:"active"}],',
@@ -108,7 +111,6 @@ const operationalRoute = [
   '    return json({...result,demo:{synthetic:true,model_required:false,customer_data:false,human_review_required:true}});',
   '  }'
 ].join("\n");
-if (!worker.includes(operationalRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\n" + operationalRoute);
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
