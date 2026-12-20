@@ -30,6 +30,7 @@ The repository contains a Cloudflare Workers/Pages application, a Supabase-backe
 Implemented components include:
 
 - A deterministic commercial-assurance and business-analysis engine.
+- A model-free operational kernel that converts supported financial and contractual findings into evidence-backed operation contracts, assigns capability-matched specialist workers and verifies plan structure.
 - Tenant-scoped business records, commitments, events and operational assets.
 - An event-driven orchestration cycle with Memory, Opportunity, Risk, Recommendation and Verification workers.
 - Evidence-linked recommendations and persistent operational snapshots.
@@ -37,6 +38,8 @@ Implemented components include:
 - A public micro-work inference endpoint with rate limits and bounded input.
 - Human approval boundaries for consequential internal work.
 - Research and system documentation describing architecture, contracts and known limitations.
+
+The operational kernel currently plans and structurally verifies bounded work; it does not execute customer contact, accounting mutations or other external actions. It makes zero language-model calls.
 
 These components do **not** establish general intelligence or fully autonomous business operations. The current system has meaningful deterministic capabilities and bounded model-assisted interpretation. Persistent integrations, broad autonomous execution and independently verified business outcomes must not be claimed unless they are implemented and tested.
 
