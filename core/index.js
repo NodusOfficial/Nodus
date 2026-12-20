@@ -9,3 +9,10 @@ export { buildCentralIntelligenceReview } from "../engine/central-intelligence.j
 export { runPipeline, STEPS } from "../engine/pipeline.js";
 export { validateMemoryEntry, memoryInsertStatement, buildMemoryQuery } from "../engine/memory.js";
 export { TIERS, classifyAction, evaluatePermission, evaluateSpendLimit } from "../engine/permissions.js";
+export {
+  createResponsibility,
+  observeResponsibility,
+  planResponsibility,
+  recordOperationResult,
+  verifyResponsibility
+} from "../engine/responsibility-kernel.js";
