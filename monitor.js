@@ -55,7 +55,7 @@ async function refresh(){
  if(!state.orgId)return;
  try{
   const [findings,runs]=await Promise.all([
-   db(state.sb.from("operational_findings").select("id,finding_key,category,severity,priority_score,title,summary,evidence,calculation,recommended_resolution,detection_state,workflow_status,first_seen_at,last_seen_at,occurrence_count,resolution_verified").eq("organization_id",state.orgId).order("priority_score",{ascending:false}).limit(500)),
+   db(state.sb.from("operational_findings").select("id,finding_key,category,severity,priority_score,title,summary,evidence,calculation,recommended_resolution,detection_state,workflow_status,first_seen_at,last_seen_at,occurrence_count,resolution_verified,assigned_worker,required_capability,operation_objective,work_steps,acceptance_criteria,authority_boundary").eq("organization_id",state.orgId).order("priority_score",{ascending:false}).limit(500)),
    db(state.sb.from("operational_monitor_runs").select("id,status,source_counts,finding_counts,started_at,completed_at,error").eq("organization_id",state.orgId).order("started_at",{ascending:false}).limit(12))
   ]);
   state.findings=findings||[];state.runs=runs||[];render();
@@ -68,7 +68,26 @@ function render(){
  $("#queue-state").textContent=active.length+" ACTIVE · "+state.findings.filter(f=>f.detection_state==="no_longer_detected").length+" NOT DETECTED";
  const root=$("#operations");root.replaceChildren();
  if(!active.length){const p=document.createElement("p");p.className="empty";p.textContent=state.runs.length?"No configured exceptions were detected in the latest stored run. This is not proof that no other business risks exist.":"No server scan has completed for this workspace.";root.append(p);}
- for(const f of active){const card=document.createElement("article");card.className="operation";const head=document.createElement("div");head.className="operation-head";const tag=document.createElement("span");tag.className="tag";tag.textContent=f.severity+" / "+f.category.replaceAll("_"," ");const status=document.createElement("small");status.textContent=f.workflow_status.replaceAll("_"," ").toUpperCase();head.append(tag,status);const title=document.createElement("h4");title.textContent=f.title;const summary=document.createElement("p");summary.textContent=f.summary;const calc=document.createElement("p");calc.textContent="CALCULATION · "+JSON.stringify(f.calculation);const evidence=document.createElement("p");evidence.textContent="EVIDENCE · "+(f.evidence||[]).map(e=>e.record_type+":"+e.record_id).join(" · ");const action=document.createElement("p");action.textContent="NEXT STEP · "+f.recommended_resolution;const meta=document.createElement("small");meta.textContent="FIRST SEEN "+new Date(f.first_seen_at).toLocaleString()+" · LAST SEEN "+new Date(f.last_seen_at).toLocaleString()+" · DETECTED "+f.occurrence_count+" SCAN(S)";card.append(head,title,summary,calc,evidence,action,meta);root.append(card);}
+ for(const f of active){
+  const card=document.createElement("article");card.className="operation";
+  const head=document.createElement("div");head.className="operation-head";
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=f.severity+" / "+f.category.replaceAll("_"," ");
+  const status=document.createElement("small");status.textContent=f.workflow_status.replaceAll("_"," ").toUpperCase();head.append(tag,status);
+  const title=document.createElement("h4");title.textContent=f.title;
+  const summary=document.createElement("p");summary.textContent=f.summary;
+  const worker=document.createElement("p");worker.textContent="ASSIGNED WORKER · "+(f.assigned_worker||"unassigned")+" · CAPABILITY · "+(f.required_capability||"not specified");
+  const objective=document.createElement("p");objective.textContent="OBJECTIVE · "+(f.operation_objective||f.recommended_resolution);
+  const steps=document.createElement("ol");steps.className="steps";
+  for(const item of f.work_steps||[]){const li=document.createElement("li");li.textContent=item;steps.append(li);}
+  const criteria=document.createElement("ul");criteria.className="steps";
+  for(const item of f.acceptance_criteria||[]){const li=document.createElement("li");li.textContent="VERIFY · "+item;criteria.append(li);}
+  const calc=document.createElement("p");calc.textContent="CALCULATION · "+JSON.stringify(f.calculation);
+  const evidence=document.createElement("p");evidence.textContent="EVIDENCE · "+(f.evidence||[]).map(e=>e.record_type+":"+e.record_id).join(" · ");
+  const boundary=document.createElement("p");boundary.textContent="AUTHORITY · "+(f.authority_boundary||"Human review required; no external action is authorised.");
+  const action=document.createElement("p");action.textContent="RECOMMENDED NEXT STEP · "+f.recommended_resolution;
+  const meta=document.createElement("small");meta.textContent="FIRST SEEN "+new Date(f.first_seen_at).toLocaleString()+" · LAST SEEN "+new Date(f.last_seen_at).toLocaleString()+" · DETECTED "+f.occurrence_count+" SCAN(S)";
+  card.append(head,title,summary,worker,objective,steps,criteria,calc,evidence,action,boundary,meta);root.append(card);
+ }
  const ev=$("#events");ev.replaceChildren();
  if(!state.runs.length){const p=document.createElement("p");p.className="empty";p.textContent="No monitoring history yet.";ev.append(p);}
  for(const run of state.runs){const card=document.createElement("article");card.className="event";const head=document.createElement("div");head.className="event-head";const tag=document.createElement("span");tag.className="tag";tag.textContent=run.status.toUpperCase()+" / "+run.id.slice(0,8);const time=document.createElement("small");time.textContent=new Date(run.started_at).toLocaleString();head.append(tag,time);const p=document.createElement("p");p.textContent="Sources "+JSON.stringify(run.source_counts)+" · Findings "+JSON.stringify(run.finding_counts);card.append(head,p);if(run.error){const err=document.createElement("p");err.textContent="Error: "+run.error;card.append(err);}ev.append(card);}
