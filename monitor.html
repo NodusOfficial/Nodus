@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090a0c"><title>Operational Monitor — Vishn AI</title><meta name="description" content="Continuously monitor authorised local business data exports and detect operational exceptions."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/monitor.css"><script type="module" src="/monitor.js"></script></head>
+<body>
+<div class="topline"><span>VISHN AI / OPERATIONAL MONITOR</span><a href="/">VISHN HOME ↗</a></div>
+<header><a class="brand" href="/">Vishn <em>AI</em></a><span class="mode">MODEL-INDEPENDENT · LOCAL DATA MONITOR</span></header>
+<main>
+<section class="hero"><div class="eyebrow">OPERATIONAL SYSTEM / 002</div><h1>Operations do not<br>wait for a <em>prompt.</em></h1><p>Connect a folder containing business-system CSV exports. Vishn will inspect the files on a schedule, detect operational exceptions, compare each run with the previous run and maintain a live work queue in this browser.</p><div class="boundary">LOCAL MONITORING · READ-ONLY FILE ACCESS · NO LANGUAGE MODEL · NO ACCOUNTING WRITES</div></section>
+<section class="connect">
+<div class="section-head"><div><div class="eyebrow">01 / CONNECT A DATA SOURCE</div><h2>Give Vishn a live<br>view of the records.</h2></div><p>Choose a folder containing the latest CSV exports. Vishn reads these files directly in this browser. Export updated files from your accounting system into this folder to refresh the source data.</p></div>
+<div class="folder"><div><span class="eyebrow">SOURCE FOLDER</span><strong id="folder-name">No folder connected</strong><small id="source-health">Read-only access has not been granted.</small></div><button id="connect" class="primary">Connect data folder ↗</button></div>
+<div class="files"><span>SUPPORTED FILES</span><code>invoices.csv</code><code>payments.csv</code><code>contracts.csv</code><code>commitments.csv</code></div>
+<div class="controls"><label>Scan interval<select id="interval"><option value="60000">1 minute</option><option value="300000" selected>5 minutes</option><option value="900000">15 minutes</option></select></label><button id="start" class="primary" disabled>Start monitoring</button><button id="scan" class="secondary" disabled>Scan now</button><button id="stop" class="secondary" disabled>Pause</button><button id="export" class="secondary" disabled>Export latest report ↓</button></div>
+<p class="notice">Monitoring runs while this page is open and the browser grants folder access. This is not yet a cloud service or a direct accounting integration. Your source files remain on this device.</p>
+<div id="status" class="status" role="status" aria-live="polite">Connect a folder to begin.</div>
+</section>
+<section class="overview">
+<div class="section-head"><div><div class="eyebrow">02 / CURRENT BUSINESS STATE</div><h2>What needs<br><em>attention.</em></h2></div><p id="last-scan">No scan has run.</p></div>
+<div class="metrics" id="metrics"><div><strong>—</strong><span>ACTIVE OPERATIONS</span></div><div><strong>—</strong><span>CRITICAL</span></div><div><strong>—</strong><span>HIGH PRIORITY</span></div><div><strong>—</strong><span>NEW SINCE LAST SCAN</span></div></div>
+<div class="queue-head"><h3>Operational work queue</h3><span id="queue-state">WAITING FOR DATA</span></div><div id="operations" class="operations"><p class="empty">No operational records have been analysed.</p></div>
+</section>
+<section class="activity">
+<div class="section-head"><div><div class="eyebrow">03 / CHANGE DETECTION</div><h2>What changed.</h2></div><p>New and changed exceptions are surfaced. An exception disappearing from a snapshot is not treated as proof that the underlying issue was resolved.</p></div>
+<div id="events" class="events"><p class="empty">No monitoring events yet.</p></div>
+</section>
+<section class="limits"><div class="eyebrow">04 / CURRENT CAPABILITY BOUNDARY</div><h2>Real monitoring.<br><em>Honest limits.</em></h2><div class="limit-grid"><p><strong>What works</strong><br>Reads local CSV exports, runs deterministic financial and contractual checks, allocates specialist operation plans, compares snapshots and exports evidence-linked results.</p><p><strong>What is not connected yet</strong><br>Live accounting APIs, cloud scheduling while the browser is closed, customer communications, ledger mutations, approvals and independently verified execution.</p></div></section>
+</main>
+<footer><span>VISHN AI / OPERATIONAL MONITOR</span><span>DETERMINISTIC · READ-ONLY · AUDITABLE</span></footer>
+</body></html>
