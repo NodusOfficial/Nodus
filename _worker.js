@@ -1571,18 +1571,29 @@ async function handleApi(request, env) {
     }
     if(path==="/api/customer/sales/tasks"&&(method==="GET"||method==="PATCH")){
       if(method==="GET"){
-        const [result,resolved]=await Promise.all([
+        const [result,resolved,completed]=await Promise.all([
           db.prepare("SELECT id,lead_id,title,description,priority,status,requires_approval,created_at,updated_at FROM customer_sales_tasks WHERE workspace_id=? AND status IN ('open','in_progress') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,created_at DESC LIMIT 200").bind(customer.workspace_id).all(),
-          db.prepare("SELECT id,lead_id,title,description,priority,auto_resolved_at,auto_resolution_reason FROM customer_sales_tasks WHERE workspace_id=? AND auto_resolved_at<>'' ORDER BY auto_resolved_at DESC LIMIT 30").bind(customer.workspace_id).all()
+          db.prepare("SELECT id,lead_id,title,description,priority,auto_resolved_at,auto_resolution_reason FROM customer_sales_tasks WHERE workspace_id=? AND auto_resolved_at<>'' ORDER BY auto_resolved_at DESC LIMIT 30").bind(customer.workspace_id).all(),
+          db.prepare("SELECT id,lead_id,title,description,priority,completion_result,completion_note,completed_at,completion_source FROM customer_sales_tasks WHERE workspace_id=? AND status='done' AND completion_source='operator_reported' ORDER BY completed_at DESC LIMIT 30").bind(customer.workspace_id).all()
         ]);
-        return json({tasks:result.results||[],auto_resolved_tasks:resolved.results||[]});
+        return json({tasks:result.results||[],auto_resolved_tasks:resolved.results||[],completed_tasks:completed.results||[]});
       }
       let body;try{body=await readJson(request,2000)}catch(error){return json({error:error.message},400)}
       const id=typeof body.id==="string"?body.id.trim():"",status=String(body.status||"");
       if(!id||!["open","in_progress","done","dismissed"].includes(status))return json({error:"Task id and valid status are required"},400);
-      const result=await db.prepare("UPDATE customer_sales_tasks SET status=?,updated_at=? WHERE id=? AND workspace_id=?").bind(status,new Date().toISOString(),id,customer.workspace_id).run();
+      const completionResult=typeof body.completion_result==="string"?body.completion_result.trim():"";
+      const completionNote=typeof body.completion_note==="string"?body.completion_note.trim():"";
+      const allowedCompletionResults=new Set(["resolved","not_resolved","incorrect_finding"]);
+      if(status==="done"&&(!allowedCompletionResults.has(completionResult)||completionNote.length<20||completionNote.length>1000)){
+        return json({error:"Completing a task requires an outcome (resolved, not_resolved or incorrect_finding) and an evidence note of 20–1,000 characters."},400);
+      }
+      const now=new Date().toISOString();
+      const completedAt=status==="done"?now:"";
+      const completionSource=status==="done"?"operator_reported":"";
+      const result=await db.prepare("UPDATE customer_sales_tasks SET status=?,updated_at=?,completion_result=?,completion_note=?,completed_at=?,completion_source=? WHERE id=? AND workspace_id=?")
+        .bind(status,now,status==="done"?completionResult:"",status==="done"?completionNote:"",completedAt,completionSource,id,customer.workspace_id).run();
       if(!result.meta?.changes)return json({error:"Task not found in this workspace"},404);
-      return json({ok:true,id,status});
+      return json({ok:true,id,status,completion:status==="done"?{result:completionResult,note:completionNote,source:"operator_reported",completed_at:completedAt}:null});
     }
     if(path==="/api/customer/sales/agent/runs"&&method==="GET"){
       const result=await db.prepare("SELECT id,status,model,input_count,output_json,created_at FROM customer_sales_agent_runs WHERE workspace_id=? ORDER BY created_at DESC LIMIT 20").bind(customer.workspace_id).all();
