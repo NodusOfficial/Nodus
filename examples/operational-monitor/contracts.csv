@@ -1,0 +1,2 @@
+id,customer_id,renewal_at,notice_deadline_at,annual_value,currency,status
+contract-demo-001,cust-demo-001,2027-01-10T00:00:00Z,2026-12-01T00:00:00Z,24000,USD,active
