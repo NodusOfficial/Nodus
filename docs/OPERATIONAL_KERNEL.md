@@ -13,7 +13,7 @@ The operational kernel is the first executable core for Vishn's business-operati
 
 ## What it does not do
 
-The kernel itself does not connect to accounting systems, contact customers, post journal entries, issue refunds, amend contracts or claim that an issue has been resolved. The persistent monitor now accepts authenticated workspace-scoped CSV imports, stores source rows and findings in Supabase, runs a five-minute server-side SQL monitoring cycle, supports manual workspace-scoped scans and retains scan history. It produces review-ready findings and operation plans; the monitoring runtime is not an accounting API connector.
+The kernel itself does not connect to accounting systems, contact customers, post journal entries, issue refunds, amend contracts or claim that an issue has been resolved. The persistent monitor now accepts authenticated workspace-scoped CSV imports, stores source rows and findings in Supabase, runs a five-minute server-side SQL monitoring cycle, supports manual workspace-scoped scans and retains scan history. It produces review-ready findings and deterministic specialist work plans, including worker assignment, bounded steps, acceptance criteria and authority limits. It detects overdue receivables, unmatched cash, payment excess, duplicate-invoice candidates, renewal windows and overdue commitments. The monitoring runtime is not an accounting API connector.
 
 ## Model independence
 
