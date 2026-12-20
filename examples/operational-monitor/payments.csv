@@ -1,0 +1,3 @@
+id,invoice_id,amount,currency,received_at
+pay-demo-001,inv-demo-001,200,USD,2026-11-05T00:00:00Z
+pay-demo-002,missing-invoice,300,USD,2026-12-17T00:00:00Z
