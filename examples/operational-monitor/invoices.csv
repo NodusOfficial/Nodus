@@ -1,0 +1,4 @@
+id,number,customer_id,amount,currency,issued_at,due_at,status
+inv-demo-001,INV-1042,cust-demo-001,1200,USD,2026-10-01T00:00:00Z,2026-11-01T00:00:00Z,sent
+inv-demo-002,INV-1042,cust-demo-001,1200,USD,2026-10-03T00:00:00Z,2026-11-03T00:00:00Z,sent
+inv-demo-003,INV-2044,cust-demo-002,500,EUR,2026-11-20T00:00:00Z,2026-12-10T00:00:00Z,sent
