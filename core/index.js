@@ -3,6 +3,7 @@
  * Domain logic remains implemented in engine/; adapters belong outside this module.
  */
 export { runIndependentOrchestration } from "../engine/independent-orchestrator.js";
+export { proposeControlAdjustment, evaluateControlOutcome } from "../engine/cybernetics.js";
 export { buildCentralIntelligenceReview } from "../engine/central-intelligence.js";
 export { runPipeline, STEPS } from "../engine/pipeline.js";
 export { validateMemoryEntry, memoryInsertStatement, buildMemoryQuery } from "../engine/memory.js";
