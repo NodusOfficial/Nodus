@@ -8,6 +8,8 @@ begin
  if uid is null then raise exception 'A test user is required'; end if;
  perform set_config('request.jwt.claim.sub',uid::text,true);
  perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('vishn.test_org_a',org_a::text,true);
+ perform set_config('vishn.test_org_b',org_b::text,true);
  insert into public.organizations(id,name,slug,industry) values
   (org_a,'Vishn Monitor Test A','vishn-monitor-a-'||substr(org_a::text,1,8),'service_business'),
   (org_b,'Vishn Monitor Test B','vishn-monitor-b-'||substr(org_b::text,1,8),'service_business');
@@ -17,7 +19,7 @@ set local role authenticated;
 
 -- Exercise the same authenticated RPCs used by the browser workbench.
 select public.replace_operational_source_records(
- (select id from public.organizations where name='Vishn Monitor Test A' order by created_at desc limit 1),
+ current_setting('vishn.test_org_a')::uuid,
  'invoice',
  jsonb_build_array(jsonb_build_object(
   'id','smoke-invoice-1','number','SMOKE-001','customer_id','smoke-customer',
@@ -40,8 +42,8 @@ select public.run_operational_monitor_now(
 do $$
 declare org_a uuid; org_b uuid; findings_count integer; plans_count integer; denied boolean:=false;
 begin
- select id into org_a from public.organizations where name='Vishn Monitor Test A' order by created_at desc limit 1;
- select id into org_b from public.organizations where name='Vishn Monitor Test B' order by created_at desc limit 1;
+ org_a:=current_setting('vishn.test_org_a')::uuid;
+ org_b:=current_setting('vishn.test_org_b')::uuid;
  select count(*) into findings_count from public.operational_findings where organization_id=org_a and detection_state='active';
  select count(*) into plans_count from public.operational_findings where organization_id=org_a and assigned_worker is not null and jsonb_array_length(work_steps)>0 and jsonb_array_length(acceptance_criteria)>0;
  if findings_count<2 or plans_count<>findings_count then
