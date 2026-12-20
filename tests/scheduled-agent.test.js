@@ -43,8 +43,8 @@ function databaseFixture({ existingTasks = [], leads = null, activities = [], bu
       for (const statement of statements) {
         calls.push({ sql: statement.sql, args: statement.args });
         if (statement.sql.includes("UPDATE customer_sales_tasks SET status='done'")) {
-          const task = persistedTasks.find(item => item.id === statement.args[4]);
-          if (task) Object.assign(task, { status: "done", auto_resolved_at: statement.args[1], auto_resolution_reason: statement.args[2] });
+          const task = persistedTasks.find(item => item.id === statement.args[5]);
+          if (task) Object.assign(task, { status: "done", auto_resolved_at: statement.args[1], auto_resolution_reason: statement.args[2], completion_result: "condition_no_longer_detected", completion_note: "The configured condition was absent from a complete review window. This is not independent proof that the business issue was resolved.", completed_at: statement.args[3], completion_source: "system_rule" });
         } else if (statement.sql.includes("INSERT INTO customer_sales_tasks")) {
           const existing = persistedTasks.find(item => item.idempotency_key === statement.args[3]);
           if (existing && existing.status === "done" && existing.auto_resolved_at) {
@@ -118,6 +118,9 @@ test("scheduled agent automatically resolves only obsolete Vishn AI tasks and ve
   assert.equal(result.results[0].verification_passed, true);
   assert.equal(persistedTasks[0].status, "done");
   assert.equal(persistedTasks[0].auto_resolution_reason, "condition_no_longer_detected");
+  assert.equal(persistedTasks[0].completion_result, "condition_no_longer_detected");
+  assert.equal(persistedTasks[0].completion_source, "system_rule");
+  assert.match(persistedTasks[0].completion_note, /not independent proof/);
   assert.ok(calls.some(call => call.sql.includes("UPDATE customer_sales_tasks SET status='done'")));
 });
 
