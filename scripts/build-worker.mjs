@@ -107,8 +107,8 @@ const operationalRoute = [
   '      commitments:[{id:"demo-commitment-001",title:"Deliver the agreed operating review",due_at:iso(-4),status:"in_progress",value_amount:3000,currency:"USD",evidence_ref:"demo-evidence-001"}]});',
   '    return json({...result,demo:{synthetic:true,model_required:false,customer_data:false,human_review_required:true}});',
   '  }'
-].join("\\n");
-if (!worker.includes(operationalRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\\n" + operationalRoute);
+].join("\n");
+if (!worker.includes(operationalRoute)) worker = worker.replace(briefingRoute, briefingRoute + "\n" + operationalRoute);
 const marker = "const STATIC_ASSETS = ";
 if (!worker.startsWith(marker)) throw new Error("STATIC_ASSETS declaration must be the first line");
 const firstLineEnd = worker.indexOf("\n");
