@@ -31,6 +31,7 @@ Implemented components include:
 
 - A deterministic commercial-assurance and business-analysis engine.
 - A model-free operational kernel that converts supported financial and contractual findings into evidence-backed operation contracts, assigns capability-matched specialist workers and verifies plan structure.
+- A local operational monitor that reads authorised CSV exports from a selected folder, rechecks them on a schedule while the browser is open, compares snapshots, surfaces new or changed exceptions and exports an operational report.
 - Tenant-scoped business records, commitments, events and operational assets.
 - An event-driven orchestration cycle with Memory, Opportunity, Risk, Recommendation and Verification workers.
 - Evidence-linked recommendations and persistent operational snapshots.
@@ -39,7 +40,7 @@ Implemented components include:
 - Human approval boundaries for consequential internal work.
 - Research and system documentation describing architecture, contracts and known limitations.
 
-The operational kernel currently plans and structurally verifies bounded work; it does not execute customer contact, accounting mutations or other external actions. It makes zero language-model calls.
+The operational kernel currently plans and structurally verifies bounded work; it does not execute customer contact, accounting mutations or other external actions. It makes zero language-model calls. The local monitor can re-read four named CSV exports (`invoices.csv`, `payments.csv`, `contracts.csv`, `commitments.csv`) while its browser page remains open. It is not yet a cloud-resident scheduler or a direct accounting integration. When an exception disappears from a later snapshot, the monitor labels it no longer detected—not resolved.
 
 These components do **not** establish general intelligence or fully autonomous business operations. The current system has meaningful deterministic capabilities and bounded model-assisted interpretation. Persistent integrations, broad autonomous execution and independently verified business outcomes must not be claimed unless they are implemented and tested.
 
