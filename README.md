@@ -8,7 +8,7 @@ It is not the public website, a customer interface, a marketing repository or a 
 
 - **Operational reality:** represent organisations, events, commitments, transactions, evidence, provenance, uncertainty and time.
 - **Cybernetic control:** observe state, compare it with objectives and constraints, select bounded interventions, measure outcomes and revise internal state.
-- **Intelligence:** combine deterministic domain algorithms with optional, bounded interpretation. Models are untrusted advisers, not the source of truth or the control plane.
+- **Intelligence:** model-free reasoning over structured business state, provenance-bearing evidence, constrained optimisation, registered specialists, explicit authority and independent verification. No chatbot or hosted language model is part of the runtime.
 - **Specialist agents:** execute narrow, testable workstreams with explicit inputs, outputs, budgets and failure states.
 - **Orchestration:** decompose objectives, assign work, coordinate parallel results, resolve evidence and supervise task lifecycle.
 - **Memory:** preserve sourced facts, assumptions, forecasts and recommendations with revision history.
@@ -80,7 +80,7 @@ A deterministic result is not proof of general intelligence. A specialist is not
 
 The independent orchestrator currently runs four deterministic specialists in parallel, resolves their evidence references through a supervisor and returns internal recommendations. It does not call a language model, mutate records or perform external actions. The operational control kernel proposes bounded corrections from supplied metrics; it does not connect to live business systems or execute those corrections.
 
-Other modules support bounded model interpretation and separate runtime integrations; their actual limits are documented in source and tests.
+The model-backed conversational, sales and planning endpoints are disabled. The shared operating cycle is implemented in `engine/intelligence-cycle.js` and exported through `core/index.js`. It selects only evidence-grounded commitments and signals, assigns registered specialists, and accepts completion only after independent verification. This is a bounded operating kernel, not a claim of general intelligence.
 
 ## Repository separation
 
