@@ -69,3 +69,31 @@ test("Vishn rejects empty and oversized messages", () => {
   assert.throws(() => respondToUser({ message: "" }), /1–4,000 characters/);
   assert.throws(() => respondToUser({ message: "x".repeat(4001) }), /1–4,000 characters/);
 });
+
+
+test("Vishn lists blocked responsibilities and their recorded blockers", () => {
+  const result = respondToUser({
+    message: "What is blocked?",
+    context: { responsibilities: [
+      { id: "r-1", title: "Prepare clinic proposal", status: "blocked", currentState: { blocker: "Approved pricing is missing." } },
+      { id: "r-2", title: "Complete onboarding", status: "completed", currentState: {} }
+    ] }
+  });
+  assert.equal(result.intent, "responsibility_list");
+  assert.match(result.answer, /Prepare clinic proposal/);
+  assert.match(result.answer, /Approved pricing is missing/);
+  assert.doesNotMatch(result.answer, /Complete onboarding/);
+});
+
+test("Vishn summarises recent recorded events with evidence references", () => {
+  const result = respondToUser({
+    message: "Show recent activity",
+    context: { responsibilities: [{
+      id: "r-1", title: "Prepare clinic proposal", status: "active",
+      events: [{ id: "e-1", type: "proposal_asset_generated", at: "2026-12-21T10:00:00.000Z" }]
+    }] }
+  });
+  assert.equal(result.intent, "recent_activity");
+  assert.match(result.answer, /proposal asset generated/);
+  assert.equal(result.evidence[0].ref, "event:e-1");
+});
