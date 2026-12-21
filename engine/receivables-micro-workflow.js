@@ -142,6 +142,7 @@ export async function runReceivablesMicroWorkflow({
       capability: "create_internal_task",
       inputs: { task },
       permission: "write",
+      actionType: "task.create",
       idempotencyKey: workspaceId + ":receivables:" + task.sourceFindingId,
       completionCriteria: ["Internal task ID is returned", "Persisted task is independently verified"]
     }));

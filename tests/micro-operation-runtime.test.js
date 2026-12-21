@@ -79,7 +79,7 @@ test("write operations wait for explicit approval", async () => {
   });
   const operation = createMicroOperation({
     id: "write-1", objective: "Create internal task",
-    agentId: "operations", capability: "create_task", permission: "write"
+    agentId: "operations", capability: "create_task", permission: "write", actionType: "task.create"
   });
   const result = await runMicroOperationPlan({
     operations: [operation], registry, verify: verified
@@ -128,7 +128,7 @@ test("approval-gated dependency blocks downstream work without stalling the sche
     registry,
     verify: verified,
     operations: [
-      createMicroOperation({ id: "approval", objective: "Approved write", agentId: "a", capability: "write", permission: "write" }),
+      createMicroOperation({ id: "approval", objective: "Approved write", agentId: "a", capability: "write", permission: "write", actionType: "task.create" }),
       createMicroOperation({ id: "dependent", objective: "Read after write", agentId: "b", capability: "read", dependencies: ["approval"] })
     ]
   });
@@ -186,4 +186,66 @@ test("internal task creation requires explicit approval and post-write verificat
   assert.equal(result.taskCreation.status, "completed");
   assert.equal(result.taskCreation.operations[0].status, "completed");
   assert.equal(result.taskCreation.operations[0].evidence[0].task_id, "task-verified-1");
+});
+
+test("constitutional policy blocks operations when the kill switch is engaged", async () => {
+  let executed = false;
+  const registry = new AgentRegistry().register({
+    id: "operations", capabilities: ["create_task"],
+    async execute() { executed = true; return { ok: true }; }
+  });
+  const operation = createMicroOperation({
+    id: "paused-write", objective: "Create internal task",
+    agentId: "operations", capability: "create_task",
+    permission: "write", actionType: "task.create"
+  });
+  const result = await runMicroOperationPlan({
+    operations: [operation], registry, policy: { pause_all: 1 }, approvals: ["paused-write"], verify: verified
+  });
+  assert.equal(result.operations[0].status, "blocked");
+  assert.equal(executed, false);
+});
+
+test("external operations require a valid constitutional grant and explicit approval", async () => {
+  let executed = false;
+  const registry = new AgentRegistry().register({
+    id: "connector", capabilities: ["send_external"],
+    async execute() { executed = true; return { ok: true }; }
+  });
+  const operation = createMicroOperation({
+    id: "external-1", objective: "Perform authorised external write",
+    agentId: "connector", capability: "send_external",
+    permission: "external", actionType: "external_connector_write"
+  });
+  const noGrant = await runMicroOperationPlan({
+    operations: [operation], registry, approvals: ["external-1"], verify: verified
+  });
+  assert.equal(noGrant.operations[0].status, "awaiting_approval");
+  assert.equal(executed, false);
+
+  const withGrant = await runMicroOperationPlan({
+    operations: [operation], registry, approvals: ["external-1"],
+    grants: { "external-1": { action_type: "external_connector_write", expires_at: "2999-01-01T00:00:00.000Z" } },
+    verify: verified
+  });
+  assert.equal(withGrant.operations[0].status, "completed");
+  assert.equal(executed, true);
+});
+
+test("unknown action types are denied by the constitutional permission engine", async () => {
+  let executed = false;
+  const registry = new AgentRegistry().register({
+    id: "worker", capabilities: ["unknown_work"],
+    async execute() { executed = true; return { ok: true }; }
+  });
+  const operation = createMicroOperation({
+    id: "unknown-1", objective: "Unknown action",
+    agentId: "worker", capability: "unknown_work",
+    permission: "read", actionType: "unregistered.action"
+  });
+  const result = await runMicroOperationPlan({
+    operations: [operation], registry, approvals: ["unknown-1"], verify: verified
+  });
+  assert.equal(result.operations[0].status, "blocked");
+  assert.equal(executed, false);
 });
