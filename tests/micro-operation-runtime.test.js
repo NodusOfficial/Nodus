@@ -128,7 +128,7 @@ test("approval-gated dependency blocks downstream work without stalling the sche
     registry,
     verify: verified,
     operations: [
-      createMicroOperation({ id: "approval", objective: "Approved write", agentId: "a", capability: "write", permission: "write" }),
+      createMicroOperation({ id: "approval", objective: "Approved write", agentId: "a", capability: "write", permission: "write", actionType: "task.create" }),
       createMicroOperation({ id: "dependent", objective: "Read after write", agentId: "b", capability: "read", dependencies: ["approval"] })
     ]
   });
