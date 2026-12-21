@@ -1,5 +1,5 @@
 import { optimizePortfolio } from "./intelligence.js";
-import { classifyAction, evaluatePermission } from "./permissions.js";
+import { evaluatePermission } from "./permissions.js";
 
 const text = value => typeof value === "string" ? value.trim() : "";
 const finite = value => Number.isFinite(Number(value));
@@ -103,7 +103,7 @@ export async function runIntelligenceCycle(input = {}, runtime = {}) {
   for (const candidate of selected) {
     const capability = candidate.action.type === "commitment.review" ? "commitment_review" : "signal_investigation";
     const specialist = specialists.find(item => item && item.capability === capability && typeof item.run === "function" && typeof item.verify === "function");
-    const actionClass = classifyAction(candidate.action.type);
+    const actionClass = permission.tier;
     const permission = evaluatePermission({ type: "internal_task" }, policy);
     const record = {
       candidate_id: candidate.id,
