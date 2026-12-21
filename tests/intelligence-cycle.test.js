@@ -35,7 +35,7 @@ test("execution is not complete until specialist verification succeeds", async (
     async verify() { return { verified: false, reason: "No authoritative postcondition." }; }
   };
   const result = await runIntelligenceCycle({ ...base, execute: true }, { specialists: [specialist] });
-  assert.equal(result.work[0].status, "unverified");
+  assert.equal(result.work[0].status, "failed_verification");
   const permitted = await runIntelligenceCycle({
     ...base, execute: true, policy: { autonomy_tier: "L3", allow_actions: ["commitment.review"], max_actions: 1 }
   }, { specialists: [specialist] });
