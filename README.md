@@ -16,6 +16,8 @@ It is not the public website, a customer interface, a marketing repository or a 
 - **Authority:** classify actions, enforce permissions, approval gates, budgets and kill switches.
 - **Verification:** independently check source references and postconditions before accepting results.
 - **Evaluation:** compare against deterministic baselines, inject failures and measure accuracy, calibration, latency and resource use.
+- **Self-model:** `buildSelfModel()` reports declared capabilities, observed component health, unknowns and blockers. It is operational introspection, not consciousness; missing observations remain unknown.
+- **Guarded adaptation:** `proposeSafeAdaptation()` forms a bounded candidate from verified, directly attributable outcomes and evaluates it on a separate holdout set. It never mutates the live policy; promotion requires separate authorised review.
 
 ## Architecture
 
@@ -39,37 +41,33 @@ npm test
 
 Run the deterministic multi-specialist orchestration experiment:
 
-```bash
-node --input-type=module
-```
-
 ```js
-import { runIndependentOrchestration, evaluateOperationalControls } from "./core/index.js";
+import { runIndependentOrchestration, evaluateOperationalControls, buildSelfModel, proposeSafeAdaptation } from "./core/index.js";
 
 const result = await runIndependentOrchestration({
   workspaceId: "example-workspace",
   objective: "Review revenue and delivery operations",
-  leads: [],
-  invoices: [],
-  payments: [],
-  contracts: [],
-  commitments: []
+  leads: [], invoices: [], payments: [], contracts: [], commitments: []
 });
 
 const control = evaluateOperationalControls({
-  metrics: [
-    { id: "overdue_receivables", target: 100, observed: 62, direction: "at_least",
-      impact: 2, confidence: 0.9, effort: 1, gain: 0.35, max_step: 20 }
-  ]
+  metrics: [{ id: "overdue_receivables", target: 100, observed: 62, direction: "at_least",
+    impact: 2, confidence: 0.9, effort: 1, gain: 0.35, max_step: 20 }]
 });
 
-console.log(result.status, result.findings, result.assets);
-console.log(control.proposals);
+const self = buildSelfModel({ observations: [] });
+const adaptation = proposeSafeAdaptation({
+  current_policy: { version: "1", priority_threshold: 0.5 },
+  outcome_history: [],
+  holdout_history: []
+});
+
+console.log(result.status, control.proposals, self.blockers, adaptation.status);
 ```
 
 ## Cybernetic operational control
 
-`engine/operational-control.js` evaluates measured business signals against target states and tolerances. It applies bounded proportional corrections and ranks deviations using an explicit attention score:
+`engine/operational-control.js` evaluates measured business-state deviations against target states and tolerances. It applies bounded proportional corrections and ranks deviations using an explicit attention score:
 
 `priority = 100 × impact × confidence × normalized_deviation ÷ effort`
 
@@ -81,7 +79,7 @@ A deterministic result is not proof of general intelligence. A specialist is not
 
 The independent orchestrator currently runs four deterministic specialists in parallel, resolves their evidence references through a supervisor and returns internal recommendations. It does not call a language model, mutate records or perform external actions. The operational control kernel proposes bounded corrections from supplied metrics; it does not connect to live business systems or execute those corrections.
 
-The model-backed conversational, sales and planning endpoints are disabled. A native model-free dialogue kernel is now available through `respondToUser()` in `engine/dialogue.js`; it can answer supported questions about workspace responsibilities and receivables assessments using supplied records, with evidence references and explicit limits. It does not provide unrestricted general conversation or external-world knowledge. The shared operating cycle is implemented in `engine/intelligence-cycle.js` and exported through `core/index.js`. It selects only evidence-grounded commitments and signals, assigns registered specialists, and accepts completion only after independent verification. This is a bounded operating kernel, not a claim of general intelligence.
+The model-backed conversational, sales and planning endpoints are disabled. A native model-free dialogue kernel is available through `respondToUser()`; it can answer supported questions about workspace responsibilities and receivables assessments using supplied records, with evidence references and explicit limits. It does not provide unrestricted general conversation or external-world knowledge. The shared operating cycle is implemented in `engine/intelligence-cycle.js`. The new self-model and adaptation primitives are not yet wired to live telemetry or a production policy lifecycle. They are testable core functions, not evidence of continuous self-evolution.
 
 ## Repository separation
 
