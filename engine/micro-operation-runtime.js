@@ -1,3 +1,5 @@
+import { evaluatePermission } from "./permissions.js";
+
 // Vishn micro-operation runtime.
 // Executes bounded, capability-checked work and treats verification as a separate step.
 // No language model is required by this runtime.
@@ -28,8 +30,10 @@ export function createMicroOperation(input = {}) {
   if (!["read", "write", "external"].includes(permission)) {
     throw new Error("Unsupported operation permission");
   }
+  const actionType = text(input.actionType, 120) || (permission === "read" ? "data_review" : "");
+  if (!actionType) throw new Error("Write and external operations require an explicit actionType");
   return {
-    id, objective, agentId, capability,
+    id, objective, agentId, capability, actionType,
     inputs: input.inputs && typeof input.inputs === "object" ? structuredClone(input.inputs) : {},
     dependencies: [...new Set((input.dependencies || []).map(String))],
     permission,
@@ -129,9 +133,41 @@ async function executeOne(operation, registry, options, completedKeys) {
   if (completedKeys.has(operation.idempotencyKey)) {
     return transitionOperation(operation, "failed", { error: "Duplicate idempotency key; operation was not executed" });
   }
-  if (operation.permission !== "read" && !options.approvedOperationIds?.has(operation.id)) {
+
+  const grant = options.grants?.[operation.id] ?? null;
+  const permission = evaluatePermission(
+    { type: operation.actionType },
+    options.policy || {},
+    grant,
+    options.counters || null
+  );
+  if (permission.decision === "blocked") {
     const ready = transitionOperation(operation, "ready");
-    return transitionOperation(ready, "awaiting_approval", { error: "Explicit approval is required before this operation can execute" });
+    return transitionOperation(ready, "blocked", { error: permission.reason, permission });
+  }
+
+  const grantValid = permission.tier !== "L3" || (
+    !!grant &&
+    grant.action_type === operation.actionType &&
+    grant.revoked !== true &&
+    (!grant.expires_at || (Number.isFinite(Date.parse(grant.expires_at)) && Date.parse(grant.expires_at) >= Date.now()))
+  );
+  const requiresApproval = operation.permission !== "read" ||
+    permission.decision === "approval_required" ||
+    permission.tier === "L3";
+  const approved = options.approvedOperationIds?.has(operation.id) === true;
+  if (!grantValid || (requiresApproval && !approved)) {
+    const ready = transitionOperation(operation, "ready");
+    return transitionOperation(ready, "awaiting_approval", {
+      error: !grantValid
+        ? "A valid action-specific constitutional grant and per-operation approval are required"
+        : permission.reason,
+      permission
+    });
+  }
+  if (permission.decision !== "execute" && permission.decision !== "approval_required") {
+    const ready = transitionOperation(operation, "ready");
+    return transitionOperation(ready, "blocked", { error: "Permission engine did not authorise execution", permission });
   }
 
   let running = transitionOperation(operation, "ready");
@@ -172,7 +208,10 @@ export async function runMicroOperationPlan({
   approvals = [],
   concurrency = 3,
   onEvent,
-  saveOperation
+  saveOperation,
+  policy = {},
+  grants = {},
+  counters = null
 } = {}) {
   if (!(registry instanceof AgentRegistry)) throw new Error("A valid AgentRegistry is required");
   if (typeof verify !== "function") throw new Error("A verification function is required");
@@ -181,7 +220,7 @@ export async function runMicroOperationPlan({
   const approvedOperationIds = new Set(approvals.map(String));
   const results = new Map();
   const completedKeys = new Set();
-  const handlers = { onEvent, saveOperation, context, verify, approvedOperationIds, results };
+  const handlers = { onEvent, saveOperation, context, verify, approvedOperationIds, results, policy, grants, counters };
 
   for (const operation of operations) {
     if (operation.status !== "proposed") throw new Error("New plans must contain proposed operations only");
