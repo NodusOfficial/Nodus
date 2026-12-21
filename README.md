@@ -86,3 +86,8 @@ The model-backed conversational, sales and planning endpoints are disabled. A na
 - [Core intelligence](https://github.com/Vishn-AI/VishnAI): this repository.
 - [Research](https://github.com/Vishn-AI/research): hypotheses, methods, experiments and results.
 - [Website](https://github.com/Vishn-AI/website): public identity and product website.
+
+
+## Evidence-gated policy evolution
+
+`engine/operational-evolution.js` searches a bounded neighbourhood of operational policy thresholds using directly attributable, independently verified outcomes. It checks training/holdout evidence-reference separation, applies a false-positive ceiling, records the evaluator version and returns candidate policies for review. It does not mutate the live policy, train a foundation model, rewrite source code or establish continuous self-evolution. See `docs/research/evidence-gated-operational-evolution.md` for the hypothesis, prior work, limitations and required experiment.
