@@ -44,3 +44,14 @@ Every capability requires:
 - measured false-positive, false-negative, calibration and resource-cost results.
 
 A green unit test establishes only that the tested contract behaves as specified. It is not evidence of business impact.
+
+## Runtime model exclusion
+
+The runtime boundary covers the full application path, not only the new core function:
+
+- Conversational, sales-copilot and planning model endpoints return a disabled response.
+- Dataset profiling uses deterministic completeness, uniqueness, type and numeric-range rules; it does not call Workers AI.
+- The legacy supervised-agent entry point delegates to the deterministic operating cycle and ignores model adapters.
+- Health metadata does not require or advertise an external model binding.
+
+The application may still contain historical research notes or tests describing former model-backed experiments. Those are not runtime dependencies. New product features must use the shared Vishn core or a reviewed deterministic domain module; they must not introduce a model endpoint as a shortcut.
