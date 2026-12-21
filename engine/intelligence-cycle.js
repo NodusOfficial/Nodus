@@ -102,11 +102,7 @@ export async function runIntelligenceCycle(input = {}, runtime = {}) {
     const capability = candidate.action.type === "commitment.review" ? "commitment_review" : "signal_investigation";
     const specialist = specialists.find(item => item && item.capability === capability && typeof item.run === "function" && typeof item.verify === "function");
     const actionClass = classifyAction(candidate.action.type);
-    const permission = evaluatePermission({
-      action: candidate.action.type,
-      policy,
-      requestedTier: policy.autonomy_tier || "L0"
-    });
+    const permission = evaluatePermission({ type: "internal_task" }, policy);
     const record = {
       candidate_id: candidate.id,
       title: candidate.title,
