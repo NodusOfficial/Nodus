@@ -9,5 +9,6 @@ export { buildCentralIntelligenceReview } from "../engine/central-intelligence.j
 export { runPipeline, STEPS } from "../engine/pipeline.js";
 export { validateMemoryEntry, memoryInsertStatement, buildMemoryQuery } from "../engine/memory.js";
 export { TIERS, classifyAction, evaluatePermission, evaluateSpendLimit } from "../engine/permissions.js";
+export { CONSTITUTION, CONSTITUTION_SHA256, evaluateConstitutionalAction } from "../engine/constitution.js";
 
 export { runIntelligenceCycle } from "../engine/intelligence-cycle.js";

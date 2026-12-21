@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  CONSTITUTION,
+  CONSTITUTION_SHA256,
+  evaluateConstitutionalAction,
+  evaluatePermission
+} from "../core/index.js";
+
+test("Vishn constitutional foundation and nested rules are immutable", () => {
+  assert.equal(Object.isFrozen(CONSTITUTION), true);
+  assert.equal(Object.isFrozen(CONSTITUTION.principles), true);
+  assert.equal(Object.isFrozen(CONSTITUTION.principles[0]), true);
+  assert.match(CONSTITUTION_SHA256, /^[a-f0-9]{64}$/);
+  assert.throws(() => { CONSTITUTION.principles.push({ id: "override" }); }, TypeError);
+});
+
+test("absolute prohibitions cannot be overridden by ordinary permission policy", () => {
+  const result = evaluatePermission(
+    { type: "record.falsify" },
+    { pause_all: 0, allowed_l2_json: "[]", blocked_json: "[]" }
+  );
+  assert.equal(result.decision, "blocked");
+  assert.equal(result.constitutional_rule, "absolute_prohibition");
+});
+
+test("unknown action types fail closed even when a grant is supplied", () => {
+  const result = evaluatePermission(
+    { type: "invented.action" },
+    { pause_all: 0, allowed_l2_json: "[]", blocked_json: "[]" },
+    { action_type: "invented.action", expires_at: "2099-01-01T00:00:00.000Z" }
+  );
+  assert.equal(result.decision, "blocked");
+  assert.equal(result.constitutional_rule, "unknown_action");
+});
+
+test("recognised internal work still passes through ordinary permission checks", () => {
+  const result = evaluatePermission(
+    { type: "internal_task" },
+    { pause_all: 0, allowed_l2_json: "[]", blocked_json: "[]" }
+  );
+  assert.equal(result.decision, "execute");
+  assert.equal(result.tier, "L1");
+});
+
+test("sensitive recognised work still requires explicit per-action approval", () => {
+  const result = evaluatePermission(
+    { type: "payment_capture" },
+    { pause_all: 0, allowed_l2_json: "[]", blocked_json: "[]" }
+  );
+  assert.equal(result.decision, "approval_required");
+  assert.equal(result.tier, "L3");
+});
+
+test("constitutional evaluator does not grant authority by itself", () => {
+  const result = evaluateConstitutionalAction({ type: "internal_task" }, { knownActionType: true });
+  assert.equal(result.decision, "continue");
+  assert.match(result.reason, /Ordinary permission checks still apply/);
+});
