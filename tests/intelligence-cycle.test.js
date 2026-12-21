@@ -46,3 +46,40 @@ test("invalid objective and workspace scope are rejected", async () => {
   await assert.rejects(() => runIntelligenceCycle({ ...base, workspace_id: "" }), /workspace_id/);
   await assert.rejects(() => runIntelligenceCycle({ ...base, objective: "" }), /objective/);
 });
+
+test("mathematical assessment uses only verified outcomes to update Bayesian reliability", async () => {
+  const result = await runIntelligenceCycle({
+    ...base,
+    outcome_history: [
+      { action_type: "commitment.review", verified: true, success: true },
+      { action_type: "commitment.review", verified: true, success: true },
+      { action_type: "commitment.review", verified: true, success: false },
+      { action_type: "commitment.review", verified: false, success: false }
+    ],
+    hypotheses: [
+      { id: "payment_delay", prior: 0.5 },
+      { id: "customer_dispute", prior: 0.5 }
+    ],
+    hypothesis_observations: [
+      { likelihoods: { payment_delay: 0.8, customer_dispute: 0.2 } }
+    ]
+  });
+  const math = result.decision.mathematical_assessment;
+  assert.equal(math.method, "bayesian_outcome_estimation_plus_constrained_portfolio_optimisation");
+  assert.equal(math.ranked_options[0].posterior.verified_successes, 2);
+  assert.equal(math.ranked_options[0].posterior.verified_failures, 1);
+  assert.equal(math.ranked_options[0].posterior.effective_sample_size, 3);
+  assert.equal(math.optimisation_benchmark.quantum_hardware_used, false);
+  assert.equal(math.optimisation_benchmark.simulated_annealing_method, "classical_simulated_annealing");
+  assert.ok(math.hypotheses.information_gain_bits > 0);
+});
+
+test("mathematical assessment does not let unverified outcomes influence reliability", async () => {
+  const result = await runIntelligenceCycle({
+    ...base,
+    outcome_history: [
+      { action_type: "commitment.review", verified: false, success: true, weight: 1 }
+    ]
+  });
+  assert.equal(result.decision.mathematical_assessment.ranked_options[0].posterior.effective_sample_size, 0);
+});

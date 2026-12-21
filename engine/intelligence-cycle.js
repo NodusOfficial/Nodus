@@ -1,4 +1,4 @@
-import { optimizePortfolio } from "./intelligence.js";
+import { buildIntelligenceAssessment } from "./intelligence.js";
 import { evaluatePermission } from "./permissions.js";
 
 const text = value => typeof value === "string" ? value.trim() : "";
@@ -63,6 +63,7 @@ export async function runIntelligenceCycle(input = {}, runtime = {}) {
       priority_score: Number((impact * confidence * (1 + Math.min(daysLate, 30) / 30)).toFixed(4)),
       expected_value: impact,
       success_probability: confidence,
+      confidence,
       resource_cost: Math.max(0, finite(commitment.effort) ? Number(commitment.effort) : 1),
       evidence_refs: grounded,
       commitment_id: id,
@@ -86,6 +87,7 @@ export async function runIntelligenceCycle(input = {}, runtime = {}) {
       priority_score: Number((severity * confidence).toFixed(4)),
       expected_value: severity,
       success_probability: confidence,
+      confidence,
       resource_cost: Math.max(0, finite(signal.effort) ? Number(signal.effort) : 1),
       evidence_refs: grounded,
       action: { type: "signal.investigate", signal_id: id }
@@ -94,9 +96,19 @@ export async function runIntelligenceCycle(input = {}, runtime = {}) {
 
   const maxActions = Math.max(0, Math.min(20, Math.floor(finite(policy.max_actions) ? Number(policy.max_actions) : 3)));
   const budget = finite(policy.resource_budget) ? Math.max(0, Number(policy.resource_budget)) : Infinity;
+  const mathematicalAssessment = candidates.length
+    ? await buildIntelligenceAssessment(candidates, {
+        max_actions: maxActions,
+        resource_budget: budget,
+        outcome_history: Array.isArray(input.outcome_history) ? input.outcome_history : [],
+        hypotheses: Array.isArray(input.hypotheses) ? input.hypotheses : [],
+        hypothesis_observations: Array.isArray(input.hypothesis_observations) ? input.hypothesis_observations : [],
+        causal_graph: input.causal_graph && typeof input.causal_graph === "object" ? input.causal_graph : {}
+      })
+    : null;
   const portfolio = maxActions === 0
     ? { selected_ids: [], expected_utility: 0, resource_cost: 0, method: "disabled_by_policy", optimality: "not_run" }
-    : optimizePortfolio(candidates, { max_actions: maxActions, resource_budget: budget });
+    : mathematicalAssessment?.portfolio || { selected_ids: [], expected_utility: 0, resource_cost: 0, method: "empty", optimality: "not_run" };
   const selected = portfolio.selected_ids.map(id => candidates.find(item => item.id === id)).filter(Boolean);
 
   const work = [];
@@ -154,6 +166,14 @@ export async function runIntelligenceCycle(input = {}, runtime = {}) {
       candidate_count: candidates.length,
       selected_count: selected.length,
       portfolio,
+      mathematical_assessment: mathematicalAssessment ? {
+        method: "bayesian_outcome_estimation_plus_constrained_portfolio_optimisation",
+        ranked_options: mathematicalAssessment.ranked_options.map(item => ({ id: item.id, expected_utility: item.expected_utility, success_probability: item.success_probability, probability_basis: item.probability_basis, posterior: item.posterior })),
+        causal_impact: mathematicalAssessment.causal_impact,
+        hypotheses: mathematicalAssessment.hypotheses,
+        optimisation_benchmark: mathematicalAssessment.optimization_benchmark,
+        evidence_policy: mathematicalAssessment.evidence_policy
+      } : { method: "not_run", reason: "No eligible evidence-grounded candidates." },
       selected: selected.map(item => ({ id: item.id, title: item.title, evidence_refs: item.evidence_refs, action: item.action }))
     },
     work,
