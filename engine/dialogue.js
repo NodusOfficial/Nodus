@@ -82,7 +82,7 @@ export function respondToUser({ message, context = {} } = {}) {
     );
   }
 
-  if (includesAny(q, ["receivable", "invoice", "payment", "collection", "unmatched"])) {
+  if (includesAny(q, ["receivable", "invoice", "payment", "collection", "unmatched", "outstanding", "balance", "accounts receivable"])) {
     if (!latest) {
       return response("receivables_unavailable", "There is no receivables assessment in this workspace yet. Upload an invoice CSV and a payment CSV, then run an assessment. I cannot infer balances without source records.", {
         evidence: [], suggested_next_step: "Open the source panel and assess invoice and payment CSV files."
@@ -144,6 +144,36 @@ export function respondToUser({ message, context = {} } = {}) {
     const idMatch = query.match(/\b[a-f0-9]{8}-[a-f0-9-]{27,}\b/i);
     const named = responsibilities.find(item => idMatch && item.id === idMatch[0]) ||
       responsibilities.find(item => lower(item.title).split(/\W+/).filter(token => token.length > 3).some(token => q.includes(token)));
+    if (includesAny(q, ["activity", "recent event", "what happened"])) {
+      const events = responsibilities.flatMap(item => (item.events || []).map(event => ({
+        ...event, responsibilityId: item.id, responsibilityTitle: item.title
+      }))).sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).slice(0, 8);
+      return response("recent_activity",
+        events.length
+          ? "Recent recorded activity: " + events.map(event => String(event.type).replaceAll("_", " ") + " — " + event.responsibilityTitle + " (" + isoDate(event.at) + ")").join("; ") + "."
+          : "No activity events have been recorded in this workspace.",
+        { evidence: events.map(event => ({ ref: "event:" + event.id, source: "sesha_activity_record", observed_at: event.at || null })) }
+      );
+    }
+    if (!named) {
+      const statusMap = [
+        ["blocked", ["blocked", "stuck"]],
+        ["awaiting_approval", ["awaiting approval", "pending approval"]],
+        ["active", ["active", "in progress"]],
+        ["completed", ["completed", "finished"]],
+        ["failed", ["failed"]]
+      ];
+      const selectedStatus = statusMap.find(([, terms]) => includesAny(q, terms));
+      if (selectedStatus) {
+        const matches = responsibilities.filter(item => item.status === selectedStatus[0]);
+        return response("responsibility_list",
+          matches.length
+            ? matches.length + " " + selectedStatus[0].replaceAll("_", " ") + " responsibility(ies): " + matches.slice(0, 10).map(item => item.title + (item.currentState?.blocker ? " — blocker: " + item.currentState.blocker : "")).join("; ") + (matches.length > 10 ? "; and " + (matches.length - 10) + " more." : ".")
+            : "There are no " + selectedStatus[0].replaceAll("_", " ") + " responsibilities recorded.",
+          { evidence: matches.slice(0, 30).map(item => ({ ref: "responsibility:" + item.id, source: "sesha_workspace_record", observed_at: item.updatedAt || null })) }
+        );
+      }
+    }
     if (named) {
       const operationCounts = countBy(named.operations || [], "state");
       const latestEvent = named.events?.at(-1);
