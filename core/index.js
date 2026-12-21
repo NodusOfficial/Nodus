@@ -18,3 +18,5 @@ export { reasonOverKnowledge } from "../engine/knowledge-reasoner.js";
 
 export { AgentRegistry, createMicroOperation, runMicroOperationPlan, transitionOperation } from "../engine/micro-operation-runtime.js";
 export { createReceivablesAgentRegistry, runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
+
+export { evolveOperationalPolicy } from "../engine/operational-evolution.js";
