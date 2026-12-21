@@ -10,7 +10,7 @@ export { runPipeline, STEPS } from "../engine/pipeline.js";
 export { validateMemoryEntry, memoryInsertStatement, buildMemoryQuery } from "../engine/memory.js";
 export { TIERS, classifyAction, evaluatePermission, evaluateSpendLimit } from "../engine/permissions.js";
 export { CONSTITUTION, CONSTITUTION_SHA256, evaluateConstitutionalAction } from "../engine/constitution.js";
-
 export { runIntelligenceCycle } from "../engine/intelligence-cycle.js";
-
 export { respondToUser } from "../engine/dialogue.js";
+export { buildSelfModel } from "../engine/self-model.js";
+export { proposeSafeAdaptation } from "../engine/adaptation.js";
