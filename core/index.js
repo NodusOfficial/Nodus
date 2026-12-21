@@ -14,3 +14,4 @@ export { runIntelligenceCycle } from "../engine/intelligence-cycle.js";
 export { respondToUser } from "../engine/dialogue.js";
 export { buildSelfModel } from "../engine/self-model.js";
 export { proposeSafeAdaptation } from "../engine/adaptation.js";
+export { evolveOperationalPolicy } from "../engine/operational-evolution.js";
