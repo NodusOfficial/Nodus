@@ -95,7 +95,7 @@ export function respondToUser({ message, context = {} } = {}) {
     const evidence = [
       { ref: "assessment:" + String(latest.id || "latest"), source: "sesha_receivables_assessment", observed_at: latest.generatedAt || null }
     ];
-    const invoiceMatch = query.match(/\b(?:invoice|inv)[\s#:-]*([a-z0-9_-]+)\b/i);
+    const invoiceMatch = query.match(/\b(?:invoice|inv)(?:\s+|[:#]\s*)([a-z0-9_-]+)\b/i);
     if (invoiceMatch) {
       const invoice = invoices.find(item => lower(item.invoiceId) === lower(invoiceMatch[1]));
       if (!invoice) {
