@@ -1,3 +1,5 @@
+import { evaluateConstitutionalAction } from "./constitution.js";
+
 // Vishn AI unified engine — autonomy tier model.
 // L1 pre_authorized: low-risk, reversible, internal-only. Executes without approval.
 // L2 controlled: consequential but bounded. Executes only when inside explicit limits; otherwise approval.
@@ -27,6 +29,8 @@ export function evaluatePermission(action, policy = {}, grant = null, counters =
  const type = String(action?.type || "");
  const tier = classifyAction(type);
  const base = { tier, action_type: type };
+ const constitutional = evaluateConstitutionalAction(action, { knownActionType: L1_TYPES.has(type) || L2_TYPES.has(type) || L3_TYPES.has(type) });
+ if (constitutional.decision === "blocked") return { ...base, decision: "blocked", reason: constitutional.reason, constitutional_rule: constitutional.rule };
  if (Number(policy.pause_all) === 1) return { ...base, decision: "blocked", reason: "Kill switch engaged: all engine execution is paused." };
  const blocked = parseList(policy.blocked_json);
  if (blocked.includes(type)) return { ...base, decision: "blocked", reason: "Action type is blocked by operator policy." };
