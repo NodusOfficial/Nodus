@@ -94,7 +94,9 @@ export async function runIntelligenceCycle(input = {}, runtime = {}) {
 
   const maxActions = Math.max(0, Math.min(20, Math.floor(finite(policy.max_actions) ? Number(policy.max_actions) : 3)));
   const budget = finite(policy.resource_budget) ? Math.max(0, Number(policy.resource_budget)) : Infinity;
-  const portfolio = optimizePortfolio(candidates, { max_actions: maxActions, resource_budget: budget });
+  const portfolio = maxActions === 0
+    ? { selected_ids: [], expected_utility: 0, resource_cost: 0, method: "disabled_by_policy", optimality: "not_run" }
+    : optimizePortfolio(candidates, { max_actions: maxActions, resource_budget: budget });
   const selected = portfolio.selected_ids.map(id => candidates.find(item => item.id === id)).filter(Boolean);
 
   const work = [];
