@@ -12,3 +12,5 @@ export { TIERS, classifyAction, evaluatePermission, evaluateSpendLimit } from ".
 export { CONSTITUTION, CONSTITUTION_SHA256, evaluateConstitutionalAction } from "../engine/constitution.js";
 
 export { runIntelligenceCycle } from "../engine/intelligence-cycle.js";
+
+export { respondToUser } from "../engine/dialogue.js";
