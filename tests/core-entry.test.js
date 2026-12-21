@@ -19,9 +19,11 @@ test("core entry point exposes deterministic orchestration", async () => {
   assert.equal(result.execution_boundary.external_actions, false);
 });
 
-test("unknown action types fail closed", () => {
+test("unknown action types are denied by the constitutional foundation", () => {
   assert.equal(classifyAction("unregistered.action"), "L3");
-  assert.equal(evaluatePermission({type:"unregistered.action"}).decision, "approval_required");
+  const result = evaluatePermission({type:"unregistered.action"});
+  assert.equal(result.decision, "blocked");
+  assert.equal(result.constitutional_rule, "unknown_action");
 });
 
 test("unverified memory cannot be promoted to fact", () => {
