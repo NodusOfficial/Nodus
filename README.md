@@ -17,7 +17,8 @@ It is not the public website, a customer interface, a marketing repository or a 
 - **Verification:** independently check source references and postconditions before accepting results.
 - **Evaluation:** compare against deterministic baselines, inject failures and measure accuracy, calibration, latency and resource use.
 - **Self-model:** `buildSelfModel()` reports declared capabilities, observed component health, unknowns and blockers. It is operational introspection, not consciousness; missing observations remain unknown.
-- **Guarded adaptation:** `proposeSafeAdaptation()` forms a bounded candidate from verified, directly attributable outcomes and evaluates it on a separate holdout set. It never mutates the live policy; promotion requires separate authorised review.
+- **Guarded adaptation:** `proposeSafeAdaptation()` evaluates a bounded threshold proposal on verified outcomes and a separate holdout set.
+- **Operational evolution:** `evolveOperationalPolicy()` searches a bounded neighbourhood of archived operational policies, checks evidence-reference separation, enforces a false-positive ceiling and returns holdout-tested candidates. It never mutates the live policy or grants execution authority.
 
 ## Architecture
 
@@ -79,7 +80,7 @@ A deterministic result is not proof of general intelligence. A specialist is not
 
 The independent orchestrator currently runs four deterministic specialists in parallel, resolves their evidence references through a supervisor and returns internal recommendations. It does not call a language model, mutate records or perform external actions. The operational control kernel proposes bounded corrections from supplied metrics; it does not connect to live business systems or execute those corrections.
 
-The model-backed conversational, sales and planning endpoints are disabled. A native model-free dialogue kernel is available through `respondToUser()`; it can answer supported questions about workspace responsibilities and receivables assessments using supplied records, with evidence references and explicit limits. It does not provide unrestricted general conversation or external-world knowledge. The shared operating cycle is implemented in `engine/intelligence-cycle.js`. The new self-model and adaptation primitives are not yet wired to live telemetry or a production policy lifecycle. They are testable core functions, not evidence of continuous self-evolution.
+The model-backed conversational, sales and planning endpoints are disabled. A native model-free dialogue kernel is available through `respondToUser()`; it can answer supported questions about workspace responsibilities and receivables assessments using supplied records, with evidence references and explicit limits. It does not provide unrestricted general conversation or external-world knowledge. The shared operating cycle is implemented in `engine/intelligence-cycle.js`. The self-model, adaptation and operational-evolution primitives are not yet wired to live telemetry or a production policy lifecycle. Operational evolution searches decision thresholds only; it does not rewrite source code, train neural networks or continuously learn online. These are testable core functions, not evidence of continuous self-evolution. The research note in `docs/research/evidence-gated-operational-evolution.md` defines a falsifiable hypothesis and the experiments required before making a novelty or performance claim.
 
 ## Repository separation
 
