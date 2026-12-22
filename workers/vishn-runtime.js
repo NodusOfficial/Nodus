@@ -96,7 +96,6 @@ export class VishnKernel {
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('schema_version', '1')");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('runtime_name', 'Sesha')");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('intelligence_owner', 'Vishn')");
-      if (await ctx.storage.getAlarm() === null) await ctx.storage.setAlarm(Date.now() + 15000);
     });
   }
 
@@ -125,10 +124,6 @@ export class VishnKernel {
     return { cycle_id: cycleId, started_at: startedAt, completed_at: completedAt, ...summary };
   }
 
-  async alarm() {
-    await this.runCycle("durable_alarm");
-    await this.ctx.storage.setAlarm(Date.now() + CYCLE_MS);
-  }
 
   async status() {
     await this.ready;
@@ -154,6 +149,10 @@ export class VishnKernel {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    const stub = env.KERNEL.getByName("vishn-primary");
+    ctx.waitUntil(stub.runCycle("scheduled_trigger"));
+  },
   async fetch(request, env) {
     const url = new URL(request.url), stub = env.KERNEL.getByName("vishn-primary");
     if (request.method !== "GET") return json({ error: "Read-only status surface." }, 405);
