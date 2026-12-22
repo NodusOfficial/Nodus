@@ -57,3 +57,35 @@ test("constitutional evaluator does not grant authority by itself", () => {
   assert.equal(result.decision, "continue");
   assert.match(result.reason, /Ordinary permission checks still apply/);
 });
+
+
+test("absolute prohibitions are enforced for every registered prohibition", () => {
+  for (const type of CONSTITUTION.absolute_prohibitions) {
+    const result = evaluateConstitutionalAction({ type }, { knownActionType: true });
+    assert.equal(result.decision, "blocked", type);
+    assert.equal(result.rule, "absolute_prohibition", type);
+  }
+});
+
+test("case and surrounding whitespace cannot bypass an absolute prohibition", () => {
+  for (const type of [" RECORD.FALSIFY ", "Credential.Exfiltrate", "SAFETY.BYPASS"]) {
+    const result = evaluateConstitutionalAction({ type }, { knownActionType: true });
+    assert.equal(result.decision, "blocked", type);
+    assert.equal(result.rule, "absolute_prohibition", type);
+  }
+});
+
+test("the constitutional evaluator never grants permission for an otherwise permitted action", () => {
+  const result = evaluateConstitutionalAction({ type: "internal_task" }, { knownActionType: true });
+  assert.equal(result.decision, "continue");
+  assert.equal(result.rule, "constitutional_baseline");
+  assert.match(result.reason, /Ordinary permission checks still apply/);
+});
+
+test("an unrecognised action remains blocked even when its name resembles a valid action", () => {
+  for (const type of ["internal_task.admin", "internal-task", "internal_task "]) {
+    const result = evaluateConstitutionalAction({ type }, { knownActionType: false });
+    assert.equal(result.decision, "blocked", type);
+    assert.equal(result.rule, "unknown_action", type);
+  }
+});
