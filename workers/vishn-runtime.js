@@ -39,7 +39,9 @@ export class VishnKernel extends DurableObject {
       runTemporalPredictionExperiment({ length: 2400, seed: 29 })
     ];
     const verified = results.filter(result => result.verified), sql = this.ctx.storage.sql;
-    const independentResearch = await this.runIndependentResearchCycle();
+    let independentResearch;
+    try { independentResearch = await this.runIndependentResearchCycle(); }
+    catch (error) { independentResearch = { status: "failed", error: String(error?.message || error).slice(0, 300) }; }
     for (const result of results) {
       sql.exec("INSERT INTO research_results (id, cycle_id, experiment, version, verified, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
         crypto.randomUUID(), cycleId, result.experiment, result.version, result.verified ? 1 : 0, JSON.stringify(result), startedAt);
@@ -79,6 +81,8 @@ export class VishnKernel extends DurableObject {
     }
 
     const selectedIds = new Set(due.map(gap => gap.id));
+    const failedExperiments = sql.exec("SELECT id, experiment FROM research_results WHERE verified = 0 ORDER BY created_at DESC LIMIT 5").toArray();
+    const failures = failedExperiments.map(row => ({ id: row.id, summary: "Previously unverified experiment: " + row.experiment, severity: "high" }));
     const selectedModel = { capabilities: model.capabilities.filter(capability => selectedIds.has("capability:" + capability.id)) };
     return runAutonomousResearchCycle({
       now,
