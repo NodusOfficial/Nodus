@@ -128,3 +128,14 @@ export function runCausalInterventionExperiment({ samples = 12000, seed = 43 } =
     interpretation: "A controlled synthetic structural model with a known treatment effect. It tests one causal-estimation setup only; it does not establish causal discovery from observational business data."
   };
 }
+
+
+/** Deterministic seed schedule: reproducible per cycle, distinct across cycles. */
+export function deriveCycleSeeds(cycleNumber) {
+  const cycle = Number(cycleNumber);
+  if (!Number.isSafeInteger(cycle) || cycle < 1 || cycle > 100000000) {
+    throw new Error("cycleNumber must be a positive safe integer within the supported range.");
+  }
+  const seed = offset => ((Math.imul(cycle, 104729) + offset) >>> 0) || 1;
+  return Object.freeze({ representation: seed(17), temporal: seed(29), causal: seed(43) });
+}
