@@ -1,0 +1,25 @@
+name: EXP-002 — provenance-preserving delayed credit
+
+on:
+  push:
+    paths:
+      - "research/exp-002-provenance-credit/**"
+      - ".github/workflows/exp-002.yml"
+  pull_request:
+    paths:
+      - "research/exp-002-provenance-credit/**"
+      - ".github/workflows/exp-002.yml"
+  workflow_dispatch:
+
+jobs:
+  reproducibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run deterministic experiment tests
+        run: node --test research/exp-002-provenance-credit/experiment.test.js
+      - name: Run seeded experiment
+        run: node research/exp-002-provenance-credit/experiment.js
