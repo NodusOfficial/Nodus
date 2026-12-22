@@ -75,6 +75,9 @@ export function createEpistemicBoundary({ domains = [], evidence = [], claims = 
       throw new TypeError(`Claim ${item.id} must belong to a declared domain.`);
     }
     if (claimIds.has(item.id)) throw new TypeError(`Duplicate claim id: ${item.id}`);
+    for (const evidenceId of item.evidenceIds) {
+      if (!evidenceIds.has(evidenceId)) throw new TypeError(`Claim ${item.id} references missing evidence: ${evidenceId}`);
+    }
     claimIds.add(item.id);
   }
   const state = freezeDeep({
