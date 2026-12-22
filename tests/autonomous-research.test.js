@@ -15,7 +15,7 @@ test("discovers capability gaps and unresolved failures without duplicating iden
       { id: "f2", summary: "Old failure", resolved: true }
     ]
   });
-  assert.deepEqual(gaps.map(g => g.id), ["q1", "failure:f1", "capability:language", "capability:storage"]);
+  assert.deepEqual(gaps.map(g => g.id), ["failure:f1", "q1", "capability:language", "capability:storage"]);
 });
 
 test("retrieves and preserves source metadata without claiming verification", async () => {
