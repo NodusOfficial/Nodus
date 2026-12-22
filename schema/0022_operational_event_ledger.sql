@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS customer_operational_events (
   CHECK(valid_to IS NULL OR valid_to > valid_from),
   CHECK(supersedes_event_id IS NULL OR supersedes_event_id <> id),
   UNIQUE(workspace_id, idempotency_key),
+  UNIQUE(workspace_id, id),
   FOREIGN KEY(workspace_id, supersedes_event_id) REFERENCES customer_operational_events(workspace_id, id)
 );
 CREATE INDEX IF NOT EXISTS customer_operational_events_entity_time_idx ON customer_operational_events(workspace_id, entity_type, entity_id, valid_from, recorded_at);
