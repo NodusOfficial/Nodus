@@ -46,3 +46,13 @@ test("causal experiment is reproducible and sample-bounded", () => {
   const bounded = runCausalInterventionExperiment({ samples: 100000, seed: 43 });
   assert.equal(bounded.parameters.samples_per_cohort, 50000);
 });
+
+
+test("scheduled research cycles receive deterministic but distinct seeds", async () => {
+  const { deriveCycleSeeds } = await import("../engine/substrate-experiments.js");
+  const first = deriveCycleSeeds(1);
+  assert.deepEqual(first, deriveCycleSeeds(1));
+  assert.notDeepEqual(first, deriveCycleSeeds(2));
+  assert.equal(new Set(Object.values(first)).size, 3);
+  assert.throws(() => deriveCycleSeeds(0), /positive safe integer/);
+});

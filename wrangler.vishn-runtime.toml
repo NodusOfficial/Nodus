@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 
 [triggers]
-crons = ["* * * * *"]
+crons = ["0 * * * *"]
 
 [observability]
 enabled = true
