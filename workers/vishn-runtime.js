@@ -1,12 +1,18 @@
 import { DurableObject } from "cloudflare:workers";
-import { runRepresentationExperiment, runTemporalPredictionExperiment } from "../engine/substrate-experiments.js";
+import {
+  runRepresentationExperiment,
+  runTemporalPredictionExperiment,
+  runCausalInterventionExperiment
+} from "../engine/substrate-experiments.js";
+import { buildResearchGapReport } from "../engine/research-planner.js";
 
 /**
- * Sesha / Vishn persistent computational substrate — first deployed kernel.
- * Model-free bounded experiment runtime. Not a general-purpose AI model.
+ * Sesha / Vishn persistent computational substrate.
+ * Model-free, bounded research execution with durable evidence and gap tracking.
+ * It is not a general-purpose AI model.
  */
 const CYCLE_MS = 60 * 1000;
-const EXPERIMENT_VERSION = "substrate-exp-001";
+const EXPERIMENT_VERSION = "substrate-exp-002";
 const json = (value, status = 200) => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 
 export class VishnKernel extends DurableObject {
@@ -19,18 +25,27 @@ export class VishnKernel extends DurableObject {
       sql.exec("CREATE TABLE IF NOT EXISTS research_results (id TEXT PRIMARY KEY, cycle_id TEXT NOT NULL, experiment TEXT NOT NULL, version TEXT NOT NULL, verified INTEGER NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS research_hypotheses (id TEXT PRIMARY KEY, statement TEXT NOT NULL, status TEXT NOT NULL, evidence_json TEXT NOT NULL, created_at TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS runtime_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
-      sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('schema_version', '1')");
+      sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('schema_version', '2')");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('runtime_name', 'Sesha')");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('intelligence_owner', 'Vishn')");
     });
+  }
+
+  async researchGapReport() {
+    await this.ready;
+    const rows = this.ctx.storage.sql.exec(
+      "SELECT experiment, verified, created_at FROM research_results ORDER BY created_at DESC LIMIT 200"
+    ).toArray().map(row => ({ ...row, verified: Boolean(row.verified) }));
+    return buildResearchGapReport({ results: rows });
   }
 
   async runCycle(trigger = "scheduled") {
     await this.ready;
     const startedAt = new Date().toISOString(), cycleId = crypto.randomUUID();
     const results = [
-      runRepresentationExperiment({ nodeCount: 64 * (1 + (Date.now() % 4)), iterations: 384, seed: 17 }),
-      runTemporalPredictionExperiment({ length: 2400, seed: 29 })
+      runRepresentationExperiment({ nodeCount: 256, iterations: 768, seed: 17 }),
+      runTemporalPredictionExperiment({ length: 4800, seed: 29 }),
+      runCausalInterventionExperiment({ samples: 12000, seed: 43 })
     ];
     const verified = results.filter(result => result.verified), sql = this.ctx.storage.sql;
     for (const result of results) {
@@ -39,9 +54,13 @@ export class VishnKernel extends DurableObject {
       if (result.verified) sql.exec("INSERT INTO research_hypotheses (id, statement, status, evidence_json, created_at) VALUES (?, ?, ?, ?, ?)",
         crypto.randomUUID(), result.hypothesis, "supported_in_test_environment", JSON.stringify(result.evidence), startedAt);
     }
+    const gapReport = await this.researchGapReport();
     const completedAt = new Date().toISOString();
-    const summary = { trigger, experiment_version: EXPERIMENT_VERSION, experiments: results, verified_count: verified.length,
-      production_code_changed: false, constitution_changed: false, next_cycle_ms: CYCLE_MS };
+    const summary = {
+      trigger, experiment_version: EXPERIMENT_VERSION, experiments: results,
+      verified_count: verified.length, research_gaps: gapReport,
+      production_code_changed: false, constitution_changed: false, next_cycle_ms: CYCLE_MS
+    };
     sql.exec("INSERT INTO research_cycles (id, started_at, completed_at, status, experiment_count, verified_count, result_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
       cycleId, startedAt, completedAt, verified.length === results.length ? "completed" : "partially_verified",
       results.length, verified.length, JSON.stringify(summary));
@@ -49,7 +68,6 @@ export class VishnKernel extends DurableObject {
     sql.exec("INSERT OR REPLACE INTO runtime_meta (key, value) VALUES ('last_cycle_id', ?)", cycleId);
     return { cycle_id: cycleId, started_at: startedAt, completed_at: completedAt, ...summary };
   }
-
 
   async status() {
     await this.ready;
@@ -59,11 +77,17 @@ export class VishnKernel extends DurableObject {
     const verified = sql.exec("SELECT COUNT(*) AS count FROM research_results WHERE verified = 1").one().count;
     const latest = sql.exec("SELECT result_json FROM research_cycles ORDER BY completed_at DESC LIMIT 1").toArray()[0];
     const meta = Object.fromEntries(sql.exec("SELECT key, value FROM runtime_meta").toArray().map(row => [row.key, row.value]));
-    return { runtime: "Sesha", intelligence_system: "Vishn", state: "persistent", research_loop: "scheduled",
-      cycle_interval_seconds: CYCLE_MS / 1000, cycles_completed: cycles, experiments_executed: experiments,
-      verified_experiments: verified, last_cycle_at: meta.last_cycle_at || null,
-      latest_cycle: latest ? JSON.parse(latest.result_json) : null, model_dependency: "none",
-      capability_boundary: "This substrate runs bounded computational experiments; it is not yet a general-purpose language or reasoning intelligence." };
+    return {
+      runtime: "Sesha", intelligence_system: "Vishn", state: "persistent",
+      research_loop: "scheduled_bounded_experiments_with_gap_tracking",
+      cycle_interval_seconds: CYCLE_MS / 1000, cycles_completed: cycles,
+      experiments_executed: experiments, verified_experiments: verified,
+      last_cycle_at: meta.last_cycle_at || null,
+      latest_cycle: latest ? JSON.parse(latest.result_json) : null,
+      research_gaps: await this.researchGapReport(),
+      model_dependency: "none",
+      capability_boundary: "This substrate runs registered synthetic computational experiments and tracks missing research capabilities. It is not yet a general-purpose language or reasoning intelligence."
+    };
   }
 
   async researchArchive(limit = 10) {
@@ -85,6 +109,7 @@ export default {
     if (url.pathname === "/health") return json({ ok: true, service: "sesha-vishn-runtime" });
     if (url.pathname === "/status") return json(await stub.status());
     if (url.pathname === "/research/latest") return json({ experiments: await stub.researchArchive(10) });
+    if (url.pathname === "/research/gaps") return json(await stub.researchGapReport());
     return json({ error: "Not found." }, 404);
   }
 };
