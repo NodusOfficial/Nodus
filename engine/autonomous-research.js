@@ -31,8 +31,8 @@ function normalizeGap(gap, origin) {
     id, question, origin,
     severity: ["critical", "high", "medium", "low"].includes(gap.severity) ? gap.severity : "medium",
     metric: clean(gap.metric) || null,
-    baseline: Number.isFinite(Number(gap.baseline)) ? Number(gap.baseline) : null,
-    target: Number.isFinite(Number(gap.target)) ? Number(gap.target) : null,
+    baseline: gap.baseline !== null && gap.baseline !== undefined && Number.isFinite(Number(gap.baseline)) ? Number(gap.baseline) : null,
+    target: gap.target !== null && gap.target !== undefined && Number.isFinite(Number(gap.target)) ? Number(gap.target) : null,
     experiment_id: clean(gap.experiment_id) || null,
     protocol: clean(gap.protocol) || null
   };
