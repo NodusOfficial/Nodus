@@ -31,6 +31,7 @@ export function buildCentralIntelligenceReview({
   leads = [],
   activities = [],
   outcomes = [],
+  recommendationFeedback = [],
   businessProfile = null,
   now = new Date(),
   staleAfterDays = 7
@@ -48,7 +49,7 @@ export function buildCentralIntelligenceReview({
   const commercial = analyzeCommercialSystem({ workspaceId, leads, activities, now: timestamp, staleAfterDays });
   const sales = analyzeSalesPipeline({
     tenantId: workspaceId, leads, activities, now: timestamp,
-    policy: { stale_after_days: staleAfterDays }
+    policy: { stale_after_days: staleAfterDays }, feedback: recommendationFeedback
   });
   const verification = verifySalesProposals({
     proposals: sales.proposals, leads, activities, now: timestamp, staleAfterDays
