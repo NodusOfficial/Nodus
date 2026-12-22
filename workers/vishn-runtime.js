@@ -66,7 +66,13 @@ export class VishnKernel extends DurableObject {
     const sql = this.ctx.storage.sql;
     const now = new Date();
     const model = buildSelfModel({ now });
-    const allGaps = identifyResearchGaps({ self_model: model });
+    const failedRows = sql.exec("SELECT experiment, MAX(created_at) AS created_at FROM research_results WHERE verified = 0 GROUP BY experiment ORDER BY created_at DESC LIMIT 5").toArray();
+    const failures = failedRows.map(row => ({
+      id: "experiment-" + String(row.experiment).replace(/[^a-zA-Z0-9_-]/g, "-"),
+      summary: "Investigate repeated unverified experiment outcomes: " + row.experiment,
+      severity: "high"
+    }));
+    const allGaps = identifyResearchGaps({ self_model: model, failures });
     const schedules = new Map(sql.exec("SELECT gap_id, last_attempt_at FROM research_gap_schedule").toArray()
       .map(row => [row.gap_id, row.last_attempt_at]));
     const due = allGaps.filter(gap => {
@@ -81,13 +87,15 @@ export class VishnKernel extends DurableObject {
     }
 
     const selectedIds = new Set(due.map(gap => gap.id));
-    const failedExperiments = sql.exec("SELECT id, experiment FROM research_results WHERE verified = 0 ORDER BY created_at DESC LIMIT 5").toArray();
-    const failures = failedExperiments.map(row => ({ id: row.id, summary: "Previously unverified experiment: " + row.experiment, severity: "high" }));
-    const selectedModel = { capabilities: model.capabilities.filter(capability => selectedIds.has("capability:" + capability.id)) };
+    const selectedModel = {
+      capabilities: model.capabilities.filter(capability => selectedIds.has("capability:" + capability.id))
+    };
+    const selectedFailures = failures.filter(failure => selectedIds.has("failure:" + failure.id));
     return runAutonomousResearchCycle({
       now,
       cycle_id: crypto.randomUUID(),
       self_model: selectedModel,
+      failures: selectedFailures,
       max_gaps: 1,
       max_sources_per_gap: 5
     }, {
@@ -109,7 +117,7 @@ export class VishnKernel extends DurableObject {
           url: item.URL || "",
           authors: Array.isArray(item.author) ? item.author.map(author => [author.given, author.family].filter(Boolean).join(" ")) : [],
           published_at: item.published?.["date-parts"]?.[0]?.join("-") || "",
-          abstract: String(item.abstract || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
+          abstract: String(item.abstract || "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim(),
           publisher: item.publisher || "Crossref"
         }));
       },
