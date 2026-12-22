@@ -91,7 +91,7 @@ function runPolicy({ seed, trainSteps, holdoutSteps, maxDelay, mode }) {
     if (t >= trainSteps) { rewardTotal += reward; decisions++; }
     for (let i = queue.length - 1; i >= 0; i--) {
       if (queue[i].due <= t) {
-        if (learner && learner.observe({ ...queue[i], verified: true })) feedback++;
+        if (learner && t < trainSteps && learner.observe({ ...queue[i], verified: true })) feedback++;
         queue.splice(i, 1);
       }
     }
