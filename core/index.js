@@ -20,3 +20,5 @@ export { AgentRegistry, createMicroOperation, runMicroOperationPlan, transitionO
 export { createReceivablesAgentRegistry, runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
 
 export { evolveOperationalPolicy } from "../engine/operational-evolution.js";
+
+export { normalizeOperationalEvent, sameOperationalEvent, appendOperationalEvent } from "../engine/operational-event-ledger.js";
