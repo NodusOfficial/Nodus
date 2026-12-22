@@ -21,3 +21,5 @@ export { AgentRegistry, createMicroOperation, runMicroOperationPlan, transitionO
 export { createReceivablesAgentRegistry, runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
 
 export { evolveOperationalPolicy } from "../engine/operational-evolution.js";
+
+export { identifyResearchGaps, runAutonomousResearchCycle } from "../engine/autonomous-research.js";
