@@ -15,7 +15,11 @@ const DEFAULT_CAPABILITIES = [
   { id: "bounded_control", label: "Propose bounded control corrections from supplied metrics", mode: "implemented", evidence: "engine/operational-control.js" },
   { id: "general_language_intelligence", label: "Unrestricted general-purpose language reasoning", mode: "not_implemented", evidence: null },
   { id: "external_business_execution", label: "Execute actions in connected business systems", mode: "not_connected", evidence: null },
-  { id: "continuous_online_learning", label: "Continuously update production policy from live outcomes", mode: "not_implemented", evidence: null }
+  { id: "continuous_online_learning", label: "Continuously update production policy from live outcomes", mode: "not_implemented", evidence: null },
+  { id: "independent_research_discovery", label: "Identify declared capability gaps and retrieve scholarly metadata", mode: "partial", evidence: "engine/autonomous-research.js" },
+  { id: "research_synthesis", label: "Independently synthesise literature and originate validated hypotheses", mode: "not_implemented", evidence: null },
+  { id: "continuous_self_evolution", label: "Continuously evaluate and evolve production capabilities", mode: "not_implemented", evidence: null },
+  { id: "candidate_shadow_deployment", label: "Shadow-deploy and monitor versioned candidates", mode: "not_implemented", evidence: null }
 ];
 
 /**
