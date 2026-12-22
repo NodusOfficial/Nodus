@@ -1,12 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
 import { runRepresentationExperiment, runTemporalPredictionExperiment } from "../engine/substrate-experiments.js";
+import { runCompositionalGeneralizationExperiment } from "../engine/compositional-generalization.js";
 
 /**
  * Sesha / Vishn persistent computational substrate — first deployed kernel.
  * Model-free bounded experiment runtime. Not a general-purpose AI model.
  */
 const CYCLE_MS = 60 * 1000;
-const EXPERIMENT_VERSION = "substrate-exp-001";
+const EXPERIMENT_VERSION = "substrate-exp-002";
 const json = (value, status = 200) => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 
 export class VishnKernel extends DurableObject {
@@ -30,7 +31,8 @@ export class VishnKernel extends DurableObject {
     const startedAt = new Date().toISOString(), cycleId = crypto.randomUUID();
     const results = [
       runRepresentationExperiment({ nodeCount: 64 * (1 + (Date.now() % 4)), iterations: 384, seed: 17 }),
-      runTemporalPredictionExperiment({ length: 2400, seed: 29 })
+      runTemporalPredictionExperiment({ length: 2400, seed: 29 }),
+      runCompositionalGeneralizationExperiment({ seed: 20261222, examplesPerPrimitive: 16, testCases: 500 })
     ];
     const verified = results.filter(result => result.verified), sql = this.ctx.storage.sql;
     for (const result of results) {
