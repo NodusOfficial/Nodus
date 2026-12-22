@@ -10,7 +10,7 @@
 
 ## Current implementation
 
-The runtime is a model-free Durable Object with SQLite-backed persistence and a scheduled alarm. It runs two bounded experiments every five minutes:
+The runtime is a model-free Durable Object with SQLite-backed persistence and a scheduled alarm. It runs two bounded experiments every minute:
 
 1. Representation scaling compares flat edge-list scans with adjacency-index lookups. It checks result equivalence and counts operations. Wall-clock measurements are diagnostic only.
 2. Temporal context prediction compares a global-frequency baseline with a context-conditioned transition table on a deterministic synthetic order-two process, using a held-out segment.
