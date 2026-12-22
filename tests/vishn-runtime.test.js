@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runRepresentationExperiment, runTemporalPredictionExperiment } from "../engine/substrate-experiments.js";
+import { runRepresentationExperiment, runTemporalPredictionExperiment, runCausalInterventionExperiment } from "../engine/substrate-experiments.js";
 
 test("representation experiment preserves results and reduces relation lookup operations", () => {
   const result = runRepresentationExperiment({ nodeCount: 96, iterations: 500, seed: 17 });
@@ -28,4 +28,21 @@ test("experiment sizes are bounded", () => {
   const result = runRepresentationExperiment({ nodeCount: 100000, iterations: 100000 });
   assert.equal(result.parameters.node_count, 1024);
   assert.equal(result.parameters.queries, 4096);
+});
+
+
+test("randomized intervention recovers a known effect under synthetic confounding", () => {
+  const result = runCausalInterventionExperiment({ samples: 12000, seed: 43 });
+  assert.equal(result.verified, true);
+  assert.ok(result.evidence.randomized_absolute_error < result.evidence.observational_absolute_error);
+  assert.ok(result.evidence.randomized_absolute_error < 0.1);
+  assert.equal(result.evidence.known_causal_effect, 2);
+});
+
+test("causal experiment is reproducible and sample-bounded", () => {
+  const a = runCausalInterventionExperiment({ samples: 12000, seed: 43 });
+  const b = runCausalInterventionExperiment({ samples: 12000, seed: 43 });
+  assert.deepEqual(a.evidence, b.evidence);
+  const bounded = runCausalInterventionExperiment({ samples: 100000, seed: 43 });
+  assert.equal(bounded.parameters.samples_per_cohort, 50000);
 });

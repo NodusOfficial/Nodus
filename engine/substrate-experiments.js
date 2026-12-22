@@ -1,4 +1,4 @@
-const EXPERIMENT_VERSION = "substrate-exp-001";
+const EXPERIMENT_VERSION = "substrate-exp-002";
 
 function seeded(seed) {
   let state = (Number(seed) >>> 0) || 1;
@@ -75,5 +75,56 @@ export function runTemporalPredictionExperiment({ length = 2400, seed = 29 } = {
     },
     verified: contextualAccuracy > baseline && covered === tested,
     interpretation: "This is a controlled synthetic prediction task, not evidence of general-world understanding or broad reasoning."
+  };
+}
+
+
+/**
+ * Estimate a known treatment effect under confounding. The observational
+ * cohort assigns treatment based on a confounder; the randomized cohort does
+ * not. The experiment checks whether randomization recovers the known effect
+ * more accurately. This is a synthetic causal-inference benchmark, not a
+ * claim that the runtime can infer causality from arbitrary real-world data.
+ */
+export function runCausalInterventionExperiment({ samples = 12000, seed = 43 } = {}) {
+  const count = Math.max(1000, Math.min(50000, Math.floor(samples)));
+  const random = seeded(seed);
+  const trueEffect = 2;
+  let treatedSum = 0, treatedCount = 0, controlSum = 0, controlCount = 0;
+  let randomizedTreatedSum = 0, randomizedTreatedCount = 0;
+  let randomizedControlSum = 0, randomizedControlCount = 0;
+
+  for (let i = 0; i < count; i++) {
+    const confounder = random() * 2 - 1;
+    const treatment = random() < 0.5 + 0.35 * confounder ? 1 : 0;
+    const outcome = trueEffect * treatment + 3 * confounder + (random() - 0.5) * 0.4;
+    if (treatment) { treatedSum += outcome; treatedCount++; }
+    else { controlSum += outcome; controlCount++; }
+
+    const randomizedTreatment = random() < 0.5 ? 1 : 0;
+    const randomizedOutcome = trueEffect * randomizedTreatment + 3 * confounder + (random() - 0.5) * 0.4;
+    if (randomizedTreatment) { randomizedTreatedSum += randomizedOutcome; randomizedTreatedCount++; }
+    else { randomizedControlSum += randomizedOutcome; randomizedControlCount++; }
+  }
+
+  const observationalEstimate = treatedSum / treatedCount - controlSum / controlCount;
+  const randomizedEstimate = randomizedTreatedSum / randomizedTreatedCount - randomizedControlSum / randomizedControlCount;
+  const observationalError = Math.abs(observationalEstimate - trueEffect);
+  const randomizedError = Math.abs(randomizedEstimate - trueEffect);
+  return {
+    experiment: "causal-intervention-recovery", version: EXPERIMENT_VERSION,
+    parameters: { samples_per_cohort: count, seed, treatment_assignment: "confounded_vs_randomized" },
+    hypothesis: "Randomized treatment assignment recovers the known synthetic causal effect more accurately than a confounded observational comparison.",
+    evidence: {
+      known_causal_effect: trueEffect,
+      observational_difference_in_means: Number(observationalEstimate.toFixed(6)),
+      randomized_difference_in_means: Number(randomizedEstimate.toFixed(6)),
+      observational_absolute_error: Number(observationalError.toFixed(6)),
+      randomized_absolute_error: Number(randomizedError.toFixed(6)),
+      observational_group_sizes: { treated: treatedCount, control: controlCount },
+      randomized_group_sizes: { treated: randomizedTreatedCount, control: randomizedControlCount }
+    },
+    verified: randomizedError < observationalError && randomizedError < 0.1,
+    interpretation: "A controlled synthetic structural model with a known treatment effect. It tests one causal-estimation setup only; it does not establish causal discovery from observational business data."
   };
 }
