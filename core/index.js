@@ -15,6 +15,7 @@ export { respondToUser } from "../engine/dialogue.js";
 export { buildSelfModel } from "../engine/self-model.js";
 export { proposeSafeAdaptation } from "../engine/adaptation.js";
 export { reasonOverKnowledge } from "../engine/knowledge-reasoner.js";
+export { runConstitutionalResearchCycle } from "../engine/research-cycle.js";
 
 export { AgentRegistry, createMicroOperation, runMicroOperationPlan, transitionOperation } from "../engine/micro-operation-runtime.js";
 export { createReceivablesAgentRegistry, runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
