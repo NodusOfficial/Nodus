@@ -1,0 +1,28 @@
+name = "vishn-core-runtime"
+main = "workers/vishn-runtime.js"
+compatibility_date = "2026-12-22"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+head_sampling_rate = 1.0
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1.0
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+persist = true
+
+[[durable_objects.bindings]]
+name = "KERNEL"
+class_name = "VishnKernel"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VishnKernel"]
