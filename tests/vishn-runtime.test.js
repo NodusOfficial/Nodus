@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runRepresentationExperiment, runTemporalPredictionExperiment } from "../workers/vishn-runtime.js";
+import { runRepresentationExperiment, runTemporalPredictionExperiment } from "../engine/substrate-experiments.js";
 
 test("representation experiment preserves results and reduces relation lookup operations", () => {
   const result = runRepresentationExperiment({ nodeCount: 96, iterations: 500, seed: 17 });
