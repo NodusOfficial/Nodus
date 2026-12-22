@@ -2,7 +2,7 @@
  * Sesha / Vishn persistent computational substrate — first deployed kernel.
  * Model-free bounded experiment runtime. Not a general-purpose AI model.
  */
-const CYCLE_MS = 5 * 60 * 1000;
+const CYCLE_MS = 60 * 1000;
 const EXPERIMENT_VERSION = "substrate-exp-001";
 const json = (value, status = 200) => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 
