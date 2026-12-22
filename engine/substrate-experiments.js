@@ -1,4 +1,4 @@
-const EXPERIMENT_VERSION = "substrate-exp-001";
+const EXPERIMENT_VERSION = "substrate-exp-002";
 
 function seeded(seed) {
   let state = (Number(seed) >>> 0) || 1;
