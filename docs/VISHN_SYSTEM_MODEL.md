@@ -142,11 +142,11 @@ The constitution is immutable at runtime and changed only through a reviewed, ve
 
 ## 9. Actual implementation boundary
 
-The repository already contains useful components: deterministic operational specialists, an operating-cycle kernel, a self-model, guarded policy adaptation, a research-cycle prototype, persistent Worker experiments, an operational event ledger proposal, and an initial evidence-bounded epistemic kernel.
+The repository contains deterministic operational specialists, an operating-cycle kernel, a self-model, guarded policy adaptation, a bounded research-cycle controller, persistent Worker experiments, an evidence-bounded epistemic kernel, and an autonomous research coordinator. The coordinator can identify declared capability gaps and unresolved experiment failures, retrieve scholarly metadata through Crossref, preserve source records as unverified, and record a testable hypothesis when a metric, baseline, target, and protocol are supplied. The Worker invokes this process from its scheduled runtime and persists the resulting records.
 
-These components do not yet constitute the complete system described here. In particular, a scheduled Worker that repeatedly runs two registered experiments is not a self-researching intelligence. A research supervisor that requires externally supplied proposals and references is not independently discovering research questions. A candidate generator is not live self-evolution. A private infrastructure design is not an integrated AEIOS deployment.
+These components do not yet constitute the complete system described here. Scholarly metadata retrieval is not literature synthesis or source verification. The current coordinator does not independently formulate robust research questions from arbitrary observations, originate validated hypotheses from its own literature synthesis, or autonomously design new experiments. A candidate generator is not live self-evolution. A private infrastructure design is not an integrated AEIOS deployment.
 
-The release must not be described as continuously self-researching or self-evolving until the complete observe–research–experiment–evaluate–archive loop is running persistently, its outputs are inspectable, failures are handled, and candidate promotion and rollback are tested.
+The release must not be described as fully self-researching or self-evolving until the complete observe–research–synthesise–hypothesise–experiment–evaluate–archive loop is running persistently, its outputs are inspectable, failures are handled, and candidate shadow evaluation, authorised promotion, monitoring, and rollback are tested.
 
 ## 10. Definition of operational completion
 
