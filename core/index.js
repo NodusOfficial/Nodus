@@ -23,3 +23,4 @@ export { createReceivablesAgentRegistry, runReceivablesMicroWorkflow } from "../
 export { evolveOperationalPolicy } from "../engine/operational-evolution.js";
 
 export { identifyResearchGaps, runAutonomousResearchCycle } from "../engine/autonomous-research.js";
+export { createEpistemicBoundary, assessEpistemicClaim } from "../engine/epistemic-boundary.js";
