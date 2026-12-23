@@ -65,7 +65,7 @@ test("constitutional charters encode purpose, restraint, independent verificatio
   assert.ok(CONSTITUTION.charters.operations.some(rule => rule.includes("unknown")));
   assert.ok(CONSTITUTION.charters.research.some(rule => rule.includes("negative results")));
   assert.ok(CONSTITUTION.charters.learning.some(rule => rule.includes("holdout")));
-  assert.equal(CONSTITUTION.enforcement.self_preservation_or_power_seeking, false);
+  assert.equal(CONSTITUTION.enforcement.self_preservation_or_power_seeking_permitted, false);
   assert.equal(CONSTITUTION.enforcement.learning_promotion_requires_authorised_review, true);
 });
 
