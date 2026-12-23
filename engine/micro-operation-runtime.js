@@ -1,4 +1,5 @@
 import { evaluatePermission } from "./permissions.js";
+import { validateDecisionValidityEnvelope } from "./decision-validity-envelope.js";
 
 // Vishn micro-operation runtime.
 // Executes bounded, capability-checked work and treats verification as a separate step.
@@ -39,6 +40,7 @@ export function createMicroOperation(input = {}) {
     permission,
     idempotencyKey: text(input.idempotencyKey || id, 180),
     completionCriteria: Array.isArray(input.completionCriteria) ? input.completionCriteria.map(x => text(x, 300)).filter(Boolean) : [],
+    decisionValidityEnvelope: input.decisionValidityEnvelope ? structuredClone(input.decisionValidityEnvelope) : null,
     status: "proposed",
     result: null,
     evidence: [],
@@ -165,6 +167,33 @@ async function executeOne(operation, registry, options, completedKeys) {
       permission
     });
   }
+  const requiresValidityEnvelope = operation.permission === "external" || !!operation.decisionValidityEnvelope;
+  if (requiresValidityEnvelope) {
+    if (!operation.decisionValidityEnvelope) {
+      const ready = transitionOperation(operation, "ready");
+      return transitionOperation(ready, "blocked", { error: "External operation has no decision validity envelope" });
+    }
+    let validity;
+    try {
+      validity = validateDecisionValidityEnvelope(
+        operation.decisionValidityEnvelope,
+        options.decisionValidityContext || {}
+      );
+    } catch (error) {
+      const ready = transitionOperation(operation, "ready");
+      return transitionOperation(ready, "blocked", {
+        error: "Decision validity check failed closed: " + text(error?.message || "invalid envelope", 300)
+      });
+    }
+    if (!validity.valid) {
+      const ready = transitionOperation(operation, "ready");
+      return transitionOperation(ready, "blocked", {
+        error: "Decision is no longer valid: " + validity.reasons.join(", "),
+        decisionValidity: validity
+      });
+    }
+  }
+
   if (permission.decision !== "execute" && permission.decision !== "approval_required") {
     const ready = transitionOperation(operation, "ready");
     return transitionOperation(ready, "blocked", { error: "Permission engine did not authorise execution", permission });
@@ -211,7 +240,8 @@ export async function runMicroOperationPlan({
   saveOperation,
   policy = {},
   grants = {},
-  counters = null
+  counters = null,
+  decisionValidityContext = null
 } = {}) {
   if (!(registry instanceof AgentRegistry)) throw new Error("A valid AgentRegistry is required");
   if (typeof verify !== "function") throw new Error("A verification function is required");
@@ -220,7 +250,7 @@ export async function runMicroOperationPlan({
   const approvedOperationIds = new Set(approvals.map(String));
   const results = new Map();
   const completedKeys = new Set();
-  const handlers = { onEvent, saveOperation, context, verify, approvedOperationIds, results, policy, grants, counters };
+  const handlers = { onEvent, saveOperation, context, verify, approvedOperationIds, results, policy, grants, counters, decisionValidityContext };
 
   for (const operation of operations) {
     if (operation.status !== "proposed") throw new Error("New plans must contain proposed operations only");
