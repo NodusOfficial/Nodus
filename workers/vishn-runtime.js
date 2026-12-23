@@ -9,13 +9,22 @@ import { buildResearchGapReport } from "../engine/research-planner.js";
 import { isHourlyBoundary } from "../engine/schedule-policy.js";
 
 /**
- * Sesha / Vishn persistent computational substrate.
- * Model-free, bounded research execution with durable evidence and gap tracking.
- * It is not a general-purpose AI model.
+ * Vishn persistent research substrate.
+ * Model-free, bounded synthetic experiment execution with durable evidence and gap tracking.
+ * It is not a teacher pool, a trained language model, or a general-purpose AI model.
  */
 const CYCLE_MS = 60 * 60 * 1000;
 const EXPERIMENT_VERSION = "substrate-exp-003";
-const json = (value, status = 200) => Response.json(value, { status, headers: { "cache-control": "no-store" } });
+const CORS_HEADERS = {
+  "access-control-allow-origin": "https://vishn.pages.dev",
+  "access-control-allow-methods": "GET, OPTIONS",
+  "access-control-max-age": "86400",
+  "vary": "Origin"
+};
+const json = (value, status = 200) => Response.json(value, {
+  status,
+  headers: { "cache-control": "no-store", ...CORS_HEADERS }
+});
 
 export class VishnKernel extends DurableObject {
   constructor(ctx, env) {
@@ -29,7 +38,7 @@ export class VishnKernel extends DurableObject {
       sql.exec("CREATE TABLE IF NOT EXISTS runtime_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('schema_version', '3')");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('research_cycle_number', '0')");
-      sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('runtime_name', 'Sesha')");
+      sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('runtime_name', 'Vishn Research Runtime')");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('intelligence_owner', 'Vishn')");
     });
   }
@@ -91,7 +100,7 @@ export class VishnKernel extends DurableObject {
     const latest = sql.exec("SELECT result_json FROM research_cycles ORDER BY completed_at DESC LIMIT 1").toArray()[0];
     const meta = Object.fromEntries(sql.exec("SELECT key, value FROM runtime_meta").toArray().map(row => [row.key, row.value]));
     return {
-      runtime: "Sesha", intelligence_system: "Vishn", state: "persistent",
+      runtime: "Vishn Research Runtime", intelligence_system: "Vishn", state: "persistent",
       research_loop: "hourly_registered_synthetic_experiments_with_seed_rotation_and_gap_tracking",
       cycle_interval_seconds: CYCLE_MS / 1000, cycles_completed: cycles,
       experiments_executed: experiments, verified_experiments: verified,
@@ -119,6 +128,7 @@ export default {
     ctx.waitUntil(stub.runCycle("scheduled_trigger"));
   },
   async fetch(request, env) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
     const url = new URL(request.url), stub = env.KERNEL.getByName("vishn-primary");
     if (request.method !== "GET") return json({ error: "Read-only status surface." }, 405);
     if (url.pathname === "/health") return json({ ok: true, service: "sesha-vishn-runtime" });
