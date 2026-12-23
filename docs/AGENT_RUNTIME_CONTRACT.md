@@ -103,3 +103,10 @@ A green unit test suite is necessary, not sufficient. A successful deployment is
 After inserting proposed internal tasks, the scheduled runtime performs an independent D1 read-after-write check in the same workspace. It retrieves the exact idempotency keys and compares every persisted row against the deterministic proposal: workspace-scoped lookup, lead ID, title, description, priority, approval flag and a valid task status. Missing, duplicate-count or mismatched rows cause the run to be persisted as `failed`; the model cannot override this result. A successful D1 batch alone is not treated as proof that the requested tasks exist.
 
 This check verifies the internal task record, not customer communication, CRM state outside Vishn AI, revenue impact or buyer response. Those outcomes remain unclaimed until an authoritative integration and post-condition check exist.
+
+
+## Decision validity envelope — reference implementation
+
+`engine/decision-validity-envelope.js` defines a decision-time snapshot of the facts and permissions that justify an operation. The micro-operation runtime revalidates that snapshot at the execution boundary. External operations fail closed unless the envelope matches the exact operation ID, action type, resource scope and idempotency key, and all current evidence, authority, policy, precondition and fencing checks pass.
+
+The envelope does not itself grant authority, prove the truth of a source, or provide cryptographic integrity. It must be constructed in trusted server-side code from authoritative state. A caller-supplied or mutable envelope must not be treated as a signed capability. The current implementation is a tested core reference, not a claim that the production customer worker or an external connector has adopted it. External actions remain disabled pending separate security and deployment acceptance.
