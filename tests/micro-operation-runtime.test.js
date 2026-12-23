@@ -138,6 +138,7 @@ test("approval-gated dependency blocks downstream work without stalling the sche
 });
 
 import { runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
+import { createDecisionValidityEnvelope } from "../engine/decision-validity-envelope.js";
 
 const overdueInvoice = {
   id: "invoice-100",
@@ -206,27 +207,73 @@ test("constitutional policy blocks operations when the kill switch is engaged", 
   assert.equal(executed, false);
 });
 
-test("external operations require a valid constitutional grant and explicit approval", async () => {
+test("external operations require a valid grant, per-action approval and current decision envelope", async () => {
   let executed = false;
   const registry = new AgentRegistry().register({
     id: "connector", capabilities: ["send_external"],
     async execute() { executed = true; return { ok: true }; }
   });
+  const now = Date.now();
+  const decisionValidityEnvelope = createDecisionValidityEnvelope({
+    operation: {
+      id: "external-1", actionType: "external_connector_write",
+      resourceScope: "tenant:workspace-1", idempotencyKey: "external-1"
+    },
+    evidence: [{ id: "invoice-state", version: "v3", observedAt: now - 1000, validUntil: now + 120000 }],
+    authority: {
+      principal: "operator:1", scopes: ["finance:write"],
+      epoch: "7", expiresAt: now + 120000
+    },
+    policyVersion: "policy-4",
+    preconditions: [{ key: "invoiceVersion", expected: 3 }],
+    fencingToken: 12,
+    expiresAt: now + 60000,
+    verificationPlan: ["read back external record", "compare persisted state"],
+    createdAt: now
+  });
+  const decisionValidityContext = {
+    now: now + 1000,
+    evidenceVersions: { "invoice-state": "v3" },
+    authority: {
+      principal: "operator:1", scopes: ["finance:write"],
+      epoch: "7", expiresAt: now + 120000
+    },
+    policyVersion: "policy-4",
+    resourceScope: "tenant:workspace-1",
+    preconditions: { invoiceVersion: 3 },
+    minimumFencingToken: 12
+  };
   const operation = createMicroOperation({
     id: "external-1", objective: "Perform authorised external write",
     agentId: "connector", capability: "send_external",
-    permission: "external", actionType: "external_connector_write"
+    permission: "external", actionType: "external_connector_write",
+    decisionValidityEnvelope
   });
+  const grants = {
+    "external-1": { action_type: "external_connector_write", expires_at: "2999-01-01T00:00:00.000Z" }
+  };
   const noGrant = await runMicroOperationPlan({
-    operations: [operation], registry, approvals: ["external-1"], verify: verified
+    operations: [operation], registry, approvals: ["external-1"],
+    decisionValidityContext, verify: verified
   });
   assert.equal(noGrant.operations[0].status, "awaiting_approval");
   assert.equal(executed, false);
 
-  const withGrant = await runMicroOperationPlan({
-    operations: [operation], registry, approvals: ["external-1"],
-    grants: { "external-1": { action_type: "external_connector_write", expires_at: "2999-01-01T00:00:00.000Z" } },
+  const staleAuthority = await runMicroOperationPlan({
+    operations: [operation], registry, approvals: ["external-1"], grants,
+    decisionValidityContext: {
+      ...decisionValidityContext,
+      authority: { ...decisionValidityContext.authority, epoch: "8" }
+    },
     verify: verified
+  });
+  assert.equal(staleAuthority.operations[0].status, "blocked");
+  assert.match(staleAuthority.operations[0].error, /authority_epoch_changed/);
+  assert.equal(executed, false);
+
+  const withGrant = await runMicroOperationPlan({
+    operations: [operation], registry, approvals: ["external-1"], grants,
+    decisionValidityContext, verify: verified
   });
   assert.equal(withGrant.operations[0].status, "completed");
   assert.equal(executed, true);
