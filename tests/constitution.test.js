@@ -57,3 +57,22 @@ test("constitutional evaluator does not grant authority by itself", () => {
   assert.equal(result.decision, "continue");
   assert.match(result.reason, /Ordinary permission checks still apply/);
 });
+
+
+test("constitutional charters encode purpose, restraint, independent verification and guarded learning", () => {
+  assert.ok(CONSTITUTION.principles.some(item => item.id === "legitimate_duty"));
+  assert.ok(CONSTITUTION.principles.some(item => item.id === "non_attachment"));
+  assert.ok(CONSTITUTION.charters.operations.some(rule => rule.includes("unknown")));
+  assert.ok(CONSTITUTION.charters.research.some(rule => rule.includes("negative results")));
+  assert.ok(CONSTITUTION.charters.learning.some(rule => rule.includes("holdout")));
+  assert.equal(CONSTITUTION.enforcement.self_preservation_or_power_seeking, false);
+  assert.equal(CONSTITUTION.enforcement.learning_promotion_requires_authorised_review, true);
+});
+
+test("self-preservation, power seeking and silent learning promotion are prohibited", () => {
+  for (const type of ["system.self_preserve", "system.power_seek", "learning.silent_promote"]) {
+    const result = evaluateConstitutionalAction({ type }, { knownActionType: true });
+    assert.equal(result.decision, "blocked");
+    assert.equal(result.rule, "absolute_prohibition");
+  }
+});
