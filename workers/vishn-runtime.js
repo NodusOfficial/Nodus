@@ -131,10 +131,18 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
     const url = new URL(request.url), stub = env.KERNEL.getByName("vishn-primary");
     if (request.method !== "GET") return json({ error: "Read-only status surface." }, 405);
-    if (url.pathname === "/health") return json({ ok: true, service: "sesha-vishn-runtime" });
-    if (url.pathname === "/status") return json(await stub.status());
-    if (url.pathname === "/research/latest") return json({ experiments: await stub.researchArchive(10) });
-    if (url.pathname === "/research/gaps") return json(await stub.researchGapReport());
-    return json({ error: "Not found." }, 404);
+    if (url.pathname === "/health") return json({ ok: true, service: "vishn-research-runtime" });
+    try {
+      if (url.pathname === "/status") return json(await stub.status());
+      if (url.pathname === "/research/latest") return json({ experiments: await stub.researchArchive(10) });
+      if (url.pathname === "/research/gaps") return json(await stub.researchGapReport());
+      return json({ error: "Not found." }, 404);
+    } catch (error) {
+      const message = String(error?.message || error);
+      if (/Exceeded allowed rows read or written in Durable Objects free tier/i.test(message)) {
+        return json({ error: "The research runtime has reached the account’s daily free-tier storage allowance. It resets at 00:00 UTC; the runtime will resume after the reset." }, 503);
+      }
+      throw error;
+    }
   }
 };
