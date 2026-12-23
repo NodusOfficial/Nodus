@@ -40,7 +40,7 @@ Read-only endpoints:
 
 ## What this does not establish
 
-- Claude-level capability or general-purpose reasoning.
+- Frontier-model-level general-purpose reasoning capability.
 - Independent language understanding, broad knowledge or multimodal perception.
 - Original scientific discovery.
 - Causal discovery from real-world observational data.

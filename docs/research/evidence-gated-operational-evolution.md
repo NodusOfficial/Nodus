@@ -56,5 +56,5 @@ Evolutionary search, archives, holdout evaluation and guarded promotion are esta
 - No continuous scheduler or autonomous research loop is wired to production telemetry.
 - No production business connector is implied.
 - No model training or architecture-level self-modification is implemented.
-- No claim of parity with Claude or other frontier models is supported.
+- No claim of parity with frontier external models is supported.
 - Candidate promotion remains external and explicitly authorised.
