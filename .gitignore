@@ -1,0 +1,8 @@
+node_modules/
+.vishn-data/
+var/
+*.log
+coverage/
+.env
+.env.*
+!.env.example
