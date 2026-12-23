@@ -35,6 +35,7 @@ export function createMicroOperation(input = {}) {
   if (!actionType) throw new Error("Write and external operations require an explicit actionType");
   return {
     id, objective, agentId, capability, actionType,
+    resourceScope: text(input.resourceScope, 240),
     inputs: input.inputs && typeof input.inputs === "object" ? structuredClone(input.inputs) : {},
     dependencies: [...new Set((input.dependencies || []).map(String))],
     permission,
@@ -172,6 +173,18 @@ async function executeOne(operation, registry, options, completedKeys) {
     if (!operation.decisionValidityEnvelope) {
       const ready = transitionOperation(operation, "ready");
       return transitionOperation(ready, "blocked", { error: "External operation has no decision validity envelope" });
+    }
+    const envelopeOperation = operation.decisionValidityEnvelope.operation;
+    if (
+      envelopeOperation?.id !== operation.id ||
+      envelopeOperation?.actionType !== operation.actionType ||
+      envelopeOperation?.resourceScope !== operation.resourceScope ||
+      envelopeOperation?.idempotencyKey !== operation.idempotencyKey
+    ) {
+      const ready = transitionOperation(operation, "ready");
+      return transitionOperation(ready, "blocked", {
+        error: "Decision validity envelope does not match the operation identity, scope or idempotency key"
+      });
     }
     let validity;
     try {
