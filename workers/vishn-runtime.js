@@ -6,6 +6,7 @@ import {
   deriveCycleSeeds
 } from "../engine/substrate-experiments.js";
 import { buildResearchGapReport } from "../engine/research-planner.js";
+import { isHourlyBoundary } from "../engine/schedule-policy.js";
 
 /**
  * Sesha / Vishn persistent computational substrate.
@@ -113,6 +114,7 @@ export class VishnKernel extends DurableObject {
 
 export default {
   async scheduled(controller, env, ctx) {
+    if (!isHourlyBoundary(controller.scheduledTime)) return;
     const stub = env.KERNEL.getByName("vishn-primary");
     ctx.waitUntil(stub.runCycle("scheduled_trigger"));
   },
