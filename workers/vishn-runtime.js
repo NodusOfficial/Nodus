@@ -142,7 +142,7 @@ export default {
       if (/Exceeded allowed rows read or written in Durable Objects free tier/i.test(message)) {
         return json({ error: "The research runtime has reached the account’s daily free-tier storage allowance. It resets at 00:00 UTC; the runtime will resume after the reset." }, 503);
       }
-      throw error;
+      return json({ error: "Research runtime storage is temporarily unavailable. No new result was recorded.", detail: message.slice(0, 240) }, 503);
     }
   }
 };
