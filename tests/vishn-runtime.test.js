@@ -56,3 +56,11 @@ test("scheduled research cycles receive deterministic but distinct seeds", async
   assert.equal(new Set(Object.values(first)).size, 3);
   assert.throws(() => deriveCycleSeeds(0), /positive safe integer/);
 });
+
+
+test("research scheduler accepts only hourly UTC boundaries", async () => {
+  const { isHourlyBoundary } = await import("../engine/schedule-policy.js");
+  assert.equal(isHourlyBoundary(Date.parse("2026-12-23T16:00:00Z")), true);
+  assert.equal(isHourlyBoundary(Date.parse("2026-12-23T16:01:00Z")), false);
+  assert.equal(isHourlyBoundary("not-a-time"), false);
+});
