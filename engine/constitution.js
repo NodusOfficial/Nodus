@@ -98,7 +98,7 @@ export const CONSTITUTION_SHA256 = createHash("sha256").update(canonical).digest
  * evaluate policy, limits, grants and per-execution approval.
  */
 export function evaluateConstitutionalAction(action, { knownActionType = false } = {}) {
-  const type = typeof action?.type === "string" ? action.type.trim() : "";
+  const type = typeof action?.type === "string" ? action.type.trim().toLowerCase() : "";
   if (!type) {
     return { decision: "blocked", rule: "unknown_action", reason: "An action without a recognised type is denied by the constitution." };
   }

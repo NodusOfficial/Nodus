@@ -76,7 +76,7 @@ export function createEpistemicBoundary({ domains = [], evidence = [], claims = 
     }
     if (claimIds.has(item.id)) throw new TypeError(`Duplicate claim id: ${item.id}`);
     for (const evidenceId of item.evidenceIds) {
-      if (!evidenceIds.has(evidenceId)) throw new TypeError(`Claim ${item.id} references missing evidence: ${evidenceId}`);
+      if (!evidenceIds.has(evidenceId)) throw new TypeError(`Claim ${item.id} does not resolve evidence reference: ${evidenceId}`);
     }
     claimIds.add(item.id);
   }
