@@ -1,0 +1,54 @@
+name: Vishn continuous evaluation
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "engine/**"
+      - "core/**"
+      - "scripts/**"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/continuous-evaluation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vishn-continuous-evaluation
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check source
+        run: npm run check
+      - name: Run regression suite
+        run: npm test
+      - name: Validate teacher dataset contract on synthetic fixture
+        run: node --input-type=module -e "import { inspectTeacherDataset } from './scripts/teacher-pool.mjs'; const r = { id:'ci-1', teacher:'synthetic-fixture', model:'none', collectedAt:'2026-12-23T00:00:00.000Z', task:'ci', prompt:'p', teacherAnswer:'a', critique:'c', proposedCorrection:'pc', evidence:['ci'], evaluation:{criteria:['c'],status:'unreviewed'}, review:{reviewer:'',decision:'pending',testIds:[]} }; const res = inspectTeacherDataset(JSON.stringify(r)); if (!res.valid) { console.error(res); process.exit(1); }"
+      - name: Record evaluation boundary
+        run: |
+          {
+            echo "## Vishn continuous evaluation"
+            echo ""
+            echo "- Source checks: passed"
+            echo "- Regression suite: passed"
+            echo "- Teacher intake schema validator: passed"
+            echo "- External teacher inference: not run"
+            echo "- Model weights: unchanged"
+            echo "- Runtime policy: unchanged"
+            echo ""
+            echo "This workflow checks existing code and recorded inputs. It does not claim autonomous learning or frontier-model capability growth."
+          } >> "$GITHUB_STEP_SUMMARY"
