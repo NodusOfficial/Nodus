@@ -65,6 +65,12 @@ const adaptation = proposeSafeAdaptation({
 console.log(result.status, control.proposals, self.blockers, adaptation.status);
 ```
 
+## Decision validity at execution time
+
+`engine/decision-validity-envelope.js` implements a fail-closed Decision Validity Envelope (DVE). It binds an operation to its evidence versions and freshness bounds, authority principal/scopes/epoch, policy version, resource scope, preconditions, fencing token, idempotency key and independent verification plan. Immediately before execution, the micro-operation runtime revalidates those assumptions. Missing observations, stale evidence, revoked or changed authority, policy drift, scope changes, changed preconditions, stale fencing tokens and consumed idempotency keys reject the operation.
+
+External micro-operations now require a DVE as well as the existing action-specific constitutional grant and per-operation approval. The envelope is not a signature or a substitute for authenticated server-side state: callers must build it inside a trusted boundary and supply current state from authoritative systems. This reference implementation is covered by regression tests; it has not yet been integrated into the production Pages approval endpoints or deployed external connector execution, which remain disabled.
+
 ## Cybernetic operational control
 
 `engine/operational-control.js` evaluates measured business-state deviations against target states and tolerances. It applies bounded proportional corrections and ranks deviations using an explicit attention score:
