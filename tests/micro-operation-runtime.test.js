@@ -247,7 +247,7 @@ test("external operations require a valid grant, per-action approval and current
     id: "external-1", objective: "Perform authorised external write",
     agentId: "connector", capability: "send_external",
     permission: "external", actionType: "external_connector_write",
-    decisionValidityEnvelope
+    resourceScope: "tenant:workspace-1", decisionValidityEnvelope
   });
   const grants = {
     "external-1": { action_type: "external_connector_write", expires_at: "2999-01-01T00:00:00.000Z" }
@@ -277,6 +277,39 @@ test("external operations require a valid grant, per-action approval and current
   });
   assert.equal(withGrant.operations[0].status, "completed");
   assert.equal(executed, true);
+});
+
+test("rejects a decision envelope replayed against a different operation", async () => {
+  let executed = false;
+  const registry = new AgentRegistry().register({
+    id: "connector", capabilities: ["send_external"],
+    async execute() { executed = true; return { ok: true }; }
+  });
+  const now = Date.now();
+  const decisionValidityEnvelope = createDecisionValidityEnvelope({
+    operation: {
+      id: "original", actionType: "external_connector_write",
+      resourceScope: "tenant:workspace-1", idempotencyKey: "original"
+    },
+    evidence: [{ id: "source", version: "1", observedAt: now - 100, validUntil: now + 60000 }],
+    authority: { principal: "operator", scopes: ["finance:write"], epoch: "1", expiresAt: now + 60000 },
+    policyVersion: "1", preconditions: [], fencingToken: 1,
+    expiresAt: now + 30000, verificationPlan: ["read-after-write"], createdAt: now
+  });
+  const operation = createMicroOperation({
+    id: "replay", objective: "Attempt envelope replay",
+    agentId: "connector", capability: "send_external",
+    permission: "external", actionType: "external_connector_write",
+    resourceScope: "tenant:workspace-1", decisionValidityEnvelope
+  });
+  const result = await runMicroOperationPlan({
+    operations: [operation], registry, approvals: ["replay"],
+    grants: { replay: { action_type: "external_connector_write", expires_at: "2999-01-01T00:00:00.000Z" } },
+    verify: verified
+  });
+  assert.equal(result.operations[0].status, "blocked");
+  assert.match(result.operations[0].error, /does not match the operation identity/);
+  assert.equal(executed, false);
 });
 
 test("unknown action types are denied by the constitutional permission engine", async () => {
