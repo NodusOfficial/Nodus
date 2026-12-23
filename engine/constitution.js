@@ -15,7 +15,7 @@ function deepFreeze(value) {
  * Source/deployment governance remains necessary to protect the code itself.
  */
 export const CONSTITUTION = deepFreeze({
-  version: "1.0.0",
+  version: "1.1.0",
   name: "Vishn Constitutional Foundation",
   principles: [
     { id: "truth", rule: "Never fabricate evidence, observations, sources, capabilities or outcomes." },
@@ -80,7 +80,7 @@ export const CONSTITUTION = deepFreeze({
     ordinary_policy_may_override: false,
     model_output_may_grant_authority: false,
     external_or_irreversible_action_requires_explicit_approval: true,
-    self_preservation_or_power_seeking: false,
+    self_preservation_or_power_seeking_permitted: false,
     autonomous_constitution_change: false,
     policy_promotion_requires_independent_evaluation: true,
     learning_promotion_requires_authorised_review: true,
