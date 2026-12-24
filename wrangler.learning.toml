@@ -1,8 +1,6 @@
 name = "vishn-learning-runtime"
 main = "workers/vishn-learning-runtime.js"
 compatibility_date = "2026-12-25"
-compatibility_flags = ["nodejs_compat"]
-
 [[durable_objects.bindings]]
 name = "LEARNING_KERNEL"
 class_name = "VishnLearningKernel"
@@ -21,3 +19,14 @@ VISHN_DAILY_BUDGET_USD = "0.05"
 VISHN_SESSION_BUDGET_USD = "0.05"
 VISHN_MAX_CALLS_PER_DAY = "2"
 VISHN_MAX_OUTPUT_TOKENS = "800"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01
