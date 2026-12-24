@@ -21,10 +21,7 @@ async function tokenMatches(expected, supplied) {
     crypto.subtle.digest("SHA-256", encoder.encode(expected)),
     crypto.subtle.digest("SHA-256", encoder.encode(supplied))
   ]);
-  const a = new Uint8Array(left), b = new Uint8Array(right);
-  let difference = 0;
-  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
-  return difference === 0;
+  return crypto.subtle.timingSafeEqual(left, right);
 }
 
 function requestToken(request) {
@@ -179,12 +176,25 @@ export class VishnLearningKernel extends DurableObject {
 
 export default {
   async scheduled(_controller, env, ctx) {
-    const id = env.LEARNING_KERNEL.idFromName("vishn-learning-primary");
-    const stub = env.LEARNING_KERNEL.get(id);
-    ctx.waitUntil(stub.scheduledTick());
+    const stub = env.LEARNING_KERNEL.getByName("vishn-learning-primary");
+    ctx.waitUntil(stub.scheduledTick().catch(error => {
+      console.error(JSON.stringify({
+        message: "scheduled learning tick failed",
+        error: String(error?.message || error).slice(0, 300)
+      }));
+    }));
   },
   async fetch(request, env) {
-    const id = env.LEARNING_KERNEL.idFromName("vishn-learning-primary");
-    return env.LEARNING_KERNEL.get(id).fetch(request);
+    const stub = env.LEARNING_KERNEL.getByName("vishn-learning-primary");
+    try {
+      return await stub.fetch(request);
+    } catch (error) {
+      console.error(JSON.stringify({
+        message: "learning runtime request failed",
+        path: new URL(request.url).pathname,
+        error: String(error?.message || error).slice(0, 300)
+      }));
+      return json({ error: "Learning runtime temporarily unavailable." }, 500);
+    }
   }
 };
