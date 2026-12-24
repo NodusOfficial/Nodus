@@ -158,14 +158,18 @@ export class VishnLearningKernel extends DurableObject {
         if (!body.lesson || typeof body.lesson !== "object" || Array.isArray(body.lesson)) {
           return json({ error: "lesson must be a structured lesson object." }, 400, cors);
         }
-        const session = await this.engine.runSession({
-          teacherId: MANUAL_TEACHER_ID,
-          domain: String(body.domain || ""),
-          objective: String(body.objective || "Improve the selected bounded capability"),
-          manualLesson: body.lesson,
-          manualCritique: body.critique ? String(body.critique).slice(0, 4000) : undefined
-        });
-        return json(buildSessionInspection(session), 200, cors);
+        try {
+          const session = await this.engine.runSession({
+            teacherId: MANUAL_TEACHER_ID,
+            domain: String(body.domain || ""),
+            objective: String(body.objective || "Improve the selected bounded capability"),
+            manualLesson: body.lesson,
+            manualCritique: body.critique ? String(body.critique).slice(0, 4000) : undefined
+          });
+          return json(buildSessionInspection(session), 200, cors);
+        } catch (error) {
+          return json({ error: String(error?.message || error).slice(0, 500) }, 422, cors);
+        }
       }
     }
 
