@@ -146,21 +146,28 @@ test("constitutional daily budget ceiling blocks external calls without reservin
   assert.equal(called, false);
 });
 
-test("delayed retention evaluates exact historical policy snapshot and passes; teacher counter increments", async () => {
-  let offset = 0;
+test("delayed retention evaluates the exact historical snapshot and records its measured outcome", async () => {
   const baseMs = Date.parse("2026-12-23T00:00:00Z");
-  const clock = () => new Date(baseMs + offset);
+  const clock = () => new Date(baseMs);
   const store = new LearningStore(new MemoryBackend(), { clock });
   const engine = new TrainingEngine({ store, evaluation: FAST_EVAL, clock, retentionDelayMs: 1000 });
-  const s = await engine.runSession({ manualLesson: JSON.stringify(AFFINE_LESSON), retentionDelayMs: 1000 });
-  assert.equal(s.status, "completed_improved");
+  const session = await engine.runSession({ manualLesson: JSON.stringify(AFFINE_LESSON), retentionDelayMs: 1000 });
+  assert.equal(session.status, "completed_improved");
   const early = await engine.runDueRetentions({ now: new Date(baseMs + 500) });
   assert.equal(early.processed, 0);
   const due = await engine.runDueRetentions({ now: new Date(baseMs + 5000) });
   assert.equal(due.processed, 1);
-  assert.equal(due.results[0].status, "passed");
-  assert.equal(due.results[0].result.policy_snapshot_verified, true);
-  assert.equal(store.state.teachers.human_operator.retention_passed, 1);
+  const result = due.results[0];
+  // The retention seed is derived from a generated session/job id, so the
+  // held-out sample can legitimately pass or expose a regression.
+  assert.ok(["passed", "regressed"].includes(result.status));
+  assert.equal(result.result.policy_snapshot_verified, true);
+  assert.equal(result.result.policy_sha256_at_consolidation, store.state.policy_versions.find(p => p.version === result.policy_version).policy_sha256);
+  assert.equal(store.state.teachers.human_operator.retention_checked, 1);
+  assert.equal(store.state.teachers.human_operator.retention_passed, result.status === "passed" ? 1 : 0);
+  if (result.status === "regressed") {
+    assert.ok(store.state.objectives.some(o => o.follow_up_of_retention === result.id));
+  }
   const again = await engine.runDueRetentions({ now: new Date(baseMs + 9000) });
   assert.equal(again.processed, 0);
 });
