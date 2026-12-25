@@ -225,9 +225,6 @@ export async function runGenesisProgram(input = {}, adapters = {}) {
     if (!Array.isArray(objectives) || objectives.length === 0) break;
     const objective = objectiveOf(objectives[0]);
     if (seen.has(objective.id)) break;
-    if (objective.budget_units > remaining) {
-      objective.budget_units = remaining;
-    }
     seen.add(objective.id);
     const result = await runGenesisCycle({
       objective: { ...objective, budget_units: Math.min(objective.budget_units, remaining) },
