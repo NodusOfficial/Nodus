@@ -48,3 +48,5 @@ export {
   summarizeSessionForList,
   SESSION_INSPECTION_QUESTIONS
 } from "../engine/learning/index.js";
+
+export { normalizeCrossrefWork, createCrossrefSearch, persistAutonomousResearchRecord, readAutonomousResearchSources, getAutonomousResearchSummary } from "../engine/literature-retrieval.js";

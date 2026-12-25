@@ -6,6 +6,8 @@ import {
   deriveCycleSeeds
 } from "../engine/substrate-experiments.js";
 import { buildResearchGapReport } from "../engine/research-planner.js";
+import { runAutonomousResearchCycle } from "../engine/autonomous-research.js";
+import { createCrossrefSearch, persistAutonomousResearchRecord, readAutonomousResearchSources, getAutonomousResearchSummary } from "../engine/literature-retrieval.js";
 import { isHourlyBoundary } from "../engine/schedule-policy.js";
 
 /**
@@ -35,6 +37,8 @@ export class VishnKernel extends DurableObject {
       sql.exec("CREATE TABLE IF NOT EXISTS research_cycles (id TEXT PRIMARY KEY, started_at TEXT NOT NULL, completed_at TEXT NOT NULL, status TEXT NOT NULL, experiment_count INTEGER NOT NULL, verified_count INTEGER NOT NULL, result_json TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS research_results (id TEXT PRIMARY KEY, cycle_id TEXT NOT NULL, experiment TEXT NOT NULL, version TEXT NOT NULL, verified INTEGER NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS research_hypotheses (id TEXT PRIMARY KEY, statement TEXT NOT NULL, status TEXT NOT NULL, evidence_json TEXT NOT NULL, created_at TEXT NOT NULL)");
+      sql.exec("CREATE TABLE IF NOT EXISTS autonomous_research_cycles (cycle_id TEXT PRIMARY KEY, generated_at TEXT NOT NULL, status TEXT NOT NULL, gaps_discovered INTEGER NOT NULL, sources_retrieved INTEGER NOT NULL, record_json TEXT NOT NULL)");
+      sql.exec("CREATE TABLE IF NOT EXISTS research_sources (source_id TEXT PRIMARY KEY, cycle_id TEXT NOT NULL, gap_id TEXT NOT NULL, title TEXT NOT NULL, doi TEXT NOT NULL, url TEXT NOT NULL, retrieved_at TEXT NOT NULL, epistemic_status TEXT NOT NULL, metadata_json TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS runtime_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('schema_version', '3')");
       sql.exec("INSERT OR IGNORE INTO runtime_meta (key, value) VALUES ('research_cycle_number', '0')");
@@ -57,6 +61,40 @@ export class VishnKernel extends DurableObject {
     return buildResearchGapReport({ results: rows });
   }
 
+  async runLiteratureCycle(cycleNumber, nowIso) {
+    await this.ready;
+    const sql = this.ctx.storage.sql;
+    const previous = sql.exec("SELECT value FROM runtime_meta WHERE key = 'last_literature_cycle_at'").toArray()[0]?.value || null;
+    if (previous && Date.parse(nowIso) - Date.parse(previous) < 24 * 60 * 60 * 1000) {
+      return { status: "not_due", sources_retrieved: 0, last_run_at: previous };
+    }
+    const openQuestions = [
+      { id: "external-evidence", question: "How can AI research claims be traced to retrieved, versioned primary sources and prior work?", severity: "high" },
+      { id: "memory-retrieval", question: "How can persistent memory retrieve relevant evidence while preserving provenance and temporal validity?", severity: "high" }
+    ];
+    try {
+      const record = await runAutonomousResearchCycle({
+        cycle_id: "literature-" + cycleNumber, now: nowIso,
+        max_gaps: 2, max_sources_per_gap: 3, open_questions: openQuestions
+      }, {
+        searchSources: createCrossrefSearch({ timeoutMs: 8000 }),
+        persist: async value => {
+          persistAutonomousResearchRecord(sql, value);
+          sql.exec("INSERT OR REPLACE INTO runtime_meta (key, value) VALUES ('last_literature_cycle_at', ?)", nowIso);
+        }
+      });
+      return { status: record.status, cycle_id: record.cycle_id, gaps_discovered: record.gaps_discovered, sources_retrieved: record.sources_retrieved, failures: record.failures, source_status: "retrieved_unverified" };
+    } catch (error) {
+      return { status: "failed", sources_retrieved: 0, error: String(error?.message || error).slice(0, 300) };
+    }
+  }
+
+  async literatureArchive(limit = 20) {
+    await this.ready;
+    const sql = this.ctx.storage.sql;
+    return { summary: getAutonomousResearchSummary(sql), sources: readAutonomousResearchSources(sql, limit) };
+  }
+
   async runCycle(trigger = "scheduled") {
     await this.ready;
     const startedAt = new Date().toISOString(), cycleId = crypto.randomUUID();
@@ -74,11 +112,12 @@ export class VishnKernel extends DurableObject {
       if (result.verified) sql.exec("INSERT INTO research_hypotheses (id, statement, status, evidence_json, created_at) VALUES (?, ?, ?, ?, ?)",
         crypto.randomUUID(), result.hypothesis, "supported_in_test_environment", JSON.stringify(result.evidence), startedAt);
     }
+    const literatureResearch = await this.runLiteratureCycle(cycleNumber, startedAt);
     const gapReport = await this.researchGapReport();
     const completedAt = new Date().toISOString();
     const summary = {
       trigger, cycle_number: cycleNumber, experiment_version: EXPERIMENT_VERSION,
-      seed_schedule: seeds, experiments: results,
+      seed_schedule: seeds, experiments: results, literature_research: literatureResearch,
       verified_count: verified.length, research_gaps: gapReport,
       production_code_changed: false, constitution_changed: false, next_cycle_ms: CYCLE_MS,
       interpretation: "Repeated seeded synthetic experiments provide robustness observations only. They are not literature research, independent replication, customer evidence, or proof of general intelligence."
@@ -109,7 +148,8 @@ export class VishnKernel extends DurableObject {
       latest_cycle: latest ? JSON.parse(latest.result_json) : null,
       research_gaps: await this.researchGapReport(),
       model_dependency: "none",
-      capability_boundary: "This substrate executes three registered synthetic computational experiments and tracks missing research capabilities. It does not autonomously conduct external literature research, generate arbitrary hypotheses, or constitute a general-purpose reasoning intelligence."
+      literature_research: getAutonomousResearchSummary(sql),
+      capability_boundary: "This substrate executes three registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
     };
   }
 
@@ -136,6 +176,7 @@ export default {
       if (url.pathname === "/status") return json(await stub.status());
       if (url.pathname === "/research/latest") return json({ experiments: await stub.researchArchive(10) });
       if (url.pathname === "/research/gaps") return json(await stub.researchGapReport());
+      if (url.pathname === "/research/literature") return json(await stub.literatureArchive(20));
       return json({ error: "Not found." }, 404);
     } catch (error) {
       const message = String(error?.message || error);
