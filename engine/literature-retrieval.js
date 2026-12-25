@@ -34,7 +34,7 @@ export function createCrossrefSearch({fetchImpl=globalThis.fetch,timeoutMs=8000,
    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();const e=new Error("Crossref request exceeded the configured timeout.");e.code="CROSSREF_TIMEOUT";reject(e)},timeoutMs)});
    const response=await Promise.race([Promise.resolve().then(()=>fetchImpl(url.toString(),{method:"GET",signal:controller.signal,headers:{accept:"application/json","user-agent":"VishnResearchRuntime/0.1 (+https://github.com/Vishn-AI/VishnAI)"}})),timeout]);
    if(!response?.ok){const e=new Error("Crossref returned HTTP "+Number(response?.status||0)+".");e.code="CROSSREF_HTTP_ERROR";throw e}
-   const raw=await response.text();if(raw.length>maxResponseChars){const e=new Error("Crossref response exceeded the configured size limit.");e.code="CROSSREF_RESPONSE_TOO_LARGE";throw e}
+   const raw=await Promise.race([Promise.resolve().then(()=>response.text()),timeout]);if(raw.length>maxResponseChars){const e=new Error("Crossref response exceeded the configured size limit.");e.code="CROSSREF_RESPONSE_TOO_LARGE";throw e}
    let payload;try{payload=JSON.parse(raw)}catch{const e=new Error("Crossref returned invalid JSON.");e.code="CROSSREF_INVALID_JSON";throw e}
    const seen=new Set();return (Array.isArray(payload?.message?.items)?payload.message.items:[]).map(normalizeCrossrefWork).filter(item=>{if(!item||seen.has(item.doi))return false;seen.add(item.doi);return true}).slice(0,limit);
   }finally{if(timer)clearTimeout(timer)}
