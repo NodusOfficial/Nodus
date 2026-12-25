@@ -9,6 +9,15 @@ test("queries only Crossref and bounds results",async()=>{
  let requested;const search=createCrossrefSearch({fetchImpl:async(url,options)=>{requested={url:new URL(url),options};return{ok:true,text:async()=>JSON.stringify({message:{items:[sample,sample]}})}}});
  const rows=await search("evidence provenance memory",{limit:3});assert.equal(requested.url.origin,"https://api.crossref.org");assert.equal(requested.url.pathname,"/works");assert.equal(requested.url.searchParams.get("rows"),"3");assert.equal(requested.options.method,"GET");assert.equal(rows.length,1);
 });
+test("filters Crossref keyword matches that do not overlap the research question",async()=>{
+ const relevant={...sample,title:["Governed Memory for Autonomous Agents"],abstract:"Provenance and temporal validity are required for evidence retrieval."};
+ const irrelevant={...sample,DOI:"10.9999/solar",title:["Solar energy and environmental protection"],abstract:"A school project about renewable energy."};
+ const search=createCrossrefSearch({fetchImpl:async()=>({ok:true,text:async()=>JSON.stringify({message:{items:[irrelevant,relevant]}})})});
+ const rows=await search("AI agent memory provenance temporal retrieval evaluation",{limit:5});
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].doi,"10.1234/abc.001");
+ assert.ok(rows[0].relevance_score>=0.3);
+});
 test("rejects short queries and invalid result limits",async()=>{
  const search=createCrossrefSearch({fetchImpl:async()=>({ok:true,text:async()=>"{}"})});await assert.rejects(()=>search("x"),/three characters/);await assert.rejects(()=>search("research",{limit:6}),/1..5/);
 });

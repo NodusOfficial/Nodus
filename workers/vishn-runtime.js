@@ -69,8 +69,8 @@ export class VishnKernel extends DurableObject {
       return { status: "not_due", sources_retrieved: 0, last_run_at: previous };
     }
     const openQuestions = [
-      { id: "external-evidence", question: "How can AI research claims be traced to retrieved, versioned primary sources and prior work?", severity: "high" },
-      { id: "memory-retrieval", question: "How can persistent memory retrieve relevant evidence while preserving provenance and temporal validity?", severity: "high" }
+      { id: "external-evidence", question: "AI research citation provenance evidence verification benchmark", severity: "high" },
+      { id: "memory-retrieval", question: "AI agent memory provenance temporal retrieval evaluation", severity: "high" }
     ];
     try {
       const record = await runAutonomousResearchCycle({
@@ -79,11 +79,12 @@ export class VishnKernel extends DurableObject {
       }, {
         searchSources: createCrossrefSearch({ timeoutMs: 8000 }),
         persist: async value => {
-          persistAutonomousResearchRecord(sql, value);
+          const status = value.failures.length ? "partially_completed" : value.sources_retrieved ? "retrieval_completed" : "no_relevant_sources";
+          persistAutonomousResearchRecord(sql, { ...value, status });
           sql.exec("INSERT OR REPLACE INTO runtime_meta (key, value) VALUES ('last_literature_cycle_at', ?)", nowIso);
         }
       });
-      return { status: record.status, cycle_id: record.cycle_id, gaps_discovered: record.gaps_discovered, sources_retrieved: record.sources_retrieved, failures: record.failures, source_status: "retrieved_unverified" };
+      return { status: record.failures.length ? "partially_completed" : record.sources_retrieved ? "retrieval_completed" : "no_relevant_sources", cycle_id: record.cycle_id, gaps_discovered: record.gaps_discovered, sources_retrieved: record.sources_retrieved, failures: record.failures, source_status: "retrieved_unverified", relevance_filter: "lexical_overlap_v1" };
     } catch (error) {
       return { status: "failed", sources_retrieved: 0, error: String(error?.message || error).slice(0, 300) };
     }

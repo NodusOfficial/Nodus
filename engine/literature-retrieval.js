@@ -3,7 +3,7 @@
  * This adapter does not download, read, or synthesise paper contents.
  */
 const clean=(v,max=500)=>String(v??"").replace(/\s+/g," ").trim().slice(0,max);
-function stripMarkup(v){return clean(String(v??"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+([.,;:!?])/g,"$1"),3000)}
+function stripMarkup(v){return clean(String(v??"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&nbsp;|&#160;/g," ").replace(/\s+([.,;:!?])/g,"$1"),3000)}
 function formatDateParts(parts){
  if(!Array.isArray(parts)||!Array.isArray(parts[0]))return null;
  const [y,m=1,d=1]=parts[0].map(Number);
@@ -19,10 +19,22 @@ export function normalizeCrossrefWork(item){
  const date=formatDateParts(item.published?.["date-parts"]||item["published-print"]?.["date-parts"]||item.created?.["date-parts"]);
  return {title,doi,authors,published_at:date,abstract:stripMarkup(item.abstract),publisher:clean(item.publisher,240)||null,url:clean(item.URL,1000)||"https://doi.org/"+doi};
 }
-export function createCrossrefSearch({fetchImpl=globalThis.fetch,timeoutMs=8000,maxResponseChars=512000}={}){
+const STOPWORDS=new Set(["how","can","could","would","should","the","a","an","and","or","to","of","for","from","with","while","by","into","about","is","are","be","do","does","this","that","on","in","as","at","it","their","we","our","they","you","your","what","which","who","where","when","why","ensure","work"]);
+function tokens(value){
+ return new Set((String(value??"").toLowerCase().match(/[a-z0-9]+/g)||[]).map(token=>token.endsWith("ies")&&token.length>5?token.slice(0,-3)+"y":token.endsWith("s")&&token.length>4?token.slice(0,-1):token).filter(token=>token.length>1&&!STOPWORDS.has(token)));
+}
+export function scoreCrossrefRelevance(item,query){
+ const queryTokens=tokens(query);
+ if(queryTokens.size<2)return {score:0,matched_terms:[]};
+ const content=tokens([Array.isArray(item?.title)?item.title.join(" "):item?.title,item?.abstract].join(" "));
+ const matched=[...queryTokens].filter(token=>content.has(token));
+ return {score:Number((matched.length/queryTokens.size).toFixed(3)),matched_terms:matched};
+}
+export function createCrossrefSearch({fetchImpl=globalThis.fetch,timeoutMs=8000,maxResponseChars=512000,minRelevance=0.3}={}){
  if(typeof fetchImpl!=="function")throw new TypeError("Crossref search requires fetch.");
  if(!Number.isFinite(timeoutMs)||timeoutMs<500||timeoutMs>15000)throw new RangeError("timeoutMs must be 500..15000.");
  if(!Number.isInteger(maxResponseChars)||maxResponseChars<1024||maxResponseChars>1048576)throw new RangeError("maxResponseChars must be 1024..1048576.");
+ if(!Number.isFinite(minRelevance)||minRelevance<0||minRelevance>1)throw new RangeError("minRelevance must be 0..1.");
  return async function searchSources(query,{limit=5}={}){
   const q=clean(query,300);if(q.length<3)throw new TypeError("Literature query must contain at least three characters.");
   if(!Number.isInteger(limit)||limit<1||limit>5)throw new RangeError("Crossref result limit must be 1..5.");
@@ -36,7 +48,12 @@ export function createCrossrefSearch({fetchImpl=globalThis.fetch,timeoutMs=8000,
    if(!response?.ok){const e=new Error("Crossref returned HTTP "+Number(response?.status||0)+".");e.code="CROSSREF_HTTP_ERROR";throw e}
    const raw=await Promise.race([Promise.resolve().then(()=>response.text()),timeout]);if(raw.length>maxResponseChars){const e=new Error("Crossref response exceeded the configured size limit.");e.code="CROSSREF_RESPONSE_TOO_LARGE";throw e}
    let payload;try{payload=JSON.parse(raw)}catch{const e=new Error("Crossref returned invalid JSON.");e.code="CROSSREF_INVALID_JSON";throw e}
-   const seen=new Set();return (Array.isArray(payload?.message?.items)?payload.message.items:[]).map(normalizeCrossrefWork).filter(item=>{if(!item||seen.has(item.doi))return false;seen.add(item.doi);return true}).slice(0,limit);
+   const seen=new Set();return (Array.isArray(payload?.message?.items)?payload.message.items:[]).map(raw=>{
+    const item=normalizeCrossrefWork(raw);if(!item)return null;
+    const relevance=scoreCrossrefRelevance(raw,q);
+    if(relevance.matched_terms.length<2||relevance.score<minRelevance)return null;
+    return {...item,retrieval_query:q,relevance_score:relevance.score,relevance_matched_terms:relevance.matched_terms,relevance_method:"lexical_overlap_v1"};
+   }).filter(item=>{if(!item||seen.has(item.doi))return false;seen.add(item.doi);return true}).slice(0,limit);
   }finally{if(timer)clearTimeout(timer)}
  };
 }
@@ -57,5 +74,5 @@ export function getAutonomousResearchSummary(sql){
  const cycles=Number(sql.exec("SELECT COUNT(*) AS count FROM autonomous_research_cycles").one().count||0);
  const sources=Number(sql.exec("SELECT COUNT(*) AS count FROM research_sources").one().count||0);
  const latest=sql.exec("SELECT generated_at, status, sources_retrieved FROM autonomous_research_cycles ORDER BY generated_at DESC LIMIT 1").toArray()[0]||null;
- return {cycles_recorded:cycles,sources_retrieved:sources,latest_cycle:latest,source_status:"retrieved_unverified",boundary:"Crossref metadata only. Full-text review, relevance verification and claim synthesis are not automated."};
+ return {cycles_recorded:cycles,sources_retrieved:sources,latest_cycle:latest,source_status:sources?"retrieved_unverified":"no_sources_retrieved",relevance_filter:"Lexical overlap only; it is a retrieval filter, not semantic relevance verification.",boundary:"Crossref metadata only. Full-text review, relevance verification and claim synthesis are not automated."};
 }

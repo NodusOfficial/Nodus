@@ -90,9 +90,13 @@ function normalizeSource(source, gapId, retrievedAt) {
     url: url || (doi ? "https://doi.org/" + doi : "https://arxiv.org/abs/" + arxivId),
     abstract: clean(source.abstract).slice(0, 12000) || null,
     publisher: clean(source.publisher) || null,
+    retrieval_query: clean(source.retrieval_query) || null,
+    relevance_score: Number.isFinite(Number(source.relevance_score)) ? Number(source.relevance_score) : null,
+    relevance_matched_terms: Array.isArray(source.relevance_matched_terms) ? source.relevance_matched_terms.map(clean).filter(Boolean).slice(0, 20) : [],
+    relevance_method: clean(source.relevance_method) || null,
     retrieved_at: retrievedAt,
     epistemic_status: "retrieved_unverified",
-    verification_note: "Metadata was retrieved from a source provider; relevance, accuracy and claims have not yet been independently verified."
+    verification_note: "Lexical overlap is only a retrieval filter, not a semantic relevance judgment. Metadata and claims remain unverified until independent review."
   });
 }
 
