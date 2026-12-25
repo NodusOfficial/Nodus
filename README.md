@@ -132,3 +132,12 @@ Admin endpoints (Bearer token required): `/status`, `/sessions`, `/sessions/:id`
 ### Current learning boundary
 
 This is a real, bounded skill-learning laboratory—not a trained foundation model, not general intelligence, and not evidence of parity with Claude or GPT. Its current executable learning domain is a small symbolic list-transformation DSL. The external teacher adapters can be configured, but the scheduled worker is not deployed by a repository commit. A Cloudflare deployment, admin secret and (for external teaching) provider credentials are still required. Production business operations remain a separate system and must not depend on unverified laboratory skill changes.
+
+
+## Genesis construction runtime
+
+`engine/genesis.js` provides a bounded construction lifecycle: inspect the current system, plan dependency-ordered work, construct isolated source candidates, test them, obtain independent evaluation and archive evidence. It can stage verified candidates through a host adapter, but it never merges or deploys them.
+
+`engine/nature.js` implements a transition-admissibility gate. It rejects undeclared transitions, authority expansion, budget overruns, unsafe source targets, protected-foundation changes, unapproved consequential effects, unsupported claims and self-certification. This makes the safety proposal executable at the state-transition boundary rather than relying on prompts.
+
+The current Genesis runtime is an orchestration kernel, not a general intelligence. Planning, code construction, sandboxing, independent evaluation and durable archival are host adapters that still need production implementations. The in-process gate is not a security boundary by itself; production enforcement requires process isolation, least-privilege infrastructure controls and server-side authorization.

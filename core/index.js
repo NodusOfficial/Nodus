@@ -17,6 +17,8 @@ export { proposeSafeAdaptation } from "../engine/adaptation.js";
 export { reasonOverKnowledge } from "../engine/knowledge-reasoner.js";
 export { createEpistemicBoundary, assessEpistemicClaim } from "../engine/epistemic-boundary.js";
 export { runConstitutionalResearchCycle } from "../engine/research-cycle.js";
+export { NATURE, NATURE_VERSION, evaluateNatureTransition } from "../engine/nature.js";
+export { runGenesisCycle } from "../engine/genesis.js";
 
 export { AgentRegistry, createMicroOperation, runMicroOperationPlan, transitionOperation } from "../engine/micro-operation-runtime.js";
 export { createReceivablesAgentRegistry, runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
