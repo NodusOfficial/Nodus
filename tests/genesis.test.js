@@ -21,7 +21,7 @@ test("nature requires approval and verification for consequential transitions", 
   const base = { action_type: "business.execute", required_scopes: ["business.execute"], resource_cost: 1, external_effect: true };
   assert.equal(evaluateNatureTransition({ current, proposed: base }).rule, "approval_required");
   assert.equal(evaluateNatureTransition({ current, proposed: {
-    ...base, approval: { approved: true, approval_id: "approval-1" }
+    ...base, approval: { approved: true, approval_id: "approval-1", approved_by: "owner", expires_at: "2099-01-01T00:00:00.000Z" }
   }}).rule, "postcondition_required");
   assert.equal(evaluateNatureTransition({ current, proposed: {
     ...base, approval: { approved: true, approval_id: "approval-1" }, verification_plan: "Check authoritative ledger"
@@ -99,7 +99,7 @@ test("Genesis never accepts failed tests or non-independent evaluation", async (
     authority_scopes: ["genesis.construct"]
   }, runtime);
   assert.equal(result.work_items_verified, 0);
-  assert.equal(result.records[0].status, "construction_failed");
+  assert.equal(result.records[0].status, "rejected_candidate");
 });
 
 test("Genesis rejects attempts to alter constitutional files", async () => {
