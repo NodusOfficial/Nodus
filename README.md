@@ -132,3 +132,12 @@ Admin endpoints (Bearer token required): `/status`, `/sessions`, `/sessions/:id`
 ### Current learning boundary
 
 This is a real, bounded skill-learning laboratory—not a trained foundation model, not general intelligence, and not evidence of parity with Claude or GPT. Its current executable learning domain is a small symbolic list-transformation DSL. The external teacher adapters can be configured, but the scheduled worker is not deployed by a repository commit. A Cloudflare deployment, admin secret and (for external teaching) provider credentials are still required. Production business operations remain a separate system and must not depend on unverified laboratory skill changes.
+
+
+## Genesis: recursive construction
+
+`engine/nature.js` defines admissible transitions as executable invariants. `engine/genesis.js` provides a bounded construction cycle and a finite programme that can discover successive objectives without a new human prompt for every cycle. It plans dependency-ordered work, constructs isolated candidate source files through host adapters, tests candidates, requires independent evidence-backed evaluation and archives results.
+
+Genesis never merges or deploys candidates. Its reasoning, sandbox, independent evaluator and durable archive are host adapters and must be implemented in a trusted environment. The in-process nature gate is not a security boundary; production requires process isolation, least-privilege infrastructure controls and independent release authorization. See [Nature and Genesis](docs/research/nature-and-genesis.md).
+
+This establishes a bounded recursive-construction foundation. It does not establish general intelligence, a physically higher-dimensional realm, unlimited computation or frontier-model parity.
