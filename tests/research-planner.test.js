@@ -12,7 +12,8 @@ test("research gap report distinguishes verified evidence from unimplemented dom
   const memory = report.domains.find(item => item.id === "memory-retrieval");
   assert.equal(representation.status, "evidence_recorded");
   assert.equal(temporal.status, "requires_investigation");
-  assert.equal(memory.status, "not_implemented");
+  assert.equal(memory.status, "untested");
+  assert.equal(memory.executable, true);
   assert.ok(report.blocked_gap_count > 0);
   assert.equal(report.policy, "Only registered experiments execute. Missing infrastructure is reported, never simulated.");
 });
