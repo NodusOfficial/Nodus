@@ -147,9 +147,10 @@ export async function runGenesisCycle(input = {}, adapters = {}) {
       const testResult = await adapters.test(candidate, Object.freeze({ objective, work_item: item }));
       const evaluation = await adapters.evaluate(candidate, testResult, Object.freeze({ objective, work_item: item }));
       const evidence = refs([...(testResult?.evidence_refs || []), ...(evaluation?.evidence_refs || [])]);
+      const evaluatorIdentity = clean(evaluation?.evaluator_identity);
+      const authorIdentity = clean(evaluation?.candidate_author_identity);
       const independent = evaluation?.independent === true &&
-        clean(evaluation?.evaluator_identity) !== "" &&
-        clean(evaluation?.evaluator_identity) !== clean(evaluation?.candidate_author_identity);
+        evaluatorIdentity !== "" && authorIdentity !== "" && evaluatorIdentity !== authorIdentity;
       const verified = testResult?.passed === true &&
         evaluation?.verified === true && independent &&
         typeof evaluation.score === "number" && Number.isFinite(evaluation.score) &&
@@ -163,7 +164,7 @@ export async function runGenesisCycle(input = {}, adapters = {}) {
       }
       const record = Object.freeze({
         work_item_id: item.id,
-        status: verified ? (staged ? "verified_candidate_staged" : "verified_candidate"),
+        status: verified ? (staged ? "verified_candidate_staged" : "verified_candidate") : "rejected_candidate",
         candidate_id: candidate.candidate_id,
         score: verified ? evaluation.score : null,
         evidence_refs: evidence,
