@@ -50,3 +50,6 @@ export {
 } from "../engine/learning/index.js";
 
 export { normalizeCrossrefWork, createCrossrefSearch, persistAutonomousResearchRecord, readAutonomousResearchSources, getAutonomousResearchSummary } from "../engine/literature-retrieval.js";
+
+export { NATURE, NATURE_VERSION, evaluateNatureTransition } from "../engine/nature.js";
+export { runGenesisCycle, runGenesisProgram } from "../engine/genesis.js";
