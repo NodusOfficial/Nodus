@@ -26,7 +26,7 @@ export const RESEARCH_AGENDA = Object.freeze([
     blocker: "No external environment stream or predictive world-model benchmark is connected." },
   { id: "external-evidence", experiment: null, priority: 80, executable: false,
     question: "Can research claims be traced to retrieved, versioned primary sources?",
-    blocker: "No source-retrieval and provenance pipeline is connected to this runtime." }
+    blocker: "No independently verified source-provenance and claim-review benchmark is implemented." }
 ]);
 
 /**

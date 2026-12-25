@@ -55,10 +55,30 @@ export class VishnKernel extends DurableObject {
 
   async researchGapReport() {
     await this.ready;
-    const rows = this.ctx.storage.sql.exec(
+    const sql = this.ctx.storage.sql;
+    const rows = sql.exec(
       "SELECT experiment, verified, created_at FROM research_results ORDER BY created_at DESC LIMIT 200"
     ).toArray().map(row => ({ ...row, verified: Boolean(row.verified) }));
-    return buildResearchGapReport({ results: rows });
+    const report = buildResearchGapReport({ results: rows });
+    const literature = getAutonomousResearchSummary(sql);
+    const domains = report.domains.map(domain => {
+      if (domain.id !== "external-evidence" || literature.sources_retrieved < 1) return domain;
+      return Object.freeze({
+        ...domain,
+        status: "partial",
+        blocker: "Crossref metadata is retrieved and lexically filtered; source relevance, full-text claims and provenance remain unverified.",
+        evidence_scope: "Retrieved bibliographic metadata only; no full-text review or claim verification."
+      });
+    });
+    const gaps = domains.filter(domain => domain.status !== "evidence_recorded");
+    return Object.freeze({
+      ...report,
+      domains,
+      open_gap_count: gaps.length,
+      executable_gap_count: gaps.filter(domain => domain.executable).length,
+      blocked_gap_count: gaps.filter(domain => !domain.executable).length,
+      highest_priority_gap: [...gaps].sort((a, b) => b.priority - a.priority)[0]?.id || null
+    });
   }
 
   async runLiteratureCycle(cycleNumber, nowIso) {
