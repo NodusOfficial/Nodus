@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runRepresentationExperiment, runTemporalPredictionExperiment, runCausalInterventionExperiment } from "../engine/substrate-experiments.js";
+import { runRepresentationExperiment, runTemporalPredictionExperiment, runCausalInterventionExperiment, runMemoryRetrievalExperiment } from "../engine/substrate-experiments.js";
 
 test("representation experiment preserves results and reduces relation lookup operations", () => {
   const result = runRepresentationExperiment({ nodeCount: 96, iterations: 500, seed: 17 });
@@ -63,4 +63,24 @@ test("research scheduler accepts only hourly UTC boundaries", async () => {
   assert.equal(isHourlyBoundary(Date.parse("2026-12-23T16:00:00Z")), true);
   assert.equal(isHourlyBoundary(Date.parse("2026-12-23T16:01:00Z")), false);
   assert.equal(isHourlyBoundary("not-a-time"), false);
+});
+
+
+test("provenance and temporal filters reject stale, future and unauthorised memories", () => {
+  const result = runMemoryRetrievalExperiment({ queries: 128, seed: 71 });
+  assert.equal(result.verified, true);
+  assert.equal(result.evidence.guarded_accuracy, 1);
+  assert.equal(result.evidence.guarded_temporal_violations, 0);
+  assert.equal(result.evidence.guarded_access_violations, 0);
+  assert.equal(result.evidence.guarded_missing_provenance, 0);
+  assert.ok(result.evidence.baseline_temporal_violations + result.evidence.baseline_access_violations > 0);
+  assert.ok(result.evidence.guarded_accuracy > result.evidence.baseline_accuracy);
+});
+
+test("memory retrieval experiment is deterministic and bounded", () => {
+  const a = runMemoryRetrievalExperiment({ queries: 64, seed: 71 });
+  const b = runMemoryRetrievalExperiment({ queries: 64, seed: 71 });
+  assert.deepEqual(a.evidence, b.evidence);
+  assert.equal(a.parameters.total_records, 256);
+  assert.equal(runMemoryRetrievalExperiment({ queries: 9999 }).parameters.query_count, 512);
 });

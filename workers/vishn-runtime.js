@@ -3,6 +3,7 @@ import {
   runRepresentationExperiment,
   runTemporalPredictionExperiment,
   runCausalInterventionExperiment,
+  runMemoryRetrievalExperiment,
   deriveCycleSeeds
 } from "../engine/substrate-experiments.js";
 import { buildResearchGapReport } from "../engine/research-planner.js";
@@ -16,7 +17,7 @@ import { isHourlyBoundary } from "../engine/schedule-policy.js";
  * It is not a teacher pool, a trained language model, or a general-purpose AI model.
  */
 const CYCLE_MS = 60 * 60 * 1000;
-const EXPERIMENT_VERSION = "substrate-exp-003";
+const EXPERIMENT_VERSION = "substrate-exp-004";
 const CORS_HEADERS = {
   "access-control-allow-origin": "https://vishn.pages.dev",
   "access-control-allow-methods": "GET, OPTIONS",
@@ -127,7 +128,8 @@ export class VishnKernel extends DurableObject {
     const results = [
       runRepresentationExperiment({ nodeCount: 256, iterations: 768, seed: seeds.representation }),
       runTemporalPredictionExperiment({ length: 4800, seed: seeds.temporal }),
-      runCausalInterventionExperiment({ samples: 12000, seed: seeds.causal })
+      runCausalInterventionExperiment({ samples: 12000, seed: seeds.causal }),
+      runMemoryRetrievalExperiment({ queries: 128, seed: seeds.memory })
     ];
     const verified = results.filter(result => result.verified), sql = this.ctx.storage.sql;
     for (const result of results) {
@@ -173,7 +175,7 @@ export class VishnKernel extends DurableObject {
       research_gaps: await this.researchGapReport(),
       model_dependency: "none",
       literature_research: getAutonomousResearchSummary(sql),
-      capability_boundary: "This substrate executes three registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
+      capability_boundary: "This substrate executes four registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
     };
   }
 
