@@ -3,7 +3,7 @@
  * This adapter does not download, read, or synthesise paper contents.
  */
 const clean=(v,max=500)=>String(v??"").replace(/\s+/g," ").trim().slice(0,max);
-function stripMarkup(v){return clean(String(v??"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'"),3000)}
+function stripMarkup(v){return clean(String(v??"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+([.,;:!?])/g,"$1"),3000)}
 function formatDateParts(parts){
  if(!Array.isArray(parts)||!Array.isArray(parts[0]))return null;
  const [y,m=1,d=1]=parts[0].map(Number);
