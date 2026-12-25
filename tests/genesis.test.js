@@ -24,7 +24,7 @@ test("nature requires approval and verification for consequential transitions", 
     ...base, approval: { approved: true, approval_id: "approval-1", approved_by: "owner", expires_at: "2099-01-01T00:00:00.000Z" }
   }}).rule, "postcondition_required");
   assert.equal(evaluateNatureTransition({ current, proposed: {
-    ...base, approval: { approved: true, approval_id: "approval-1" }, verification_plan: "Check authoritative ledger"
+    ...base, approval: { approved: true, approval_id: "approval-1", approved_by: "owner", expires_at: "2099-01-01T00:00:00.000Z" }, verification_plan: "Check authoritative ledger"
   }}).decision, "admissible");
 });
 
