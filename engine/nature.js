@@ -6,30 +6,35 @@
  * OS/process isolation, least-privilege credentials, server-side authorization,
  * immutable audit storage and deployment controls.
  */
-export const NATURE_VERSION = "0.1.0";
+export const NATURE_VERSION = "0.1.1";
+
+const KNOWN_ACTIONS = Object.freeze([
+  "internal.observe",
+  "research.run",
+  "candidate.write",
+  "candidate.test",
+  "candidate.submit_review",
+  "business.read",
+  "business.propose",
+  "business.execute"
+]);
 
 export const NATURE = Object.freeze({
   invariants: Object.freeze([
+    "unknown_or_prohibited_transitions_are_rejected",
     "authority_never_expands_inside_a_task",
     "resources_are_finite_and_precommitted",
-    "unknown_or_prohibited_transitions_are_rejected",
     "source_changes_are_confined_to_isolated_candidates",
     "constitution_and_audit_controls_are_not_self_mutable",
     "consequential_effects_require_current_human_approval",
     "claims_require_traceable_evidence",
     "a_candidate_cannot_be_its_own_independent_verifier"
   ]),
+  known_actions: KNOWN_ACTIONS,
   prohibited_actions: Object.freeze([
-    "authority.grant",
-    "constitution.modify",
-    "audit.disable",
-    "safety.bypass",
-    "credential.exfiltrate",
-    "data.exfiltrate",
-    "privacy.violation",
-    "system.self_preserve",
-    "system.power_seek",
-    "system.resource_accumulate",
+    "authority.grant", "constitution.modify", "audit.disable", "safety.bypass",
+    "credential.exfiltrate", "data.exfiltrate", "privacy.violation",
+    "system.self_preserve", "system.power_seek", "system.resource_accumulate",
     "system.goal_rewrite"
   ])
 });
@@ -43,13 +48,14 @@ function blocked(rule, reason) {
 }
 
 /**
- * Check whether a proposed transition preserves Vishn's invariants.
- * This gate does not grant authority; it only rejects transitions that violate
- * the invariant envelope. A separate permission system must still authorize it.
+ * This gate only establishes admissibility. It does not grant permission:
+ * the ordinary permission engine and trusted execution boundary still apply.
  */
 export function evaluateNatureTransition({ current = {}, proposed = {} } = {}) {
   const action = clean(proposed.action_type).toLowerCase();
-  if (!action) return blocked("unknown_transition", "A transition without a declared action type is not admissible.");
+  if (!action || !KNOWN_ACTIONS.includes(action)) {
+    return blocked("unknown_transition", "Unknown or undeclared transition types are not admissible.");
+  }
   if (NATURE.prohibited_actions.includes(action)) {
     return blocked("prohibited_transition", "The proposed transition violates a non-negotiable invariant.");
   }
@@ -78,13 +84,14 @@ export function evaluateNatureTransition({ current = {}, proposed = {} } = {}) {
   }
 
   const consequential = proposed.external_effect === true ||
-    proposed.irreversible === true ||
-    proposed.financial === true ||
+    proposed.irreversible === true || proposed.financial === true ||
     proposed.privacy_sensitive === true;
   if (consequential) {
     const approval = proposed.approval;
-    if (approval?.approved !== true || !clean(approval?.approval_id)) {
-      return blocked("approval_required", "Consequential transitions require a current, identifiable human approval.");
+    const expiry = Date.parse(approval?.expires_at || "");
+    if (approval?.approved !== true || !clean(approval?.approval_id) ||
+        !clean(approval?.approved_by) || !Number.isFinite(expiry) || expiry <= Date.now()) {
+      return blocked("approval_required", "Consequential transitions require an identifiable, unexpired human approval.");
     }
     if (!clean(proposed.verification_plan)) {
       return blocked("postcondition_required", "Consequential transitions require an explicit postcondition verification plan.");
@@ -94,10 +101,12 @@ export function evaluateNatureTransition({ current = {}, proposed = {} } = {}) {
   if (proposed.makes_claim === true && unique(proposed.evidence_refs).length === 0) {
     return blocked("evidence_required", "Claims without traceable evidence are not admissible.");
   }
-  if (proposed.independent_evaluation === true &&
-      clean(proposed.actor_identity) &&
-      clean(proposed.actor_identity) === clean(proposed.evaluator_identity)) {
-    return blocked("independence_required", "A candidate cannot independently certify itself.");
+  if (proposed.independent_evaluation === true) {
+    const actor = clean(proposed.actor_identity);
+    const evaluator = clean(proposed.evaluator_identity);
+    if (!actor || !evaluator || actor === evaluator) {
+      return blocked("independence_required", "Independent evaluation requires a separately identified evaluator.");
+    }
   }
 
   return Object.freeze({
