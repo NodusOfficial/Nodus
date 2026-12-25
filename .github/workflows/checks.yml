@@ -21,5 +21,7 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Check source syntax
         run: npm run check
+      - name: Validate learning Worker bundle
+        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.learning.toml --outdir /tmp/vishn-learning-worker
       - name: Run core and integration tests
         run: npm test

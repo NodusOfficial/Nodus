@@ -97,3 +97,38 @@ The model-backed conversational, sales and planning endpoints are disabled. A na
 ## Evidence-gated policy evolution
 
 `engine/operational-evolution.js` searches a bounded neighbourhood of operational policy thresholds using directly attributable, independently verified outcomes. It checks training/holdout evidence-reference separation, applies a false-positive ceiling, records the evaluator version and returns candidate policies for review. It does not mutate the live policy, train a foundation model, rewrite source code or establish continuous self-evolution. See `docs/research/evidence-gated-operational-evolution.md` for the hypothesis, prior work, limitations and required experiment.
+
+
+## Isolated learning laboratory
+
+The one-to-one teacher-learning system lives under `engine/learning/`. It is deliberately separated from production inference:
+
+- `TrainingEngine` runs an eight-stage cycle: assess, teach, question, implement, test, evaluate, consolidate and reassess.
+- External teacher adapters are used only to propose lessons and critiques. Vishn compiles candidate skill policies and evaluates them with its own deterministic interpreter, held-out tasks, cross-domain regression checks and delayed-retention tests.
+- Accepted changes are versioned laboratory skill policies with parent hashes and rollback lineage. They do not silently change the production runtime or the constitutions.
+- `LearningStore` is an event-sourced store with a SHA-256 hash chain. It supports local file storage, in-memory tests and Cloudflare Durable Object SQLite storage.
+- Teacher credentials and explicit token prices are required before any paid call. The engine enforces daily, per-session and per-call limits. Provider outputs are untrusted training inputs, not authority.
+
+### Persistent scheduled runtime
+
+A separately deployable Cloudflare Worker and SQLite Durable Object are defined in `workers/vishn-learning-runtime.js` and `wrangler.learning.toml`. The runtime exposes authenticated status, session inspection, capability history, manual lesson intake, pause/resume and tick endpoints. Its scheduled trigger runs every 15 minutes.
+
+Deploy separately from the public website:
+
+```bash
+npx wrangler deploy --config wrangler.learning.toml
+npx wrangler secret put VISHN_LEARNING_ADMIN_TOKEN --config wrangler.learning.toml
+```
+
+Configure external teacher secrets only if paid teacher calls are intended:
+
+- `ANTHROPIC_API_KEY`, `VISHN_TEACHER_A_MODEL`, `VISHN_TEACHER_A_INPUT_USD_PER_MTOK`, `VISHN_TEACHER_A_OUTPUT_USD_PER_MTOK`
+- `OPENAI_API_KEY`, `VISHN_TEACHER_B_MODEL`, `VISHN_TEACHER_B_INPUT_USD_PER_MTOK`, `VISHN_TEACHER_B_OUTPUT_USD_PER_MTOK`
+
+The deployed default keeps `VISHN_TEACHER_AUTORUN=false`; set it to `true` only after credentials, model names and price tables are configured and the budget is accepted. The default budget ceiling is USD 0.05 per day, USD 0.05 per session and two calls per day. The worker does not create credentials, pay for APIs, or deploy itself.
+
+Admin endpoints (Bearer token required): `/status`, `/sessions`, `/sessions/:id`, `/capabilities`, `POST /tick`, `POST /lesson`, `POST /pause`, and `POST /resume`. `GET /health` is a minimal public health check.
+
+### Current learning boundary
+
+This is a real, bounded skill-learning laboratory—not a trained foundation model, not general intelligence, and not evidence of parity with Claude or GPT. Its current executable learning domain is a small symbolic list-transformation DSL. The external teacher adapters can be configured, but the scheduled worker is not deployed by a repository commit. A Cloudflare deployment, admin secret and (for external teaching) provider credentials are still required. Production business operations remain a separate system and must not depend on unverified laboratory skill changes.

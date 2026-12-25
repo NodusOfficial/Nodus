@@ -24,3 +24,27 @@ export { createReceivablesAgentRegistry, runReceivablesMicroWorkflow } from "../
 export { evolveOperationalPolicy } from "../engine/operational-evolution.js";
 
 export { createDecisionValidityEnvelope, validateDecisionValidityEnvelope } from "../engine/decision-validity-envelope.js";
+
+// The learning laboratory is an isolated training surface. Its external teacher
+// adapters are never imported by the production inference path.
+export {
+  TrainingEngine,
+  TRAINING_CYCLE_STAGES,
+  MANUAL_TEACHER_ID,
+  DEFAULT_BUDGET,
+  DEFAULT_EVALUATION,
+  wilsonInterval,
+  LearningStore,
+  MemoryBackend,
+  FileBackend,
+  DurableObjectSqlBackend,
+  hashEventBody,
+  TeacherProvider,
+  DEFAULT_TEACHER_PROFILES,
+  TEACHER_KINDS,
+  validateTeacherBaseUrl,
+  resolveProfileFromEnv,
+  buildSessionInspection,
+  summarizeSessionForList,
+  SESSION_INSPECTION_QUESTIONS
+} from "../engine/learning/index.js";
