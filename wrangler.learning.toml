@@ -1,6 +1,8 @@
 name = "vishn-learning-runtime"
 main = "workers/vishn-learning-runtime.js"
 compatibility_date = "2026-12-25"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
 [[durable_objects.bindings]]
 name = "LEARNING_KERNEL"
 class_name = "VishnLearningKernel"
