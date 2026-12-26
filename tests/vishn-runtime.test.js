@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runRepresentationExperiment, runTemporalPredictionExperiment, runCausalInterventionExperiment, runMemoryRetrievalExperiment } from "../engine/substrate-experiments.js";
+import { runRepresentationExperiment, runTemporalPredictionExperiment, runCausalInterventionExperiment, runMemoryRetrievalExperiment, runVerifiedCausalCorrectionExperiment } from "../engine/substrate-experiments.js";
 import { runCompositionalGeneralizationExperiment } from "../engine/compositional-generalization.js";
 import { RESEARCH_AGENDA } from "../engine/research-planner.js";
 
@@ -95,4 +95,23 @@ test("compositional generalization is part of the executable research agenda", (
   assert.equal(result.metrics.candidate_exact_accuracy, 1);
   assert.equal(result.metrics.lookup_baseline_exact_accuracy, 0);
   assert.ok(RESEARCH_AGENDA.some(item => item.id === "compositional-generalization" && item.experiment === result.experiment && item.executable));
+});
+
+
+test("VISHN-R001 stores only verified corrections and reduces later intervention cost", () => {
+  const result = runVerifiedCausalCorrectionExperiment({ episodes: 300, seed: 20261226 });
+  assert.equal(result.experiment, "VISHN-R001-verified-intervention-self-correction");
+  assert.equal(result.verified, true);
+  assert.equal(result.evidence.verified_correction_recovery_rate, 1);
+  assert.equal(result.evidence.verified_associations_stored, 3);
+  assert.equal(result.evidence.unverified_updates, 0);
+  assert.ok(result.evidence.late_mean_interventions < result.evidence.early_mean_interventions);
+  assert.equal(result.evidence.held_out_generalisation, false);
+});
+
+test("VISHN-R001 is deterministic and bounds the episode budget", () => {
+  const a = runVerifiedCausalCorrectionExperiment({ episodes: 300, seed: 101 });
+  const b = runVerifiedCausalCorrectionExperiment({ episodes: 300, seed: 101 });
+  assert.deepEqual(a.evidence, b.evidence);
+  assert.equal(runVerifiedCausalCorrectionExperiment({ episodes: 99999, seed: 101 }).parameters.episodes, 3000);
 });
