@@ -4,6 +4,7 @@ import {
   runTemporalPredictionExperiment,
   runCausalInterventionExperiment,
   runMemoryRetrievalExperiment,
+  runVerifiedCausalCorrectionExperiment,
   deriveCycleSeeds
 } from "../engine/substrate-experiments.js";
 import { buildResearchGapReport } from "../engine/research-planner.js";
@@ -18,7 +19,7 @@ import { runCompositionalGeneralizationExperiment } from "../engine/compositiona
  * It is not a teacher pool, a trained language model, or a general-purpose AI model.
  */
 const CYCLE_MS = 60 * 60 * 1000;
-const EXPERIMENT_VERSION = "substrate-exp-005";
+const EXPERIMENT_VERSION = "substrate-exp-006";
 const CORS_HEADERS = {
   "access-control-allow-origin": "https://vishn.pages.dev",
   "access-control-allow-methods": "GET, OPTIONS",
@@ -132,7 +133,8 @@ export class VishnKernel extends DurableObject {
       runTemporalPredictionExperiment({ length: 4800, seed: seeds.temporal }),
       runCausalInterventionExperiment({ samples: 12000, seed: seeds.causal }),
       runMemoryRetrievalExperiment({ queries: 128, seed: seeds.memory }),
-      runCompositionalGeneralizationExperiment({ seed: compositionSeed, examplesPerPrimitive: 16, testCases: 500 })
+      runCompositionalGeneralizationExperiment({ seed: compositionSeed, examplesPerPrimitive: 16, testCases: 500 }),
+      runVerifiedCausalCorrectionExperiment({ episodes: 300, seed: (seeds.causal ^ 0x85ebca6b) >>> 0 })
     ];
     const verified = results.filter(result => result.verified), sql = this.ctx.storage.sql;
     for (const result of results) {
@@ -146,7 +148,7 @@ export class VishnKernel extends DurableObject {
     const completedAt = new Date().toISOString();
     const summary = {
       trigger, cycle_number: cycleNumber, experiment_version: EXPERIMENT_VERSION,
-      seed_schedule: { ...seeds, composition: compositionSeed }, experiments: results, literature_research: literatureResearch,
+      seed_schedule: { ...seeds, composition: compositionSeed, verified_correction: (seeds.causal ^ 0x85ebca6b) >>> 0 }, experiments: results, literature_research: literatureResearch,
       verified_count: verified.length, research_gaps: gapReport,
       production_code_changed: false, constitution_changed: false, next_cycle_ms: CYCLE_MS,
       interpretation: "Repeated seeded synthetic experiments provide robustness observations only. They are not literature research, independent replication, customer evidence, or proof of general intelligence."
@@ -178,7 +180,7 @@ export class VishnKernel extends DurableObject {
       research_gaps: await this.researchGapReport(),
       model_dependency: "none",
       literature_research: getAutonomousResearchSummary(sql),
-      capability_boundary: "This substrate executes five registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
+      capability_boundary: "This substrate executes six registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
     };
   }
 
