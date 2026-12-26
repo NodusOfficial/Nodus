@@ -8,6 +8,18 @@ import {
 
 const asId = value => String(value ?? "").trim();
 
+export function hasResolvedSourceEvidence({ evidence, invoices = [], payments = [] } = {}) {
+  if (!Array.isArray(evidence) || evidence.length === 0) return false;
+  const invoiceIds = new Set(invoices.map(row => asId(row.id)));
+  const paymentIds = new Set(payments.map(row => asId(row.id)));
+  return evidence.every(ref => {
+    if (!ref || !asId(ref.record_id)) return false;
+    if (ref.record_type === "invoice") return invoiceIds.has(asId(ref.record_id));
+    if (ref.record_type === "payment") return paymentIds.has(asId(ref.record_id));
+    return false;
+  });
+}
+
 export function createReceivablesAgentRegistry({ createInternalTask } = {}) {
   const registry = new AgentRegistry();
 
@@ -116,14 +128,8 @@ export async function runReceivablesMicroWorkflow({
       saveOperation,
       verify: async ({ operation, result }) => {
         if (operation.id === inspectId) {
-          const invoiceIds = new Set(invoices.map(row => asId(row.id)));
-          const paymentIds = new Set(payments.map(row => asId(row.id)));
           const valid = !!result?.report && result.report.findings.every(finding =>
-            finding.evidence.every(ref =>
-              ref.record_type === "invoice" ? invoiceIds.has(asId(ref.record_id))
-                : ref.record_type === "payment" ? paymentIds.has(asId(ref.record_id))
-                : true
-            )
+            hasResolvedSourceEvidence({ evidence: finding.evidence, invoices, payments })
           );
           return { verified: valid, evidence: valid ? [{ check: "source_record_resolution", invoiceCount: invoiceIds.size, paymentCount: paymentIds.size }] : [] };
         }
@@ -186,15 +192,9 @@ export async function runReceivablesMicroWorkflow({
     saveOperation,
     verify: async ({ operation, result }) => {
       if (operation.id === inspectId) {
-        const invoiceIds = new Set(invoices.map(row => asId(row.id)));
-        const paymentIds = new Set(payments.map(row => asId(row.id)));
-        const valid = !!result?.report && result.report.findings.every(finding =>
-          finding.evidence.every(ref =>
-            ref.record_type === "invoice" ? invoiceIds.has(asId(ref.record_id))
-              : ref.record_type === "payment" ? paymentIds.has(asId(ref.record_id))
-              : true
-          )
-        );
+          const valid = !!result?.report && result.report.findings.every(finding =>
+            hasResolvedSourceEvidence({ evidence: finding.evidence, invoices, payments })
+          );
         return { verified: valid, evidence: valid ? [{ check: "source_record_resolution", invoiceCount: invoiceIds.size, paymentCount: paymentIds.size }] : [] };
       }
       const valid = Array.isArray(result?.tasks) && result.tasks.every(task =>
