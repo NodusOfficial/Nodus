@@ -94,6 +94,8 @@ export async function runReceivablesMicroWorkflow({
   saveOperation
 } = {}) {
   if (!asId(workspaceId)) throw new Error("workspaceId is required");
+  const invoiceIds = new Set(invoices.map(row => asId(row?.id)).filter(Boolean));
+  const paymentIds = new Set(payments.map(row => asId(row?.id)).filter(Boolean));
   const registry = createReceivablesAgentRegistry({ createInternalTask });
   const inspectId = "inspect-receivables";
   const prepareId = "prepare-collection-worklist";
