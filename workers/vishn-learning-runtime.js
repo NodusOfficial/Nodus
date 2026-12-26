@@ -61,20 +61,8 @@ export class VishnLearningKernel extends DurableObject {
 
   async scheduledTick() {
     await this.ready;
-    const enabled = String(this.env.VISHN_TEACHER_AUTORUN || "").toLowerCase() === "true";
-    if (enabled) {
-      return this.engine.tickScheduler();
-    }
-    const retention = await this.engine.runDueRetentions();
-    return {
-      ran: true,
-      external_training_enabled: false,
-      external_session_started: false,
-      retention_processed: retention.processed,
-      reason: "TEACHER_AUTORUN_DISABLED",
-      teacher_status: this.engine.getStatus().external_teacher_blockers,
-      at: new Date().toISOString()
-    };
+    const allowExternalTraining = String(this.env.VISHN_TEACHER_AUTORUN || "").toLowerCase() === "true";
+    return this.engine.tickScheduler({ allowExternalTraining });
   }
 
   async fetch(request) {
