@@ -1,0 +1,62 @@
+{
+  "invoice": {
+    "id": "INV-FRT-1001",
+    "number": "FRT-1001",
+    "currency": "USD",
+    "total_minor": 100000
+  },
+  "remittance": {
+    "id": "REM-2026-041",
+    "invoice_id": "INV-FRT-1001",
+    "currency": "USD",
+    "paid_minor": 80000
+  },
+  "ledger_entries": [
+    {
+      "id": "PAY-9001",
+      "invoice_id": "INV-FRT-1001",
+      "kind": "payment",
+      "currency": "USD",
+      "status": "posted",
+      "amount_minor": 80000,
+      "source_ref": "bank-statement:line-9001"
+    },
+    {
+      "id": "CN-0042",
+      "invoice_id": "INV-FRT-1001",
+      "kind": "credit",
+      "currency": "USD",
+      "status": "posted",
+      "amount_minor": 20000,
+      "source_ref": "credit-note:CN-0042"
+    }
+  ],
+  "deductions": [
+    {
+      "id": "DED-001",
+      "code": "accessorial_dispute",
+      "amount_minor": 20000,
+      "status": "accepted",
+      "credit_entry_id": "CN-0042",
+      "decision_ref": "review:CASE-001",
+      "decision_reason": "Accepted after matching the approved rate confirmation and delivery evidence.",
+      "evidence": [
+        {
+          "id": "E-001",
+          "source_type": "rate_confirmation",
+          "source_ref": "docs/rate-confirmation-1001.pdf#page=1",
+          "observed_at": "2026-12-01T09:00:00Z",
+          "polarity": "supporting"
+        },
+        {
+          "id": "E-002",
+          "source_type": "proof_of_delivery",
+          "source_ref": "docs/pod-1001.pdf#page=1",
+          "observed_at": "2026-12-01T10:00:00Z",
+          "polarity": "supporting"
+        }
+      ]
+    }
+  ],
+  "now": "2026-12-26T05:00:00.000Z"
+}\n
