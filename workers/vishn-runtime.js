@@ -122,6 +122,28 @@ export class VishnKernel extends DurableObject {
 
   async runCycle(trigger = "scheduled") {
     await this.ready;
+    const sql = this.ctx.storage.sql;
+    const lockKey = "active_research_cycle";
+    const now = Date.now();
+    const current = sql.exec("SELECT value FROM runtime_meta WHERE key = ?", lockKey).toArray()[0]?.value;
+    const lockTime = current ? Date.parse(current) : NaN;
+    // Durable Objects may receive overlapping cron/manual invocations. Claim the
+    // lock synchronously before the first network await; stale locks expire after
+    // 30 minutes. A prior invocation can only release the lock it actually owns.
+    if (Number.isFinite(lockTime) && now - lockTime < 30 * 60 * 1000) {
+      return { status: "already_running", active_since: current, cycle_started: false };
+    }
+    const lockValue = new Date(now).toISOString();
+    sql.exec("INSERT OR REPLACE INTO runtime_meta (key, value) VALUES (?, ?)", lockKey, lockValue);
+    try {
+      return await this.executeCycle(trigger);
+    } finally {
+      sql.exec("DELETE FROM runtime_meta WHERE key = ? AND value = ?", lockKey, lockValue);
+    }
+  }
+
+  async executeCycle(trigger = "scheduled") {
+    await this.ready;
     const startedAt = new Date().toISOString(), cycleId = crypto.randomUUID();
     const cycleNumber = await this.nextCycleNumber();
     const seeds = deriveCycleSeeds(cycleNumber);
