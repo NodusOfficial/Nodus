@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { runRepresentationExperiment, runTemporalPredictionExperiment, runCausalInterventionExperiment, runMemoryRetrievalExperiment } from "../engine/substrate-experiments.js";
+import { runCompositionalGeneralizationExperiment } from "../engine/compositional-generalization.js";
+import { RESEARCH_AGENDA } from "../engine/research-planner.js";
 
 test("representation experiment preserves results and reduces relation lookup operations", () => {
   const result = runRepresentationExperiment({ nodeCount: 96, iterations: 500, seed: 17 });
@@ -83,4 +85,14 @@ test("memory retrieval experiment is deterministic and bounded", () => {
   assert.deepEqual(a.evidence, b.evidence);
   assert.equal(a.parameters.total_records, 256);
   assert.equal(runMemoryRetrievalExperiment({ queries: 9999 }).parameters.query_count, 512);
+});
+
+
+test("compositional generalization is part of the executable research agenda", () => {
+  const result = runCompositionalGeneralizationExperiment({ seed: 19001, examplesPerPrimitive: 16, testCases: 500 });
+  assert.equal(result.verified, true);
+  assert.equal(result.metrics.inferred_primitive_count, 8);
+  assert.equal(result.metrics.candidate_exact_accuracy, 1);
+  assert.equal(result.metrics.lookup_baseline_exact_accuracy, 0);
+  assert.ok(RESEARCH_AGENDA.some(item => item.id === "compositional-generalization" && item.experiment === result.experiment && item.executable));
 });
