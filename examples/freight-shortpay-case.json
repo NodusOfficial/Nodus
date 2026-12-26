@@ -46,17 +46,25 @@
           "source_type": "rate_confirmation",
           "source_ref": "docs/rate-confirmation-1001.pdf#page=1",
           "observed_at": "2026-12-01T09:00:00Z",
-          "polarity": "supporting"
+          "polarity": "supporting",
+          "verification_status": "verified",
+          "verification_ref": "source-adapter-receipt:synthetic-fixture",
+          "verified_by": "synthetic-fixture-verifier",
+          "verified_at": "2026-12-01T10:02:00Z"
         },
         {
           "id": "E-002",
           "source_type": "proof_of_delivery",
           "source_ref": "docs/pod-1001.pdf#page=1",
           "observed_at": "2026-12-01T10:00:00Z",
-          "polarity": "supporting"
+          "polarity": "supporting",
+          "verification_status": "verified",
+          "verification_ref": "source-adapter-receipt:synthetic-fixture",
+          "verified_by": "synthetic-fixture-verifier",
+          "verified_at": "2026-12-01T10:02:00Z"
         }
       ]
     }
   ],
   "now": "2026-12-26T05:00:00.000Z"
-}\n
+}
