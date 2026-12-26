@@ -49,3 +49,10 @@ No network, database, scheduler, or business connector is silently assumed. An a
 - No candidate is automatically promoted.
 - No scheduler or production persistence adapter is created by this module.
 - No claim of frontier-model-level general capability is made.
+
+
+## Registered research: VISHN-R001
+
+The hourly research runtime now includes the bounded VISHN-R001 verified-intervention correction experiment. It compares a fixed one-shot policy, a random one-shot policy and a controller that stores a symptom-to-intervention association only after a passing postcondition receipt. The experiment has a separate deterministic seed stream and is persisted with the other cycle results.
+
+The current generator is stationary, noiseless and limited to three symptoms and three interventions. A passing run establishes only that the implementation satisfies its synthetic protocol. It does not establish general causal reasoning, open-world learning, safe self-modification or real-world operational performance. Promotion of production code, permissions or policy remains disabled.

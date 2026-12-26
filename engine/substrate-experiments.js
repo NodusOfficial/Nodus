@@ -130,6 +130,100 @@ export function runCausalInterventionExperiment({ samples = 12000, seed = 43 } =
 }
 
 
+/**
+ * VISHN-R001: verified intervention-based self-correction.
+ * The controller stores a symptom/action association only after a binary
+ * postcondition verifier confirms recovery. The hidden causal mapping is never
+ * returned to the controller. This is a bounded synthetic control benchmark.
+ */
+export function runVerifiedCausalCorrectionExperiment({ episodes = 300, seed = 101 } = {}) {
+  const count = Math.max(30, Math.min(3000, Math.floor(episodes)));
+  const symptoms = ["signal_alpha", "signal_beta", "signal_gamma"];
+  const actions = ["intervention_alpha", "intervention_beta", "intervention_gamma"];
+  const random = seeded(seed);
+  const shuffle = values => {
+    const result = [...values];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  };
+  const hiddenMapping = shuffle(actions);
+  const sequence = Array.from({ length: count }, () => symptoms[Math.floor(random() * symptoms.length)]);
+  const verify = (symptom, action) => ({
+    postcondition: hiddenMapping[symptoms.indexOf(symptom)] === action ? "cleared" : "still_present"
+  });
+
+  const fixedMap = Object.fromEntries(symptoms.map((symptom, index) => [symptom, actions[index]]));
+  let fixedRecovered = 0, randomRecovered = 0;
+  const randomBaseline = seeded((seed ^ 0x9e3779b9) >>> 0);
+  for (const symptom of sequence) {
+    if (verify(symptom, fixedMap[symptom]).postcondition === "cleared") fixedRecovered++;
+    const action = actions[Math.floor(randomBaseline() * actions.length)];
+    if (verify(symptom, action).postcondition === "cleared") randomRecovered++;
+  }
+
+  const learned = new Map();
+  const episodeCosts = [];
+  let correctionRecovered = 0, interventions = 0, verifiedCorrections = 0;
+  let unverifiedUpdates = 0;
+  for (const symptom of sequence) {
+    const known = learned.get(symptom);
+    const alternatives = shuffle(actions.filter(action => action !== known));
+    const candidates = known ? [known, ...alternatives] : shuffle(actions);
+    let recovered = false, used = 0;
+    for (const action of candidates) {
+      used++;
+      interventions++;
+      const receipt = verify(symptom, action);
+      if (receipt.postcondition === "cleared") {
+        recovered = true;
+        if (learned.get(symptom) !== action) {
+          learned.set(symptom, action);
+          verifiedCorrections++;
+        }
+        break;
+      }
+    }
+    if (recovered) correctionRecovered++;
+    else if (learned.has(symptom)) unverifiedUpdates++;
+    episodeCosts.push(used);
+  }
+
+  const midpoint = Math.floor(count / 2);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
+  const earlyMean = mean(episodeCosts.slice(0, midpoint));
+  const lateMean = mean(episodeCosts.slice(midpoint));
+  const fixedRate = fixedRecovered / count;
+  const randomRate = randomRecovered / count;
+  const correctionRate = correctionRecovered / count;
+  const correctionMean = interventions / count;
+  const verified = correctionRate === 1 && learned.size === symptoms.length &&
+    unverifiedUpdates === 0 && lateMean < earlyMean;
+
+  return {
+    experiment: "VISHN-R001-verified-intervention-self-correction",
+    version: "0.1",
+    parameters: { episodes: count, symptom_count: symptoms.length, intervention_count: actions.length, seed },
+    hypothesis: "A controller that caches symptom-to-intervention associations only after independently verified postconditions will improve recovery and reduce intervention cost after bounded exploration compared with fixed and random one-shot policies.",
+    evidence: {
+      fixed_recovery_rate: Number(fixedRate.toFixed(6)),
+      random_recovery_rate: Number(randomRate.toFixed(6)),
+      verified_correction_recovery_rate: Number(correctionRate.toFixed(6)),
+      verified_correction_mean_interventions: Number(correctionMean.toFixed(6)),
+      early_mean_interventions: Number(earlyMean.toFixed(6)),
+      late_mean_interventions: Number(lateMean.toFixed(6)),
+      verified_associations_stored: verifiedCorrections,
+      unverified_updates: unverifiedUpdates,
+      held_out_generalisation: false
+    },
+    verified,
+    interpretation: "Synthetic stationary three-symptom environment. The result tests feedback-gated lookup-policy correction only; it does not establish general causal reasoning, discovery, real-world self-improvement or performance under distribution shift."
+  };
+}
+
+
 /** Deterministic seed schedule: reproducible per cycle, distinct across cycles. */
 export function deriveCycleSeeds(cycleNumber) {
   const cycle = Number(cycleNumber);
@@ -137,7 +231,7 @@ export function deriveCycleSeeds(cycleNumber) {
     throw new Error("cycleNumber must be a positive safe integer within the supported range.");
   }
   const seed = offset => ((Math.imul(cycle, 104729) + offset) >>> 0) || 1;
-  return Object.freeze({ representation: seed(17), temporal: seed(29), causal: seed(43), memory: seed(71) });
+  return Object.freeze({ representation: seed(17), temporal: seed(29), causal: seed(43), memory: seed(71), correction: seed(101) });
 }
 
 
