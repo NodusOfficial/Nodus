@@ -178,7 +178,7 @@ export class VishnKernel extends DurableObject {
       research_gaps: await this.researchGapReport(),
       model_dependency: "none",
       literature_research: getAutonomousResearchSummary(sql),
-      capability_boundary: "This substrate executes four registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
+      capability_boundary: "This substrate executes five registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
     };
   }
 
