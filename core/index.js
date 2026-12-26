@@ -52,3 +52,5 @@ export {
 } from "../engine/learning/index.js";
 
 export { normalizeCrossrefWork, createCrossrefSearch, persistAutonomousResearchRecord, readAutonomousResearchSources, getAutonomousResearchSummary } from "../engine/literature-retrieval.js";
+
+export { evaluateFreightInvoiceDispute } from "../engine/freight-invoice-dispute.js";
