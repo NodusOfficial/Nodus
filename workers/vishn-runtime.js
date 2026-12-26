@@ -10,6 +10,7 @@ import { buildResearchGapReport } from "../engine/research-planner.js";
 import { runAutonomousResearchCycle } from "../engine/autonomous-research.js";
 import { createCrossrefSearch, persistAutonomousResearchRecord, readAutonomousResearchSources, getAutonomousResearchSummary } from "../engine/literature-retrieval.js";
 import { isHourlyBoundary } from "../engine/schedule-policy.js";
+import { runAutonomousCycle } from "../engine/autonomous-kernel.js";
 
 /**
  * Vishn persistent research substrate.
@@ -122,6 +123,28 @@ export class VishnKernel extends DurableObject {
 
   async runCycle(trigger = "scheduled") {
     await this.ready;
+    const sql = this.ctx.storage.sql;
+    const lockKey = "active_research_cycle";
+    const now = Date.now();
+    const current = sql.exec("SELECT value FROM runtime_meta WHERE key = ?", lockKey).toArray()[0]?.value;
+    const lockTime = current ? Date.parse(current) : NaN;
+    // Durable Objects may receive overlapping cron/manual invocations. Claim the
+    // lock synchronously before the first network await; stale locks expire after
+    // 30 minutes. A prior invocation can only release the lock it actually owns.
+    if (Number.isFinite(lockTime) && now - lockTime < 30 * 60 * 1000) {
+      return { status: "already_running", active_since: current, cycle_started: false };
+    }
+    const lockValue = new Date(now).toISOString();
+    sql.exec("INSERT OR REPLACE INTO runtime_meta (key, value) VALUES (?, ?)", lockKey, lockValue);
+    try {
+      return await this.executeCycle(trigger);
+    } finally {
+      sql.exec("DELETE FROM runtime_meta WHERE key = ? AND value = ?", lockKey, lockValue);
+    }
+  }
+
+  async executeCycle(trigger = "scheduled") {
+    await this.ready;
     const startedAt = new Date().toISOString(), cycleId = crypto.randomUUID();
     const cycleNumber = await this.nextCycleNumber();
     const seeds = deriveCycleSeeds(cycleNumber);
@@ -140,10 +163,48 @@ export class VishnKernel extends DurableObject {
     }
     const literatureResearch = await this.runLiteratureCycle(cycleNumber, startedAt);
     const gapReport = await this.researchGapReport();
+    const autonomy = await runAutonomousCycle({ cycle_id: cycleId, now: startedAt }, {
+      stateStore: {
+        load: async () => {
+          const value = sql.exec("SELECT value FROM runtime_meta WHERE key = 'autonomy_state'").toArray()[0]?.value;
+          if (!value) return null;
+          try { return JSON.parse(value); } catch { return null; }
+        },
+        save: async state => {
+          sql.exec("INSERT OR REPLACE INTO runtime_meta (key, value) VALUES ('autonomy_state', ?)", JSON.stringify(state));
+        }
+      },
+      observe: async () => {
+        const sourceSummary = getAutonomousResearchSummary(sql);
+        const capabilities = [
+          { id: "registered_experiment_execution", label: "Execute four bounded, registered computational experiments", mode: "implemented", evidence: "engine/substrate-experiments.js" },
+          { id: "persistent_research_archive", label: "Persist experiment results and cycle history", mode: "implemented", evidence: "workers/vishn-runtime.js#research_results" },
+          { id: "provenance_filtered_memory_benchmark", label: "Evaluate temporal, access and provenance filters on synthetic memory fixtures", mode: "implemented", evidence: "engine/substrate-experiments.js#runMemoryRetrievalExperiment" },
+          { id: "literature_metadata_retrieval", label: "Retrieve and persist Crossref bibliographic metadata", mode: sourceSummary.sources_retrieved > 0 ? "partial" : "degraded", evidence: "engine/literature-retrieval.js", detail: "Metadata retrieval only; source relevance and paper claims are not independently verified." },
+          { id: "full_text_claim_verification", label: "Read primary research and verify claims against full text", mode: "not_implemented", evidence: null },
+          { id: "general_reasoning", label: "General-purpose reasoning across open-ended tasks", mode: "not_implemented", evidence: null },
+          { id: "autonomous_code_synthesis", label: "Generate, sandbox, test and safely promote novel runtime code", mode: "not_implemented", evidence: null },
+          { id: "external_benchmarking", label: "Compare against independently administered frontier-system benchmarks", mode: "not_implemented", evidence: null }
+        ];
+        const total = Number(sql.exec("SELECT COUNT(*) AS count FROM research_results").one().count);
+        const verifiedTotal = Number(sql.exec("SELECT COUNT(*) AS count FROM research_results WHERE verified = 1").one().count);
+        return {
+          capabilities,
+          health: [
+            { component: "durable_research_storage", status: "healthy", evidence: "runtime_meta and research_results tables are readable" },
+            { component: "registered_experiment_suite", status: verified.length === results.length ? "healthy" : "degraded", evidence: verified.length + "/" + results.length + " experiments verified in current cycle" },
+            { component: "literature_provider", status: literatureResearch.status === "failed" ? "degraded" : "healthy", evidence: "Crossref retrieval status: " + literatureResearch.status }
+          ],
+          measurements: { persisted_experiment_count: total, persisted_verified_count: verifiedTotal }
+        };
+      },
+      propose: async () => null,
+      evaluate: async () => { throw new Error("No autonomous candidate evaluator is registered."); }
+    });
     const completedAt = new Date().toISOString();
     const summary = {
       trigger, cycle_number: cycleNumber, experiment_version: EXPERIMENT_VERSION,
-      seed_schedule: seeds, experiments: results, literature_research: literatureResearch,
+      seed_schedule: seeds, experiments: results, literature_research: literatureResearch, autonomy,
       verified_count: verified.length, research_gaps: gapReport,
       production_code_changed: false, constitution_changed: false, next_cycle_ms: CYCLE_MS,
       interpretation: "Repeated seeded synthetic experiments provide robustness observations only. They are not literature research, independent replication, customer evidence, or proof of general intelligence."
@@ -175,6 +236,14 @@ export class VishnKernel extends DurableObject {
       research_gaps: await this.researchGapReport(),
       model_dependency: "none",
       literature_research: getAutonomousResearchSummary(sql),
+      autonomy: (() => {
+        const value = meta.autonomy_state;
+        if (!value) return { status: "not_yet_observed", cycle_count: 0, self_model: null };
+        try {
+          const state = JSON.parse(value);
+          return { status: "persisted_operational_self_model", cycle_count: state.cycle_count, last_cycle_at: state.last_cycle_at, self_model: state.self_model, candidate_queue: state.candidate_queue || [] };
+        } catch { return { status: "state_unreadable", cycle_count: 0, self_model: null }; }
+      })(),
       capability_boundary: "This substrate executes four registered synthetic computational experiments and retrieves Crossref bibliographic metadata once per day. Retrieved metadata remains unverified; the runtime does not read full texts, synthesise paper claims, generate arbitrary executable code, or constitute a general-purpose reasoning intelligence."
     };
   }
@@ -203,6 +272,7 @@ export default {
       if (url.pathname === "/research/latest") return json({ experiments: await stub.researchArchive(10) });
       if (url.pathname === "/research/gaps") return json(await stub.researchGapReport());
       if (url.pathname === "/research/literature") return json(await stub.literatureArchive(20));
+      if (url.pathname === "/autonomy") { const state = await stub.status(); return json(state.autonomy); }
       return json({ error: "Not found." }, 404);
     } catch (error) {
       const message = String(error?.message || error);
