@@ -137,7 +137,7 @@ test("approval-gated dependency blocks downstream work without stalling the sche
   assert.equal(downstreamRan, false);
 });
 
-import { runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
+import { hasResolvedSourceEvidence, runReceivablesMicroWorkflow } from "../engine/receivables-micro-workflow.js";
 import { createDecisionValidityEnvelope } from "../engine/decision-validity-envelope.js";
 
 const overdueInvoice = {
@@ -328,4 +328,23 @@ test("unknown action types are denied by the constitutional permission engine", 
   });
   assert.equal(result.operations[0].status, "blocked");
   assert.equal(executed, false);
+});
+
+
+test("source evidence resolution rejects unknown record types and missing source records", () => {
+  const invoices = [{ id: "invoice-1" }];
+  const payments = [{ id: "payment-1" }];
+  assert.equal(hasResolvedSourceEvidence({
+    evidence: [{ record_type: "invoice", record_id: "invoice-1" }], invoices, payments
+  }), true);
+  assert.equal(hasResolvedSourceEvidence({
+    evidence: [{ record_type: "payment", record_id: "payment-1" }], invoices, payments
+  }), true);
+  assert.equal(hasResolvedSourceEvidence({
+    evidence: [{ record_type: "customer", record_id: "customer-1" }], invoices, payments
+  }), false);
+  assert.equal(hasResolvedSourceEvidence({
+    evidence: [{ record_type: "invoice", record_id: "invoice-missing" }], invoices, payments
+  }), false);
+  assert.equal(hasResolvedSourceEvidence({ evidence: [], invoices, payments }), false);
 });
