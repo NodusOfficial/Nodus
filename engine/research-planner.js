@@ -12,6 +12,8 @@ export const RESEARCH_AGENDA = Object.freeze([
     question: "Does context-conditioned prediction improve held-out performance on a known temporal process?" },
   { id: "causal-inference", experiment: "causal-intervention-recovery", priority: 95, executable: true,
     question: "Can randomized intervention recover a known causal effect under synthetic confounding?" },
+  { id: "compositional-generalization", experiment: "compositional-program-induction", priority: 96, executable: true,
+    question: "Can hidden primitive transformations be inferred from examples and composed on held-out programs?" },
   { id: "memory-retrieval", experiment: "provenance-temporal-memory-retrieval", priority: 90, executable: true,
     question: "Can persistent memory retrieve relevant evidence while preserving provenance and temporal validity?",
     blocker: null },
