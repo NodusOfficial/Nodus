@@ -172,7 +172,7 @@ test("delayed retention evaluates the exact historical snapshot and records its 
   assert.equal(again.processed, 0);
 });
 
-test("scheduler tick honestly reports missing external credentials and respects pause", async () => {
+test("scheduler runs native self-learning without external credentials and respects pause", async () => {
   const engine = makeEngine();
   engine.setSchedulerPaused(true, "operator maintenance");
   const paused = await engine.tickScheduler();
@@ -180,8 +180,14 @@ test("scheduler tick honestly reports missing external credentials and respects 
   assert.equal(paused.reason, "SCHEDULER_PAUSED");
   engine.setSchedulerPaused(false, "");
   const tick = await engine.tickScheduler();
+  assert.equal(tick.ran, true);
+  assert.equal(tick.native_session_started, true);
   assert.equal(tick.external_session_started, false);
-  assert.equal(tick.reason, "NO_EXTERNAL_TEACHER_CREDENTIALS");
+  assert.equal(tick.teacher_id, "vishn_native_curriculum");
+  const session = engine.store.getSession(tick.session_id);
+  assert.equal(session.teacher.kind, "native_self_generated");
+  assert.equal(session.provenance.external_model_used, false);
+  assert.ok(session.stage_history.some(stage => stage.stage === "teach" && stage.data.provider_metadata.origin === "vishn_generated_synthetic_curriculum"));
 });
 
 test("teacher benchmark scores external DSL answers by Vishn interpreter and classifies parity without crediting external runtime", async () => {
