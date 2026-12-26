@@ -55,7 +55,8 @@ test("scheduled research cycles receive deterministic but distinct seeds", async
   const first = deriveCycleSeeds(1);
   assert.deepEqual(first, deriveCycleSeeds(1));
   assert.notDeepEqual(first, deriveCycleSeeds(2));
-  assert.equal(new Set(Object.values(first)).size, 4);
+  assert.equal(new Set(Object.values(first)).size, 5);
+  assert.equal(first.correction, deriveCycleSeeds(1).correction);
   assert.throws(() => deriveCycleSeeds(0), /positive safe integer/);
 });
 
