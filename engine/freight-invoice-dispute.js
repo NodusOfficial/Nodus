@@ -19,6 +19,7 @@ const unique = values => new Set(values).size === values.length;
 const ENTRY_KINDS = new Set(["payment", "payment_reversal", "credit", "credit_reversal"]);
 const DEDUCTION_STATES = new Set(["pending", "accepted", "rejected"]);
 const EVIDENCE_POLARITIES = new Set(["supporting", "contradicting", "neutral"]);
+const EVIDENCE_STATES = new Set(["verified", "unverified", "conflicted"]);
 
 function normalizeEvidence(items, deductionId) {
   if (!Array.isArray(items)) throw new Error("Evidence must be an array.");
@@ -29,10 +30,17 @@ function normalizeEvidence(items, deductionId) {
     const sourceRef = text(item.source_ref, 500);
     const observedAt = text(item.observed_at, 80);
     const polarity = text(item.polarity, 20);
-    if (!id || !sourceType || !sourceRef || !Number.isFinite(Date.parse(observedAt)) || !EVIDENCE_POLARITIES.has(polarity)) {
-      throw new Error("Evidence requires id, source_type, source_ref, valid observed_at and a supported polarity.");
+    const verificationStatus = text(item.verification_status, 20);
+    const verificationRef = text(item.verification_ref, 500);
+    const verifiedAt = text(item.verified_at, 80);
+    const verifiedBy = text(item.verified_by, 160);
+    if (!id || !sourceType || !sourceRef || !Number.isFinite(Date.parse(observedAt)) || !EVIDENCE_POLARITIES.has(polarity) || !EVIDENCE_STATES.has(verificationStatus)) {
+      throw new Error("Evidence requires id, source_type, source_ref, valid observed_at, supported polarity and verification_status.");
     }
-    return { id, deduction_id: deductionId, source_type: sourceType, source_ref: sourceRef, observed_at: new Date(observedAt).toISOString(), polarity };
+    if (verificationStatus === "verified" && (!verificationRef || !verifiedBy || !Number.isFinite(Date.parse(verifiedAt)))) {
+      throw new Error("Verified evidence requires verification_ref, verified_by and valid verified_at.");
+    }
+    return { id, deduction_id: deductionId, source_type: sourceType, source_ref: sourceRef, observed_at: new Date(observedAt).toISOString(), polarity, verification_status: verificationStatus, verification_ref: verificationRef || null, verified_by: verifiedBy || null, verified_at: Number.isFinite(Date.parse(verifiedAt)) ? new Date(verifiedAt).toISOString() : null };
   });
 }
 
@@ -116,6 +124,8 @@ export function evaluateFreightInvoiceDispute({ invoice, remittance, ledger_entr
   });
 
   const anomalies = [];
+  const allEvidenceIds = normalizedDeductions.flatMap(item => item.evidence.map(evidence => evidence.id));
+  if (!unique(allEvidenceIds)) anomalies.push({ code: "EVIDENCE_ID_REUSED" });
   if (netPayments !== remittancePaid) anomalies.push({ code: "REMITTANCE_LEDGER_MISMATCH", expected_minor: remittancePaid, observed_minor: netPayments });
   const deductionTotal = sum(normalizedDeductions.map(item => item.amount_minor));
   if (remittancePaid + deductionTotal !== total) anomalies.push({ code: "REMITTANCE_TOTAL_MISMATCH", expected_minor: total, observed_minor: remittancePaid + deductionTotal });
@@ -128,6 +138,7 @@ export function evaluateFreightInvoiceDispute({ invoice, remittance, ledger_entr
       anomalies.push({ code: "ACCEPTED_DEDUCTION_CREDIT_MISMATCH", deduction_id: deduction.id, credit_entry_id: deduction.credit_entry_id });
     }
     if (deduction.evidence.length === 0) anomalies.push({ code: "ACCEPTED_DEDUCTION_WITHOUT_EVIDENCE", deduction_id: deduction.id });
+    if (deduction.evidence.some(item => item.verification_status !== "verified")) anomalies.push({ code: "ACCEPTED_DEDUCTION_WITH_UNVERIFIED_EVIDENCE", deduction_id: deduction.id });
   }
   const linkedCredits = new Set(acceptedCreditIds);
   for (const credit of creditOriginals) {
@@ -136,10 +147,14 @@ export function evaluateFreightInvoiceDispute({ invoice, remittance, ledger_entr
   for (const deduction of normalizedDeductions) {
     const polarities = new Set(deduction.evidence.map(item => item.polarity));
     if (deduction.status === "pending") anomalies.push({ code: "UNRESOLVED_DEDUCTION", deduction_id: deduction.id });
-    if (deduction.status === "pending" && polarities.has("supporting") && polarities.has("contradicting")) {
+    if (polarities.has("supporting") && polarities.has("contradicting")) {
       anomalies.push({ code: "CONFLICTING_EVIDENCE", deduction_id: deduction.id });
     }
     if (deduction.status !== "pending" && deduction.evidence.length === 0) anomalies.push({ code: "DECISION_WITHOUT_EVIDENCE", deduction_id: deduction.id });
+    for (const item of deduction.evidence) {
+      if (item.verification_status === "unverified") anomalies.push({ code: "UNVERIFIED_EVIDENCE", deduction_id: deduction.id, evidence_id: item.id });
+      if (item.verification_status === "conflicted") anomalies.push({ code: "CONFLICTED_EVIDENCE_SOURCE", deduction_id: deduction.id, evidence_id: item.id });
+    }
   }
   const balanceDue = total - netPayments - netCredits;
   if (balanceDue < 0) anomalies.push({ code: "OVER_CREDITED_OR_OVERPAID", balance_minor: balanceDue });
@@ -160,6 +175,6 @@ export function evaluateFreightInvoiceDispute({ invoice, remittance, ledger_entr
     deductions: normalizedDeductions,
     anomalies,
     evaluated_at: new Date(now).toISOString(),
-    closure_rule: "Close only when remittance arithmetic, posted ledger entries, accepted deduction credits, evidence and the invoice balance all reconcile."
+    closure_rule: "Close only when remittance arithmetic, posted ledger entries, accepted deduction credits, independently attested source evidence and the invoice balance all reconcile. The caller must obtain verification attestations from a trusted source adapter; caller-supplied model output is not an attestation."
   };
 }
