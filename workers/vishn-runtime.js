@@ -10,6 +10,7 @@ import { buildResearchGapReport } from "../engine/research-planner.js";
 import { runAutonomousResearchCycle } from "../engine/autonomous-research.js";
 import { createCrossrefSearch, persistAutonomousResearchRecord, readAutonomousResearchSources, getAutonomousResearchSummary } from "../engine/literature-retrieval.js";
 import { isHourlyBoundary } from "../engine/schedule-policy.js";
+import { runCompositionalGeneralizationExperiment } from "../engine/compositional-generalization.js";
 
 /**
  * Vishn persistent research substrate.
@@ -17,7 +18,7 @@ import { isHourlyBoundary } from "../engine/schedule-policy.js";
  * It is not a teacher pool, a trained language model, or a general-purpose AI model.
  */
 const CYCLE_MS = 60 * 60 * 1000;
-const EXPERIMENT_VERSION = "substrate-exp-004";
+const EXPERIMENT_VERSION = "substrate-exp-005";
 const CORS_HEADERS = {
   "access-control-allow-origin": "https://vishn.pages.dev",
   "access-control-allow-methods": "GET, OPTIONS",
@@ -125,11 +126,13 @@ export class VishnKernel extends DurableObject {
     const startedAt = new Date().toISOString(), cycleId = crypto.randomUUID();
     const cycleNumber = await this.nextCycleNumber();
     const seeds = deriveCycleSeeds(cycleNumber);
+    const compositionSeed = (seeds.causal ^ 0x9e3779b9) >>> 0;
     const results = [
       runRepresentationExperiment({ nodeCount: 256, iterations: 768, seed: seeds.representation }),
       runTemporalPredictionExperiment({ length: 4800, seed: seeds.temporal }),
       runCausalInterventionExperiment({ samples: 12000, seed: seeds.causal }),
-      runMemoryRetrievalExperiment({ queries: 128, seed: seeds.memory })
+      runMemoryRetrievalExperiment({ queries: 128, seed: seeds.memory }),
+      runCompositionalGeneralizationExperiment({ seed: compositionSeed, examplesPerPrimitive: 16, testCases: 500 })
     ];
     const verified = results.filter(result => result.verified), sql = this.ctx.storage.sql;
     for (const result of results) {
@@ -143,7 +146,7 @@ export class VishnKernel extends DurableObject {
     const completedAt = new Date().toISOString();
     const summary = {
       trigger, cycle_number: cycleNumber, experiment_version: EXPERIMENT_VERSION,
-      seed_schedule: seeds, experiments: results, literature_research: literatureResearch,
+      seed_schedule: { ...seeds, composition: compositionSeed }, experiments: results, literature_research: literatureResearch,
       verified_count: verified.length, research_gaps: gapReport,
       production_code_changed: false, constitution_changed: false, next_cycle_ms: CYCLE_MS,
       interpretation: "Repeated seeded synthetic experiments provide robustness observations only. They are not literature research, independent replication, customer evidence, or proof of general intelligence."
