@@ -164,7 +164,6 @@ export function runVerifiedCausalCorrectionExperiment({ episodes = 300, seed = 1
     if (verify(symptom, action).postcondition === "cleared") randomRecovered++;
   }
 
-  const correctionRandom = seeded((seed ^ 0x85ebca6b) >>> 0);
   const learned = new Map();
   const episodeCosts = [];
   let correctionRecovered = 0, interventions = 0, verifiedCorrections = 0;
@@ -232,7 +231,7 @@ export function deriveCycleSeeds(cycleNumber) {
     throw new Error("cycleNumber must be a positive safe integer within the supported range.");
   }
   const seed = offset => ((Math.imul(cycle, 104729) + offset) >>> 0) || 1;
-  return Object.freeze({ representation: seed(17), temporal: seed(29), causal: seed(43), memory: seed(71) });
+  return Object.freeze({ representation: seed(17), temporal: seed(29), causal: seed(43), memory: seed(71), correction: seed(101) });
 }
 
 
